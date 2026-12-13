@@ -17,7 +17,6 @@ jobs:
       CCACHE_BASEDIR: ${{ github.workspace }}
       CCACHE_COMPILERCHECK: content
       CCACHE_MAXSIZE: 2G
-      KIRAX_KEYSTORE: ${{ runner.temp }}/kirax-signing.jks
       KIRAX_STORE_PASSWORD: ${{ secrets.KIRAX_STORE_PASSWORD }}
       KIRAX_KEY_PASSWORD: ${{ secrets.KIRAX_KEY_PASSWORD }}
       KIRAX_KEY_ALIAS: ${{ secrets.KIRAX_KEY_ALIAS }}
@@ -30,6 +29,8 @@ jobs:
           KEYSTORE: ${{ secrets.KIRAX_KEYSTORE_B64 }}
         run: |
           set -eu
+          export KIRAX_KEYSTORE="$RUNNER_TEMP/kirax-signing.jks"
+          echo "KIRAX_KEYSTORE=$KIRAX_KEYSTORE" >> "$GITHUB_ENV"
           if [ -n "$EXTRA" ]; then printf '%s' "$EXTRA" | base64 -d > TMessagesProj/src/main/java/uz/unnarsx/cherrygram/Extra.kt; fi
           if [ -n "$FIREBASE" ]; then printf '%s' "$FIREBASE" | base64 -d > TMessagesProj/google-services.json; fi
           if [ -n "$KEYSTORE" ]; then printf '%s' "$KEYSTORE" | base64 -d > "$KIRAX_KEYSTORE"; fi
@@ -80,4 +81,4 @@ jobs:
       - name: Remove private build configuration
         if: always()
         run: |
-          rm -f "$KIRAX_KEYSTORE" TMessagesProj/google-services.json TMessagesProj/src/main/java/uz/unnarsx/cherrygram/Extra.kt
+          rm -f "$RUNNER_TEMP/kirax-signing.jks" TMessagesProj/google-services.json TMessagesProj/src/main/java/uz/unnarsx/cherrygram/Extra.kt
