@@ -53,3 +53,21 @@ print('Local-only collaborator stubs generated, actual CameraX jars used. NOT fu
 
 source=base/'org/telegram/messenger/camera/Size.java'
 target=src/source.relative_to(base);target.parent.mkdir(parents=True,exist_ok=True);shutil.copy(source,target)
+
+# Paired real-slider check: these remain LOCAL-ONLY collaborator fixtures.
+def put(p,s):
+ f=src/p;f.parent.mkdir(parents=True,exist_ok=True);f.write_text(s)
+put('uz/unnarsx/cherrygram/camera/CherryZoomSliderView.java',(base/'uz/unnarsx/cherrygram/camera/CherryZoomSliderView.java').read_text())
+put('org/telegram/ui/ActionBar/Theme.java','''package org.telegram.ui.ActionBar; public class Theme {public interface ResourcesProvider {} public static int key_chat_messagePanelText,key_chat_messagePanelBackground,key_chat_recordedVoiceBackground,key_dialogTextGray,key_chats_actionIcon;public static int getColor(int k,ResourcesProvider p){return 0;}}''')
+put('org/telegram/messenger/R.java','package org.telegram.messenger; public class R {public static class drawable {public static int zoom_minus,zoom_plus;}}')
+put('uz/unnarsx/cherrygram/helpers/ui/FontHelper.java','package uz.unnarsx.cherrygram.helpers.ui; public class FontHelper {public static android.graphics.Typeface createTypeface2(String s){return null;}}')
+base='org/telegram/ui/Components/'
+put(base+'CubicBezierInterpolator.java',(project/'TMessagesProj/src/main/java'/base/'CubicBezierInterpolator.java').read_text())
+put(base+'blur3/BlurredBackgroundDrawableViewFactory.java','package org.telegram.ui.Components.blur3;public class BlurredBackgroundDrawableViewFactory {public org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable create(android.view.View v,org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProvider c){return null;}}')
+put(base+'blur3/drawable/color/BlurredBackgroundColorProvider.java','package org.telegram.ui.Components.blur3.drawable.color;public interface BlurredBackgroundColorProvider {}')
+put(base+'blur3/drawable/BlurredBackgroundDrawable.java','package org.telegram.ui.Components.blur3.drawable;public abstract class BlurredBackgroundDrawable extends android.graphics.drawable.Drawable {public abstract BlurredBackgroundDrawable setRadius(float r);}')
+
+p=src/'org/telegram/messenger/AndroidUtilities.java'
+s=p.read_text().replace('public class AndroidUtilities {','public class AndroidUtilities {public static int dp(float x){return 0;}')
+p.write_text(s)
+put('uz/unnarsx/cherrygram/core/configs/CherrygramChatsConfig.java','package uz.unnarsx.cherrygram.core.configs;public class CherrygramChatsConfig {public static CherrygramChatsConfig INSTANCE;public boolean getDisableVibration(){return false;}}')
