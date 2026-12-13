@@ -32,16 +32,17 @@ for key, original in strings.items():
         tail = ' للحصول على مفتاح API.' if key == 'CP_GeminiAI_API_Key_Desc' else ' للاطّلاع على النماذج المتاحة.'
         node.text = 'زر <a href="' + match[1] + '">' + match[2] + '</a>' + tail
     count += 1
+shared = json.loads(Path('config/kirax-arabic-shared-settings.json').read_text())
+for key, text in shared.items():
+    assert key not in strings, key
+    ET.SubElement(output, 'string', {'name': key}).text = text.replace('\\\\n', '\\n')
 path = base / 'values-ar/cg_strings.xml'
 path.parent.mkdir(exist_ok=True)
 ET.indent(output, space='    ')
 ET.ElementTree(output).write(path, encoding='utf-8', xml_declaration=True)
-print(f'Arabic coverage: {len(translations)}/{len(strings)} extension keys, {count} localizable entries emitted; non-translatable entries inherited.')
-
-shared = json.loads(Path('config/kirax-arabic-shared-settings.json').read_text())
-shared_output = ET.Element('resources')
-for key, text in shared.items():
-    ET.SubElement(shared_output, 'string', {'name': key}).text = text.replace('\\\\n', '\\n')
-ET.indent(shared_output, space='    ')
-ET.ElementTree(shared_output).write(base / 'values-ar/kirax_shared_settings.xml', encoding='utf-8', xml_declaration=True)
-print(f'Shared settings Arabic additions: {len(shared)}')
+# Telegram's build plugin packages only cg_strings.xml from this resource tree.
+# Shared settings must live in this same file to enter localization_ar.bin.
+legacy = base / 'values-ar/kirax_shared_settings.xml'
+if legacy.exists():
+    legacy.unlink()
+print(f'Arabic: {count} extension strings + {len(shared)} shared settings in packaged cg_strings.xml')

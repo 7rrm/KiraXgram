@@ -30,6 +30,13 @@ class ArabicSettingsTests(unittest.TestCase):
         for key in refs & arabic.keys() & base.keys():
             self.assertEqual(placeholders(base[key]), placeholders(arabic[key]), key)
 
+    def test_shared_settings_use_packaged_filename(self):
+        # TelegramBuildAppPlugin only includes values-*/cg_strings.xml here.
+        import json
+        shared = json.loads((ROOT / 'config/kirax-arabic-shared-settings.json').read_text())
+        packaged = {node.attrib['name'] for node in ET.parse(MAIN / 'res-cherrygram/values-ar/cg_strings.xml').getroot() if node.tag == 'string'}
+        self.assertFalse(shared.keys() - packaged)
+
     def test_no_original_team_numeric_ids_in_extension_java(self):
         old_ids = ('282287840', '706402791', '553511970', '5710829964', '6578415824')
         for path in (MAIN / 'java/uz/unnarsx/cherrygram').rglob('*'):
