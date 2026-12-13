@@ -92,3 +92,18 @@ build log for its final outcome. No app compilation or APK success is claimed.
 GitHub authentication was subsequently authorized for this task. Previously
 local commits through 046acc4 were successfully pushed. No credential is stored
 in the repository or its Git configuration.
+
+## Dual-camera continuation
+
+CameraXDualSource is now remapped into the application source with its Session
+implementation and a reproducible remapping script. This makes **12/17 entry
+points present**; **5 remain missing**. It is not independently usable before
+CameraXController is recovered. See docs/recovery/dual-camera.md for controller
+bindings and an unresolved decompiler arithmetic ambiguity. All 47 existing
+algorithm assertions pass; no Android compile success is claimed.
+
+The public CI run for a941073 completed failure at the required-source guard
+(49094679879); it did not attempt Gradle or produce an APK. The currently available
+workspace no longer contains the prior SDK/JDK caches or full local build state.
+Sources were restored from the existing remote rather than treating the truncated
+workspace as a complete checkout. The remote already includes the profile work.

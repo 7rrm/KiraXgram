@@ -34,6 +34,8 @@ jobs:
           if [ -n "$EXTRA" ]; then printf '%s' "$EXTRA" | base64 -d > TMessagesProj/src/main/java/uz/unnarsx/cherrygram/Extra.kt; fi
           if [ -n "$FIREBASE" ]; then printf '%s' "$FIREBASE" | base64 -d > TMessagesProj/google-services.json; fi
           if [ -n "$KEYSTORE" ]; then printf '%s' "$KEYSTORE" | base64 -d > "$KIRAX_KEYSTORE"; fi
+      - name: Run recovered algorithm tests
+        run: bash tools/test_recovered_algorithms.sh
       - name: Verify omitted upstream source inputs
         run: python3 tools/check_source_inputs.py
       - name: Initialize pinned submodules
