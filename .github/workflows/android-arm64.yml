@@ -60,10 +60,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: false
+      - name: Compute native cache key from tracked Git objects
+        id: native-cache-key
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Includes native source blobs and pinned submodule commit IDs without
+          # traversing enormous checkouts, symlinks or downloaded toolchains.
+          digest=$(git ls-tree -r HEAD -- TMessagesProj/jni buildSrc .gitmodules build.gradle settings.gradle gradle.properties TMessagesProj/build.gradle TMessagesProj_AppStandalone/build.gradle | sha256sum | cut -d ' ' -f 1)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4
+        continue-on-error: true
         with:
           path: .ccache-native
-          key: native-${{ runner.os }}-ndk27-arm64-${{ hashFiles('TMessagesProj/jni/**', '**/CMakeLists.txt', '**/build.gradle', '.gitmodules') }}
+          key: native-${{ runner.os }}-ndk27-arm64-${{ steps.native-cache-key.outputs.digest }}
           restore-keys: native-${{ runner.os }}-ndk27-arm64-
       - name: Build standalone arm64 APK only
         run: |
