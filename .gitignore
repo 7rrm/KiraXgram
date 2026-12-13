@@ -39,3 +39,10 @@ secrets_for_ci.env
 .ccache-native/
 *.jks
 google-services.json
+
+# Reconstructed UI implementations tracked by KiraXgram.
+!/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/chats/ui/
+/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/chats/ui/*
+!/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/chats/ui/WindowBlurHelper.java
+!/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/chats/ui/MessageMenuReactionsGlass.java
+!/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/chats/ui/RecoveredMenuMaterial.java
