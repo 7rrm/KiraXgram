@@ -5,6 +5,20 @@
 package uz.unnarsx.cherrygram.chats.ui;
 
 import android.graphics.RectF;
+import android.text.style.CharacterStyle;
+import android.view.View;
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ChatObject;
+import org.telegram.messenger.DialogObject;
+import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.MediaController;
+import org.telegram.messenger.R;
+import org.telegram.messenger.utils.tlutils.TLKeyboardHelper;
+import org.telegram.tgnet.tl.TL_keyboard;
+import org.telegram.ui.Components.BulletinFactory;
+import org.telegram.ui.Components.Reactions.ReactionsLayoutInBubble;
+import org.telegram.ui.Components.Premium.PremiumFeatureBottomSheet;
+import org.telegram.ui.PremiumPreviewFragment;
 import java.util.ArrayList;
 import java.util.function.Consumer;
 import org.telegram.messenger.MessageObject;
@@ -21,7 +35,9 @@ import org.telegram.ui.Cells.TextSelectionHelper;
  * still require the recovered concrete owner. This is NOT a complete delegate replacement.
  */
 abstract class MessageMenuDelegateBridge implements ChatMessageCellDelegate {
+    private final ChatActivity chat;
     private final MessageObject message;
+    private MessageMenuVideoHandoff videoHandoff;
     private final ChatMessageCell previewCell;
     private final MessageMenuActionRouter<ChatMessageCell, ChatMessageCellDelegate> router;
     private ChatMessageCellDelegate originalDelegate;
@@ -29,6 +45,7 @@ abstract class MessageMenuDelegateBridge implements ChatMessageCellDelegate {
 
     MessageMenuDelegateBridge(ChatActivity chat, MessageObject message, ChatMessageCell previewCell,
                               Consumer<Runnable> runAfterMenuClosed) {
+        this.chat = chat;
         this.message = message;
         this.previewCell = previewCell;
         router = new MessageMenuActionRouter<>(
@@ -175,5 +192,106 @@ abstract class MessageMenuDelegateBridge implements ChatMessageCellDelegate {
 
     @Override public void didPressSummarize(ChatMessageCell cell, boolean byReply) {
         dispatch(cell, (live, delegate) -> delegate.didPressSummarize(live, byReply));
+    }
+
+    final void setVideoHandoff(MessageMenuVideoHandoff handoff) {
+        videoHandoff = handoff;
+    }
+
+    /** Implemented by the real nw5 owner; no empty refresh fallback is provided. */
+    protected abstract void refreshCell(ChatMessageCell cell, boolean notifyChatAdapter);
+
+    private void scheduleRefresh(ChatMessageCell cell) {
+        if (cell != null) AndroidUtilities.runOnUIThread(() -> refreshCell(cell, true));
+    }
+
+    @Override public void forceUpdate(ChatMessageCell cell, boolean anchorScroll) {
+        scheduleRefresh(cell);
+    }
+
+    @Override public void forceUpdateNoAnimation(ChatMessageCell cell, boolean anchorScroll) {
+        scheduleRefresh(cell);
+    }
+
+    @Override public boolean needPlayMessage(ChatMessageCell cell, MessageObject selected, boolean muted) {
+        MediaController media = MediaController.getInstance();
+        if (selected.isVoice()) {
+            boolean played = media.playMessage(selected, muted);
+            media.setVoiceMessagesPlaylist(null, false);
+            if (played) cell.startProgressUpdater();
+            return played;
+        }
+        if (selected.isRoundVideo()) {
+            if (videoHandoff != null && videoHandoff.getCell() == cell && videoHandoff.isPlaying(selected)) {
+                return media.playMessage(selected);
+            }
+            dispatch(cell, (live, delegate) -> delegate.needPlayMessage(live, live.getMessageObject(), muted));
+            return false;
+        }
+        if (!selected.isMusic()) return false;
+        cell.startProgressUpdater();
+        boolean played = media.setPlaylist(chat.chatAdapter.getMessages(), selected, chat.getMergeDialogId(),
+                !chat.chatAdapter.isFiltered, null);
+        if (played) cell.startProgressUpdater();
+        return played;
+    }
+
+    @Override public void didPressUrl(ChatMessageCell cell, CharacterStyle url, boolean longPress) {
+        if (chat.scrimPopupWindow != null) chat.closeMenu();
+        chat.didPressMessageUrl(url, longPress, cell.getMessageObject(), cell);
+    }
+
+    @Override public void didPressBotButton(ChatMessageCell cell, TL_keyboard.KeyboardButtonProto button) {
+        if (chat.isInPreviewMode() || chat.isQuickRepliesOrWelcomeMessagesMode()) return;
+        TL_keyboard.TL_inlineButtonTypeUrl url = TLKeyboardHelper.getType(button, TL_keyboard.TL_inlineButtonTypeUrl.class);
+        if (chat.getParentActivity() == null) return;
+        if (chat.bottomChannelButtonsLayout.getVisibility() == View.VISIBLE && url == null
+                && !TLKeyboardHelper.isType(button, TL_keyboard.TL_inlineButtonTypeSwitchInline.class)
+                && !TLKeyboardHelper.isType(button, TL_keyboard.TL_inlineButtonTypeCallback.class)
+                && !TLKeyboardHelper.isType(button, TL_keyboard.TL_inlineButtonTypeGame.class)
+                && !TLKeyboardHelper.isType(button, TL_keyboard.TL_inlineButtonTypeBuy.class)
+                && !TLKeyboardHelper.isType(button, TL_keyboard.TL_inlineButtonTypeUrlAuth.class)
+                && !TLKeyboardHelper.isType(button, TL_keyboard.TL_inlineButtonTypeUserProfile.class)
+                && !TLKeyboardHelper.isType(button, TL_keyboard.TL_buttonTypeRequestPeer.class)
+                && !TLKeyboardHelper.isType(button, TL_keyboard.TL_inlineButtonTypeCopy.class)) return;
+        chat.getChatActivityEnterView().didPressedBotButton(button, cell.getMessageObject(), cell.getMessageObject(),
+                chat.makeProgressForBotButton(cell, url != null ? url.url : null));
+    }
+
+    @Override public boolean didPressToDoButton(ChatMessageCell cell, TLRPC.TodoItem task, boolean enable) {
+        if (chat.scrimPopupWindow != null) chat.closeMenu();
+        MessageObject selected = cell.getMessageObject();
+        MessageMenuTodoPolicy.Decision decision = MessageMenuTodoPolicy.evaluate(
+                selected.isForwarded(), selected::canCompleteTodo, () -> chat.getUserConfig().isPremium());
+        if (decision == MessageMenuTodoPolicy.Decision.FORWARDED
+                || decision == MessageMenuTodoPolicy.Decision.NOT_ALLOWED) {
+            long fromId = DialogObject.getPeerDialogId(selected.getFromPeer());
+            int label = decision == MessageMenuTodoPolicy.Decision.FORWARDED
+                    ? R.string.TodoCompleteForbiddenForward : R.string.TodoCompleteForbidden;
+            BulletinFactory.of(chat).createSimpleBulletin(R.raw.passcode_lock_close,
+                    AndroidUtilities.replaceTags(LocaleController.formatString(label,
+                            DialogObject.getName(chat.getCurrentAccount(), fromId)))).show(true);
+            return false;
+        }
+        if (decision == MessageMenuTodoPolicy.Decision.PREMIUM_REQUIRED) {
+            BulletinFactory.of(chat).createSimpleBulletin(R.raw.star_premium_2,
+                    AndroidUtilities.premiumText(LocaleController.getString(R.string.TodoPremiumRequired),
+                            () -> chat.showDialog(new PremiumFeatureBottomSheet(chat,
+                                    PremiumPreviewFragment.PREMIUM_FEATURE_TODO, false)))).show(true);
+            return false;
+        }
+        long sendAs = ChatObject.getSendAsPeerId(chat.getCurrentChat(), chat.getCurrentChatInfo(), true);
+        chat.getSendMessagesHelper().toggleTodo(sendAs, selected, task, enable, null);
+        return true;
+    }
+
+    @Override public void didPressReaction(ChatMessageCell cell, TLRPC.ReactionCount reaction,
+                                           boolean longPress, float x, float y) {
+        if (longPress) {
+            dispatch(cell, (live, delegate) -> delegate.didPressReaction(live, reaction, true, x, y));
+        } else {
+            chat.selectReaction(cell, cell.getPrimaryMessageObject(), null, null, x, y,
+                    ReactionsLayoutInBubble.VisibleReaction.fromTL(reaction.reaction), false, false, false, false);
+        }
     }
 }
