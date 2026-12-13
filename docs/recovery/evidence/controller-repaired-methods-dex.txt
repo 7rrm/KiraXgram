@@ -1,0 +1,341 @@
+METHOD ಆ (Landroid/content/Context; Landroidx/camera/core/CameraInfo; F Z)[F
+0000 move-object/from16 v0, v17
+0004 move/from16 v1, v19
+0008 move/from16 v2, v20
+000c if-eqz v18, +161h
+0010 if-eqz v0, +15fh
+0014 sget v4, Landroid/os/Build$VERSION;->SDK_INT I
+0018 const/16 v5, 28
+001c if-lt v4, v5, +159h
+0020 invoke-static/range v18, Landroidx/camera/camera2/interop/Camera2CameraInfo;->from(Landroidx/camera/core/CameraInfo;)Landroidx/camera/camera2/interop/Camera2CameraInfo;
+0026 move-result-object v4
+0028 invoke-virtual v4, Landroidx/camera/camera2/interop/Camera2CameraInfo;->getCameraId()Ljava/lang/String;
+002e move-result-object v4
+0030 const-string v5, "camera"
+0034 invoke-virtual v0, v5, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+003a move-result-object v0
+003c move-object v5, v0
+003e check-cast v5, Landroid/hardware/camera2/CameraManager;
+0042 invoke-virtual v5, v4, Landroid/hardware/camera2/CameraManager;->getCameraCharacteristics(Ljava/lang/String;)Landroid/hardware/camera2/CameraCharacteristics;
+0048 move-result-object v0
+004a invoke-virtual v0, Landroid/hardware/camera2/CameraCharacteristics;->getPhysicalCameraIds()Ljava/util/Set;
+0050 move-result-object v0
+0052 if-eqz v0, +134h
+0056 invoke-interface v0, Ljava/util/Set;->size()I
+005c move-result v6
+005e const/4 v7, 2
+0060 if-lt v6, v7, +12dh
+0064 invoke-static Lߐ;->ᥓ()Z
+006a move-result v6
+006c new-instance v8, Ljava/util/ArrayList;
+0070 invoke-direct v8, Ljava/util/ArrayList;-><init>()V
+0076 invoke-interface v0, Ljava/util/Set;->iterator()Ljava/util/Iterator;
+007c move-result-object v9
+007e invoke-interface v9, Ljava/util/Iterator;->hasNext()Z
+0084 move-result v0
+0086 const/4 v10, 1
+0088 const/4 v11, 0
+008a if-eqz v0, +0b2h
+008e invoke-interface v9, Ljava/util/Iterator;->next()Ljava/lang/Object;
+0094 move-result-object v0
+0096 check-cast v0, Ljava/lang/String;
+009a invoke-virtual v5, v0, Landroid/hardware/camera2/CameraManager;->getCameraCharacteristics(Ljava/lang/String;)Landroid/hardware/camera2/CameraCharacteristics;
+00a0 move-result-object v0
+00a2 sget-object v12, Landroid/hardware/camera2/CameraCharacteristics;->LENS_INFO_AVAILABLE_FOCAL_LENGTHS Landroid/hardware/camera2/CameraCharacteristics$Key;
+00a6 invoke-virtual v0, v12, Landroid/hardware/camera2/CameraCharacteristics;->get(Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
+00ac move-result-object v12
+00ae check-cast v12, [F
+00b2 sget-object v13, Landroid/hardware/camera2/CameraCharacteristics;->SENSOR_INFO_PHYSICAL_SIZE Landroid/hardware/camera2/CameraCharacteristics$Key;
+00b6 invoke-virtual v0, v13, Landroid/hardware/camera2/CameraCharacteristics;->get(Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
+00bc move-result-object v13
+00be check-cast v13, Landroid/util/SizeF;
+00c2 if-eqz v12, -022h
+00c6 array-length v14, v12
+00c8 if-eqz v14, -025h
+00cc if-eqz v13, -027h
+00d0 if-nez v6, +011h
+00d4 invoke-virtual v13, Landroid/util/SizeF;->getWidth()F
+00da move-result v0
+00dc aget v10, v12, v11
+00e0 div-float/2addr v0, v10
+00e2 invoke-static v0, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+00e8 move-result-object v0
+00ea invoke-virtual v8, v0, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+00f0 goto -39h
+00f2 aget v14, v12, v11
+00f6 const/4 v15, 0
+00f8 cmpg-float v14, v14, v15
+00fc if-lez v14, -03fh
+0100 sget-object v14, Landroid/hardware/camera2/CameraCharacteristics;->SENSOR_ORIENTATION Landroid/hardware/camera2/CameraCharacteristics$Key;
+0104 invoke-virtual v0, v14, Landroid/hardware/camera2/CameraCharacteristics;->get(Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
+010a move-result-object v14
+010c check-cast v14, Ljava/lang/Integer;
+0110 if-eqz v14, +00fh
+0114 invoke-virtual v14, Ljava/lang/Integer;->intValue()I
+011a move-result v14
+011c rem-int/lit16 v14, v14, 180
+0120 const/16 v16, 0
+0124 const/16 v3, 90
+0128 if-ne v14, v3, +005h
+012c goto +4h
+012e const/16 v16, 0
+0132 move v10, v11
+0134 if-eqz v10, +007h
+0138 invoke-virtual v13, Landroid/util/SizeF;->getHeight()F
+013e move-result v3
+0140 goto +5h
+0142 invoke-virtual v13, Landroid/util/SizeF;->getWidth()F
+0148 move-result v3
+014a sget-object v13, Landroid/hardware/camera2/CameraCharacteristics;->SENSOR_INFO_ACTIVE_ARRAY_SIZE Landroid/hardware/camera2/CameraCharacteristics$Key;
+014e invoke-virtual v0, v13, Landroid/hardware/camera2/CameraCharacteristics;->get(Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
+0154 move-result-object v13
+0156 check-cast v13, Landroid/graphics/Rect;
+015a sget-object v14, Landroid/hardware/camera2/CameraCharacteristics;->SENSOR_INFO_PIXEL_ARRAY_SIZE Landroid/hardware/camera2/CameraCharacteristics$Key;
+015e invoke-virtual v0, v14, Landroid/hardware/camera2/CameraCharacteristics;->get(Landroid/hardware/camera2/CameraCharacteristics$Key;)Ljava/lang/Object;
+0164 move-result-object v0
+0166 check-cast v0, Landroid/util/Size;
+016a if-eqz v13, +02ch
+016e if-eqz v0, +02ah
+0172 if-eqz v10, +007h
+0176 invoke-virtual v13, Landroid/graphics/Rect;->height()I
+017c move-result v13
+017e goto +5h
+0180 invoke-virtual v13, Landroid/graphics/Rect;->width()I
+0186 move-result v13
+0188 int-to-float v13, v13
+018a if-eqz v10, +007h
+018e invoke-virtual v0, Landroid/util/Size;->getHeight()I
+0194 move-result v0
+0196 goto +5h
+0198 invoke-virtual v0, Landroid/util/Size;->getWidth()I
+019e move-result v0
+01a0 int-to-float v0, v0
+01a2 cmpl-float v10, v13, v15
+01a6 if-lez v10, +00eh
+01aa cmpl-float v10, v0, v15
+01ae if-lez v10, +00ah
+01b2 const/high16 v10, 1065353216
+01b6 div-float/2addr v13, v0
+01b8 invoke-static v10, v13, Ljava/lang/Math;->min(F F)F
+01be move-result v0
+01c0 mul-float/2addr v3, v0
+01c2 aget v0, v12, v11
+01c6 div-float/2addr v3, v0
+01c8 invoke-static v3, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+01ce move-result-object v0
+01d0 invoke-virtual v8, v0, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+01d6 goto/16 -0ach
+01da move-exception v0
+01dc goto +4h
+01de move-exception v0
+01e0 const/16 v16, 0
+01e4 invoke-static v0, Lࢳ;->㔀(Ljava/lang/Throwable;)V
+01ea goto/16 -0b6h
+01ee const/16 v16, 0
+01f2 invoke-virtual v8, Ljava/util/ArrayList;->size()I
+01f8 move-result v0
+01fa if-ge v0, v7, +003h
+01fe return-object v16
+0200 invoke-static Ljava/util/Collections;->reverseOrder()Ljava/util/Comparator;
+0206 move-result-object v0
+0208 invoke-virtual v8, v0, Ljava/util/ArrayList;->sort(Ljava/util/Comparator;)V
+020e if-eqz v6, +007h
+0212 invoke-static v8, v1, v2, v4, Lଔ;->㒟(Ljava/util/ArrayList; F Z Ljava/lang/String;)[F
+0218 move-result-object v0
+021a return-object v0
+021c invoke-virtual v8, Ljava/util/ArrayList;->size()I
+0222 move-result v0
+0224 new-array v3, v0, [F
+0228 aput v1, v3, v11
+022c invoke-virtual v8, Ljava/util/ArrayList;->size()I
+0232 move-result v1
+0234 if-ge v10, v1, +021h
+0238 add-int/lit8 v1, v10, -1
+023c aget v4, v3, v1
+0240 invoke-virtual v8, v1, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+0246 move-result-object v1
+0248 check-cast v1, Ljava/lang/Float;
+024c invoke-virtual v1, Ljava/lang/Float;->floatValue()F
+0252 move-result v1
+0254 invoke-virtual v8, v10, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+025a move-result-object v5
+025c check-cast v5, Ljava/lang/Float;
+0260 invoke-virtual v5, Ljava/lang/Float;->floatValue()F
+0266 move-result v5
+0268 div-float/2addr v1, v5
+026a mul-float/2addr v4, v1
+026c aput v4, v3, v10
+0270 add-int/lit8 v10, v10, 1
+0274 goto -24h
+0276 if-eqz v2, +01fh
+027a if-ge v11, v0, +01dh
+027e aget v1, v3, v11
+0282 invoke-static v1, Ljava/lang/Math;->round(F)I
+0288 move-result v1
+028a int-to-float v1, v1
+028c aget v2, v3, v11
+0290 sub-float/2addr v2, v1
+0292 invoke-static v2, Ljava/lang/Math;->abs(F)F
+0298 move-result v2
+029a const v4, 1041865114
+02a0 mul-float/2addr v4, v1
+02a2 cmpg-float v2, v2, v4
+02a6 if-gez v2, +004h
+02aa aput v1, v3, v11
+02ae add-int/lit8 v11, v11, 1
+02b2 goto -1ch
+02b4 return-object v3
+02b6 move-exception v0
+02b8 goto +7h
+02ba const/16 v16, 0
+02be return-object v16
+02c0 move-exception v0
+02c2 const/16 v16, 0
+02c6 invoke-static v0, Lࢳ;->㔀(Ljava/lang/Throwable;)V
+02cc return-object v16
+02ce const/16 v16, 0
+02d2 return-object v16
+METHOD 㟤 (Landroidx/camera/core/CameraInfo; Z)F
+0000 sget-object v0, L㡭;->㦗 L㡭;
+0004 invoke-virtual v0, L㡭;->ḧ()Z
+000a move-result v0
+000c const/high16 v1, 1065353216
+0010 if-eqz v0, +01fh
+0014 if-nez v3, +01dh
+0018 invoke-static v2, Lଔ;->ⴭ(Landroidx/camera/core/CameraInfo;)Landroid/util/Range;
+001e move-result-object v2
+0020 if-eqz v2, +011h
+0024 invoke-virtual v2, Landroid/util/Range;->getLower()Ljava/lang/Comparable;
+002a move-result-object v2
+002c check-cast v2, Ljava/lang/Float;
+0030 invoke-virtual v2, Ljava/lang/Float;->floatValue()F
+0036 move-result v2
+0038 goto +6h
+003a move-exception v2
+003c invoke-static v2, Lࢳ;->㔀(Ljava/lang/Throwable;)V
+0042 move v2, v1
+0044 invoke-static v2, v1, Ljava/lang/Math;->min(F F)F
+004a move-result v2
+004c return v2
+004e return v1
+METHOD 㦖 (Ljava/io/File; Z)V
+0000 const/4 v1, 0
+0002 const-wide/16 v2, 0
+0006 new-instance v4, Landroid/media/MediaMetadataRetriever;
+000a invoke-direct v4, Landroid/media/MediaMetadataRetriever;-><init>()V
+0010 invoke-virtual v11, Ljava/io/File;->getAbsolutePath()Ljava/lang/String;
+0016 move-result-object v0
+0018 invoke-virtual v4, v0, Landroid/media/MediaMetadataRetriever;->setDataSource(Ljava/lang/String;)V
+001e const/16 v0, 9
+0022 invoke-virtual v4, v0, Landroid/media/MediaMetadataRetriever;->extractMetadata(I)Ljava/lang/String;
+0028 move-result-object v0
+002a if-eqz v0, +01fh
+002e invoke-static v0, Ljava/lang/Long;->parseLong(Ljava/lang/String;)J
+0034 move-result-wide v5
+0036 long-to-float v0, v5
+0038 const/high16 v5, 1148846080
+003c div-float/2addr v0, v5
+003e float-to-double v5, v0
+0040 invoke-static v5, v6, Ljava/lang/Math;->ceil(D)D
+0046 move-result-wide v2
+0048 double-to-int v0, v2
+004a int-to-long v2, v0
+004c goto +eh
+004e move-exception v0
+0050 goto +7h
+0052 move-exception v0
+0054 move-object v10, v0
+0056 goto/16 +0a5h
+005a move-exception v0
+005c move-object v4, v1
+005e invoke-static v0, Lࢳ;->㔀(Ljava/lang/Throwable;)V
+0064 if-eqz v4, +00ah
+0068 invoke-virtual v4, Landroid/media/MediaMetadataRetriever;->release()V
+006e goto +5h
+0070 move-exception v0
+0072 invoke-static v0, Lࢳ;->㔀(Ljava/lang/Throwable;)V
+0078 move-wide v8, v2
+007a invoke-virtual v11, Ljava/io/File;->getAbsolutePath()Ljava/lang/String;
+0080 move-result-object v11
+0082 const/4 v0, 1
+0084 invoke-static v11, v0, Lorg/telegram/messenger/ݙ;->㜯(Ljava/lang/String; I)Landroid/graphics/Bitmap;
+008a move-result-object v11
+008c if-eqz v11, +035h
+0090 if-eqz v12, +033h
+0094 invoke-virtual v11, Landroid/graphics/Bitmap;->getWidth()I
+009a move-result v12
+009c invoke-virtual v11, Landroid/graphics/Bitmap;->getHeight()I
+00a2 move-result v0
+00a4 sget-object v2, Landroid/graphics/Bitmap$Config;->ARGB_8888 Landroid/graphics/Bitmap$Config;
+00a8 invoke-static v12, v0, v2, Landroid/graphics/Bitmap;->createBitmap(I I Landroid/graphics/Bitmap$Config;)Landroid/graphics/Bitmap;
+00ae move-result-object v12
+00b0 new-instance v0, Landroid/graphics/Canvas;
+00b4 invoke-direct v0, v12, Landroid/graphics/Canvas;-><init>(Landroid/graphics/Bitmap;)V
+00ba invoke-virtual v12, Landroid/graphics/Bitmap;->getWidth()I
+00c0 move-result v2
+00c2 int-to-float v2, v2
+00c4 const/high16 v3, 1073741824
+00c8 div-float/2addr v2, v3
+00ca invoke-virtual v12, Landroid/graphics/Bitmap;->getHeight()I
+00d0 move-result v4
+00d2 int-to-float v4, v4
+00d4 div-float/2addr v4, v3
+00d6 const/high16 v3, -1082130432
+00da const/high16 v5, 1065353216
+00de invoke-virtual v0, v3, v5, v2, v4, Landroid/graphics/Canvas;->scale(F F F F)V
+00e4 const/4 v2, 0
+00e6 invoke-virtual v0, v11, v2, v2, v1, Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap; F F Landroid/graphics/Paint;)V
+00ec invoke-virtual v11, Landroid/graphics/Bitmap;->recycle()V
+00f2 move-object v7, v12
+00f4 goto +2h
+00f6 move-object v7, v11
+00f8 new-instance v11, Ljava/lang/StringBuilder;
+00fc const-string v12, "-2147483648_"
+0100 invoke-direct v11, v12, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+0106 invoke-static Lorg/telegram/messenger/Ṕ;->㠷()I
+010c move-result v12
+010e invoke-virtual v11, v12, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+0114 const-string v12, ".jpg"
+0118 invoke-virtual v11, v12, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+011e invoke-virtual v11, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+0124 move-result-object v11
+0126 new-instance v6, Ljava/io/File;
+012a const/4 v12, 4
+012c invoke-static v12, Lorg/telegram/messenger/Ң;->㧗(I)Ljava/io/File;
+0132 move-result-object v12
+0134 invoke-direct v6, v12, v11, Ljava/io/File;-><init>(Ljava/io/File; Ljava/lang/String;)V
+013a if-eqz v7, +023h
+013e new-instance v11, Ljava/io/FileOutputStream;
+0142 invoke-direct v11, v6, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;)V
+0148 sget-object v12, Landroid/graphics/Bitmap$CompressFormat;->JPEG Landroid/graphics/Bitmap$CompressFormat;
+014c const/16 v0, 87
+0150 invoke-virtual v7, v12, v0, v11, Landroid/graphics/Bitmap;->compress(Landroid/graphics/Bitmap$CompressFormat; I Ljava/io/OutputStream;)Z
+0156 invoke-virtual v11, Ljava/io/FileOutputStream;->close()V
+015c goto +12h
+015e move-exception v0
+0160 move-object v12, v0
+0162 invoke-virtual v11, Ljava/io/FileOutputStream;->close()V
+0168 goto +6h
+016a move-exception v0
+016c move-object v11, v0
+016e invoke-virtual v12, v11, Ljava/lang/Throwable;->addSuppressed(Ljava/lang/Throwable;)V
+0174 throw v12
+0176 move-exception v0
+0178 move-object v11, v0
+017a invoke-static v11, Lࢳ;->㔀(Ljava/lang/Throwable;)V
+0180 invoke-static Lorg/telegram/messenger/Ṕ;->ல()V
+0186 new-instance v4, Lᇓ;
+018a move-object v5, v10
+018c invoke-direct/range v4 ... v9, Lᇓ;-><init>(Lଔ; Ljava/io/File; Landroid/graphics/Bitmap; J)V
+0192 invoke-static v4, Lorg/telegram/messenger/㔃;->㗪(Ljava/lang/Runnable;)V
+0198 return-void
+019a move-exception v0
+019c move-object v10, v0
+019e move-object v1, v4
+01a0 if-eqz v1, +00bh
+01a4 invoke-virtual v1, Landroid/media/MediaMetadataRetriever;->release()V
+01aa goto +6h
+01ac move-exception v0
+01ae move-object v11, v0
+01b0 invoke-static v11, Lࢳ;->㔀(Ljava/lang/Throwable;)V
+01b6 throw v10

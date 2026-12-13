@@ -131,3 +131,16 @@ part of the application. Neither component is a substitute controller, and the
 main controller still needs integration. The five missing required entry points
 remain missing; no claim of a complete or successful APK build is made. Detailed
 provenance and reproduction notes: docs/recovery/controller-dependencies.md.
+
+## Controller + slider continuation (supersedes older missing counts above)
+
+CameraXController and CherryZoomSliderView are now reconstructed in the actual
+application source set. Required-source presence is **14/17**; remaining:
+Extra, MessageMenuHelper, RoundVideoCameraXController. They are real recovered
+implementations, not source-guard markers. The controller and slider compile
+together with real Android36/CameraX1.6.2/dynamicanimation1.0.0 APIs and local-only
+Telegram/Kotlin collaborator stubs. This limited check is NOT full app compile,
+APK generation, runtime tests or visual parity. The 68 algorithm assertions pass.
+See docs/recovery/camera-controller.md and camera-slider.md for exact repairs,
+evidence, scope limits and reproducible transformations. Full CI remains blocked
+until the other three implementations are restored and integration is validated.
