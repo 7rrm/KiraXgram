@@ -11,7 +11,7 @@ javac_bin=${JAVA_HOME:+$JAVA_HOME/bin/}javac
 java_bin=${JAVA_HOME:+$JAVA_HOME/bin/}java
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
-for stage in popup video clone delegate photo media share; do
+for stage in popup video clone delegate photo media share transition; do
   python tools/recovery/prepare_menu_${stage}_api_check.py "$scratch"
 done
 mapfile -t sources < <(find "$scratch/src" -name '*.java' -print)
