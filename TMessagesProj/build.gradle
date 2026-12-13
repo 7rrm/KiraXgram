@@ -70,6 +70,17 @@ static def getCurrentDate() {
     return LocalDate.now().format(formatter)
 }
 
+// Public detector operands recovered from the APK, not deployment credentials.
+// Keep operator overrides; never substitute defaults for API or signing identity.
+def kiraDeploymentValue = { key ->
+    def configured = System.getenv(key) ?: project.findProperty(key)?.toString()
+    if (configured) return configured
+    if (key == "KIRAX_INTEGRITY_POLICY") {
+        return rootProject.file("config/kirax-integrity-policy.json").getText("UTF-8")
+    }
+    return ""
+}
+
 dependencies {
     testImplementation 'junit:junit:4.13.2'
     implementation 'androidx.core:core-ktx:1.18.0'
@@ -239,7 +250,7 @@ android {
         buildConfigField "String", "GET_BUILD_DATE", "\"${getCurrentDate()}\""
 
         // KiraXgram operator-owned values; never reuse the upstream developer's keys.
-        def kiraConfig = { name -> System.getenv(name) ?: project.findProperty(name)?.toString() ?: "" }
+        def kiraConfig = kiraDeploymentValue
         def kiraId = kiraConfig("KIRAX_TELEGRAM_API_ID")
         buildConfigField "int", "KIRAX_TELEGRAM_API_ID", kiraId.isInteger() ? kiraId.toInteger().toString() : "0"
         ["KIRAX_TELEGRAM_API_HASH", "KIRAX_SMS_HASH", "KIRAX_SIGNING_SHA256", "KIRAX_INTEGRITY_POLICY"].each { name ->
@@ -369,7 +380,7 @@ preBuild.dependsOn checkVisibility
 // rather than package empty identity detectors or someone else's Telegram keys.
 tasks.register("verifyKiraXgramDeployment") {
     doLast {
-        def value = { key -> System.getenv(key) ?: project.findProperty(key)?.toString() ?: "" }
+        def value = kiraDeploymentValue
         if (!value("KIRAX_TELEGRAM_API_ID").isInteger() || value("KIRAX_TELEGRAM_API_ID").toInteger() <= 0) throw new GradleException("Configure your own KIRAX_TELEGRAM_API_ID")
         if (!(value("KIRAX_TELEGRAM_API_HASH") ==~ /[a-fA-F0-9]{32}/)) throw new GradleException("Configure your own KIRAX_TELEGRAM_API_HASH")
         ["KIRAX_SMS_HASH", "KIRAX_SIGNING_SHA256"].each { key ->

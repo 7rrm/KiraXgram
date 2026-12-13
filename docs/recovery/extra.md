@@ -65,3 +65,13 @@ fixtures. Actual field/method signatures were checked against retained sources.
 No full Gradle build, live country UI, calendar intent, authenticated API call or
 entitlement/backend test has run. No APK is claimed. Fixture generator:
 prepare_controller_api_check.py SCRATCH then prepare_extra_api_check.py SCRATCH.
+
+## Detector recovery follow-up
+
+The twelve noncredential name-array detector literals have now been recovered
+from the checksum-verified APK and audited against the retained consumers.
+`config/kirax-integrity-policy.json` is the public default; an operator override
+still takes precedence. See `integrity-detector-policy.md` for the field allowlist,
+role-mapping evidence and limits. The earlier unresolved-policy statement above
+is historical. API/signing/SMS identity must still belong to the independent
+project. A full Gradle/APK validation of this follow-up remains pending.

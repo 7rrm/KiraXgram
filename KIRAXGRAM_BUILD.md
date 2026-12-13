@@ -28,4 +28,4 @@ the obsolete KIRAX_EXTRA_KT_B64 source-injection secret. See
 operator-owned Telegram API identity, signing identity and audited integrity
 policy settings. A preBuild verifier rejects missing configuration; source
 presence is not a configured build. Original developer credentials are not used.
-The current missing implementation is MessageMenuHelper; no APK exists yet.
+MessageMenuHelper is now recovered as Java. The source inventory passes, but no successful APK is claimed. See docs/recovery/menu-main-coordinator.md and docs/recovery/integrity-detector-policy.md for current verification scope.

@@ -46,3 +46,6 @@ java -cp "$classes" uz.unnarsx.cherrygram.chats.ui.MessageMenuScrollMathTest
 
 java -cp "$classes" uz.unnarsx.cherrygram.chats.ui.MessageMenuTransitionMathTest
 java -cp "$classes" uz.unnarsx.cherrygram.chats.ui.MessageMenuSpringTest
+
+# Noncredential APK detector operands; does not replace Android integration checks.
+python3 tests/recovery/test_integrity_policy.py
