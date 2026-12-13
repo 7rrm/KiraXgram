@@ -4,6 +4,8 @@ cd "$(dirname "$0")/.."
 classes=$(mktemp -d)
 trap 'rm -rf "$classes"' EXIT
 javac -encoding UTF-8 -d "$classes" \
+ TMessagesProj/src/main/java/uz/unnarsx/cherrygram/chats/ui/MessageMenuActionRouter.java \
+ tests/recovery/MessageMenuActionRouterTest.java \
  TMessagesProj/src/main/java/uz/unnarsx/cherrygram/chats/ui/MessageMenuVideoMath.java \
  tests/recovery/MessageMenuVideoMathTest.java \
  TMessagesProj/src/main/java/uz/unnarsx/cherrygram/camera/CameraZoomMath.java \
@@ -23,3 +25,5 @@ java -cp "$classes" uz.unnarsx.cherrygram.camera.CameraZoomMathTest
 java -cp "$classes" uz.unnarsx.cherrygram.helpers.ExtraCountryResolverTest
 
 java -cp "$classes" uz.unnarsx.cherrygram.chats.ui.MessageMenuVideoMathTest
+
+java -cp "$classes" uz.unnarsx.cherrygram.chats.ui.MessageMenuActionRouterTest

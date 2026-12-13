@@ -1,0 +1,282 @@
+Official Cherrygram 11.7.0: nw5 delegate routing and selected callback evidence.
+
+METHOD Ԋ (J)Ljava/lang/String;
+iget-object v0, v0, Lnw5$ᾀ;->㝫 L㓾$ඏ;
+if-eqz v0, +007h
+invoke-interface v0, v1, v2, L㓾$ඏ;->Ԋ(J)Ljava/lang/String;
+move-result-object v0
+return-object v0
+const/4 v0, 0
+return-object v0
+
+METHOD ր (J)Z
+iget-object v0, v0, Lnw5$ᾀ;->㝫 L㓾$ඏ;
+if-eqz v0, +00ah
+invoke-interface v0, v1, v2, L㓾$ඏ;->ր(J)Z
+move-result v0
+if-eqz v0, +004h
+const/4 v0, 1
+return v0
+const/4 v0, 0
+return v0
+
+METHOD ࡅ (L㓾; Lnw5$ॺ;)V
+if-eqz v2, +007h
+invoke-virtual v2, L㓾;->getMessageObject()Lorg/telegram/messenger/㢨;
+move-result-object v2
+goto +2h
+const/4 v2, 0
+if-eqz v2, +007h
+invoke-virtual v2, Lorg/telegram/messenger/㢨;->ஃ()I
+move-result v2
+goto +4h
+iget-object v2, v1, Lnw5$ᾀ;->㦗 Lorg/telegram/messenger/㢨;
+goto -7h
+new-instance v0, Lnx5;
+invoke-direct v0, v1, v2, v3, Lnx5;-><init>(Lnw5$ᾀ; I Lnw5$ॺ;)V
+iget-object v2, v1, Lnw5$ᾀ;->ஓ Lorg/telegram/ui/ChatActivity;
+iget-object v3, v2, Lorg/telegram/ui/ChatActivity;->scrimPopupWindow Lorg/telegram/ui/ActionBar/ActionBarPopupWindow;
+if-eqz v3, +013h
+invoke-virtual v2, Lorg/telegram/ui/ActionBar/ᾀ;->getCurrentAccount()I
+move-result v2
+invoke-static v2, Ljw5;->ᜇ(I)Ljw5;
+move-result-object v2
+invoke-virtual v2, v0, Ljw5;->ᅕ(Ljava/lang/Runnable;)V
+iget-object v1, v1, Lnw5$ᾀ;->ஓ Lorg/telegram/ui/ChatActivity;
+invoke-virtual v1, Lorg/telegram/ui/ChatActivity;->ϻ()V
+return-void 
+invoke-interface v0, Ljava/lang/Runnable;->run()V
+return-void 
+
+METHOD ᝨ ()Lxuf$㰞;
+iget-object v0, v0, Lnw5$ᾀ;->ᵄ Lxuf$㰞;
+return-object v0
+
+METHOD ᠥ (L㓾$ඏ;)V
+if-ne v1, v0, +003h
+const/4 v1, 0
+iput-object v1, v0, Lnw5$ᾀ;->㝫 L㓾$ඏ;
+return-void 
+
+METHOD Ⱌ (J)Z
+iget-object v0, v0, Lnw5$ᾀ;->㝫 L㓾$ඏ;
+if-eqz v0, +00ah
+invoke-interface v0, v1, v2, L㓾$ඏ;->Ⱌ(J)Z
+move-result v0
+if-eqz v0, +004h
+const/4 v0, 1
+return v0
+const/4 v0, 0
+return v0
+
+METHOD ㄺ (L㓾; Z Ljava/lang/Runnable;)V
+iget-object v0, v0, Lnw5$ᾀ;->㝫 L㓾$ඏ;
+if-eqz v0, +006h
+invoke-interface v0, v1, v2, v3, L㓾$ඏ;->ㄺ(L㓾; Z Ljava/lang/Runnable;)V
+return-void 
+if-eqz v3, +005h
+invoke-interface v3, Ljava/lang/Runnable;->run()V
+return-void 
+
+METHOD 㐄 (I Lnw5$ॺ;)V
+iget-object v0, v2, Lnw5$ᾀ;->ஓ Lorg/telegram/ui/ChatActivity;
+const/4 v1, 0
+invoke-virtual v0, v3, v1, Lorg/telegram/ui/ChatActivity;->㥕(I Z)L㣮;
+move-result-object v3
+instance-of v0, v3, L㓾;
+if-eqz v0, +00fh
+check-cast v3, L㓾;
+invoke-virtual v3, L㓾;->getDelegate()L㓾$ඏ;
+move-result-object v0
+if-eqz v0, +007h
+if-eq v0, v2, +005h
+invoke-interface v4, v3, v0, Lnw5$ॺ;->㦗(L㓾; L㓾$ඏ;)V
+return-void 
+
+METHOD 㦗 ()Z
+iget-object v0, v1, Lnw5$ᾀ;->㦗 Lorg/telegram/messenger/㢨;
+invoke-virtual v0, Lorg/telegram/messenger/㢨;->Ӡ()Z
+move-result v0
+if-nez v0, +034h
+iget-object v0, v1, Lnw5$ᾀ;->㦗 Lorg/telegram/messenger/㢨;
+invoke-virtual v0, Lorg/telegram/messenger/㢨;->ट()Z
+move-result v0
+if-nez v0, +02ch
+iget-object v0, v1, Lnw5$ᾀ;->㦗 Lorg/telegram/messenger/㢨;
+invoke-virtual v0, Lorg/telegram/messenger/㢨;->㛞()Z
+move-result v0
+if-nez v0, +024h
+iget-object v0, v1, Lnw5$ᾀ;->㦗 Lorg/telegram/messenger/㢨;
+invoke-virtual v0, Lorg/telegram/messenger/㢨;->Ꮑ()Z
+move-result v0
+if-nez v0, +01ch
+iget-object v0, v1, Lnw5$ᾀ;->㦗 Lorg/telegram/messenger/㢨;
+invoke-virtual v0, Lorg/telegram/messenger/㢨;->㘋()Z
+move-result v0
+if-nez v0, +014h
+iget-object v0, v1, Lnw5$ᾀ;->㦗 Lorg/telegram/messenger/㢨;
+invoke-virtual v0, Lorg/telegram/messenger/㢨;->Ꮻ()Z
+move-result v0
+if-nez v0, +00ch
+iget-object v1, v1, Lnw5$ᾀ;->㦗 Lorg/telegram/messenger/㢨;
+iget v1, v1, Lorg/telegram/messenger/㢨;->type I
+const/16 v0, 36
+if-eq v1, v0, +004h
+const/4 v1, 0
+return v1
+const/4 v1, 1
+return v1
+
+CALLER onTouchEvent (Landroid/view/MotionEvent;)Z
+iget-object v0, v1, L㓾;->delegate L㓾$ඏ;
+if-eqz v0, +2bch
+iget-object v2, v1, L㓾;->currentUser Lorg/telegram/tgnet/TLRPC$User;
+if-eqz v2, +015h
+iget-wide v3, v2, Lorg/telegram/tgnet/TLRPC$User;->id J
+cmp-long v3, v3, v19
+if-nez v3, +006h
+invoke-interface v0, v1, L㓾$ඏ;->ᙩ(L㓾;)V
+return v8
+
+CALLER onTouchEvent (Landroid/view/MotionEvent;)Z
+iget v3, v1, L㓾;->lastTouchX F
+iget v4, v1, L㓾;->lastTouchY F
+const/4 v5, 1
+invoke-interface/range v0 ... v5, L㓾$ඏ;->㞢(L㓾; Lorg/telegram/tgnet/TLRPC$User; F F Z)V
+return v8
+iget-object v2, v1, L㓾;->currentForwardName Ljava/lang/String;
+if-eqz v2, +1ech
+invoke-interface v0, v1, L㓾$ඏ;->ᙩ(L㓾;)V
+return v8
+
+CALLER onTouchEvent (Landroid/view/MotionEvent;)Z
+if-ne v4, v10, +006h
+invoke-interface v0, v1, L㓾$ඏ;->ᅥ(L㓾;)V
+goto +10h
+if-ne v4, v11, +006h
+invoke-interface v0, v1, v2, v6, L㓾$ඏ;->㜬(L㓾; F F)V
+goto +ah
+if-ne v4, v3, +006h
+invoke-interface v0, v1, L㓾$ඏ;->ᨧ(L㓾;)V
+goto +4h
+
+CALLER onTouchEvent (Landroid/view/MotionEvent;)Z
+if-eqz v9, +069h
+invoke-virtual v0, Landroid/view/MotionEvent;->getAction()I
+move-result v9
+if-ne v9, v4, +013h
+invoke-virtual v1, v5, Landroid/view/View;->playSoundEffect(I)V
+iget-object v0, v1, L㓾;->delegate L㓾$ඏ;
+if-eqz v0, +005h
+invoke-interface v0, v1, v5, L㓾$ඏ;->㔀(L㓾; Z)V
+iput-boolean v5, v1, L㓾;->sideButtonPressed Z
+
+CALLER performAccessibilityAction (I Landroid/os/Bundle;)Z
+iget v6, v4, L㓾;->lastTouchX F
+iget v7, v4, L㓾;->lastTouchY F
+const/4 v8, 0
+invoke-interface/range v3 ... v8, L㓾$ඏ;->㞢(L㓾; Lorg/telegram/tgnet/TLRPC$User; F F Z)V
+goto +3dh
+iget-object v10, v4, L㓾;->currentForwardName Ljava/lang/String;
+if-eqz v10, +03ah
+invoke-interface v3, v4, L㓾$ඏ;->ᙩ(L㓾;)V
+goto +35h
+
+CALLER performAccessibilityAction (I Landroid/os/Bundle;)Z
+goto +35h
+move-object v4, v10
+sget v10, Lqqa;->㔀 I
+if-ne v11, v10, +00ch
+iget-object v10, v4, L㓾;->delegate L㓾$ඏ;
+if-eqz v10, +02dh
+iget-boolean v0, v4, L㓾;->drawSummaryReply Z
+invoke-interface v10, v4, v0, L㓾$ඏ;->㔀(L㓾; Z)V
+goto +26h
+
+CALLER ඖ (Landroid/view/MotionEvent;)Z
+iget v10, v8, L㓾;->lastTouchX F
+iget v11, v8, L㓾;->lastTouchY F
+const/4 v12, 0
+invoke-interface/range v7 ... v12, L㓾$ඏ;->㞢(L㓾; Lorg/telegram/tgnet/TLRPC$User; F F Z)V
+goto/16 +0cah
+iget-object v14, v8, L㓾;->currentForwardName Ljava/lang/String;
+if-eqz v14, +0c6h
+invoke-interface v7, v8, L㓾$ඏ;->ᙩ(L㓾;)V
+goto/16 +0c1h
+
+CALLER Ꮁ (Landroid/view/MotionEvent;)Z
+move-result v0
+if-ne v0, v4, +01eh
+iget-object v7, v6, L㓾;->summaryBounce L㮡;
+invoke-virtual v7, L㮡;->ર()Z
+move-result v7
+if-eqz v7, +007h
+iget-object v7, v6, L㓾;->delegate L㓾$ඏ;
+invoke-interface v7, v6, v4, L㓾$ඏ;->㔀(L㓾; Z)V
+iget-object v7, v6, L㓾;->summaryBounce L㮡;
+
+CALLER ᦜ (Landroid/view/MotionEvent;)Z
+if-eqz v15, +03ah
+iget-object v15, v14, L㓾;->delegate L㓾$ඏ;
+if-eqz v15, +00dh
+iget-boolean v0, v14, L㓾;->isRepliesChat Z
+if-eqz v0, +006h
+invoke-interface v15, v14, L㓾$ඏ;->ゔ(L㓾;)V
+goto +4h
+invoke-interface v15, v14, L㓾$ඏ;->ᨧ(L㓾;)V
+invoke-virtual v14, v1, Landroid/view/View;->playSoundEffect(I)V
+
+CALLER ⱘ (Landroid/view/MotionEvent;)Z
+const/4 v2, 1
+if-ne v0, v2, +015h
+iget-object v5, v4, L㓾;->adminLayoutBounce L㮡;
+invoke-virtual v5, L㮡;->ર()Z
+move-result v5
+if-eqz v5, +007h
+iget-object v5, v4, L㓾;->delegate L㓾$ඏ;
+invoke-interface v5, v4, L㓾$ඏ;->ⳅ(L㓾;)V
+iget-object v5, v4, L㓾;->adminLayoutBounce L㮡;
+
+CALLER ⶕ (Landroid/view/MotionEvent;)Z
+iget-object v0, v1, L㓾;->delegate L㓾$ඏ;
+if-eqz v2, +00bh
+iget v3, v1, L㓾;->lastTouchX F
+iget v4, v1, L㓾;->lastTouchY F
+const/4 v5, 0
+invoke-interface/range v0 ... v5, L㓾$ඏ;->㞢(L㓾; Lorg/telegram/tgnet/TLRPC$User; F F Z)V
+goto +12h
+invoke-interface v0, v1, L㓾$ඏ;->ᙩ(L㓾;)V
+goto +eh
+
+CALLER 㒚 (Landroid/view/MotionEvent;)Z
+invoke-virtual v7, Landroid/view/MotionEvent;->getAction()I
+move-result v7
+if-ne v7, v3, +00dh
+iget-boolean v7, v6, L㓾;->boostCounterPressed Z
+if-eqz v7, +009h
+iget-object v7, v6, L㓾;->delegate L㓾$ඏ;
+if-eqz v7, +005h
+invoke-interface v7, v6, L㓾$ඏ;->ణ(L㓾;)V
+iget-object v7, v6, L㓾;->boostCounterLayoutSelector Landroid/graphics/drawable/Drawable;
+
+CALLER 㓞 ()Z
+invoke-virtual v0, Lorg/telegram/messenger/ᳬ;->ㄺ()Lorg/telegram/tgnet/TLRPC$User;
+move-result-object v0
+invoke-static v0, Lorg/telegram/messenger/ᅭ;->㐹(Lorg/telegram/tgnet/TLRPC$User;)J
+move-result-wide v4
+cmp-long v0, v4, v2
+if-eqz v0, +009h
+iget-object v0, v8, L㓾;->delegate L㓾$ඏ;
+invoke-interface v0, v8, L㓾$ඏ;->လ(L㓾;)V
+const/4 v8, 1
+
+CALLER 㘅 (Landroid/view/MotionEvent;)Z
+move-result v6
+if-ne v6, v4, +014h
+iget-boolean v6, v5, L㓾;->timePressed Z
+if-eqz v6, +010h
+iput-boolean v1, v5, L㓾;->timePressed Z
+invoke-virtual v5, v1, Landroid/view/View;->playSoundEffect(I)V
+iget-object v6, v5, L㓾;->delegate L㓾$ඏ;
+invoke-interface v6, v5, L㓾$ඏ;->ᕥ(L㓾;)V
+invoke-virtual v5, L㓾;->invalidate()V
