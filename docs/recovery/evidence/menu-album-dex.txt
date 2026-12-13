@@ -1,0 +1,423 @@
+Official Cherrygram 11.7.0 APK classes3.dex: album snapshot evidence (sv5).
+
+METHOD Lsv5; 㝫 (Landroid/graphics/Canvas; L㓾; I)V
+invoke-virtual v3, Landroid/graphics/Canvas;->save()I
+invoke-virtual v4, Landroid/view/View;->getLeft()I
+invoke-virtual v4, Landroid/view/View;->getTop()I
+invoke-virtual v4, Landroid/view/View;->getPaddingTop()I
+invoke-virtual v3, v0, v1, Landroid/graphics/Canvas;->translate(F F)V
+invoke-virtual v4, L㓾;->getCurrentPosition()Lorg/telegram/messenger/㢨$ະ;
+iget v0, v0, Lorg/telegram/messenger/㢨$ະ;->љ I
+invoke-virtual v4, v3, v2, v5, L㓾;->ႎ(Landroid/graphics/Canvas; F Ljava/lang/Integer;)V
+invoke-virtual v4, v3, v2, L㓾;->ቐ(Landroid/graphics/Canvas; F)V
+invoke-virtual v4, v3, v0, v2, L㓾;->ҧ(Landroid/graphics/Canvas; Z F)V
+invoke-virtual v4, v3, v2, L㓾;->Ǝ(Landroid/graphics/Canvas; F)V
+invoke-virtual v4, v3, v2, v1, L㓾;->ㅗ(Landroid/graphics/Canvas; F Z)V
+invoke-virtual v3, Landroid/graphics/Canvas;->restore()V
+
+METHOD Lsv5; onDraw (Landroid/graphics/Canvas;)V
+invoke-virtual v0, Lsv5;->ᑔ()V
+invoke-virtual v2, Landroid/graphics/Canvas;->save()I
+iget v1, v0, Lsv5;->መ I
+iget v3, v0, Lsv5;->ز I
+invoke-virtual v2, v1, v3, Landroid/graphics/Canvas;->translate(F F)V
+iget-object v1, v0, Lsv5;->ḧ Ljava/util/ArrayList;
+invoke-virtual v1, Ljava/util/ArrayList;->size()I
+invoke-virtual v1, v8, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+invoke-virtual v9, Landroid/view/View;->getLeft()I
+invoke-virtual v9, L㓾;->getBackgroundDrawableLeft()I
+invoke-virtual v9, Landroid/view/View;->getLeft()I
+invoke-virtual v9, L㓾;->getBackgroundDrawableRight()I
+invoke-virtual v9, Landroid/view/View;->getTop()I
+invoke-virtual v9, Landroid/view/View;->getPaddingTop()I
+invoke-virtual v9, L㓾;->getBackgroundDrawableTop()I
+invoke-virtual v9, Landroid/view/View;->getTop()I
+invoke-virtual v9, Landroid/view/View;->getPaddingTop()I
+invoke-virtual v9, L㓾;->getBackgroundDrawableBottom()I
+invoke-virtual v9, L㓾;->getCurrentPosition()Lorg/telegram/messenger/㢨$ະ;
+iget v15, v15, Lorg/telegram/messenger/㢨$ະ;->љ I
+invoke-static/range v16, Lorg/telegram/messenger/㔃;->ᙯ(F)I
+invoke-virtual v9, L㓾;->getCurrentPosition()Lorg/telegram/messenger/㢨$ະ;
+iget v9, v9, Lorg/telegram/messenger/㢨$ະ;->љ I
+invoke-static/range v16, Lorg/telegram/messenger/㔃;->ᙯ(F)I
+invoke-static v4, v10, Ljava/lang/Math;->min(I I)I
+invoke-static v5, v13, Ljava/lang/Math;->min(I I)I
+invoke-static v6, v12, Ljava/lang/Math;->max(I I)I
+invoke-static v7, v14, Ljava/lang/Math;->max(I I)I
+iget-object v1, v0, Lsv5;->ᔃ Landroid/graphics/Rect;
+invoke-virtual v1, v4, v5, v6, v7, Landroid/graphics/Rect;->set(I I I I)V
+iget-object v1, v0, Lsv5;->ḧ Ljava/util/ArrayList;
+invoke-virtual v1, v11, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+invoke-virtual v1, L㓾;->ഢ()Z
+invoke-virtual v1, L㓾;->㐿()Z
+invoke-virtual/range v1 ... v10, L㓾;->ᆚ(Landroid/graphics/Canvas; I I I I Z Z Z I)V
+iget-object v1, v0, Lsv5;->ḧ Ljava/util/ArrayList;
+invoke-virtual v1, Ljava/util/ArrayList;->size()I
+invoke-virtual v1, v4, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+invoke-virtual v2, Landroid/graphics/Canvas;->save()I
+invoke-virtual v6, Landroid/view/View;->getLeft()I
+invoke-virtual v6, Landroid/view/View;->getTop()I
+invoke-virtual v2, v7, v8, Landroid/graphics/Canvas;->translate(F F)V
+invoke-virtual v6, L㓾;->ඍ()Z
+invoke-virtual v2, Landroid/graphics/Canvas;->save()I
+iget v7, v6, L㓾;->starsPriceTopPadding I
+invoke-virtual v2, v8, v7, Landroid/graphics/Canvas;->translate(F F)V
+invoke-virtual v6, v2, v5, L㓾;->ڽ(Landroid/graphics/Canvas; Z)V
+invoke-virtual v2, Landroid/graphics/Canvas;->restore()V
+invoke-virtual v6, v2, Landroid/view/View;->draw(Landroid/graphics/Canvas;)V
+invoke-virtual v6, L㓾;->ᵻ()Z
+invoke-virtual v6, v2, L㓾;->ᵐ(Landroid/graphics/Canvas;)V
+invoke-virtual v2, Landroid/graphics/Canvas;->restore()V
+iget-object v1, v0, Lsv5;->ḧ Ljava/util/ArrayList;
+invoke-virtual v1, Ljava/util/ArrayList;->size()I
+invoke-virtual v1, v4, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+invoke-virtual v6, L㓾;->getAvatarImage()Lorg/telegram/messenger/ImageReceiver;
+invoke-virtual v6, L㓾;->ր()Z
+invoke-virtual v6, Landroid/view/View;->getTop()I
+invoke-virtual v6, L㓾;->getPaddingTopAnimated()F
+invoke-virtual v6, L㓾;->getLayoutHeight()I
+invoke-virtual v6, L㓾;->getTransitionParams()Lᦣ;
+iget v9, v9, Lᦣ;->deltaBottom F
+invoke-virtual v6, Landroid/view/View;->getTop()I
+invoke-virtual v6, Landroid/view/View;->getPaddingTop()I
+invoke-static v6, Lorg/telegram/messenger/㔃;->ᙯ(F)I
+invoke-static v8, v6, Ljava/lang/Math;->max(F F)F
+invoke-static v8, Lorg/telegram/messenger/㔃;->ᙯ(F)I
+invoke-virtual v7, v6, Lorg/telegram/messenger/ImageReceiver;->ї(F)V
+invoke-virtual v7, v6, Lorg/telegram/messenger/ImageReceiver;->setAlpha(F)V
+invoke-virtual v7, v5, v11, Lorg/telegram/messenger/ImageReceiver;->㛆(Z Z)V
+invoke-virtual v7, v2, Lorg/telegram/messenger/ImageReceiver;->㔀(Landroid/graphics/Canvas;)Z
+iget-object v1, v0, Lsv5;->ḧ Ljava/util/ArrayList;
+invoke-virtual v1, Ljava/util/ArrayList;->size()I
+invoke-virtual v1, v4, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+invoke-virtual v6, L㓾;->getCurrentPosition()Lorg/telegram/messenger/㢨$ະ;
+iget-boolean v7, v7, Lorg/telegram/messenger/㢨$ະ;->ર Z
+invoke-static v2, v6, v11, Lsv5;->㝫(Landroid/graphics/Canvas; L㓾; I)V
+iget-object v1, v0, Lsv5;->ḧ Ljava/util/ArrayList;
+invoke-virtual v1, Ljava/util/ArrayList;->size()I
+invoke-virtual v1, v4, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+invoke-virtual v6, L㓾;->getCurrentPosition()Lorg/telegram/messenger/㢨$ະ;
+iget-byte v8, v7, Lorg/telegram/messenger/㢨$ະ;->㦗 B
+iget-byte v7, v7, Lorg/telegram/messenger/㢨$ະ;->ᬕ B
+invoke-virtual v6, L㓾;->ㅩ()Z
+invoke-static v2, v6, v5, Lsv5;->㝫(Landroid/graphics/Canvas; L㓾; I)V
+iget-object v1, v0, Lsv5;->ḧ Ljava/util/ArrayList;
+invoke-virtual v1, Ljava/util/ArrayList;->size()I
+invoke-virtual v1, v4, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+invoke-virtual v5, L㓾;->getCurrentPosition()Lorg/telegram/messenger/㢨$ະ;
+iget v6, v6, Lorg/telegram/messenger/㢨$ະ;->љ I
+invoke-virtual v5, L㓾;->㞢()I
+invoke-virtual v5, L㓾;->getTransitionParams()Lᦣ;
+iget-boolean v6, v6, Lᦣ;->wasDraw Z
+invoke-static v2, v5, v6, Lsv5;->㝫(Landroid/graphics/Canvas; L㓾; I)V
+iget-object v1, v0, Lsv5;->ḧ Ljava/util/ArrayList;
+invoke-virtual v1, Ljava/util/ArrayList;->size()I
+invoke-virtual v1, v11, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+invoke-virtual v4, L㓾;->getCurrentPosition()Lorg/telegram/messenger/㢨$ະ;
+iget v5, v5, Lorg/telegram/messenger/㢨$ະ;->љ I
+invoke-virtual v4, L㓾;->getTransitionParams()Lᦣ;
+iget-boolean v5, v5, Lᦣ;->wasDraw Z
+invoke-static v2, v4, v5, Lsv5;->㝫(Landroid/graphics/Canvas; L㓾; I)V
+invoke-virtual v2, Landroid/graphics/Canvas;->restore()V
+invoke-virtual v0, Landroid/view/View;->postInvalidateOnAnimation()V
+
+METHOD Lsv5; onTouchEvent (Landroid/view/MotionEvent;)Z
+invoke-virtual v11, Landroid/view/MotionEvent;->getActionMasked()I
+invoke-virtual v11, Landroid/view/MotionEvent;->getX()F
+iget v4, v10, Lsv5;->መ I
+invoke-virtual v11, Landroid/view/MotionEvent;->getY()F
+iget v5, v10, Lsv5;->ز I
+iget-object v5, v10, Lsv5;->ḧ Ljava/util/ArrayList;
+invoke-virtual v5, Ljava/util/ArrayList;->size()I
+invoke-virtual v5, v7, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+invoke-virtual v8, Landroid/view/View;->getLeft()I
+invoke-virtual v8, Landroid/view/View;->getRight()I
+invoke-virtual v8, Landroid/view/View;->getTop()I
+invoke-virtual v8, Landroid/view/View;->getBottom()I
+iget-object v3, v10, Lsv5;->ⴏ L㓾;
+iget v4, v10, Lsv5;->መ I
+invoke-virtual v3, Landroid/view/View;->getLeft()I
+iget v5, v10, Lsv5;->ز I
+invoke-virtual v3, Landroid/view/View;->getTop()I
+invoke-virtual v11, v4, v5, Landroid/view/MotionEvent;->offsetLocation(F F)V
+invoke-virtual v3, v11, Landroid/view/View;->dispatchTouchEvent(Landroid/view/MotionEvent;)Z
+invoke-virtual v11, v4, v5, Landroid/view/MotionEvent;->offsetLocation(F F)V
+
+METHOD L㓾; ր ()Z
+iget-object v0, v1, L㓾;->currentMessagesGroup Lorg/telegram/messenger/㢨$ጚ;
+if-eqz v0, +015h
+iget-boolean v0, v0, Lorg/telegram/messenger/㢨$ጚ;->㔀 Z
+if-eqz v0, +011h
+iget-object v0, v1, L㓾;->currentPosition Lorg/telegram/messenger/㢨$ະ;
+if-eqz v0, +00bh
+iget v0, v0, Lorg/telegram/messenger/㢨$ະ;->љ I
+and-int/lit8 v0, v0, 8
+if-eqz v0, +005h
+iget-boolean v1, v1, L㓾;->pinnedBottom Z
+return v1
+const/4 v1, 1
+return v1
+iget-boolean v1, v1, L㓾;->pinnedBottom Z
+return v1
+
+METHOD L㓾; ഢ ()Z
+iget-object v0, v1, L㓾;->messageObjectToSet Lorg/telegram/messenger/㢨;
+if-eqz v0, +005h
+iget-boolean v1, v1, L㓾;->topNearToSet Z
+return v1
+iget-boolean v1, v1, L㓾;->pinnedTop Z
+return v1
+
+METHOD L㓾; ඍ ()Z
+iget-boolean v0, v2, L㓾;->canDrawBackgroundInParent Z
+const/4 v1, 0
+if-eqz v0, +016h
+iget-object v0, v2, L㓾;->currentMessageObject Lorg/telegram/messenger/㢨;
+if-eqz v0, +012h
+invoke-virtual v0, Lorg/telegram/messenger/㢨;->ᇚ()Z
+move-result v0
+if-eqz v0, +00ch
+sget v0, Lorg/telegram/ui/ActionBar/ѥ;->㧺 I
+invoke-virtual v2, v0, L㓾;->ҫ(I)I
+move-result v2
+if-eqz v2, +004h
+const/4 v2, 1
+return v2
+return v1
+
+METHOD L㓾; ᵻ ()Z
+iget-object v0, v5, L㓾;->effectDrawable Lorg/telegram/ui/Components/ॺ$ᦲ;
+const/4 v1, 1
+if-eqz v0, +00ch
+invoke-virtual v0, Lorg/telegram/ui/Components/ॺ$ᦲ;->㝫()F
+move-result v0
+const/4 v2, 0
+cmpl-float v0, v0, v2
+if-lez v0, +003h
+return v1
+invoke-virtual v5, L㓾;->㝠()Z
+move-result v0
+if-eqz v0, +003h
+return v1
+iget-object v0, v5, L㓾;->transitionParams Lᦣ;
+iget-boolean v0, v0, Lᦣ;->animateExpandedQuotes Z
+if-eqz v0, +017h
+iget-object v0, v5, L㓾;->currentMessageObject Lorg/telegram/messenger/㢨;
+iget v2, v0, Lorg/telegram/messenger/㢨;->type I
+if-eqz v2, +010h
+const/16 v3, 24
+if-eq v2, v3, +00ch
+const/16 v3, 19
+if-eq v2, v3, +008h
+invoke-virtual v0, Lorg/telegram/messenger/㢨;->Ʀ()Z
+move-result v0
+if-eqz v0, +003h
+return v1
+iget-object v0, v5, L㓾;->channelRecommendationsCell Lᕛ;
+if-eqz v0, +00dh
+iget-object v0, v5, L㓾;->currentMessageObject Lorg/telegram/messenger/㢨;
+if-eqz v0, +009h
+iget v0, v0, Lorg/telegram/messenger/㢨;->type I
+const/16 v2, 27
+if-ne v0, v2, +003h
+return v1
+iget-boolean v0, v5, L㓾;->drawTopic Z
+if-nez v0, +006h
+iget-object v0, v5, L㓾;->transitionParams Lᦣ;
+iget-boolean v0, v0, Lᦣ;->animateDrawTopic Z
+iget-object v0, v5, L㓾;->starsPriceText Lorg/telegram/ui/Components/ዑ;
+if-eqz v0, +010h
+iget-object v0, v5, L㓾;->currentPosition Lorg/telegram/messenger/㢨$ະ;
+if-eqz v0, +00bh
+iget v0, v0, Lorg/telegram/messenger/㢨$ະ;->љ I
+and-int/lit8 v2, v0, 4
+if-eqz v2, +006h
+and-int/2addr v0, v1
+if-eqz v0, +003h
+return v1
+iget-object v0, v5, L㓾;->bottomActionText Lorg/telegram/ui/Components/ዑ;
+if-eqz v0, +010h
+iget-object v0, v5, L㓾;->currentPosition Lorg/telegram/messenger/㢨$ະ;
+if-eqz v0, +00bh
+iget v0, v0, Lorg/telegram/messenger/㢨$ະ;->љ I
+and-int/lit8 v2, v0, 8
+if-eqz v2, +006h
+and-int/2addr v0, v1
+if-eqz v0, +003h
+return v1
+iget-object v0, v5, L㓾;->topicSeparator Lz8g;
+if-eqz v0, +010h
+iget-object v0, v5, L㓾;->currentPosition Lorg/telegram/messenger/㢨$ະ;
+if-eqz v0, +00bh
+iget v0, v0, Lorg/telegram/messenger/㢨$ະ;->љ I
+and-int/lit8 v2, v0, 4
+if-eqz v2, +006h
+and-int/2addr v0, v1
+if-eqz v0, +003h
+return v1
+iget-object v0, v5, L㓾;->suggestionOffer Lvbf;
+if-eqz v0, +010h
+iget-object v0, v5, L㓾;->currentPosition Lorg/telegram/messenger/㢨$ະ;
+if-eqz v0, +00bh
+iget v0, v0, Lorg/telegram/messenger/㢨$ະ;->љ I
+and-int/lit8 v2, v0, 4
+if-eqz v2, +006h
+and-int/2addr v0, v1
+if-eqz v0, +003h
+return v1
+iget-boolean v0, v5, L㓾;->drawStartBotTopic Z
+if-eqz v0, +01bh
+iget-object v0, v5, L㓾;->currentPosition Lorg/telegram/messenger/㢨$ະ;
+if-eqz v0, +016h
+iget v0, v0, Lorg/telegram/messenger/㢨$ະ;->љ I
+const/16 v2, 8
+invoke-static v0, v2, Lǰ;->㦗(I I)Z
+move-result v0
+if-eqz v0, +00dh
+iget-object v0, v5, L㓾;->currentPosition Lorg/telegram/messenger/㢨$ະ;
+iget v0, v0, Lorg/telegram/messenger/㢨$ະ;->љ I
+invoke-static v0, v1, Lǰ;->㦗(I I)Z
+move-result v0
+if-eqz v0, +003h
+return v1
+invoke-virtual v5, L㓾;->getAlpha()F
+move-result v0
+const/high16 v2, 1065353216
+cmpl-float v0, v0, v2
+const/4 v3, 0
+if-eqz v0, +003h
+return v3
+iget-object v0, v5, L㓾;->reactionsLayoutInBubble Lqva;
+invoke-virtual v0, Lqva;->ᔃ()Z
+move-result v0
+if-nez v0, +09fh
+iget-object v0, v5, L㓾;->transitionParams Lᦣ;
+iget-object v0, v0, Lᦣ;->transitionBotButtons Ljava/util/ArrayList;
+invoke-virtual v0, Ljava/util/ArrayList;->isEmpty()Z
+move-result v0
+if-nez v0, +008h
+iget-object v0, v5, L㓾;->transitionParams Lᦣ;
+iget-boolean v0, v0, Lᦣ;->animateBotButtonsChanged Z
+if-nez v0, +08fh
+iget-object v0, v5, L㓾;->botButtons Ljava/util/ArrayList;
+invoke-virtual v0, Ljava/util/ArrayList;->isEmpty()Z
+move-result v0
+if-eqz v0, +087h
+iget v0, v5, L㓾;->drawSideButton I
+if-nez v0, +083h
+iget-boolean v0, v5, L㓾;->drawNameLayout Z
+if-eqz v0, +010h
+iget-object v0, v5, L㓾;->nameLayout Landroid/text/StaticLayout;
+if-eqz v0, +00ch
+iget-object v0, v5, L㓾;->currentNameEmojiStatusDrawable Lorg/telegram/ui/Components/ॺ$ᦲ;
+if-eqz v0, +008h
+invoke-virtual v0, Lorg/telegram/ui/Components/ॺ$ᦲ;->ᵄ()Z
+move-result v0
+if-eqz v0, +071h
+iget-object v0, v5, L㓾;->animatedEmojiStack Lorg/telegram/ui/Components/ᾀ$ᦲ;
+if-eqz v0, +00ah
+iget-object v0, v0, Lorg/telegram/ui/Components/ᾀ$ᦲ;->holders Ljava/util/ArrayList;
+invoke-virtual v0, Ljava/util/ArrayList;->isEmpty()Z
+move-result v0
+if-eqz v0, +065h
+iget-object v0, v5, L㓾;->currentNameStatusDrawable Lorg/telegram/ui/Components/ॺ$ᦲ;
+if-eqz v0, +008h
+invoke-virtual v0, Lorg/telegram/ui/Components/ॺ$ᦲ;->ᵄ()Z
+move-result v0
+if-eqz v0, +05bh
+iget-object v0, v5, L㓾;->cherrygramNameStatusDrawable Lorg/telegram/ui/Components/ॺ$ᦲ;
+if-eqz v0, +008h
+invoke-virtual v0, Lorg/telegram/ui/Components/ॺ$ᦲ;->ᵄ()Z
+move-result v0
+if-eqz v0, +051h
+iget-object v0, v5, L㓾;->currentMessagesGroup Lorg/telegram/messenger/㢨$ጚ;
+if-nez v0, +024h
+iget-object v0, v5, L㓾;->transitionParams Lᦣ;
+iget-boolean v4, v0, Lᦣ;->animateReplaceCaptionLayout Z
+if-eqz v4, +008h
+iget v4, v0, Lᦣ;->animateChangeProgress F
+cmpl-float v4, v4, v2
+if-nez v4, +00ch
+iget v4, v0, Lᦣ;->animateChangeProgress F
+cmpl-float v2, v4, v2
+if-eqz v2, +012h
+iget-boolean v2, v0, Lᦣ;->animateMessageText Z
+if-eqz v2, +00eh
+iget-object v0, v0, Lᦣ;->animateOutAnimateEmoji Lorg/telegram/ui/Components/ᾀ$ᦲ;
+if-eqz v0, +00ah
+iget-object v0, v0, Lorg/telegram/ui/Components/ᾀ$ᦲ;->holders Ljava/util/ArrayList;
+invoke-virtual v0, Ljava/util/ArrayList;->isEmpty()Z
+move-result v0
+if-eqz v0, +02bh
+iget-boolean v0, v5, L㓾;->drawSummaryReply Z
+if-nez v0, +027h
+iget-object v0, v5, L㓾;->transitionParams Lᦣ;
+iget-boolean v0, v0, Lᦣ;->animateSummaryReply Z
+if-nez v0, +021h
+iget-object v0, v5, L㓾;->currentMessageObject Lorg/telegram/messenger/㢨;
+if-eqz v0, +00ch
+iget-object v0, v0, Lorg/telegram/messenger/㢨;->richLayout Lorg/telegram/messenger/ໂ;
+if-eqz v0, +008h
+invoke-virtual v0, Lorg/telegram/messenger/ໂ;->㢭()Z
+move-result v0
+if-nez v0, +013h
+iget-object v5, v5, L㓾;->transitionParams Lᦣ;
+iget-boolean v0, v5, Lᦣ;->animateRichLayout Z
+if-eqz v0, +00ch
+iget-object v5, v5, Lᦣ;->animateOutRichLayout Lorg/telegram/messenger/ໂ;
+if-eqz v5, +008h
+invoke-virtual v5, Lorg/telegram/messenger/ໂ;->㢭()Z
+move-result v5
+if-nez v5, +003h
+return v3
+return v1
+
+METHOD L㓾; ㅩ ()Z
+iget-boolean v0, v4, L㓾;->drawNameLayout Z
+const/4 v1, 1
+if-eqz v0, +006h
+iget-object v0, v4, L㓾;->nameLayout Landroid/text/StaticLayout;
+if-nez v0, +034h
+iget-boolean v0, v4, L㓾;->drawForwardedName Z
+const/4 v2, 0
+if-eqz v0, +018h
+iget-object v0, v4, L㓾;->forwardedNameLayout [Landroid/text/StaticLayout;
+aget-object v3, v0, v2
+if-eqz v3, +012h
+aget-object v0, v0, v1
+if-eqz v0, +00eh
+iget-object v0, v4, L㓾;->currentPosition Lorg/telegram/messenger/㢨$ະ;
+if-eqz v0, +021h
+iget-byte v3, v0, Lorg/telegram/messenger/㢨$ະ;->ᬕ B
+if-nez v3, +006h
+iget-byte v0, v0, Lorg/telegram/messenger/㢨$ະ;->㦗 B
+if-eqz v0, +019h
+iget-boolean v0, v4, L㓾;->drawSummaryReply Z
+if-nez v0, +015h
+iget-object v0, v4, L㓾;->transitionParams Lᦣ;
+iget-boolean v0, v0, Lᦣ;->animateSummaryReply Z
+if-nez v0, +00fh
+iget-object v0, v4, L㓾;->replyNameLayout Landroid/text/StaticLayout;
+if-nez v0, +00bh
+iget-boolean v0, v4, L㓾;->drawCompactForward Z
+if-nez v0, +007h
+iget-boolean v4, v4, L㓾;->drawCompactReply Z
+if-nez v4, +003h
+return v2
+return v1
+
+METHOD L㓾; 㐿 ()Z
+iget-object v0, v1, L㓾;->messageObjectToSet Lorg/telegram/messenger/㢨;
+if-eqz v0, +005h
+iget-boolean v1, v1, L㓾;->bottomNearToSet Z
+return v1
+iget-boolean v1, v1, L㓾;->pinnedBottom Z
+return v1
+
+METHOD L㓾; 㞢 ()I
+iget-boolean v0, v0, L㓾;->captionAbove Z
+if-eqz v0, +004h
+const/4 v0, 4
+return v0
+const/16 v0, 8
+return v0

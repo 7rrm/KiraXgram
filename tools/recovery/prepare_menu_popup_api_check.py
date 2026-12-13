@@ -93,3 +93,44 @@ public class TextSelectionHelper {
   public void cancelTextSelectionRunnable() {}
  }
 }''')
+name = 'MessageMenuAlbumView.java'
+put(package + name, (project / 'TMessagesProj/src/main/java' / package / name).read_text())
+put('org/telegram/messenger/MessageObject.java', '''package org.telegram.messenger;
+import java.util.ArrayList;
+public class MessageObject {
+ public int getId() {return 0;}
+ public static class GroupedMessagePosition {public int flags;public boolean last;public byte minX,minY;}
+ public static class GroupedMessages {public ArrayList<MessageObject> messages=new ArrayList<>();}
+}''')
+put('org/telegram/messenger/ImageReceiver.java', '''package org.telegram.messenger;
+public class ImageReceiver {
+ public void setImageY(float y) {} public void setAlpha(float a) {}
+ public void setVisible(boolean v,boolean i) {} public boolean draw(android.graphics.Canvas c) {return true;}
+}''')
+put('org/telegram/ui/Cells/ChatMessageCell.java', '''package org.telegram.ui.Cells;
+import android.content.Context;import android.graphics.Canvas;import android.view.View;
+import org.telegram.messenger.MessageObject;import org.telegram.messenger.ImageReceiver;
+public class ChatMessageCell extends View {
+ public ChatMessageCell(Context c) {super(c);}
+ public interface ChatMessageCellDelegate {}
+ public static class TransitionParams {public float deltaBottom;public boolean wasDraw;}
+ public int starsPriceTopPadding;
+ public MessageObject getMessageObject() {return null;}
+ public MessageObject.GroupedMessages getCurrentMessagesGroup() {return null;}
+ public MessageObject.GroupedMessagePosition getCurrentPosition() {return null;}
+ public ChatMessageCellDelegate getDelegate() {return null;}
+ public void setDelegate(ChatMessageCellDelegate d) {}
+ public int getBackgroundDrawableLeft() {return 0;} public int getBackgroundDrawableRight() {return 0;}
+ public int getBackgroundDrawableTop() {return 0;} public int getBackgroundDrawableBottom() {return 0;}
+ public int getLayoutHeight() {return 0;} public float getPaddingTopAnimated() {return 0;}
+ public TransitionParams getTransitionParams() {return null;} public ImageReceiver getAvatarImage() {return null;}
+ public boolean drawPinnedBottom() {return false;} public boolean isPinnedTop() {return false;}
+ public boolean isPinnedBottom() {return false;} public boolean drawBackgroundInParent() {return false;}
+ public boolean hasOutboundsContent() {return false;} public boolean isDrawNameLayout() {return false;}
+ public int captionFlag() {return 8;}
+ public void drawTime(Canvas c,float a,boolean p) {} public void drawNamesLayout(Canvas c,float a) {}
+ public void drawReactionsLayout(Canvas c,float a,Integer o) {} public void drawCommentLayout(Canvas c,float a) {}
+ public void drawCaptionLayout(Canvas c,boolean s,float a) {}
+ public void drawBackground(Canvas c,int l,int t,int r,int b,boolean p,boolean q,boolean s,int k) {}
+ public void drawBackgroundInternal(Canvas c,boolean p) {} public void drawOutboundsContent(Canvas c) {}
+}''')
