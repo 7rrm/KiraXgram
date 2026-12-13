@@ -336,4 +336,12 @@ abstract class MessageMenuDelegateBridge implements ChatMessageCellDelegate {
         // which would incorrectly enable compact reply gestures inside the clone.
         return false;
     }
+
+    @Override public void didPressSideButton(ChatMessageCell cell) {
+        MessageMenuShare.open(chat, message);
+    }
+
+    @Override public void didTogglePollPreview(ChatMessageCell cell) {
+        scheduleRefresh(cell);
+    }
 }

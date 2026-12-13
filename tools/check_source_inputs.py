@@ -12,6 +12,7 @@ required = [
     cherry + 'Extra.kt',
     cherry + 'chats/filters/MessagesFilterHelper.kt',
     cherry + 'chats/ui/MessageMenuHelper.kt',
+    cherry + 'chats/ui/MessageMenuScrollView.java',
     cherry + 'chats/ui/MessageMenuCompactView.kt',
     cherry + 'chats/ui/MessageMenuReactionsGlass.kt',
     cherry + 'chats/ui/GlassPopupBackground.java',
