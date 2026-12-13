@@ -191,7 +191,8 @@ android {
     }
 
     splits.abi {
-        enable true
+        // Single ABI is already enforced by ndk.abiFilters; AGP rejects both filters.
+        enable false
         reset()
         //noinspection ChromeOsAbiSupport
         include "arm64-v8a"

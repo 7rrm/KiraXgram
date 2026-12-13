@@ -72,3 +72,23 @@ No known decompiler-stub bodies were inserted into the build source tree.
 No original developer secrets or donor lists were added. No entitlement checks
 were removed or forced true. Existing MeeroX v269 was not edited. See
 `docs/recovery/symbol-evidence.md` for the matching evidence and remaining caveats.
+
+## Continuation update (supersedes the counts/environment above)
+
+Recovered and integrated CGProfileAvatarEffectsLayout, CGProfileGiftsView and
+its additional dependency CGProfileGiftPhysics. Now **15 reconstructed Java
+files**, **11/17 required entry points present**, **6 missing**. Pure Java tests:
+13 text + 23 music + 11 gift physics = **47 passing assertions**.
+See docs/recovery/profile-effects.md for mappings and remaining validation limits.
+
+Installed SDK platform 36, build tools 36.0.0, platform tools, NDK 27.2.12479018.
+The SDK-location failure is resolved locally. An actual configuration attempt
+then exposed incompatible ndk.abiFilters plus splits.abi filters in Huawei and
+Standalone projects. Disabled redundant splits; the arm64-only NDK filter stays.
+Next configuration attempt exhausted its 384 MiB heap in media's Gradle Kotlin
+scripts. A 768 MiB heap / 448 MiB metaspace retry was started; consult the latest
+build log for its final outcome. No app compilation or APK success is claimed.
+
+GitHub authentication was subsequently authorized for this task. Previously
+local commits through 046acc4 were successfully pushed. No credential is stored
+in the repository or its Git configuration.

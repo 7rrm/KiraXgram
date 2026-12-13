@@ -55,3 +55,6 @@ google-services.json
 !/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/profile/CGProfileMusicBeat.java
 .cache/
 !/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/camera/roundvideo/VideoMessagesHelper.java
+!/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/profile/CGProfileAvatarEffectsLayout.java
+!/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/profile/CGProfileGiftsView.java
+!/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/profile/CGProfileGiftPhysics.java
