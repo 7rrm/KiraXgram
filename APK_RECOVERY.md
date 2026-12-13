@@ -119,3 +119,15 @@ an exact map of 48 camera-setting accessors from 24 retained Kotlin properties,
 and located the separate lifecycle class in classes.dex. Evidence and tools are
 in docs/recovery/camera-math.md and tools/recovery. Controller/slider recovery is
 still incomplete; 12/17 required entry points remain present. No APK is claimed.
+
+## Cross-DEX controller dependencies
+
+Recovered the controller's omitted nested lifecycle and image-capture callback
+bodies using classes.dex + classes6.dex. CameraXLifecycle now supplies the real
+lifecycle owner used by CameraXDualSource. It passes a narrow javac 21 typecheck
+against Android API 36 and real Lifecycle 2.1.0 API jars. The image callback's
+CameraX 1.6.2 method signatures were inspected, but it has NOT been compiled as
+part of the application. Neither component is a substitute controller, and the
+main controller still needs integration. The five missing required entry points
+remain missing; no claim of a complete or successful APK build is made. Detailed
+provenance and reproduction notes: docs/recovery/controller-dependencies.md.

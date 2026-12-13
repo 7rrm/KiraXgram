@@ -57,7 +57,7 @@ public class CameraXDualSource {
 
     public Runnable f4113;
 
-    public final CameraXController.CameraLifecycle f4114;
+    public final CameraXLifecycle f4114;
 
     public final ArrayList f4115;
 
@@ -76,7 +76,7 @@ public class CameraXDualSource {
     }
 
     public CameraXDualSource(Context context, boolean z) {
-        CameraXController.CameraLifecycle r0 = new CameraXController.CameraLifecycle();
+        CameraXLifecycle r0 = new CameraXLifecycle();
         this.f4114 = r0;
         this.f4115 = new ArrayList();
         this.f4109 = new Runnable() { // from class: ཞ

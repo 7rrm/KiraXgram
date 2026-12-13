@@ -16,7 +16,7 @@ for a,b in {
 'org.telegram.messenger.し':'org.telegram.messenger.FileLog',
 'org.telegram.messenger.㔃':'org.telegram.messenger.AndroidUtilities',
 'C0633':'CameraXDualSource','C0635':'Session','InterfaceC0634':'SessionCallback',
-'C0425.ጚ':'CameraXController.CameraLifecycle','C0425':'CameraXController',
+'C0425.ጚ':'CameraXLifecycle','C0425':'CameraXController',
 'ur9':'ProcessCameraProvider','vhd':'org.telegram.messenger.camera.Size',
 'extends 㓿':'extends CameraSessionWrapper',
 'C0791.f4503.m4815()':'CherrygramCameraConfig.INSTANCE.getCameraAspectRatio()',
