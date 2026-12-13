@@ -43,3 +43,17 @@ Located the actual main implementation `Ljw5;` in official classes6.dex, includi
 ### Real branch build and packaged localization check
 
 Run 49159490977 succeeded (Gradle 9m11s, native cache restored, 49.97% cumulative compiler-cache hits). APK v2 signing and arm64-only inspection passed. Direct APK inspection confirms Arabic menu/camera/preferences strings in assets/localization_ar.bin. Telegram uses generated localization assets, not Android resource-table entries, for these strings. The plugin includes only values-*/cg_strings.xml from the extension tree, so the 84 shared translations were subsequently consolidated into that same file; a follow-up rebuild is required for those additions. A packaging-filename regression test prevents this mismatch.
+
+### Original-APK lifecycle port, 2026-11-29 (device verification pending)
+Removed the unbuilt Toast/layout logging probe. Restored APK initial scrolling
+(`max(0, popup.top - viewport.height/2)`) in place of the unsuccessful custom
+viewport formula. Ported missing m481/C0035 drag pre-draw overflow correction,
+parent-relative original-view screen origin, status-bar inset contribution to
+m521's scroll height, original display-height root minimum, and posted clone
+visible-part initialization. Bytecode verified hri$㮊.ᵄ() returns 1 (statusBars)
+and .ⷊ() returns 2 (navigationBars); inset type mapping was not guessed.
+Sources: original MessageMenuHelper m521, m481, m473 and
+MessageMenuScrollView$ந.onGlobalLayout. Host algorithm/resource tests passed.
+These are source ports of specific lifecycle differences, NOT proof that the
+whole feature is now equivalent or that the text-menu bug is solved. No new APK
+has been built or tested on-device for this revision.

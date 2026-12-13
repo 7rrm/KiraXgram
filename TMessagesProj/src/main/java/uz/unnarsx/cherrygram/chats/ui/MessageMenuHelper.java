@@ -162,7 +162,12 @@ public final class MessageMenuHelper {
         source = original;
         nativeBlur = useNativeBlur();
         closing = false;
-        original.getLocationOnScreen(location);
+        // jw5.m521: use the parent position plus the child's translated position.
+        if (original.getParent() instanceof View) {
+            ((View) original.getParent()).getLocationOnScreen(location);
+            location[0] += (int) original.getX();
+            location[1] += (int) original.getY();
+        } else original.getLocationOnScreen(location);
         boolean right = isMenuOnRight(original, message);
         album = CherrygramMessagesConfig.INSTANCE.getMsgMenuShowWholeAlbum()
                 ? MessageMenuAlbumView.create(host.getContext(), original) : null;
@@ -198,7 +203,8 @@ public final class MessageMenuHelper {
         scroll = scrollController.create(host);
         scroll.setFillViewport(true);
         scroll.setVerticalScrollBarEnabled(false);
-        int top = AndroidUtilities.statusBarHeight + ActionBar.getCurrentActionBarHeight();
+        int top = AndroidUtilities.statusBarHeight + ActionBar.getCurrentActionBarHeight()
+                + host.windowInsetsStateHolder.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars()).top;
         int height = AndroidUtilities.displaySize.y + top + AndroidUtilities.navigationBarHeight;
         scroll.setLayoutParams(new LinearLayout.LayoutParams(-1, height));
         LinearLayout stack = new LinearLayout(host.getContext());
@@ -254,21 +260,24 @@ public final class MessageMenuHelper {
             owner.setSelection(selection);
             scroll.addView(selection.getContainer());
         } else scroll.addView(stack);
-        // Official jw5 create-menu sets the root minimum height for native blur.
-        // Without it a short text clone can establish a short cached root height.
-        if (nativeBlur) root.setMinimumHeight(height);
         root.addView(scroll);
+        // Original m521 uses display height, not the expanded scroll height.
+        if (nativeBlur) root.setMinimumHeight(AndroidUtilities.displaySize.y);
         root.setClipChildren(false);
         scroll.setClipChildren(false);
-        scrollController.setPopup(menu);
-        scrollController.scrollToMessage(scroll, popup);
         if (touchDown) {
             tracking = true;
             cancelChatTouch = true;
             startX = touchX;
             startY = touchY;
             dragRoot = popup;
+            constrainDraggedMenuToWindow(host, scroll, popup);
         }
+        scrollController.setPopup(menu);
+        scrollController.scrollToMessage(scroll, popup);
+        if (clone != null) scroll.post(() -> {
+            if (token == generation && !closing) owner.updateVisiblePart(scroll, clone);
+        });
         if (preview == null) {
             prepareWindow();
             if (nativeBlur) WindowBlurHelper.setWindowBlur(activity, true, false);
@@ -349,6 +358,32 @@ public final class MessageMenuHelper {
             stack.addView(container, params);
             root.applyViewBottom(container);
         }
+    }
+
+    /** Direct port of jw5.m481 / OnPreDrawListenerC0035. */
+    private static void constrainDraggedMenuToWindow(ChatActivity host, ScrollView scroll, View menu) {
+        Activity window = host.getParentActivity();
+        if (window == null) return;
+        scroll.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                scroll.getViewTreeObserver().removeOnPreDrawListener(this);
+                if (menu.getHeight() != 0 && menu.getParent() instanceof View) {
+                    int[] decorLocation = new int[2];
+                    int[] parentLocation = new int[2];
+                    View decor = window.getWindow().getDecorView();
+                    decor.getLocationOnScreen(decorLocation);
+                    ((View) menu.getParent()).getLocationOnScreen(parentLocation);
+                    int bottomInset = Math.max(host.windowInsetsStateHolder.getInsets(
+                            androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom,
+                            AndroidUtilities.navigationBarHeight);
+                    int overflow = (int) Math.ceil(parentLocation[1] + menu.getTop()
+                            + menu.getHeight() - menu.getPaddingBottom()
+                            - (decorLocation[1] + decor.getHeight() - bottomInset - AndroidUtilities.dp(12)));
+                    if (overflow > 0) scroll.scrollBy(0, overflow);
+                }
+                return true;
+            }
+        });
     }
 
     private static LinearLayout.LayoutParams centered() {
