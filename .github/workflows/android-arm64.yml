@@ -20,18 +20,21 @@ jobs:
       KIRAX_STORE_PASSWORD: ${{ secrets.KIRAX_STORE_PASSWORD }}
       KIRAX_KEY_PASSWORD: ${{ secrets.KIRAX_KEY_PASSWORD }}
       KIRAX_KEY_ALIAS: ${{ secrets.KIRAX_KEY_ALIAS }}
+      KIRAX_TELEGRAM_API_ID: ${{ secrets.KIRAX_TELEGRAM_API_ID }}
+      KIRAX_TELEGRAM_API_HASH: ${{ secrets.KIRAX_TELEGRAM_API_HASH }}
+      KIRAX_SMS_HASH: ${{ secrets.KIRAX_SMS_HASH }}
+      KIRAX_SIGNING_SHA256: ${{ secrets.KIRAX_SIGNING_SHA256 }}
+      KIRAX_INTEGRITY_POLICY: ${{ secrets.KIRAX_INTEGRITY_POLICY }}
     steps:
       - uses: actions/checkout@v4
       - name: Materialize private build configuration
         env:
-          EXTRA: ${{ secrets.KIRAX_EXTRA_KT_B64 }}
           FIREBASE: ${{ secrets.KIRAX_GOOGLE_SERVICES_B64 }}
           KEYSTORE: ${{ secrets.KIRAX_KEYSTORE_B64 }}
         run: |
           set -eu
           export KIRAX_KEYSTORE="$RUNNER_TEMP/kirax-signing.jks"
           echo "KIRAX_KEYSTORE=$KIRAX_KEYSTORE" >> "$GITHUB_ENV"
-          if [ -n "$EXTRA" ]; then printf '%s' "$EXTRA" | base64 -d > TMessagesProj/src/main/java/uz/unnarsx/cherrygram/Extra.kt; fi
           if [ -n "$FIREBASE" ]; then printf '%s' "$FIREBASE" | base64 -d > TMessagesProj/google-services.json; fi
           if [ -n "$KEYSTORE" ]; then printf '%s' "$KEYSTORE" | base64 -d > "$KIRAX_KEYSTORE"; fi
       - name: Run recovered algorithm tests
@@ -83,4 +86,4 @@ jobs:
       - name: Remove private build configuration
         if: always()
         run: |
-          rm -f "$RUNNER_TEMP/kirax-signing.jks" TMessagesProj/google-services.json TMessagesProj/src/main/java/uz/unnarsx/cherrygram/Extra.kt
+          rm -f "$RUNNER_TEMP/kirax-signing.jks" TMessagesProj/google-services.json

@@ -1,0 +1,795 @@
+METHOD ྊ (F F F F F F F)V
+0000 move-object/from16 v0, v19
+0004 move/from16 v1, v20
+0008 move/from16 v2, v21
+000c move/from16 v3, v22
+0010 move/from16 v4, v24
+0014 move/from16 v5, v25
+0018 move/from16 v6, v26
+001c iput v1, v0, Ljw5;->㧦 F
+0020 iput v2, v0, Ljw5;->㢭 F
+0024 iput v3, v0, Ljw5;->ѷ F
+0028 move/from16 v7, v23
+002c iput v7, v0, Ljw5;->ᜇ F
+0030 iput v4, v0, Ljw5;->㦖 F
+0034 iput v5, v0, Ljw5;->Ͷ F
+0038 iput v6, v0, Ljw5;->ല F
+003c iget-object v8, v0, Ljw5;->ይ Landroid/view/View;
+0040 const/4 v10, 0
+0042 const/high16 v11, 1065353216
+0046 if-eqz v8, +1cah
+004a invoke-static v3, Ljw5;->ᓈ(F)F
+0050 move-result v8
+0052 sub-float v8, v11, v8
+0056 iget v12, v0, Ljw5;->き F
+005a invoke-static v11, v12, v8, Lorg/telegram/messenger/㔃;->શ(F F F)F
+0060 move-result v12
+0062 iget-object v13, v0, Ljw5;->ይ Landroid/view/View;
+0066 invoke-virtual v13, v1, Landroid/view/View;->setTranslationX(F)V
+006c iget-object v13, v0, Ljw5;->ይ Landroid/view/View;
+0070 invoke-virtual v13, v2, Landroid/view/View;->setTranslationY(F)V
+0076 iget-object v13, v0, Ljw5;->ይ Landroid/view/View;
+007a invoke-virtual v13, v12, Landroid/view/View;->setScaleX(F)V
+0080 iget-object v13, v0, Ljw5;->ይ Landroid/view/View;
+0084 invoke-virtual v13, v12, Landroid/view/View;->setScaleY(F)V
+008a iget-object v12, v0, Ljw5;->ይ Landroid/view/View;
+008e invoke-static v7, Ljw5;->ᓈ(F)F
+0094 move-result v13
+0096 invoke-virtual v12, v13, Landroid/view/View;->setAlpha(F)V
+009c iget-boolean v12, v0, Ljw5;->ல Z
+00a0 if-eqz v12, +008h
+00a4 cmpl-float v12, v8, v10
+00a8 if-lez v12, +004h
+00ac const/4 v12, 1
+00ae goto +2h
+00b0 const/4 v12, 0
+00b2 iput-boolean v12, v0, Ljw5;->ᛛ Z
+00b6 if-eqz v12, +06bh
+00ba iget-object v12, v0, Ljw5;->ይ Landroid/view/View;
+00be invoke-virtual v12, Landroid/view/View;->getWidth()I
+00c4 move-result v12
+00c6 iget-object v15, v0, Ljw5;->ይ Landroid/view/View;
+00ca invoke-virtual v15, Landroid/view/View;->getHeight()I
+00d0 move-result v15
+00d2 iget v9, v0, Ljw5;->ɹ F
+00d6 mul-float/2addr v9, v8
+00d8 iget v13, v0, Ljw5;->ᜤ F
+00dc mul-float/2addr v13, v8
+00de int-to-float v12, v12
+00e0 const/16 v16, 1
+00e4 iget v14, v0, Ljw5;->ᓈ F
+00e8 sub-float/2addr v14, v12
+00ea mul-float/2addr v14, v8
+00ec add-float/2addr v12, v14
+00ee int-to-float v14, v15
+00f0 iget v15, v0, Ljw5;->ខ F
+00f4 sub-float/2addr v15, v14
+00f6 mul-float/2addr v15, v8
+00f8 add-float/2addr v14, v15
+00fa iget-object v15, v0, Ljw5;->〧 Landroid/graphics/Rect;
+00fe move/from16 v17, v10
+0102 float-to-int v10, v9
+0104 move/from16 v18, v11
+0108 float-to-int v11, v13
+010a invoke-static v9, v12, Ljava/lang/Math;->max(F F)F
+0110 move-result v2
+0112 float-to-int v2, v2
+0114 invoke-static v13, v14, Ljava/lang/Math;->max(F F)F
+011a move-result v3
+011c float-to-int v3, v3
+011e invoke-virtual v15, v10, v11, v2, v3, Landroid/graphics/Rect;->set(I I I I)V
+0124 const/4 v2, 0
+0126 const/4 v3, 4
+0128 if-ge v2, v3, +014h
+012c iget-object v3, v0, Ljw5;->㟤 [F
+0130 shl-int/lit8 v10, v2, 1
+0134 add-int/lit8 v11, v10, 1
+0138 iget-object v15, v0, Ljw5;->㥹 [F
+013c aget v15, v15, v2
+0140 mul-float/2addr v15, v8
+0142 aput v15, v3, v11
+0146 aput v15, v3, v10
+014a add-int/lit8 v2, v2, 1
+014e goto -14h
+0150 iget-object v2, v0, Ljw5;->Ị Landroid/graphics/RectF;
+0154 invoke-static v9, v12, Ljava/lang/Math;->max(F F)F
+015a move-result v3
+015c invoke-static v13, v14, Ljava/lang/Math;->max(F F)F
+0162 move-result v10
+0164 invoke-virtual v2, v9, v13, v3, v10, Landroid/graphics/RectF;->set(F F F F)V
+016a iget-object v2, v0, Ljw5;->㞖 Landroid/graphics/Path;
+016e invoke-virtual v2, Landroid/graphics/Path;->rewind()V
+0174 iget-object v2, v0, Ljw5;->㞖 Landroid/graphics/Path;
+0178 iget-object v3, v0, Ljw5;->Ị Landroid/graphics/RectF;
+017c iget-object v9, v0, Ljw5;->㟤 [F
+0180 sget-object v10, Landroid/graphics/Path$Direction;->CW Landroid/graphics/Path$Direction;
+0184 invoke-virtual v2, v3, v9, v10, Landroid/graphics/Path;->addRoundRect(Landroid/graphics/RectF; [F Landroid/graphics/Path$Direction;)V
+018a goto +7h
+018c move/from16 v17, v10
+0190 move/from16 v18, v11
+0194 const/16 v16, 1
+0198 iget-object v2, v0, Ljw5;->ይ Landroid/view/View;
+019c instance-of v3, v2, L㓾;
+01a0 if-eqz v3, +009h
+01a4 iget-object v3, v0, Ljw5;->ణ Lnw5;
+01a8 if-eqz v3, +005h
+01ac move/from16 v3, v16
+01b0 goto +2h
+01b2 const/4 v3, 0
+01b4 if-eqz v3, +019h
+01b8 iget-boolean v9, v0, Ljw5;->ᛛ Z
+01bc if-nez v9, +008h
+01c0 iget-object v10, v0, Ljw5;->ణ Lnw5;
+01c4 iget-object v10, v10, Lnw5;->ᵄ Landroid/graphics/Path;
+01c8 if-eqz v10, +00fh
+01cc iget-object v10, v0, Ljw5;->ణ Lnw5;
+01d0 if-eqz v9, +005h
+01d4 iget-object v9, v0, Ljw5;->㞖 Landroid/graphics/Path;
+01d8 goto +2h
+01da const/4 v9, 0
+01dc iput-object v9, v10, Lnw5;->ᵄ Landroid/graphics/Path;
+01e0 invoke-virtual v2, Landroid/view/View;->invalidate()V
+01e6 const v2, 1051372203
+01ec div-float v9, v6, v2
+01f0 invoke-static v9, Ljw5;->ᓈ(F)F
+01f6 move-result v9
+01f8 iget-object v10, v0, Ljw5;->ይ Landroid/view/View;
+01fc invoke-virtual v10, Landroid/view/View;->getLayerType()I
+0202 move-result v10
+0204 const/4 v11, 2
+0206 if-ne v10, v11, +005h
+020a move/from16 v10, v16
+020e goto +2h
+0210 const/4 v10, 0
+0212 if-eqz v10, +017h
+0216 iget-object v11, v0, Ljw5;->ᧃ Landroid/graphics/Paint;
+021a const/high16 v12, 1132396544
+021e mul-float/2addr v12, v9
+0220 float-to-int v12, v12
+0222 invoke-virtual v11, v12, Landroid/graphics/Paint;->setAlpha(I)V
+0228 iget-object v11, v0, Ljw5;->ይ Landroid/view/View;
+022c iget-object v12, v0, Ljw5;->ᧃ Landroid/graphics/Paint;
+0230 invoke-virtual v11, v12, Landroid/view/View;->setLayerPaint(Landroid/graphics/Paint;)V
+0236 cmpg-float v11, v9, v17
+023a if-gtz v11, +00ch
+023e goto +7h
+0240 const/high16 v11, 1056964608
+0244 cmpg-float v11, v9, v11
+0248 if-gez v11, +005h
+024c move/from16 v11, v16
+0250 goto +2h
+0252 const/4 v11, 0
+0254 iget-object v12, v0, Ljw5;->ይ Landroid/view/View;
+0258 if-eqz v11, +005h
+025c sget-object v3, Ljw5;->ᝨ Landroid/graphics/Rect;
+0260 goto +bh
+0262 iget-boolean v13, v0, Ljw5;->ᛛ Z
+0266 if-eqz v13, +007h
+026a if-nez v3, +005h
+026e iget-object v3, v0, Ljw5;->〧 Landroid/graphics/Rect;
+0272 goto +2h
+0274 const/4 v3, 0
+0276 invoke-virtual v12, v3, Landroid/view/View;->setClipBounds(Landroid/graphics/Rect;)V
+027c iget-object v3, v0, Ljw5;->ణ Lnw5;
+0280 if-eqz v3, +006h
+0284 iget-object v3, v3, Lnw5;->㦗 Lay5;
+0288 if-nez v3, +004h
+028c iget-object v3, v0, Ljw5;->ኤ Lay5;
+0290 if-eqz v3, +016h
+0294 if-eqz v11, +005h
+0298 move/from16 v7, v17
+029c goto +ah
+029e invoke-static v7, Ljw5;->ᓈ(F)F
+02a4 move-result v7
+02a6 if-nez v10, +004h
+02aa move/from16 v9, v18
+02ae mul-float/2addr v7, v9
+02b0 invoke-virtual v3, v7, Lay5;->ឡ(F)V
+02b6 invoke-virtual v3, Lay5;->ᣆ()V
+02bc iget-object v3, v0, Ljw5;->ణ Lnw5;
+02c0 if-eqz v3, +01ah
+02c4 iget-boolean v3, v0, Ljw5;->ᜬ Z
+02c8 if-eqz v3, +016h
+02cc const v3, 1050253722
+02d2 div-float v3, v22, v3
+02d6 invoke-static v3, Ljw5;->ᓈ(F)F
+02dc move-result v3
+02de iget-object v7, v0, Ljw5;->ణ Lnw5;
+02e2 iget v7, v7, Lnw5;->ஓ F
+02e6 cmpl-float v7, v3, v7
+02ea if-eqz v7, +005h
+02ee invoke-virtual v0, v3, Ljw5;->ⶕ(F)V
+02f4 iget-object v3, v0, Ljw5;->ణ Lnw5;
+02f8 if-eqz v3, +075h
+02fc iget-object v3, v0, Ljw5;->ᦝ Lorg/telegram/ui/ChatActivity;
+0300 if-eqz v3, +071h
+0304 invoke-virtual v3, Lorg/telegram/ui/ChatActivity;->ߚ()Lorg/telegram/ui/Components/RecyclerListView;
+030a move-result-object v3
+030c if-eqz v3, +06bh
+0310 iget-object v3, v0, Ljw5;->ᦝ Lorg/telegram/ui/ChatActivity;
+0314 invoke-virtual v3, Lorg/telegram/ui/ChatActivity;->ߚ()Lorg/telegram/ui/Components/RecyclerListView;
+031a move-result-object v3
+031c iget-object v7, v0, Ljw5;->ᴓ [I
+0320 invoke-virtual v3, v7, Landroid/view/View;->getLocationOnScreen([I)V
+0326 iget-object v7, v0, Ljw5;->ᴓ [I
+032a aget v7, v7, v16
+032e invoke-virtual v3, Landroid/view/View;->getMeasuredHeight()I
+0334 move-result v9
+0336 add-int/2addr v7, v9
+0338 invoke-virtual v3, Landroid/view/View;->getPaddingBottom()I
+033e move-result v3
+0340 sub-int/2addr v7, v3
+0342 int-to-float v3, v7
+0344 iget-object v7, v0, Ljw5;->ణ Lnw5;
+0348 iget v9, v7, Lnw5;->ᬕ F
+034c cmpl-float v9, v3, v9
+0350 if-nez v9, +008h
+0354 iget v9, v7, Lnw5;->ⷊ F
+0358 cmpl-float v9, v8, v9
+035c if-eqz v9, +00bh
+0360 iput v3, v7, Lnw5;->ᬕ F
+0364 iput v8, v7, Lnw5;->ⷊ F
+0368 iget-object v7, v0, Ljw5;->ይ Landroid/view/View;
+036c invoke-virtual v7, Landroid/view/View;->invalidate()V
+0372 iget-object v7, v0, Ljw5;->ᴓ [I
+0376 aget v7, v7, v16
+037a int-to-float v7, v7
+037c iget-object v8, v0, Ljw5;->ᦝ Lorg/telegram/ui/ChatActivity;
+0380 invoke-virtual v8, Lorg/telegram/ui/ChatActivity;->ɫ()F
+0386 move-result v8
+0388 add-float/2addr v7, v8
+038a sub-float v2, v6, v2
+038e const v8, 1059760810
+0394 div-float/2addr v2, v8
+0396 invoke-static v2, Ljw5;->ᄞ(F)F
+039c move-result v2
+039e iget-object v8, v0, Ljw5;->ణ Lnw5;
+03a2 iget v9, v8, Lnw5;->ર F
+03a6 cmpg-float v9, v9, v18
+03aa if-gez v9, +005h
+03ae move/from16 v13, v16
+03b2 goto +2h
+03b4 const/4 v13, 0
+03b6 iput v7, v8, Lnw5;->㝫 F
+03ba iput v3, v8, Lnw5;->㐹 F
+03be iput v2, v8, Lnw5;->ર F
+03c2 cmpg-float v2, v2, v18
+03c6 if-ltz v2, +004h
+03ca if-eqz v13, +00ch
+03ce iget-object v2, v0, Ljw5;->ይ Landroid/view/View;
+03d2 invoke-virtual v2, Landroid/view/View;->invalidate()V
+03d8 goto +5h
+03da move/from16 v17, v10
+03de move/from16 v18, v11
+03e2 iget-object v2, v0, Ljw5;->㒰 Lbw5;
+03e6 const v3, 1074580685
+03ec if-eqz v2, +047h
+03f0 const v2, 1055286886
+03f6 move/from16 v7, v18
+03fa invoke-static v2, v7, v4, Lorg/telegram/messenger/㔃;->શ(F F F)F
+0400 move-result v2
+0402 iget-object v7, v0, Ljw5;->㒰 Lbw5;
+0406 iget-boolean v8, v0, Ljw5;->ᅥ Z
+040a if-eqz v8, +008h
+040e invoke-virtual v7, Landroid/view/View;->getWidth()I
+0414 move-result v8
+0416 int-to-float v8, v8
+0418 goto +3h
+041a move/from16 v8, v17
+041e invoke-virtual v7, v8, Landroid/view/View;->setPivotX(F)V
+0424 iget-object v7, v0, Ljw5;->㒰 Lbw5;
+0428 move/from16 v8, v17
+042c invoke-virtual v7, v8, Landroid/view/View;->setPivotY(F)V
+0432 iget-object v7, v0, Ljw5;->㒰 Lbw5;
+0436 invoke-virtual v7, v2, Landroid/view/View;->setScaleX(F)V
+043c iget-object v7, v0, Ljw5;->㒰 Lbw5;
+0440 invoke-virtual v7, v2, Landroid/view/View;->setScaleY(F)V
+0446 iget-object v2, v0, Ljw5;->㒰 Lbw5;
+044a mul-float v7, v4, v3
+044e invoke-static v7, Ljw5;->ᓈ(F)F
+0454 move-result v7
+0456 invoke-virtual v2, v7, Landroid/view/View;->setAlpha(F)V
+045c iget-object v2, v0, Ljw5;->㒰 Lbw5;
+0460 invoke-virtual v2, v1, Landroid/view/View;->setTranslationX(F)V
+0466 iget-object v2, v0, Ljw5;->㒰 Lbw5;
+046a iget v7, v0, Ljw5;->ᘌ F
+046e add-float v7, v21, v7
+0472 invoke-virtual v2, v7, Landroid/view/View;->setTranslationY(F)V
+0478 goto +3h
+047a move/from16 v8, v17
+047e iget-object v2, v0, Ljw5;->ឡ Landroid/view/View;
+0482 const v7, 1053609165
+0488 if-eqz v2, +044h
+048c const/high16 v2, 1065353216
+0490 invoke-static v7, v2, v5, Lorg/telegram/messenger/㔃;->શ(F F F)F
+0496 move-result v2
+0498 iget-object v9, v0, Ljw5;->ឡ Landroid/view/View;
+049c iget-boolean v10, v0, Ljw5;->ᅥ Z
+04a0 if-eqz v10, +008h
+04a4 invoke-virtual v9, Landroid/view/View;->getWidth()I
+04aa move-result v8
+04ac int-to-float v10, v8
+04ae goto +2h
+04b0 move v10, v8
+04b2 invoke-virtual v9, v10, Landroid/view/View;->setPivotX(F)V
+04b8 iget-object v8, v0, Ljw5;->ឡ Landroid/view/View;
+04bc invoke-virtual v8, Landroid/view/View;->getHeight()I
+04c2 move-result v9
+04c4 int-to-float v9, v9
+04c6 invoke-virtual v8, v9, Landroid/view/View;->setPivotY(F)V
+04cc iget-object v8, v0, Ljw5;->ឡ Landroid/view/View;
+04d0 invoke-virtual v8, v2, Landroid/view/View;->setScaleX(F)V
+04d6 iget-object v8, v0, Ljw5;->ឡ Landroid/view/View;
+04da invoke-virtual v8, v2, Landroid/view/View;->setScaleY(F)V
+04e0 iget-object v2, v0, Ljw5;->ឡ Landroid/view/View;
+04e4 mul-float/2addr v3, v5
+04e6 invoke-static v3, Ljw5;->ᓈ(F)F
+04ec move-result v3
+04ee invoke-virtual v2, v3, Landroid/view/View;->setAlpha(F)V
+04f4 iget-object v2, v0, Ljw5;->ឡ Landroid/view/View;
+04f8 invoke-virtual v2, v1, Landroid/view/View;->setTranslationX(F)V
+04fe iget-object v1, v0, Ljw5;->ឡ Landroid/view/View;
+0502 iget v2, v0, Ljw5;->ྊ F
+0506 add-float v2, v21, v2
+050a invoke-virtual v1, v2, Landroid/view/View;->setTranslationY(F)V
+0510 iget-object v1, v0, Ljw5;->㟵 Luz/unnarsx/cherrygram/chats/ui/MessageMenuScrollView;
+0514 if-eqz v1, +019h
+0518 iget-object v1, v0, Ljw5;->Ԋ Landroid/widget/ScrollView;
+051c if-eqz v1, +015h
+0520 invoke-static v4, Ljw5;->ᓈ(F)F
+0526 move-result v1
+0528 iget-object v2, v0, Ljw5;->㟵 Luz/unnarsx/cherrygram/chats/ui/MessageMenuScrollView;
+052c iget v3, v2, Luz/unnarsx/cherrygram/chats/ui/MessageMenuScrollView;->ⷊ F
+0530 cmpl-float v3, v1, v3
+0534 if-eqz v3, +009h
+0538 iput v1, v2, Luz/unnarsx/cherrygram/chats/ui/MessageMenuScrollView;->ⷊ F
+053c iget-object v1, v0, Ljw5;->Ԋ Landroid/widget/ScrollView;
+0540 invoke-virtual v1, Landroid/view/View;->invalidate()V
+0546 iget-object v1, v0, Ljw5;->Ὄ Lট;
+054a if-eqz v1, +007h
+054e invoke-virtual v1, Lট;->getBottomView()Landroid/view/View;
+0554 move-result-object v9
+0556 goto +2h
+0558 const/4 v9, 0
+055a if-eqz v9, +00fh
+055e const v1, 1058642330
+0564 sub-float v1, v4, v1
+0568 div-float/2addr v1, v7
+056a invoke-static v1, Ljw5;->ᓈ(F)F
+0570 move-result v1
+0572 invoke-virtual v9, v1, Landroid/view/View;->setAlpha(F)V
+0578 iget-object v1, v0, Ljw5;->ᦝ Lorg/telegram/ui/ChatActivity;
+057c if-eqz v1, +00ch
+0580 iget-object v1, v1, Lorg/telegram/ui/ChatActivity;->contentView Lorg/telegram/ui/ChatActivity$ˬ;
+0584 invoke-virtual v1, Landroid/view/View;->invalidate()V
+058a iget-object v1, v0, Ljw5;->ᦝ Lorg/telegram/ui/ChatActivity;
+058e invoke-virtual v1, Lorg/telegram/ui/ChatActivity;->ݶ()V
+0594 iget-boolean v1, v0, Ljw5;->㑆 Z
+0598 if-eqz v1, +01eh
+059c iget-object v1, v0, Ljw5;->㠷 Landroid/app/Activity;
+05a0 if-eqz v1, +01ah
+05a4 invoke-static v6, Ljw5;->ᓈ(F)F
+05aa move-result v1
+05ac const/high16 v2, 1120403456
+05b0 mul-float/2addr v1, v2
+05b2 invoke-static v1, Ljava/lang/Math;->round(F)I
+05b8 move-result v1
+05ba iget v3, v0, Ljw5;->ฯ I
+05be if-eq v1, v3, +00bh
+05c2 iput v1, v0, Ljw5;->ฯ I
+05c6 iget-object v0, v0, Ljw5;->㠷 Landroid/app/Activity;
+05ca int-to-float v1, v1
+05cc div-float/2addr v1, v2
+05ce invoke-static v0, v1, Lyqi;->㦗(Landroid/app/Activity; F)V
+05d4 return-void
+METHOD ᛛ (Landroid/view/View; Landroid/view/View;)[F
+0000 move-object/from16 v0, v22
+0004 move-object/from16 v1, v23
+0008 move-object/from16 v2, v24
+000c const/4 v3, 2
+000e new-array v4, v3, [I
+0012 invoke-virtual v2, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+0018 move-result-object v5
+001a check-cast v5, Landroid/view/View;
+001e invoke-virtual v5, v4, Landroid/view/View;->getLocationOnScreen([I)V
+0024 const/4 v5, 0
+0026 aget v6, v4, v5
+002a invoke-virtual v2, Landroid/view/View;->getLeft()I
+0030 move-result v7
+0032 add-int/2addr v6, v7
+0034 int-to-float v6, v6
+0036 const/4 v7, 1
+0038 aget v4, v4, v7
+003c invoke-virtual v2, Landroid/view/View;->getTop()I
+0042 move-result v8
+0044 add-int/2addr v4, v8
+0046 int-to-float v4, v4
+0048 instance-of v8, v2, Lsv5;
+004c const/high16 v9, 1065353216
+0050 const/high16 v10, 1073741824
+0054 const/4 v11, 0
+0056 if-eqz v8, +034h
+005a move-object v1, v2
+005c check-cast v1, Lsv5;
+0060 new-array v8, v3, [I
+0064 invoke-virtual v1, v8, Lsv5;->㐹([I)V
+006a iget-object v1, v0, Ljw5;->㥹 [F
+006e invoke-static v1, v11, Ljava/util/Arrays;->fill([F F)V
+0074 iput-boolean v5, v0, Ljw5;->ல Z
+0078 iput v9, v0, Ljw5;->き F
+007c invoke-virtual v2, Landroid/view/View;->getWidth()I
+0082 move-result v0
+0084 int-to-float v0, v0
+0086 div-float/2addr v0, v10
+0088 invoke-virtual v2, v0, Landroid/view/View;->setPivotX(F)V
+008e invoke-virtual v2, Landroid/view/View;->getHeight()I
+0094 move-result v0
+0096 int-to-float v0, v0
+0098 div-float/2addr v0, v10
+009a invoke-virtual v2, v0, Landroid/view/View;->setPivotY(F)V
+00a0 aget v0, v8, v5
+00a4 int-to-float v0, v0
+00a6 sub-float/2addr v0, v6
+00a8 aget v1, v8, v7
+00ac int-to-float v1, v1
+00ae sub-float/2addr v1, v4
+00b0 new-array v2, v3, [F
+00b4 aput v0, v2, v5
+00b8 aput v1, v2, v7
+00bc return-object v2
+00be iget-object v8, v0, Ljw5;->ᴸ [I
+00c2 aget v12, v8, v5
+00c6 int-to-float v12, v12
+00c8 sub-float/2addr v12, v6
+00ca aget v8, v8, v7
+00ce int-to-float v8, v8
+00d0 sub-float/2addr v8, v4
+00d2 invoke-virtual v2, Landroid/view/View;->getWidth()I
+00d8 move-result v13
+00da int-to-float v13, v13
+00dc div-float/2addr v13, v10
+00de invoke-virtual v2, Landroid/view/View;->getHeight()I
+00e4 move-result v14
+00e6 int-to-float v14, v14
+00e8 div-float/2addr v14, v10
+00ea iput-boolean v5, v0, Ljw5;->ல Z
+00ee invoke-virtual v2, Landroid/view/View;->getWidth()I
+00f4 move-result v15
+00f6 int-to-float v15, v15
+00f8 move/from16 v16, v5
+00fc invoke-virtual v2, Landroid/view/View;->getHeight()I
+0102 move-result v5
+0104 int-to-float v5, v5
+0106 iget-object v9, v0, Ljw5;->㥹 [F
+010a invoke-static v9, v11, Ljava/util/Arrays;->fill([F F)V
+0110 instance-of v9, v1, L㓾;
+0114 if-eqz v9, +1ddh
+0118 check-cast v1, L㓾;
+011c instance-of v9, v2, L㓾;
+0120 if-eqz v9, +1d7h
+0124 move-object v8, v2
+0126 check-cast v8, L㓾;
+012a invoke-virtual v1, L㓾;->getPhotoImage()Lorg/telegram/messenger/ImageReceiver;
+0130 move-result-object v9
+0132 invoke-virtual v8, L㓾;->getPhotoImage()Lorg/telegram/messenger/ImageReceiver;
+0138 move-result-object v17
+013a invoke-virtual v1, L㓾;->getCurrentMessagesGroup()Lorg/telegram/messenger/㢨$ጚ;
+0140 move-result-object v18
+0142 if-eqz v9, +017h
+0146 if-eqz v17, +015h
+014a invoke-virtual v9, Lorg/telegram/messenger/ImageReceiver;->Ș()F
+0150 move-result v19
+0152 cmpl-float v19, v19, v11
+0156 if-lez v19, +00dh
+015a invoke-virtual/range v17, Lorg/telegram/messenger/ImageReceiver;->Ș()F
+0160 move-result v19
+0162 cmpl-float v19, v19, v11
+0166 if-lez v19, +005h
+016a move/from16 v19, v7
+016e goto +3h
+0170 move/from16 v19, v16
+0174 invoke-static v1, Ljw5;->ಆ(L㓾;)Z
+017a move-result v20
+017c if-eqz v20, +041h
+0180 invoke-virtual v8, L㓾;->getCurrentPosition()Lorg/telegram/messenger/㢨$ະ;
+0186 move-result-object v21
+0188 if-eqz v21, +03bh
+018c iget-object v9, v0, Ljw5;->ᴸ [I
+0190 aget v9, v9, v16
+0194 invoke-virtual v1, L㓾;->getBackgroundDrawableLeft()I
+019a move-result v10
+019c add-int/2addr v9, v10
+019e int-to-float v9, v9
+01a0 invoke-virtual v8, L㓾;->getBackgroundDrawableLeft()I
+01a6 move-result v10
+01a8 int-to-float v10, v10
+01aa add-float/2addr v6, v10
+01ac sub-float v12, v9, v6
+01b0 iget-object v6, v0, Ljw5;->ᴸ [I
+01b4 aget v6, v6, v7
+01b8 invoke-virtual v1, Landroid/view/View;->getPaddingTop()I
+01be move-result v9
+01c0 add-int/2addr v6, v9
+01c2 invoke-virtual v1, L㓾;->getBackgroundDrawableTop()I
+01c8 move-result v1
+01ca add-int/2addr v6, v1
+01cc int-to-float v1, v6
+01ce invoke-virtual v8, Landroid/view/View;->getPaddingTop()I
+01d4 move-result v6
+01d6 int-to-float v6, v6
+01d8 add-float/2addr v4, v6
+01da invoke-virtual v8, L㓾;->getBackgroundDrawableTop()I
+01e0 move-result v6
+01e2 int-to-float v6, v6
+01e4 add-float/2addr v4, v6
+01e6 sub-float v8, v1, v4
+01ea move/from16 v19, v7
+01ee move v3, v11
+01f0 move v10, v3
+01f2 move v1, v12
+01f4 const/high16 v9, 1065353216
+01f8 move v12, v10
+01fa goto/16 +16dh
+01fe if-eqz v18, +0eeh
+0202 if-nez v20, +0ech
+0206 if-eqz v19, +0eah
+020a invoke-virtual v9, Lorg/telegram/messenger/ImageReceiver;->Ș()F
+0210 move-result v1
+0212 invoke-virtual v9, Lorg/telegram/messenger/ImageReceiver;->ⱗ()F
+0218 move-result v5
+021a invoke-virtual/range v17, Lorg/telegram/messenger/ImageReceiver;->Ș()F
+0220 move-result v8
+0222 invoke-virtual/range v17, Lorg/telegram/messenger/ImageReceiver;->ⱗ()F
+0228 move-result v12
+022a invoke-virtual/range v17, Lorg/telegram/messenger/ImageReceiver;->ր()I
+0230 move-result v13
+0232 int-to-float v13, v13
+0234 invoke-virtual/range v17, Lorg/telegram/messenger/ImageReceiver;->መ()I
+023a move-result v14
+023c int-to-float v14, v14
+023e cmpg-float v15, v13, v11
+0242 if-lez v15, +006h
+0246 cmpg-float v15, v14, v11
+024a if-gtz v15, +00ch
+024e invoke-virtual v9, Lorg/telegram/messenger/ImageReceiver;->ր()I
+0254 move-result v13
+0256 int-to-float v13, v13
+0258 invoke-virtual v9, Lorg/telegram/messenger/ImageReceiver;->መ()I
+025e move-result v14
+0260 int-to-float v14, v14
+0262 cmpl-float v15, v13, v11
+0266 if-lez v15, +020h
+026a cmpl-float v15, v14, v11
+026e if-lez v15, +01ch
+0272 cmpl-float v15, v12, v11
+0276 if-lez v15, +018h
+027a cmpl-float v15, v5, v11
+027e if-lez v15, +014h
+0282 div-float v15, v1, v13
+0286 move/from16 v18, v10
+028a div-float v10, v5, v14
+028e invoke-static v15, v10, Ljava/lang/Math;->max(F F)F
+0294 move-result v10
+0296 div-float/2addr v8, v13
+0298 div-float/2addr v12, v14
+029a invoke-static v8, v12, Ljava/lang/Math;->max(F F)F
+02a0 move-result v8
+02a2 div-float/2addr v10, v8
+02a4 goto +18h
+02a6 move/from16 v18, v10
+02aa cmpl-float v10, v12, v11
+02ae if-lez v10, +010h
+02b2 cmpl-float v10, v5, v11
+02b6 if-lez v10, +00ch
+02ba div-float v8, v1, v8
+02be div-float v10, v5, v12
+02c2 invoke-static v8, v10, Ljava/lang/Math;->max(F F)F
+02c8 move-result v8
+02ca move v10, v8
+02cc goto +4h
+02ce div-float v8, v1, v8
+02d2 goto -4h
+02d4 const/high16 v8, 1082130432
+02d8 invoke-static v8, v10, Ljava/lang/Math;->min(F F)F
+02de move-result v8
+02e0 const v10, 1028443341
+02e6 invoke-static v10, v8, Ljava/lang/Math;->max(F F)F
+02ec move-result v8
+02ee invoke-virtual/range v17, Lorg/telegram/messenger/ImageReceiver;->ᣆ()F
+02f4 move-result v13
+02f6 invoke-virtual/range v17, Lorg/telegram/messenger/ImageReceiver;->㜬()F
+02fc move-result v14
+02fe div-float/2addr v1, v8
+0300 div-float v1, v1, v18
+0304 div-float/2addr v5, v8
+0306 div-float v5, v5, v18
+030a sub-float v10, v13, v1
+030e add-float/2addr v1, v13
+0310 sub-float v12, v14, v5
+0314 add-float/2addr v5, v14
+0316 invoke-virtual/range v17, Lorg/telegram/messenger/ImageReceiver;->ṫ()F
+031c move-result v15
+031e invoke-static v10, v15, Ljava/lang/Math;->max(F F)F
+0324 move-result v10
+0326 invoke-virtual/range v17, Lorg/telegram/messenger/ImageReceiver;->ⵃ()F
+032c move-result v15
+032e invoke-static v12, v15, Ljava/lang/Math;->max(F F)F
+0334 move-result v12
+0336 invoke-virtual/range v17, Lorg/telegram/messenger/ImageReceiver;->ᕥ()F
+033c move-result v15
+033e invoke-static v1, v15, Ljava/lang/Math;->min(F F)F
+0344 move-result v15
+0346 invoke-virtual/range v17, Lorg/telegram/messenger/ImageReceiver;->ၶ()F
+034c move-result v1
+034e invoke-static v5, v1, Ljava/lang/Math;->min(F F)F
+0354 move-result v5
+0356 iput-boolean v7, v0, Ljw5;->ல Z
+035a invoke-virtual v9, Lorg/telegram/messenger/ImageReceiver;->ᜤ()[I
+0360 move-result-object v1
+0362 move/from16 v19, v7
+0366 if-eqz v1, +015h
+036a move/from16 v7, v16
+036e const/4 v3, 4
+0370 if-ge v7, v3, +010h
+0374 array-length v3, v1
+0376 if-ge v7, v3, +00dh
+037a iget-object v3, v0, Ljw5;->㥹 [F
+037e aget v11, v1, v7
+0382 int-to-float v11, v11
+0384 div-float/2addr v11, v8
+0386 aput v11, v3, v7
+038a add-int/lit8 v7, v7, 1
+038e goto -10h
+0390 iget-object v1, v0, Ljw5;->ᴸ [I
+0394 aget v1, v1, v16
+0398 int-to-float v1, v1
+039a invoke-virtual v9, Lorg/telegram/messenger/ImageReceiver;->ᣆ()F
+03a0 move-result v3
+03a2 add-float/2addr v1, v3
+03a4 invoke-virtual/range v17, Lorg/telegram/messenger/ImageReceiver;->ᣆ()F
+03aa move-result v3
+03ac add-float/2addr v6, v3
+03ae sub-float/2addr v1, v6
+03b0 iget-object v3, v0, Ljw5;->ᴸ [I
+03b4 aget v3, v3, v19
+03b8 int-to-float v3, v3
+03ba invoke-virtual v9, Lorg/telegram/messenger/ImageReceiver;->㜬()F
+03c0 move-result v6
+03c2 add-float/2addr v3, v6
+03c4 invoke-virtual/range v17, Lorg/telegram/messenger/ImageReceiver;->㜬()F
+03ca move-result v6
+03cc add-float/2addr v4, v6
+03ce sub-float/2addr v3, v4
+03d0 move v9, v8
+03d2 move v8, v3
+03d4 const/4 v3, 0
+03d6 goto/16 +07fh
+03da move/from16 v19, v7
+03de move/from16 v18, v10
+03e2 iget-object v3, v0, Ljw5;->ᴩ L㓾;
+03e6 if-ne v1, v3, +058h
+03ea iget-boolean v3, v0, Ljw5;->ᙯ Z
+03ee if-eqz v3, +054h
+03f2 invoke-virtual v1, Landroid/view/View;->getScaleX()F
+03f8 move-result v9
+03fa invoke-virtual v8, L㓾;->getBackgroundDrawableLeft()I
+0400 move-result v3
+0402 invoke-virtual v8, L㓾;->getBackgroundDrawableRight()I
+0408 move-result v7
+040a add-int/2addr v3, v7
+040c int-to-float v3, v3
+040e div-float v13, v3, v18
+0412 invoke-virtual v8, Landroid/view/View;->getPaddingTop()I
+0418 move-result v3
+041a invoke-virtual v8, L㓾;->getBackgroundDrawableBottom()I
+0420 move-result v7
+0422 add-int/2addr v3, v7
+0424 int-to-float v14, v3
+0426 invoke-virtual v1, Landroid/view/View;->getPaddingTop()I
+042c move-result v3
+042e invoke-virtual v1, L㓾;->getBackgroundDrawableBottom()I
+0434 move-result v7
+0436 add-int/2addr v3, v7
+0438 int-to-float v3, v3
+043a iget-object v7, v0, Ljw5;->ᴸ [I
+043e aget v7, v7, v16
+0442 int-to-float v7, v7
+0444 invoke-virtual v1, L㓾;->getBackgroundDrawableLeft()I
+044a move-result v8
+044c invoke-virtual v1, L㓾;->getBackgroundDrawableRight()I
+0452 move-result v10
+0454 add-int/2addr v8, v10
+0456 int-to-float v8, v8
+0458 div-float v8, v8, v18
+045c add-float/2addr v7, v8
+045e add-float/2addr v6, v13
+0460 sub-float v12, v7, v6
+0464 iget-object v6, v0, Ljw5;->ᴸ [I
+0468 aget v6, v6, v19
+046c int-to-float v6, v6
+046e invoke-virtual v1, Landroid/view/View;->getPivotY()F
+0474 move-result v7
+0476 add-float/2addr v6, v7
+0478 invoke-virtual v1, Landroid/view/View;->getPivotY()F
+047e move-result v1
+0480 sub-float/2addr v3, v1
+0482 mul-float/2addr v3, v9
+0484 add-float/2addr v6, v3
+0486 add-float/2addr v4, v14
+0488 sub-float v8, v6, v4
+048c move v1, v12
+048e const/4 v3, 0
+0490 const/4 v10, 0
+0492 const/4 v12, 0
+0494 goto +20h
+0496 invoke-virtual v8, L㓾;->getBackgroundDrawableBottom()I
+049c move-result v3
+049e int-to-float v14, v3
+04a0 iget-object v3, v0, Ljw5;->ᴸ [I
+04a4 aget v3, v3, v19
+04a8 invoke-virtual v1, L㓾;->getBackgroundDrawableBottom()I
+04ae move-result v1
+04b0 add-int/2addr v3, v1
+04b2 int-to-float v1, v3
+04b4 invoke-virtual v8, L㓾;->getBackgroundDrawableBottom()I
+04ba move-result v3
+04bc int-to-float v3, v3
+04be add-float/2addr v4, v3
+04c0 sub-float v8, v1, v4
+04c4 move v1, v12
+04c6 const/4 v3, 0
+04c8 const/high16 v9, 1065353216
+04cc goto -1eh
+04ce move/from16 v19, v7
+04d2 goto -7h
+04d4 invoke-static v3, v10, Ljava/lang/Math;->max(F F)F
+04da move-result v4
+04dc iput v4, v0, Ljw5;->ɹ F
+04e0 invoke-static v3, v12, Ljava/lang/Math;->max(F F)F
+04e6 move-result v4
+04e8 iput v4, v0, Ljw5;->ᜤ F
+04ec invoke-virtual v2, Landroid/view/View;->getWidth()I
+04f2 move-result v3
+04f4 int-to-float v3, v3
+04f6 invoke-static v3, v15, Ljava/lang/Math;->min(F F)F
+04fc move-result v3
+04fe iput v3, v0, Ljw5;->ᓈ F
+0502 invoke-virtual v2, Landroid/view/View;->getHeight()I
+0508 move-result v3
+050a int-to-float v3, v3
+050c invoke-static v3, v5, Ljava/lang/Math;->min(F F)F
+0512 move-result v3
+0514 iput v3, v0, Ljw5;->ខ F
+0518 iget-boolean v3, v0, Ljw5;->ல Z
+051c iget v4, v0, Ljw5;->ɹ F
+0520 const/16 v21, 0
+0524 cmpl-float v4, v4, v21
+0528 if-gtz v4, +021h
+052c iget v4, v0, Ljw5;->ᜤ F
+0530 cmpl-float v4, v4, v21
+0534 if-gtz v4, +01bh
+0538 iget v4, v0, Ljw5;->ᓈ F
+053c invoke-virtual v2, Landroid/view/View;->getWidth()I
+0542 move-result v5
+0544 int-to-float v5, v5
+0546 cmpg-float v4, v4, v5
+054a if-ltz v4, +010h
+054e iget v4, v0, Ljw5;->ខ F
+0552 invoke-virtual v2, Landroid/view/View;->getHeight()I
+0558 move-result v5
+055a int-to-float v5, v5
+055c cmpg-float v4, v4, v5
+0560 if-ltz v4, +005h
+0564 move/from16 v4, v16
+0568 goto +3h
+056a move/from16 v4, v19
+056e or-int/2addr v3, v4
+0570 iput-boolean v3, v0, Ljw5;->ல Z
+0574 invoke-virtual v2, v13, Landroid/view/View;->setPivotX(F)V
+057a invoke-virtual v2, v14, Landroid/view/View;->setPivotY(F)V
+0580 iput v9, v0, Ljw5;->き F
+0584 const/4 v0, 2
+0586 new-array v0, v0, [F
+058a aput v1, v0, v16
+058e aput v8, v0, v19
+0592 return-object v0

@@ -6,6 +6,8 @@ trap 'rm -rf "$classes"' EXIT
 javac -encoding UTF-8 -d "$classes" \
  TMessagesProj/src/main/java/uz/unnarsx/cherrygram/camera/CameraZoomMath.java \
  tests/recovery/CameraZoomMathTest.java \
+ TMessagesProj/src/main/java/uz/unnarsx/cherrygram/helpers/ExtraCountryResolver.java \
+ tests/recovery/ExtraCountryResolverTest.java \
  TMessagesProj/src/main/java/uz/unnarsx/cherrygram/chats/filters/FilterTextEngine.java \
  TMessagesProj/src/main/java/uz/unnarsx/cherrygram/profile/CGProfileMusicBeat.java \
  TMessagesProj/src/main/java/uz/unnarsx/cherrygram/profile/CGProfileGiftPhysics.java \
@@ -15,3 +17,5 @@ java -cp "$classes" uz.unnarsx.cherrygram.chats.filters.FilterTextEngineTest
 java -cp "$classes" uz.unnarsx.cherrygram.profile.CGProfileMusicBeatTest
 java -cp "$classes" uz.unnarsx.cherrygram.profile.CGProfileGiftPhysicsTest
 java -cp "$classes" uz.unnarsx.cherrygram.camera.CameraZoomMathTest
+
+java -cp "$classes" uz.unnarsx.cherrygram.helpers.ExtraCountryResolverTest

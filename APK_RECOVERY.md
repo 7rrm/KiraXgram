@@ -144,3 +144,17 @@ APK generation, runtime tests or visual parity. The 68 algorithm assertions pass
 See docs/recovery/camera-controller.md and camera-slider.md for exact repairs,
 evidence, scope limits and reproducible transformations. Full CI remains blocked
 until the other three implementations are restored and integration is validated.
+
+## Round CameraX + Extra continuation (supersedes earlier counts)
+
+Restored RoundVideoCameraXController into application sources, compiling it with
+real existing codec/GL/overlay/writer helpers and actual CameraX APIs under the
+explicitly limited local fixture check. Restored Extra.java public user-facing
+functions and isolated project-owned API/signing/integrity configuration; original
+developer credentials were NOT imported. Configuration is still required and
+fails closed rather than pretending the app is deployable. The opaque original
+integrity-name mapping is NOT claimed recovered; see docs/recovery/extra.md.
+
+Inventory now **16/17**. MessageMenuHelper is still missing; 85 algorithm
+assertions pass. Full app/Gradle/device/APK validation has NOT succeeded. New
+provenance and limitations: docs/recovery/round-camerax.md and extra.md.

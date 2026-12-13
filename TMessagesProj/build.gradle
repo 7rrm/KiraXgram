@@ -237,6 +237,15 @@ android {
         buildConfigField "String", "BUILD_CODE_VERSION", "\"${currentCodeVersion}\""
         buildConfigField "String", "GIT_COMMIT_HASH", "\"${getGitHash()}\""
         buildConfigField "String", "GET_BUILD_DATE", "\"${getCurrentDate()}\""
+
+        // KiraXgram operator-owned values; never reuse the upstream developer's keys.
+        def kiraConfig = { name -> System.getenv(name) ?: project.findProperty(name)?.toString() ?: "" }
+        def kiraId = kiraConfig("KIRAX_TELEGRAM_API_ID")
+        buildConfigField "int", "KIRAX_TELEGRAM_API_ID", kiraId.isInteger() ? kiraId.toInteger().toString() : "0"
+        ["KIRAX_TELEGRAM_API_HASH", "KIRAX_SMS_HASH", "KIRAX_SIGNING_SHA256", "KIRAX_INTEGRITY_POLICY"].each { name ->
+            buildConfigField "String", name, groovy.json.JsonOutput.toJson(kiraConfig(name))
+        }
+
     }
 
     buildTypes {
@@ -356,3 +365,24 @@ task checkVisibility {
 }
 
 preBuild.dependsOn checkVisibility
+// A compilable Extra implementation is not a configured release. Fail before build
+// rather than package empty identity detectors or someone else's Telegram keys.
+tasks.register("verifyKiraXgramDeployment") {
+    doLast {
+        def value = { key -> System.getenv(key) ?: project.findProperty(key)?.toString() ?: "" }
+        if (!value("KIRAX_TELEGRAM_API_ID").isInteger() || value("KIRAX_TELEGRAM_API_ID").toInteger() <= 0) throw new GradleException("Configure your own KIRAX_TELEGRAM_API_ID")
+        if (!(value("KIRAX_TELEGRAM_API_HASH") ==~ /[a-fA-F0-9]{32}/)) throw new GradleException("Configure your own KIRAX_TELEGRAM_API_HASH")
+        ["KIRAX_SMS_HASH", "KIRAX_SIGNING_SHA256"].each { key ->
+            if (value(key).trim().isEmpty()) throw new GradleException("Missing project signing configuration: " + key)
+        }
+        if (!(value("KIRAX_SIGNING_SHA256").replace(":", "") ==~ /[a-fA-F0-9]{64}/)) throw new GradleException("KIRAX_SIGNING_SHA256 must be your SHA-256 signing fingerprint")
+        def policy
+        try { policy = new groovy.json.JsonSlurper().parseText(value("KIRAX_INTEGRITY_POLICY")) }
+        catch (Exception ignored) { throw new GradleException("Configure KIRAX_INTEGRITY_POLICY as a JSON object") }
+        if (!(policy instanceof Map)) throw new GradleException("KIRAX_INTEGRITY_POLICY must be a JSON object")
+        ["Name_Arr", "Name_Arr2", "Name_Arr3", "Name_ArrTwo", "Name_ArrTwo1", "Name_ArrTwo2", "Name_ArrTwo3", "Name_ArrTwo4", "Name_ArrTwo5", "Name_ArrTwo6", "XName_Arr", "XName_ArrTwo"].each { key ->
+            if (!(policy[key] instanceof String) || policy[key].trim().isEmpty()) throw new GradleException("Missing integrity detector policy field: " + key)
+        }
+    }
+}
+tasks.matching { it.name == "preBuild" }.configureEach { dependsOn("verifyKiraXgramDeployment") }

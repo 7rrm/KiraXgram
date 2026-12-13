@@ -19,3 +19,13 @@ Arm64 only in app ABI filters and splits. Workflow produces one standalone APK i
 Gradle caches use setup-gradle, native ccache uses actions/cache with source-based keys and restores prior compiler cache. No .cxx object-directory cache is shared across incompatible paths. Default GITHUB_TOKEN only reads contents; no write/publish permission needed for a build. Remote mirror-to-upstream workflow removed.
 
 Public badge data is empty initially. Raw public data is readable by anyone and not itself proof of payment. Do not put access tokens or payment receipts there. Signed entitlement delivery/backend remains future work.
+
+## Extra configuration update
+
+Extra is now tracked as Extra.java. Do not supply an additional Extra.kt or use
+the obsolete KIRAX_EXTRA_KT_B64 source-injection secret. See
+[Extra recovery and deployment configuration](docs/recovery/extra.md) for required
+operator-owned Telegram API identity, signing identity and audited integrity
+policy settings. A preBuild verifier rejects missing configuration; source
+presence is not a configured build. Original developer credentials are not used.
+The current missing implementation is MessageMenuHelper; no APK exists yet.
