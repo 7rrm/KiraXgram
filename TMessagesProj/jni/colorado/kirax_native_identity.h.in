@@ -1,0 +1,4 @@
+/* Generated from this independent project's public signing identity. */
+#pragma once
+#define KIRAX_NATIVE_PACKAGE "@KIRAX_APPLICATION_ID@"
+#define KIRAX_NATIVE_SHA256 "@KIRAX_NATIVE_SIGNER@"

@@ -1,0 +1,26 @@
+# Independent KiraXgram implementation, GPL-3.0-or-later.
+# Package identity and authorized signer must be configured; never silently accept any key.
+if(DEFINED KIRAX_SIGNING_SHA256)
+    set(KIRAX_NATIVE_SIGNER "${KIRAX_SIGNING_SHA256}")
+else()
+    set(KIRAX_NATIVE_SIGNER "$ENV{KIRAX_SIGNING_SHA256}")
+endif()
+string(REPLACE ":" "" KIRAX_NATIVE_SIGNER "${KIRAX_NATIVE_SIGNER}")
+string(TOUPPER "${KIRAX_NATIVE_SIGNER}" KIRAX_NATIVE_SIGNER)
+string(LENGTH "${KIRAX_NATIVE_SIGNER}" KIRAX_NATIVE_SIGNER_LENGTH)
+if(NOT KIRAX_NATIVE_SIGNER_LENGTH EQUAL 64 OR NOT KIRAX_NATIVE_SIGNER MATCHES "^[0-9A-F]+$")
+    message(FATAL_ERROR "Configure your own KIRAX_SIGNING_SHA256 for native signature pinning")
+endif()
+if(NOT KIRAX_APPLICATION_ID MATCHES "^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$")
+    message(FATAL_ERROR "Configure KIRAX_APPLICATION_ID for native signature pinning")
+endif()
+set(KIRAX_IDENTITY_DIR "${CMAKE_CURRENT_BINARY_DIR}/kirax-identity")
+file(MAKE_DIRECTORY "${KIRAX_IDENTITY_DIR}")
+configure_file("${CMAKE_HOME_DIRECTORY}/colorado/kirax_native_identity.h.in"
+        "${KIRAX_IDENTITY_DIR}/kirax_native_identity.h" @ONLY)
+add_library(colorado STATIC colorado/apk_certificate.cpp colorado/colorado.cpp)
+target_include_directories(colorado PUBLIC "${CMAKE_HOME_DIRECTORY}" PRIVATE
+        "${KIRAX_IDENTITY_DIR}" "${CMAKE_HOME_DIRECTORY}/third_party/boringssl/include")
+target_compile_features(colorado PRIVATE cxx_std_17)
+target_compile_options(colorado PRIVATE -Oz -fvisibility=hidden)
+target_link_libraries(colorado PUBLIC crypto)

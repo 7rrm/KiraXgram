@@ -263,3 +263,8 @@
 -dontwarn com.huawei.libcore.io.ExternalStorageFileInputStream
 -dontwarn com.huawei.libcore.io.ExternalStorageFileOutputStream
 -dontwarn com.huawei.libcore.io.ExternalStorageRandomAccessFile
+# KiraXgram native signature verifier looks these up through JNI.
+-keepnames class org.telegram.messenger.ApplicationLoader
+-keepclassmembers class org.telegram.messenger.ApplicationLoader {
+    public static android.content.Context applicationContext;
+}

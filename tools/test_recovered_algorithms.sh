@@ -49,3 +49,6 @@ java -cp "$classes" uz.unnarsx.cherrygram.chats.ui.MessageMenuSpringTest
 
 # Noncredential APK detector operands; does not replace Android integration checks.
 python3 tests/recovery/test_integrity_policy.py
+
+# Host C++ tests of the actual APK certificate parser and signer pin, not Android runtime.
+python3 tests/recovery/test_native_signature.py
