@@ -1,3 +1,8 @@
+/*
+ * Cherrygram for Android — original work by github.com/arsLan4k1390 and contributors.
+ * Copyright 2022-2026. KiraXgram reconstruction/adaptation from the 11.7.0 APK.
+ * See LICENSE (GNU GPL v3 or later), ADDITIONAL_TERMS.md and APK_RECOVERY.md.
+ */
 package uz.unnarsx.cherrygram.chats.ui;
 
 import android.graphics.Canvas;

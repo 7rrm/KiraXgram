@@ -1,44 +1,74 @@
-# APK implementation recovery — work in progress
+# APK implementation recovery — still incomplete
 
-Reference: Cherrygram 11.7.0 / Telegram 13.4.6, source
+Reference: Cherrygram 11.7.0 / Telegram 13.4.6, public source
 `254241cfe5aa1ee6b73c991c4cd6818cc2c932c4`.
 APK SHA-256: `5c17f529b17e157d7522e875ff671445a90dc73d156f536657d38a6f23c41721`.
 
-## Integrated locally
+## Integrated local source (12 files, 9 required entry points)
 
-- `WindowBlurHelper.java`: APK `yqi`, classes5. Recovered status-bar,
-  RenderEffect and dim-overlay behavior; named methods against public callsites.
-  The obfuscated TileMode accessor was verified in DEX instructions: **DECAL**,
-  not CLAMP. Negative radius means 95 physical pixels; nonnegative radius is dp.
-- `MessageMenuReactionsGlass.java`: APK `xx5`, classes5. Recovered height-based
-  material selection, main-panel alpha compensation and window opacity ramp.
-- `RecoveredMenuMaterial.java`: APK `yv5`, classes5. Recovered path rendering,
-  shadow, edge-gradient caching, outline and pre-Android-12 opacity fallback.
+| Component | APK class | State |
+|---|---|---|
+| WindowBlurHelper | yqi, classes5 | Reconstructed; DECAL verified in bridge bytecode |
+| MessageMenuReactionsGlass | xx5, classes5 | Reconstructed height selection, alpha compensation, window opacity |
+| RecoveredMenuMaterial | yv5, classes5 | Reconstructed renderer; no device screenshot proof |
+| RecoveredMenuProviders | ᛉ factories, classes5 | Recovered provider settings; theme names mapped from czf registry |
+| GlassPopupBackground | uw1, classes5 | Reconstructed padding-aware popup drawable |
+| MessageMenuCompactView | wv5, classes6 | Reconstructed actions and unchanged entitlement checks |
+| FilterTextEngine + MessagesFilterHelper | pp6, classes6 | Reconstructed; broken exclusion branch repaired against DEX |
+| FoldersHelper | jb1, classes5 | Reconstructed layout, blur captures and delayed entitlement check |
+| CGProfileMusicBeat | Γ, classes.dex | Reconstructed PCM detector and listener dispatch |
+| MainTabsPreviewCell | bu4, classes6 | Reconstructed drag reorder and persistence |
+| VideoMessagesHelper | n8h, classes5 | Reconstructed flash/exposure/switch helpers; CameraX dependency still missing |
 
-**Important adaptation:** the renderer's provider factory currently uses public
-`BlurredBackgroundProviderImpl.messageMenuReactionsBackground`. Inspection of
-APK factory `ᛉ.ኤ` proves that its settings differ from that public factory
-(e.g. stroke settings and compact-mode overrides). This is a provisional source
-integration, **not visual parity**. Do not mark recovery complete or promote
-this build before restoring/verifying that provider and testing on-device.
-No global theme/provider behavior was modified.
+The provisional reaction-provider adaptation from the previous commit has now
+been replaced by a recovered provider. That resolves the known settings mismatch,
+**not** the need for rendering/device verification. Global theme files unchanged.
 
-## Extracted but not integrated
+## Extracted, but not ready for Gradle sources
 
-- `pp6`: MessagesFilterHelper, 586 decompiled lines.
-- `wv5`: MessageMenuCompactView, 243 decompiled lines.
-- `jb1`: FoldersHelper, 162 decompiled lines.
-- `jw5`: MessageMenuHelper, 5039 decompiled lines, two failed methods.
-  Default, simple-mode and no-inline/no-debug/high-type-limit decompilation
-  have not repaired those two bodies. They require bytecode-guided reconstruction.
+CameraXController (ଔ), CameraXDualSource (ᶂ), CherryZoomSliderView (ߐ),
+RoundVideoCameraXController (ksb), CGProfileAvatarEffectsLayout (ዶ),
+CGProfileGiftsView (㜭), and MessageMenuHelper (jw5) have recovered raw Java output.
+They still need member/type mapping and typechecking against this source tree.
+The menu's two missing bodies now have decompiler output after a local tool fix,
+but retain invalid inferred types/branches. They are **not** repaired source yet.
+Raw outputs remain in the separate local recovery archive, not the application.
 
-The raw recovery archive is kept outside this repository; it is not included
-in Gradle sources. No developer credentials, donor lists or entitlement bypass
-are part of this recovery. Other missing camera/profile/Extra files still block
-building the application. The source-input guard intentionally remains active.
+Extra.kt is intentionally not reconstructed using original developer keys.
+Project-owned API/Firebase/signing configuration is a separate prerequisite.
+The unused/ignored InstantCameraSwitchTransition filename has no established
+standalone mapping; ignored filenames alone do not prove a class survives R8.
 
-## Verification and limits
+## Tests actually executed
 
-All three integrated Java files passed a Java grammar parser (javalang).
-This is **not a Java typecheck, Android build, device test or screenshot match**.
-No APK has been produced by this recovery. Existing MeeroX v269 was not edited.
+`bash tools/test_recovered_algorithms.sh` compiles the real, dependency-free
+FilterTextEngine and CGProfileMusicBeat implementations with javac and runs:
+
+- 13 text-engine assertions: phrases, delimiters, transliteration, exact matching,
+  word expansion, merging, Arabic and UTF-16 offsets.
+- 23 PCM/music assertions: five encodings, silence, malformed formats, listener
+  deduplication/removal, nonfinite values, buffer position preservation, bass pulse.
+- All 12 reconstructed source files pass a Java grammar parser (javalang).
+
+These are **not** a full Java/Android typecheck, device test, performance result
+or visual parity proof. UI and configuration integration still require testing.
+The updated source-input guard reports **9/17** required entry points present,
+with **8 missing**, instead of checking only the original short six-file list.
+No known decompiler-stub bodies were inserted into the build source tree.
+
+## Build attempt and environment
+
+- Gradle wrapper 9.9.2 downloaded and starts successfully.
+- Installed a local Java 21 toolchain; original Java 11 cannot run this build.
+- Restored exactly pinned media `393837e1b6f2591d0fa943c176fefeb5952955ad` and
+  jlatexmath `7f5bf74af829081093b01155dbdd85acd2ee7c90` submodules for diagnostics.
+- An initial attempt exhausted the chosen metaspace budget. Retried with a
+  single worker and adjusted process-only memory settings (no workflow change).
+- Latest attempt reaches configuration of `:TMessagesProj` and **fails because
+  no Android SDK is installed/configured**. It does not reach app compilation.
+- Missing source inputs independently remain a blocker even with an SDK.
+- No APK was produced. No CI success or runtime success is claimed.
+
+No original developer secrets or donor lists were added. No entitlement checks
+were removed or forced true. Existing MeeroX v269 was not edited. See
+`docs/recovery/symbol-evidence.md` for the matching evidence and remaining caveats.

@@ -46,3 +46,12 @@ google-services.json
 !/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/chats/ui/WindowBlurHelper.java
 !/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/chats/ui/MessageMenuReactionsGlass.java
 !/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/chats/ui/RecoveredMenuMaterial.java
+!/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/chats/ui/RecoveredMenuProviders.java
+!/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/chats/ui/GlassPopupBackground.java
+!/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/chats/ui/MessageMenuCompactView.java
+!/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/preferences/tabs/MainTabsPreviewCell.java
+!/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/profile/
+/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/profile/*
+!/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/profile/CGProfileMusicBeat.java
+.cache/
+!/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/camera/roundvideo/VideoMessagesHelper.java

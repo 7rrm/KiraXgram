@@ -1,3 +1,8 @@
+/*
+ * Cherrygram for Android — original work by github.com/arsLan4k1390 and contributors.
+ * Copyright 2022-2026. KiraXgram reconstruction/adaptation from the 11.7.0 APK.
+ * See LICENSE (GNU GPL v3 or later), ADDITIONAL_TERMS.md and APK_RECOVERY.md.
+ */
 package uz.unnarsx.cherrygram.chats.ui;
 
 import android.graphics.Canvas;
@@ -20,8 +25,8 @@ import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundPro
 import org.telegram.ui.ActionBar.Theme;
 
 /** Renderer recovered from APK class yv5, Cherrygram 11.7.0.
- * Provider factory deliberately uses the pinned public source counterpart.
- * The APK provider factory differs: visual parity is NOT yet established.
+ * Provider factory and theme keys were subsequently recovered from DEX.
+ * Visual parity still requires Android rendering/device tests.
  */
 final class RecoveredMenuMaterial extends Drawable {
 
@@ -93,7 +98,7 @@ final class RecoveredMenuMaterial extends Drawable {
     }
 
     public static BlurredBackgroundColorProvider createProvider(Theme.ResourcesProvider r0) {
-        return BlurredBackgroundProviderImpl.messageMenuReactionsBackground(r0);
+        return RecoveredMenuProviders.reactions(r0);
     }
 
     public static void clipOut(Canvas canvas, Path path) {
