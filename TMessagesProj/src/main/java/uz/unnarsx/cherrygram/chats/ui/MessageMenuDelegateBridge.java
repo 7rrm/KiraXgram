@@ -38,6 +38,7 @@ import org.telegram.ui.Cells.TextSelectionHelper;
  */
 abstract class MessageMenuDelegateBridge implements ChatMessageCellDelegate {
     private final ChatActivity chat;
+    private final MessageMenuMediaOpener mediaOpener;
     private final MessageObject message;
     private MessageMenuVideoHandoff videoHandoff;
     private final ChatMessageCell previewCell;
@@ -50,6 +51,7 @@ abstract class MessageMenuDelegateBridge implements ChatMessageCellDelegate {
         this.chat = chat;
         this.message = message;
         this.previewCell = previewCell;
+        mediaOpener = new MessageMenuMediaOpener(chat, previewCell);
         router = new MessageMenuActionRouter<>(
                 new MessageMenuActionRouter.Host<ChatMessageCell, ChatMessageCellDelegate>() {
                     @Override public boolean isMenuShowing() { return chat.scrimPopupWindow != null; }
@@ -310,5 +312,28 @@ abstract class MessageMenuDelegateBridge implements ChatMessageCellDelegate {
         viewer.setParentActivity(chat.getParentActivity(), chat.getResourceProvider());
         return viewer.openPhoto(index, new MessageMenuArticleAdapter(current.messageOwner.rich_message, blocks),
                 new MessageMenuPhotoProviders.ArticleProvider(previewCell, blocks));
+    }
+
+    final void setCellLocator(MessageMenuAlbumView.CellLocator locator) {
+        mediaOpener.setLocator(locator);
+    }
+
+    @Override public void didPressImage(ChatMessageCell cell, float x, float y, boolean fullPreview) {
+        // The APK menu clone has its own media path, not ChatActivity's full-preview URL branch.
+        mediaOpener.pressImage(cell);
+    }
+
+    @Override public boolean canToggleRichMessageCheckbox(ChatMessageCell cell) {
+        return originalDelegate != null && originalDelegate.canToggleRichMessageCheckbox(cell);
+    }
+
+    @Override public boolean canSaveRichDocument(ChatMessageCell cell) {
+        return originalDelegate != null && originalDelegate.canSaveRichDocument(cell);
+    }
+
+    @Override public boolean canPerformReply() {
+        // APK m4126 is false; the retained default delegates to canPerformActions(),
+        // which would incorrectly enable compact reply gestures inside the clone.
+        return false;
     }
 }
