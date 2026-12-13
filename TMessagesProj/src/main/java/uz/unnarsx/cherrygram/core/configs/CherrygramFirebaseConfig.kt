@@ -88,11 +88,13 @@ object CherrygramFirebaseConfig: CoroutineScope by CoroutineScope(
 
     fun init() {
         launch {
-            FirebaseApp.initializeApp(ApplicationLoader.applicationContext)
+            val firebaseApp = FirebaseApp.initializeApp(ApplicationLoader.applicationContext)
+            if (firebaseApp != null) {
             FirebaseCrashlytics.getInstance().isCrashlyticsCollectionEnabled = true
             Firebase.analytics.setUserProperty("cherrygram_version", CGResourcesHelper.getCherryVersion())
             Firebase.analytics.setUserProperty("code_version", CGResourcesHelper.getCodeVersion())
             Firebase.analytics.setUserProperty("source_code_version", CGResourcesHelper.getSourceCodeVersion())
+            }
             /*FirebaseRemoteConfigHelper_deprecated.init()
             val success = FirebaseRemoteConfigHelper_deprecated.fetchAndActivate()
             if (success) {

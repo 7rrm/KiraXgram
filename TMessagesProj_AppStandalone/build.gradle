@@ -15,7 +15,11 @@ import java.time.format.DateTimeFormatter
 apply plugin: 'com.android.application'
 apply plugin: 'org.telegram.build-app-plugin'
 
-apply plugin: 'com.google.firebase.crashlytics'
+// Firebase belongs to the independent operator, never reuse upstream credentials.
+def kiraHasFirebase = !fileTree(projectDir) { include '**/google-services.json'; exclude 'build/**' }.isEmpty()
+if (kiraHasFirebase) {
+    apply plugin: 'com.google.firebase.crashlytics'
+}
 apply plugin: 'io.github.valacuz.proguard-dictionary-generator'
 
 /*repositories {
@@ -426,4 +430,8 @@ androidComponents {
     }
 }
 
-apply plugin: 'com.google.gms.google-services'
+if (kiraHasFirebase) {
+    apply plugin: 'com.google.gms.google-services'
+} else {
+    logger.lifecycle('KiraXgram: no operator google-services.json; Firebase push/telemetry unavailable')
+}

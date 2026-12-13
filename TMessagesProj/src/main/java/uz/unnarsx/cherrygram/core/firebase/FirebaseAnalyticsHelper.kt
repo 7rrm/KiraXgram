@@ -33,6 +33,8 @@ object FirebaseAnalyticsHelper {
     private var firebaseAnalytics: FirebaseAnalytics? = null
 
     fun init(context: Context) {
+        // No upstream or synthetic Firebase identity: independent builds can omit it.
+        if (com.google.firebase.FirebaseApp.initializeApp(context) == null) return
         firebaseAnalytics = FirebaseAnalytics.getInstance(context).apply {
             val bundle = Bundle().apply {
                 putString("flavor", CGResourcesHelper.getBuildType())

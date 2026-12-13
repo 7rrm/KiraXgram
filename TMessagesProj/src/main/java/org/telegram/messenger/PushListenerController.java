@@ -1845,7 +1845,8 @@ public class PushListenerController {
             if (hasServices == null) {
                 try {
                     int resultCode = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(ApplicationLoader.applicationContext);
-                    hasServices = resultCode == ConnectionResult.SUCCESS;
+                    hasServices = resultCode == ConnectionResult.SUCCESS
+                            && FirebaseApp.initializeApp(ApplicationLoader.applicationContext) != null;
                 } catch (Exception e) {
                     FileLog.e(e);
                     hasServices = false;

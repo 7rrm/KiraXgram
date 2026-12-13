@@ -26,41 +26,43 @@ import uz.unnarsx.cherrygram.core.helpers.CGResourcesHelper
 
 object FirebaseCrashlyticsHelper {
 
-    private val crashlytics: FirebaseCrashlytics
-        get() = FirebaseCrashlytics.getInstance()
+    private val crashlytics: FirebaseCrashlytics?
+        get() = if (com.google.firebase.FirebaseApp.initializeApp(ApplicationLoader.applicationContext) != null) {
+            FirebaseCrashlytics.getInstance()
+        } else null
 
     fun updateUser(user: TLRPC.User?) {
         if (user == null) {
-            crashlytics.setUserId("")
+            crashlytics?.setUserId("")
 
-            crashlytics.setCustomKey("userId", "")
-            crashlytics.setCustomKey("publicName", "")
+            crashlytics?.setCustomKey("userId", "")
+            crashlytics?.setCustomKey("publicName", "")
 
             return
         }
 
-        crashlytics.setUserId(user.id.toString())
+        crashlytics?.setUserId(user.id.toString())
 
-        crashlytics.setCustomKey("userId", user.id.toString())
-        crashlytics.setCustomKey(
+        crashlytics?.setCustomKey("userId", user.id.toString())
+        crashlytics?.setCustomKey(
             "publicName",
             "@${ChatsHelper2.getActiveUsername(user.id)}"
         )
-        crashlytics.setCustomKey("buildDate", CGResourcesHelper.getBuildDate())
-        crashlytics.setCustomKey("flavor", CGResourcesHelper.getBuildType())
+        crashlytics?.setCustomKey("buildDate", CGResourcesHelper.getBuildDate())
+        crashlytics?.setCustomKey("flavor", CGResourcesHelper.getBuildType())
 
-        crashlytics.setCustomKey("ios_msg_menu_enabled", CherrygramMessagesConfig.blurMessageMenuBackground)
-        crashlytics.setCustomKey("ios_msg_menu_albums", CherrygramMessagesConfig.msgMenuShowWholeAlbum)
-        crashlytics.setCustomKey("ios_msg_menu_long_press", CherrygramMessagesConfig.msgMenuOpenByLongPress)
-        crashlytics.setCustomKey("compact_msg_menu_enabled", CherrygramMessagesConfig.msgMenuItemsCompactView)
-        crashlytics.setCustomKey("folders_at_bottom_enabled", CherrygramAppearanceConfig.foldersAtBottom)
-        crashlytics.setCustomKey("message_filters_enabled", CherrygramMessagesConfig.enableMsgFilters)
+        crashlytics?.setCustomKey("ios_msg_menu_enabled", CherrygramMessagesConfig.blurMessageMenuBackground)
+        crashlytics?.setCustomKey("ios_msg_menu_albums", CherrygramMessagesConfig.msgMenuShowWholeAlbum)
+        crashlytics?.setCustomKey("ios_msg_menu_long_press", CherrygramMessagesConfig.msgMenuOpenByLongPress)
+        crashlytics?.setCustomKey("compact_msg_menu_enabled", CherrygramMessagesConfig.msgMenuItemsCompactView)
+        crashlytics?.setCustomKey("folders_at_bottom_enabled", CherrygramAppearanceConfig.foldersAtBottom)
+        crashlytics?.setCustomKey("message_filters_enabled", CherrygramMessagesConfig.enableMsgFilters)
     }
 
     fun logAsNonFatal(e: Throwable) {
         try {
-            crashlytics.setCustomKey("event_type", "non_fatal")
-            crashlytics.recordException(e)
+            crashlytics?.setCustomKey("event_type", "non_fatal")
+            crashlytics?.recordException(e)
         } finally {
             clearEventKeys()
         }
@@ -79,34 +81,34 @@ object FirebaseCrashlyticsHelper {
         }
 
         try {
-            crashlytics.setUserId(userId.toString())
-            crashlytics.setCustomKey("tamper_count", count)
-            crashlytics.setCustomKey("userId", userId.toString())
-            crashlytics.setCustomKey("publicName", "@" + ChatsHelper2.getActiveUsername(userId))
+            crashlytics?.setUserId(userId.toString())
+            crashlytics?.setCustomKey("tamper_count", count)
+            crashlytics?.setCustomKey("userId", userId.toString())
+            crashlytics?.setCustomKey("publicName", "@" + ChatsHelper2.getActiveUsername(userId))
 
-            crashlytics.setCustomKey("sv_checkContent", CherrygramCoreConfig.checkContent)
-            crashlytics.setCustomKey("sv_validate_signature", CherrygramCoreConfig.validate_signature)
-            crashlytics.setCustomKey("sv_check_signature", CherrygramCoreConfig.check_signature)
-            crashlytics.setCustomKey("sv_unknown", CherrygramCoreConfig.signatureUnknown)
+            crashlytics?.setCustomKey("sv_checkContent", CherrygramCoreConfig.checkContent)
+            crashlytics?.setCustomKey("sv_validate_signature", CherrygramCoreConfig.validate_signature)
+            crashlytics?.setCustomKey("sv_check_signature", CherrygramCoreConfig.check_signature)
+            crashlytics?.setCustomKey("sv_unknown", CherrygramCoreConfig.signatureUnknown)
 
-            crashlytics.setCustomKey("cert_dir_opened", CherrygramCoreConfig.certDirOpened)
-            crashlytics.setCustomKey("cert_total_fd_scanned", CherrygramCoreConfig.certTotalFdScanned)
-            crashlytics.setCustomKey("cert_apk_like_fd_seen", CherrygramCoreConfig.certApkLikeFdSeen)
-            crashlytics.setCustomKey("cert_found_apk_fd", CherrygramCoreConfig.certFoundApkFd)
-            crashlytics.setCustomKey("cert_last_apk_like_path", CherrygramCoreConfig.certLastApkLikePath)
-            crashlytics.setCustomKey("cert_empty", CherrygramCoreConfig.certEmpty)
-            crashlytics.setCustomKey("cert_size", CherrygramCoreConfig.certSize)
-            crashlytics.setCustomKey("cert_crc", CherrygramCoreConfig.certCrc)
-            crashlytics.setCustomKey("cert_own_apk_path", CherrygramCoreConfig.certOwnApkPath)
+            crashlytics?.setCustomKey("cert_dir_opened", CherrygramCoreConfig.certDirOpened)
+            crashlytics?.setCustomKey("cert_total_fd_scanned", CherrygramCoreConfig.certTotalFdScanned)
+            crashlytics?.setCustomKey("cert_apk_like_fd_seen", CherrygramCoreConfig.certApkLikeFdSeen)
+            crashlytics?.setCustomKey("cert_found_apk_fd", CherrygramCoreConfig.certFoundApkFd)
+            crashlytics?.setCustomKey("cert_last_apk_like_path", CherrygramCoreConfig.certLastApkLikePath)
+            crashlytics?.setCustomKey("cert_empty", CherrygramCoreConfig.certEmpty)
+            crashlytics?.setCustomKey("cert_size", CherrygramCoreConfig.certSize)
+            crashlytics?.setCustomKey("cert_crc", CherrygramCoreConfig.certCrc)
+            crashlytics?.setCustomKey("cert_own_apk_path", CherrygramCoreConfig.certOwnApkPath)
 
-            crashlytics.setCustomKey("ios_msg_menu_enabled", CherrygramMessagesConfig.blurMessageMenuBackground)
-            crashlytics.setCustomKey("ios_msg_menu_albums", CherrygramMessagesConfig.msgMenuShowWholeAlbum)
-            crashlytics.setCustomKey("ios_msg_menu_long_press", CherrygramMessagesConfig.msgMenuOpenByLongPress)
-            crashlytics.setCustomKey("compact_msg_menu_enabled", CherrygramMessagesConfig.msgMenuItemsCompactView)
-            crashlytics.setCustomKey("folders_at_bottom_enabled", CherrygramAppearanceConfig.foldersAtBottom)
-            crashlytics.setCustomKey("message_filters_enabled", CherrygramMessagesConfig.enableMsgFilters)
+            crashlytics?.setCustomKey("ios_msg_menu_enabled", CherrygramMessagesConfig.blurMessageMenuBackground)
+            crashlytics?.setCustomKey("ios_msg_menu_albums", CherrygramMessagesConfig.msgMenuShowWholeAlbum)
+            crashlytics?.setCustomKey("ios_msg_menu_long_press", CherrygramMessagesConfig.msgMenuOpenByLongPress)
+            crashlytics?.setCustomKey("compact_msg_menu_enabled", CherrygramMessagesConfig.msgMenuItemsCompactView)
+            crashlytics?.setCustomKey("folders_at_bottom_enabled", CherrygramAppearanceConfig.foldersAtBottom)
+            crashlytics?.setCustomKey("message_filters_enabled", CherrygramMessagesConfig.enableMsgFilters)
 
-            crashlytics.recordException(
+            crashlytics?.recordException(
                 BlaBlaBlaDebug("tamper_detected")
             )
         } finally {
@@ -125,14 +127,14 @@ object FirebaseCrashlyticsHelper {
         }
 
         try {
-            crashlytics.setUserId(userId.toString())
-            crashlytics.setCustomKey("sync_count", count)
-            crashlytics.setCustomKey("userId", userId.toString())
-            crashlytics.setCustomKey("publicName", "@" + ChatsHelper2.getActiveUsername(userId))
-            crashlytics.setCustomKey("sync_feature", feature)
-            crashlytics.setCustomKey("sync_source", source)
+            crashlytics?.setUserId(userId.toString())
+            crashlytics?.setCustomKey("sync_count", count)
+            crashlytics?.setCustomKey("userId", userId.toString())
+            crashlytics?.setCustomKey("publicName", "@" + ChatsHelper2.getActiveUsername(userId))
+            crashlytics?.setCustomKey("sync_feature", feature)
+            crashlytics?.setCustomKey("sync_source", source)
 
-            crashlytics.recordException(
+            crashlytics?.recordException(
                 ConfigSyncDebug("config_sync")
             )
         } finally {
@@ -141,37 +143,37 @@ object FirebaseCrashlyticsHelper {
     }
 
     private fun clearEventKeys() {
-        crashlytics.setCustomKey("event_type", "")
-        crashlytics.setCustomKey("tamper_count", 0)
-        crashlytics.setCustomKey("premium_share_count", 0)
-        crashlytics.setCustomKey("optionType", "")
-        crashlytics.setCustomKey("sync_count", 0)
-        crashlytics.setCustomKey("sync_feature", "")
-        crashlytics.setCustomKey("sync_source", 0)
+        crashlytics?.setCustomKey("event_type", "")
+        crashlytics?.setCustomKey("tamper_count", 0)
+        crashlytics?.setCustomKey("premium_share_count", 0)
+        crashlytics?.setCustomKey("optionType", "")
+        crashlytics?.setCustomKey("sync_count", 0)
+        crashlytics?.setCustomKey("sync_feature", "")
+        crashlytics?.setCustomKey("sync_source", 0)
 
-        crashlytics.setCustomKey("sv_checkContent", false)
-        crashlytics.setCustomKey("sv_has_jni_hook", false)
-        crashlytics.setCustomKey("sv_has_xhook", false)
-        crashlytics.setCustomKey("sv_validate_signature", false)
-        crashlytics.setCustomKey("sv_check_signature", false)
-        crashlytics.setCustomKey("sv_unknown", false)
+        crashlytics?.setCustomKey("sv_checkContent", false)
+        crashlytics?.setCustomKey("sv_has_jni_hook", false)
+        crashlytics?.setCustomKey("sv_has_xhook", false)
+        crashlytics?.setCustomKey("sv_validate_signature", false)
+        crashlytics?.setCustomKey("sv_check_signature", false)
+        crashlytics?.setCustomKey("sv_unknown", false)
 
-        crashlytics.setCustomKey("cert_dir_opened", false)
-        crashlytics.setCustomKey("cert_total_fd_scanned", 0)
-        crashlytics.setCustomKey("cert_apk_like_fd_seen", 0)
-        crashlytics.setCustomKey("cert_found_apk_fd", false)
-        crashlytics.setCustomKey("cert_last_apk_like_path", "")
-        crashlytics.setCustomKey("cert_empty", false)
-        crashlytics.setCustomKey("cert_size", 0L)
-        crashlytics.setCustomKey("cert_crc", 0L)
-        crashlytics.setCustomKey("cert_own_apk_path", "")
+        crashlytics?.setCustomKey("cert_dir_opened", false)
+        crashlytics?.setCustomKey("cert_total_fd_scanned", 0)
+        crashlytics?.setCustomKey("cert_apk_like_fd_seen", 0)
+        crashlytics?.setCustomKey("cert_found_apk_fd", false)
+        crashlytics?.setCustomKey("cert_last_apk_like_path", "")
+        crashlytics?.setCustomKey("cert_empty", false)
+        crashlytics?.setCustomKey("cert_size", 0L)
+        crashlytics?.setCustomKey("cert_crc", 0L)
+        crashlytics?.setCustomKey("cert_own_apk_path", "")
 
-        crashlytics.setCustomKey("ios_msg_menu_enabled", false)
-        crashlytics.setCustomKey("ios_msg_menu_albums", false)
-        crashlytics.setCustomKey("ios_msg_menu_long_press", false)
-        crashlytics.setCustomKey("compact_msg_menu_enabled", false)
-        crashlytics.setCustomKey("folders_at_bottom_enabled", false)
-        crashlytics.setCustomKey("message_filters_enabled", false)
+        crashlytics?.setCustomKey("ios_msg_menu_enabled", false)
+        crashlytics?.setCustomKey("ios_msg_menu_albums", false)
+        crashlytics?.setCustomKey("ios_msg_menu_long_press", false)
+        crashlytics?.setCustomKey("compact_msg_menu_enabled", false)
+        crashlytics?.setCustomKey("folders_at_bottom_enabled", false)
+        crashlytics?.setCustomKey("message_filters_enabled", false)
     }
 
     class BlaBlaBlaDebug(message: String) : Exception(message) {
