@@ -388,7 +388,7 @@ public class CGProfileGiftsView extends ProfileGiftsView {
         this.f4416.set(x, y, width + x, height + y);
         this.f4426 = f3;
         this.f4412 = f4;
-        float f7 = Utilities.clamp01((this.f4403 - (㔃.လ + ActionBar.getCurrentActionBarHeight())) / AndroidUtilities.dp(50.0f));
+        float f7 = Utilities.clamp01((this.f4403 - (AndroidUtilities.statusBarHeight + ActionBar.getCurrentActionBarHeight())) / AndroidUtilities.dp(50.0f));
         long jUptimeMillis = SystemClock.uptimeMillis();
         long j = this.f4414;
         float fMin2 = j == 0 ? 0.0f : Math.min(0.05f, (jUptimeMillis - j) / 1000.0f);

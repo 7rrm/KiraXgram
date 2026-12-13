@@ -275,7 +275,8 @@ public class MainTabsPreviewCell extends ViewGroup implements FactorAnimator.Tar
         removeAllViews();
         ArrayList arrayList = new ArrayList(list);
         this.f138 = new GlassTabView[arrayList.size()];
-        for (final int i2 = 0; i2 < arrayList.size(); i2++) {
+        for (int index = 0; index < arrayList.size(); index++) {
+            final int i2 = index;
             final MainTabsManager.Tab c0311 = (MainTabsManager.Tab) arrayList.get(i2);
             final GlassTabView GlassTabViewVarM3248 = MainTabsManager.INSTANCE.createTabView(context, r13, i, c0311.getType(), z, z2);
             if (c0311.getType() == MainTabsManager.TabType.SEARCH && z && i2 > 0) {

@@ -26,6 +26,15 @@ public class CameraXLifecycle implements LifecycleOwner {
         }
     }
 
+    /** Paused cameras retain their bound use cases but are not RESUMED. */
+    public void pause() {
+        if (isDestroyed()) return;
+        try {
+            registry.setCurrentState(Lifecycle.State.STARTED);
+        } catch (IllegalStateException ignored) {
+        }
+    }
+
     public void start() {
         try {
             registry.setCurrentState(Lifecycle.State.RESUMED);

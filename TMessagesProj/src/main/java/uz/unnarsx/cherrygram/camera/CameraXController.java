@@ -778,6 +778,23 @@ public class CameraXController implements CherryZoomSliderView.ZoomController {
         this.f3639 = 0.0f;
     }
 
+    // Source-call-site aliases for the recovered controller's actual operations.
+    public void setUltraWideStartAllowed(boolean allowed) {
+        setUseInitialZoom(allowed);
+    }
+
+    public boolean isCameraReady() {
+        return f3605;
+    }
+
+    public boolean isFlashAvailable() {
+        return hasFlashUnit();
+    }
+
+    public void setTorchEnabled(boolean enabled) {
+        m3801(enabled);
+    }
+
     public void setUseInitialZoom(boolean z) {
         this.f3631 = z;
     }
