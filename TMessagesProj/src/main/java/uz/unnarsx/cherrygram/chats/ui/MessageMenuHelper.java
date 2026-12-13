@@ -213,7 +213,11 @@ public final class MessageMenuHelper {
         stack.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         stack.setClipChildren(false);
         stack.setLayoutParams(new FrameLayout.LayoutParams(-1, -1));
-        View spacer = new View(host.getContext());
+        // Original APK m521 uses an empty FrameLayout, NOT a plain View.
+        // View.onMeasure/getDefaultSize consumes the entire AT_MOST height;
+        // in this vertical stack that starves the action panel to height zero.
+        // FrameLayout resolves WRAP_CONTENT against its suggested minimum.
+        FrameLayout spacer = new FrameLayout(host.getContext());
         spacer.setMinimumHeight(top + Math.min((top + AndroidUtilities.dp(72) + (album != null ? album.getAlbumHeight() : original.getHeight())) / 4, AndroidUtilities.displaySize.y / 2));
         stack.addView(spacer, new LinearLayout.LayoutParams(-1, -2));
         reactions = reactionView;

@@ -55,3 +55,6 @@ python3 tests/recovery/test_native_signature.py
 
 # Operator identities and full extension-settings Arabic resource coverage.
 python3 tests/recovery/test_arabic_settings.py
+
+# Original APK spacer type/measurement contract (source guard, not device proof).
+python3 tests/recovery/test_menu_spacer_contract.py

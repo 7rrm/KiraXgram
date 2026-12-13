@@ -71,3 +71,16 @@ never attaches, a 5s watchdog offers the report. Hold menu for 2 seconds first.
 Reports never read view text, message body, identifiers or URLs. No automatic
 clipboard read/write, disk logging or network export. Temporary instrumentation
 only; remove after diagnosis. This build is not a claim that the bug is fixed.
+
+### Device trace diagnosis: spacer consumes height (2026-11-29)
+User supplied on/off traces from Android 34, messageType=0. Standard panel:
+672x804, five children, alpha=1. iOS: panel 780x0, wrapper 828x0, five
+children, alpha/backScale=1, animation completed, material bounds empty.
+The first stack child (plain View spacer) measures 1080x2736, consuming the
+whole stack height. Original m521 uses an empty FrameLayout with minimumHeight,
+not a plain View. View.getDefaultSize uses the full AT_MOST bound; an empty
+FrameLayout with WRAP_CONTENT resolves against its suggested minimum instead.
+Changed spacer type to the original FrameLayout; no forced panel height,
+feature bypass, blur disable, or synthetic menu actions. Source regression
+checks added; these are not Android measurement/integration tests. Keep trace
+for device confirmation that panel now measures nonzero and actions are usable.
