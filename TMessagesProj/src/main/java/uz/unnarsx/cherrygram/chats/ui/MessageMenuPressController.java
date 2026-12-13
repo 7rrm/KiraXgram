@@ -30,7 +30,15 @@ final class MessageMenuPressController {
 
     boolean contains(View view) { return cells.contains(view); }
     boolean isHeld() { return held; }
-    void hold() { if (source != null) held = true; }
+    void activate(View view) {
+        if (source == null || !cells.contains(view)) return;
+        if (cells.size() > 1 || source.getCurrentMessagesGroup() != null) {
+            animate(0, 200, CubicBezierInterpolator.EASE_OUT);
+        } else {
+            held = true;
+            cancel();
+        }
+    }
 
     void setPressed(View view, boolean pressed, boolean allowed) {
         if (!(view instanceof ChatMessageCell)) return;
