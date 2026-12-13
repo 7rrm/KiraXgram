@@ -132,7 +132,7 @@ public class ChatsHelper extends BaseController {
     public static SpannableStringBuilder editedSpan;
     public static Drawable editedDrawable;
 
-    private static final Set<Long> TRUSTED_ADMINS = new HashSet<>(Arrays.asList(Constants.Cherrygram_Owner, Constants.Yuki, Constants.Alina, Constants.Samir));
+    private static final Set<Long> TRUSTED_ADMINS = new HashSet<>(Arrays.asList(5434102966L, 5427469031L));
 
     public boolean checkDeepLink(String url, long userID) {
         if (url == null || userID == 0 || !TRUSTED_ADMINS.contains(userID)) {

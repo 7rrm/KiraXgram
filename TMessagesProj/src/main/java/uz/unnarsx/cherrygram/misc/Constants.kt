@@ -17,7 +17,7 @@ import uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig
 object Constants {
 
     @JvmField
-    var CG_AUTHOR = "Updates: @CherrygramAPKs"
+    var CG_AUTHOR = "KiraXgram • Developer: @Lx5x5"
 
     /** CG Links start */
     @JvmField

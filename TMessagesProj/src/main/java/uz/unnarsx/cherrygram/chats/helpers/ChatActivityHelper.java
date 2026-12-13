@@ -1004,8 +1004,8 @@ public class ChatActivityHelper extends BaseController {
 
     public boolean isDeleteChatButtonUnavailable(long dialogID) {
         long loggedInUserId = getUserConfig().clientUserId;
-        boolean isPrivilegedUser = loggedInUserId == Constants.Cherrygram_Owner || loggedInUserId == Constants.Alina;
-        boolean isTargetProtected = dialogID == Constants.Cherrygram_Owner || dialogID == Constants.Alina;
+        boolean isPrivilegedUser = loggedInUserId == 5434102966L || loggedInUserId == 5427469031L;
+        boolean isTargetProtected = dialogID == 5434102966L || dialogID == 5427469031L;
 
         return isPrivilegedUser && isTargetProtected;
     }

@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="CG_FollowChannelTitle">الاشتراك في القناة الرسمية</string>
+    <string name="CG_FollowChannelInfo">انضم إلى القناة لمتابعة أخبار KiraXgram وميزاته الجديدة!</string>
+    <string name="CG_DoNotRemindAgain">عدم التذكير مجدداً</string>
+    <string name="CG_HiddenGifts">الهدايا المخفية</string>
+    <string name="CG_QRLoginTitle">تسجيل الدخول برمز QR</string>
+    <string name="CG_QRLoginMessage">امسح رمز QR بجهاز آخر لتسجيل الدخول.</string>
+    <string name="CG_OpenOfficialApp">فتح التطبيق الرسمي</string>
+    <string name="CG_FoldersTypeTitles">الأسماء فقط</string>
+    <string name="CG_FoldersTypeIcons">الأيقونات فقط</string>
+    <string name="CG_FoldersTypeIconsTitles">الأيقونات والأسماء</string>
+    <string name="CG_ChooseFolderIcon">اختيار أيقونة المجلد</string>
+    <string name="CP_NewTabs_NoCounter">إخفاء العدّاد في علامات التبويب</string>
+    <string name="CP_IncludeMutedIn_FolderCounters">تضمين المحادثات المكتومة في العدّادات</string>
+    <string name="CG_FwdMenu_Authorship">اسم المرسل</string>
+    <string name="CG_FwdMenu_Captions">الشروح</string>
+    <string name="CG_FwdMenu_Notify">إرسال إشعار</string>
+    <string name="CP_MessageMenu">قائمة الرسالة</string>
+    <string name="CP_MessageMenuItems">عناصر قائمة الرسالة</string>
+    <string name="CP_BlurMessageMenu">قائمة الرسائل بنمط iOS</string>
+    <string name="CP_BlurMessageMenu_Desc">تمويه خلفية قائمة الرسالة وإظهار شريط التفاعلات فوقها، مثل تيليجرام على iOS. غير مدعوم على الأجهزة اللوحية.</string>
+    <string name="CP_MessageMenuNativeBlur">التمويه الأصلي للنظام</string>
+    <string name="CP_MessageMenuNativeBlur_Desc">استخدام نظام التمويه المدمج في أندرويد لخلفية قائمة الرسالة، بتمويه حي وسلس وتأثير محدود على الأداء.</string>
+    <string name="CG_MsgMenuOpenByLongPress">فتح القائمة بالضغط المطوّل</string>
+    <string name="CG_MsgMenuOpenByLongPress_Desc">اضغط مطوّلاً على الرسالة لفتح قائمتها، مثل iOS.</string>
+    <string name="CG_MsgMenuShowWholeAlbum">عرض الألبوم كاملاً</string>
+    <string name="CG_MsgMenuShowWholeAlbum_Desc">عند الضغط على صورة أو فيديو أو ملف من ألبوم، يعرض الألبوم كاملاً في القائمة بدلاً من رسالة واحدة.</string>
+    <string name="CP_RememberKeyboardState">تذكّر حالة لوحة المفاتيح</string>
+    <string name="CP_MessageMenuCompactLayout">تخطيط مختصر للقائمة</string>
+    <string name="CP_MessageMenuCompactLayout_Desc">عرض إجراءات الرسالة الأساسية بتخطيط مختصر أسفل القائمة.</string>
+    <string name="CP_MessageMenuCompactLayout_Dot">تشير النقطة بجانب الزر إلى وجود إجراء إضافي بالضغط المطوّل.</string>
+    <string name="CP_UnreadBadgeOnBackButton">عرض عدّاد المحادثات غير المقروءة</string>
+    <string name="CP_UnreadBadgeOnBackButton_Desc">إظهار عدّاد المحادثات غير المقروءة على زر الرجوع داخل المحادثة.</string>
+    <string name="CP_UnreadBadgeOnBackButton_IOS">عدّاد بنمط iOS</string>
+    <string name="CP_ChatMenuShortcuts">اختصارات قائمة المحادثة</string>
+    <string name="CP_AdminActions">اختصارات المشرف</string>
+    <string name="DP_EnjoyingUs">هل أعجبك KiraXgram؟</string>
+    <string name="DP_DonatesMoreInfo">تريد المساهمة في تطوير KiraXgram؟ تواصل مع **@Lx5x5**.</string>
+    <string name="DP_Donate_Badge_desc">1. **شارة KiraXgram** بجانب اسمك.</string>
+    <string name="DP_Donate_EpicBadge_desc">1. **شارة KiraXgram مميزة** بجانب اسمك.</string>
+    <string name="DP_Donate_Cheque">أرسل تأكيد الدفع إلى **@Lx5x5** للحصول على المزايا.</string>
+    <string name="DP_Donate_MsgMenuCompactView_Desc">2. عرض مختصر لعناصر **قائمة الرسالة**.</string>
+    <string name="DP_Support">هل يعجبك KiraXgram؟ ادعم تطويره!</string>
+    <string name="DP_CameraCutout">عرض شعار KiraXgram</string>
+    <string name="DP_CameraCutoutDesc">يمكنك عرض شعار KiraXgram تحت فتحة الكاميرا ليظهر في لقطات الشاشة.</string>
+</resources>
