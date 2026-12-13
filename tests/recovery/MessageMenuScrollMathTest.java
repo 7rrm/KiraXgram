@@ -29,12 +29,14 @@ public final class MessageMenuScrollMathTest {
         check(MessageMenuScrollMath.paintAlpha(200,1)==200);
         check(MessageMenuScrollMath.paintAlpha(200,2)==200);
         check(MessageMenuScrollMath.paintAlpha(1.9f,1)==1);
-        check(MessageMenuScrollMath.initialScroll(950, 450, 1000, 1800, 12) == 675);
-        check(MessageMenuScrollMath.initialScroll(200, 400, 1000, 1000, 12) == 0);
-        check(MessageMenuScrollMath.initialScroll(1200, 300, 1000, 1500, 12) == 500);
-        check(MessageMenuScrollMath.initialScroll(200, 1400, 1000, 1800, 12) == 188);
-        check(MessageMenuScrollMath.initialScroll(300, 200, 0, 1800, 12) == 0);
-        check(MessageMenuScrollMath.initialScroll(-20, 200, 1000, 1800, 12) == 0);
+        // Direct operands/results from the original APK global-layout formula.
+        check(MessageMenuScrollMath.initialScroll(950, 1000) == 450);
+        check(MessageMenuScrollMath.initialScroll(200, 1000) == 0);
+        check(MessageMenuScrollMath.initialScroll(1200, 1000) == 700);
+        check(MessageMenuScrollMath.initialScroll(200, 1000) == 0);
+        check(MessageMenuScrollMath.initialScroll(300, 0) == 300);
+        check(MessageMenuScrollMath.initialScroll(-20, 1000) == 0);
+        check(MessageMenuScrollMath.initialScroll(501, 1001) == 1);
         System.out.println("PASS "+checks+" menu scroll-fade assertions");
     }
 }
