@@ -1,0 +1,60 @@
+"""Prepare a LOCAL-ONLY popup signature check against a real Android jar.
+Telegram collaborators below are fixtures, NOT real integration or rendering tests.
+Usage: python tools/recovery/prepare_menu_popup_api_check.py SCRATCH
+Then: javac -cp ANDROID_JAR -d SCRATCH/classes $(find SCRATCH/src -name '*.java')
+"""
+from pathlib import Path
+import sys
+
+project = Path(__file__).resolve().parents[2]
+src = Path(sys.argv[1]).resolve() / 'src'
+
+def put(path, text):
+    target = src / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text)
+
+package = 'uz/unnarsx/cherrygram/chats/ui/'
+name = 'MessageMenuPopupContainer.java'
+put(package + name, (project / 'TMessagesProj/src/main/java' / package / name).read_text())
+put(package + 'RecoveredMenuMaterial.java', '''package uz.unnarsx.cherrygram.chats.ui;
+import android.graphics.*;
+import org.telegram.ui.ActionBar.Theme;
+class RecoveredMenuMaterial {
+ RecoveredMenuMaterial(Object p) {}
+ static Object createProvider(Theme.ResourcesProvider p) {return null;}
+ void draw(Canvas c, RectF r, float radius, float alpha) {}
+}''')
+put('org/telegram/messenger/AndroidUtilities.java', '''package org.telegram.messenger;
+public class AndroidUtilities {public static int dp(float v) {return (int)v;}}''')
+put('org/telegram/ui/ActionBar/Theme.java', '''package org.telegram.ui.ActionBar;
+public class Theme {
+ public interface ResourcesProvider {}
+ public static int key_actionBarDefaultSubmenuItem;
+ public static int getColor(int k, ResourcesProvider p) {return 0;}
+ public static int multAlpha(int c,float a) {return c;}
+ public static boolean isCurrentThemeDay() {return false;}
+}''')
+put('org/telegram/ui/Components/PopupSwipeBackLayout.java', '''package org.telegram.ui.Components;
+import android.content.Context;import android.widget.FrameLayout;
+public class PopupSwipeBackLayout extends FrameLayout {
+ public PopupSwipeBackLayout(Context c) {super(c);}
+ public boolean stickToRight;
+ public void setForegroundOnGlass(boolean b) {}
+ public interface OnSwipeBackProgressListener {void onSwipeBackProgress(PopupSwipeBackLayout l,float t,float p);}
+ public void addOnSwipeBackProgressListener(OnSwipeBackProgressListener l) {}
+}''')
+put('org/telegram/ui/Components/ItemOptions.java', '''package org.telegram.ui.Components;
+public class ItemOptions {public static void setGapBackgroundColor(android.view.ViewGroup v,int c) {}}''')
+put('org/telegram/ui/ActionBar/ActionBarPopupWindow.java', '''package org.telegram.ui.ActionBar;
+import android.content.Context;import android.widget.FrameLayout;
+import org.telegram.ui.Components.PopupSwipeBackLayout;
+public class ActionBarPopupWindow {
+ public static class ActionBarPopupWindowLayout extends FrameLayout {
+  public ActionBarPopupWindowLayout(Context c) {super(c);}
+  public boolean swipeBackGravityRight;
+  public float getBackScaleX() {return 1;} public float getBackScaleY() {return 1;}
+  public PopupSwipeBackLayout getSwipeBack() {return null;}
+  public void updateRadialSelectors() {}
+ }
+}''')
