@@ -1,0 +1,338 @@
+{
+  "m4790": {
+    "property_index": 8,
+    "property": "opticalStabilisation",
+    "target": "setOpticalStabilisation",
+    "type": "void",
+    "arguments": "boolean z"
+  },
+  "m4791": {
+    "property_index": 2,
+    "property": "useDualCamera",
+    "target": "setUseDualCamera",
+    "type": "void",
+    "arguments": "boolean z"
+  },
+  "m4792": {
+    "property_index": 23,
+    "property": "fixZoomSlider",
+    "target": "getFixZoomSlider",
+    "type": "boolean",
+    "arguments": ""
+  },
+  "m4793": {
+    "property_index": 20,
+    "property": "videoMessagesRearFlashIntensity",
+    "target": "setVideoMessagesRearFlashIntensity",
+    "type": "void",
+    "arguments": "float f"
+  },
+  "m4794": {
+    "property_index": 18,
+    "property": "videoMessagesFlashWarmthIntensity",
+    "target": "getVideoMessagesFlashWarmthIntensity",
+    "type": "float",
+    "arguments": ""
+  },
+  "m4795": {
+    "property_index": 19,
+    "property": "videoMessagesFlashIntensity",
+    "target": "getVideoMessagesFlashIntensity",
+    "type": "float",
+    "arguments": ""
+  },
+  "m4796": {
+    "property_index": 12,
+    "property": "bokehEffect",
+    "target": "setBokehEffect",
+    "type": "void",
+    "arguments": "boolean z"
+  },
+  "m4797": {
+    "property_index": 9,
+    "property": "continuousAutofocus",
+    "target": "getContinuousAutofocus",
+    "type": "boolean",
+    "arguments": ""
+  },
+  "m4798": {
+    "property_index": 12,
+    "property": "bokehEffect",
+    "target": "getBokehEffect",
+    "type": "boolean",
+    "arguments": ""
+  },
+  "m4799": {
+    "property_index": 21,
+    "property": "videoMessagesHintCount",
+    "target": "setVideoMessagesHintCount",
+    "type": "void",
+    "arguments": "int i"
+  },
+  "m4800": {
+    "property_index": 8,
+    "property": "opticalStabilisation",
+    "target": "getOpticalStabilisation",
+    "type": "boolean",
+    "arguments": ""
+  },
+  "m4801": {
+    "property_index": 5,
+    "property": "startFromUltraWideCam",
+    "target": "setStartFromUltraWideCam",
+    "type": "void",
+    "arguments": "boolean z"
+  },
+  "m4802": {
+    "property_index": 23,
+    "property": "fixZoomSlider",
+    "target": "setFixZoomSlider",
+    "type": "void",
+    "arguments": "boolean z"
+  },
+  "m4803": {
+    "property_index": 2,
+    "property": "useDualCamera",
+    "target": "getUseDualCamera",
+    "type": "boolean",
+    "arguments": ""
+  },
+  "m4804": {
+    "property_index": 7,
+    "property": "videoStabilisation",
+    "target": "setVideoStabilisation",
+    "type": "void",
+    "arguments": "boolean z"
+  },
+  "m4805": {
+    "property_index": 13,
+    "property": "centerCameraControlButtons",
+    "target": "setCenterCameraControlButtons",
+    "type": "void",
+    "arguments": "boolean z"
+  },
+  "m4806": {
+    "property_index": 11,
+    "property": "faceDetection",
+    "target": "getFaceDetection",
+    "type": "boolean",
+    "arguments": ""
+  },
+  "m4807": {
+    "property_index": 10,
+    "property": "noiceReduction",
+    "target": "getNoiceReduction",
+    "type": "boolean",
+    "arguments": ""
+  },
+  "m4808": {
+    "property_index": 22,
+    "property": "zoomHintCount",
+    "target": "getZoomHintCount",
+    "type": "int",
+    "arguments": ""
+  },
+  "m4809": {
+    "property_index": 16,
+    "property": "rearCamFallbackLevel",
+    "target": "setRearCamFallbackLevel",
+    "type": "void",
+    "arguments": "int i"
+  },
+  "m4810": {
+    "property_index": 14,
+    "property": "exposureSlider",
+    "target": "getExposureSlider",
+    "type": "int",
+    "arguments": ""
+  },
+  "m4811": {
+    "property_index": 9,
+    "property": "continuousAutofocus",
+    "target": "setContinuousAutofocus",
+    "type": "void",
+    "arguments": "boolean z"
+  },
+  "m4812": {
+    "property_index": 20,
+    "property": "videoMessagesRearFlashIntensity",
+    "target": "getVideoMessagesRearFlashIntensity",
+    "type": "float",
+    "arguments": ""
+  },
+  "m4813": {
+    "property_index": 0,
+    "property": "cameraType",
+    "target": "setCameraType",
+    "type": "void",
+    "arguments": "int i"
+  },
+  "m4814": {
+    "property_index": 21,
+    "property": "videoMessagesHintCount",
+    "target": "getVideoMessagesHintCount",
+    "type": "int",
+    "arguments": ""
+  },
+  "m4815": {
+    "property_index": 3,
+    "property": "cameraAspectRatio",
+    "target": "getCameraAspectRatio",
+    "type": "int",
+    "arguments": ""
+  },
+  "m4816": {
+    "property_index": 22,
+    "property": "zoomHintCount",
+    "target": "setZoomHintCount",
+    "type": "void",
+    "arguments": "int i"
+  },
+  "m4817": {
+    "property_index": 6,
+    "property": "cameraXFpsRange",
+    "target": "setCameraXFpsRange",
+    "type": "void",
+    "arguments": "int i"
+  },
+  "m4818": {
+    "property_index": 10,
+    "property": "noiceReduction",
+    "target": "setNoiceReduction",
+    "type": "void",
+    "arguments": "boolean z"
+  },
+  "m4819": {
+    "property_index": 0,
+    "property": "cameraType",
+    "target": "getCameraType",
+    "type": "int",
+    "arguments": ""
+  },
+  "m4820": {
+    "property_index": 5,
+    "property": "startFromUltraWideCam",
+    "target": "getStartFromUltraWideCam",
+    "type": "boolean",
+    "arguments": ""
+  },
+  "m4821": {
+    "property_index": 15,
+    "property": "rearCam",
+    "target": "setRearCam",
+    "type": "void",
+    "arguments": "boolean z"
+  },
+  "m4822": {
+    "property_index": 17,
+    "property": "rearCamFallbackSettings",
+    "target": "getRearCamFallbackSettings",
+    "type": "int",
+    "arguments": ""
+  },
+  "m4823": {
+    "property_index": 14,
+    "property": "exposureSlider",
+    "target": "setExposureSlider",
+    "type": "void",
+    "arguments": "int i"
+  },
+  "m4824": {
+    "property_index": 16,
+    "property": "rearCamFallbackLevel",
+    "target": "getRearCamFallbackLevel",
+    "type": "int",
+    "arguments": ""
+  },
+  "m4825": {
+    "property_index": 19,
+    "property": "videoMessagesFlashIntensity",
+    "target": "setVideoMessagesFlashIntensity",
+    "type": "void",
+    "arguments": "float f"
+  },
+  "m4826": {
+    "property_index": 11,
+    "property": "faceDetection",
+    "target": "setFaceDetection",
+    "type": "void",
+    "arguments": "boolean z"
+  },
+  "m4827": {
+    "property_index": 3,
+    "property": "cameraAspectRatio",
+    "target": "setCameraAspectRatio",
+    "type": "void",
+    "arguments": "int i"
+  },
+  "m4828": {
+    "property_index": 17,
+    "property": "rearCamFallbackSettings",
+    "target": "setRearCamFallbackSettings",
+    "type": "void",
+    "arguments": "int i"
+  },
+  "m4829": {
+    "property_index": 4,
+    "property": "cameraResolution",
+    "target": "getCameraResolution",
+    "type": "int",
+    "arguments": ""
+  },
+  "m4830": {
+    "property_index": 15,
+    "property": "rearCam",
+    "target": "getRearCam",
+    "type": "boolean",
+    "arguments": ""
+  },
+  "m4831": {
+    "property_index": 13,
+    "property": "centerCameraControlButtons",
+    "target": "getCenterCameraControlButtons",
+    "type": "boolean",
+    "arguments": ""
+  },
+  "m4832": {
+    "property_index": 18,
+    "property": "videoMessagesFlashWarmthIntensity",
+    "target": "setVideoMessagesFlashWarmthIntensity",
+    "type": "void",
+    "arguments": "float f"
+  },
+  "m4833": {
+    "property_index": 1,
+    "property": "disableAttachCamera",
+    "target": "setDisableAttachCamera",
+    "type": "void",
+    "arguments": "boolean z"
+  },
+  "m4834": {
+    "property_index": 1,
+    "property": "disableAttachCamera",
+    "target": "getDisableAttachCamera",
+    "type": "boolean",
+    "arguments": ""
+  },
+  "m4835": {
+    "property_index": 7,
+    "property": "videoStabilisation",
+    "target": "getVideoStabilisation",
+    "type": "boolean",
+    "arguments": ""
+  },
+  "m4836": {
+    "property_index": 6,
+    "property": "cameraXFpsRange",
+    "target": "getCameraXFpsRange",
+    "type": "int",
+    "arguments": ""
+  },
+  "m4837": {
+    "property_index": 4,
+    "property": "cameraResolution",
+    "target": "setCameraResolution",
+    "type": "void",
+    "arguments": "int i"
+  }
+}

@@ -1,0 +1,366 @@
+CLASS Lߐ; DEX classes6.dex SUPER Landroid/view/View;
+METHOD 㠗 (F)F
+0000 invoke-static v4, Ljava/lang/Float;->isFinite(F)Z
+0006 move-result v0
+0008 if-eqz v0, +062h
+000c const/4 v0, 0
+000e cmpg-float v0, v4, v0
+0012 if-lez v0, +05dh
+0016 invoke-static v4, Ljava/lang/Math;->round(F)I
+001c move-result v0
+001e int-to-float v0, v0
+0020 const v1, 1064849900
+0026 mul-float/2addr v1, v4
+0028 cmpl-float v0, v0, v1
+002c if-ltz v0, +008h
+0030 invoke-static v4, Ljava/lang/Math;->round(F)I
+0036 move-result v0
+0038 int-to-float v0, v0
+003a goto +7h
+003c float-to-double v2, v4
+003e invoke-static v2, v3, Ljava/lang/Math;->ceil(D)D
+0044 move-result-wide v2
+0046 double-to-float v0, v2
+0048 const/high16 v2, 1065353216
+004c cmpl-float v2, v0, v2
+0050 if-ltz v2, +00bh
+0054 const v2, 1066359849
+005a mul-float/2addr v2, v4
+005c cmpg-float v2, v0, v2
+0060 if-gtz v2, +003h
+0064 return v0
+0066 const/high16 v0, 1073741824
+006a mul-float v2, v4, v0
+006e invoke-static v2, Ljava/lang/Math;->round(F)I
+0074 move-result v3
+0076 int-to-float v3, v3
+0078 div-float/2addr v3, v0
+007a cmpl-float v1, v3, v1
+007e if-ltz v1, +009h
+0082 invoke-static v2, Ljava/lang/Math;->round(F)I
+0088 move-result v1
+008a int-to-float v1, v1
+008c div-float/2addr v1, v0
+008e goto +8h
+0090 float-to-double v1, v2
+0092 invoke-static v1, v2, Ljava/lang/Math;->ceil(D)D
+0098 move-result-wide v1
+009a double-to-float v1, v1
+009c goto -8h
+009e const v0, 1065688760
+00a4 mul-float/2addr v0, v4
+00a6 cmpg-float v0, v1, v0
+00aa if-gtz v0, +003h
+00ae return v1
+00b0 const/high16 v0, 1092616192
+00b4 mul-float/2addr v4, v0
+00b6 const v1, 981668463
+00bc sub-float/2addr v4, v1
+00be float-to-double v1, v4
+00c0 invoke-static v1, v2, Ljava/lang/Math;->ceil(D)D
+00c6 move-result-wide v1
+00c8 double-to-float v4, v1
+00ca div-float/2addr v4, v0
+00cc return v4
+CLASS Lଔ; DEX classes6.dex SUPER Ljava/lang/Object;
+FIELD ᧃ Ljava/util/concurrent/Executor;
+FIELD Ș Landroidx/camera/core/Camera;
+FIELD ɹ Ljava/lang/Runnable;
+FIELD ʓ L㛩$㔃;
+FIELD љ Landroidx/camera/video/Recording;
+FIELD Ԋ F
+FIELD ր I
+FIELD ز Z
+FIELD ࢽ Landroidx/camera/video/VideoCapture;
+FIELD ર Z
+FIELD ஓ Z
+FIELD ல Z
+FIELD ణ Z
+FIELD ฯ I
+FIELD ྊ Ljava/lang/String;
+FIELD လ Landroidx/camera/core/Preview$SurfaceProvider;
+FIELD ၶ F
+FIELD ᅥ Landroidx/camera/core/Camera;
+FIELD መ Landroid/util/Range;
+FIELD ኤ Ljava/lang/Runnable;
+FIELD ይ Ljava/lang/Runnable;
+FIELD ᑔ Landroidx/camera/video/VideoCapture;
+FIELD ᑬ Landroidx/camera/core/MeteringPointFactory;
+FIELD ᓈ Z
+FIELD ᔃ Landroidx/camera/core/Camera;
+FIELD ᕥ Z
+FIELD ᖡ Landroidx/camera/core/Preview;
+FIELD ᘌ Ljava/lang/Boolean;
+FIELD ᛛ Ljava/lang/Runnable;
+FIELD ᜤ Ljava/util/ArrayList;
+FIELD ᜬ F
+FIELD ខ I
+FIELD ឡ Z
+FIELD ᣆ Landroidx/camera/core/Preview$SurfaceProvider;
+FIELD ᦝ Ljava/util/function/Consumer;
+FIELD ᨧ Landroidx/camera/core/Preview$SurfaceProvider;
+FIELD ᬕ Lଔ$ጚ;
+FIELD ᴁ Lଔ$㨍;
+FIELD ᴓ I
+FIELD ᴸ [F
+FIELD ᵄ Landroidx/camera/core/Camera;
+FIELD ḧ Z
+FIELD ṫ [F
+FIELD Ị F
+FIELD ἄ Z
+FIELD Ὄ F
+FIELD ₵ Z
+FIELD ⰶ F
+FIELD ⱗ Z
+FIELD ⴏ Landroidx/camera/video/VideoCapture;
+FIELD ⵃ Z
+FIELD ⷊ Lur9;
+FIELD 〧 Ljava/lang/Runnable;
+FIELD き Ljava/lang/Runnable;
+FIELD ㄺ Landroidx/camera/extensions/ExtensionsManager;
+FIELD 㐹 Lʷ$㨍;
+FIELD 㑆 Landroid/hardware/camera2/CameraManager$TorchCallback;
+FIELD 㑒 Z
+FIELD 㒰 Z
+FIELD 㔀 Landroidx/camera/core/ImageCapture;
+FIELD 㜬 Landroidx/camera/core/Camera;
+FIELD 㝫 Landroidx/camera/core/CameraSelector;
+FIELD 㞖 Ljava/lang/Runnable;
+FIELD 㟤 F
+FIELD 㟵 F
+FIELD 㠷 Landroid/content/Context;
+FIELD 㥹 F
+FIELD 㦗 Z
+METHOD <init> (Lଔ$ጚ; Landroidx/camera/core/MeteringPointFactory; Landroidx/camera/core/Preview$SurfaceProvider;)V
+0000 invoke-direct v2, Ljava/lang/Object;-><init>()V
+0006 const/4 v0, 0
+0008 iput-boolean v0, v2, Lଔ;->ஓ Z
+000c iput-boolean v0, v2, Lଔ;->ર Z
+0010 iput-boolean v0, v2, Lଔ;->₵ Z
+0014 iput-boolean v0, v2, Lଔ;->ز Z
+0018 iput v0, v2, Lଔ;->ր I
+001c iput v0, v2, Lଔ;->ᴓ I
+0020 const/4 v0, 1
+0022 iput-boolean v0, v2, Lଔ;->㒰 Z
+0026 const/high16 v0, -1082130432
+002a iput v0, v2, Lଔ;->Ὄ F
+002e const/high16 v0, 2143289344
+0032 iput v0, v2, Lଔ;->ၶ F
+0036 const/high16 v1, 1065353216
+003a iput v1, v2, Lଔ;->ⰶ F
+003e iput v0, v2, Lଔ;->Ԋ F
+0042 iput v0, v2, Lଔ;->ᜬ F
+0046 const/4 v0, -1
+0048 iput v0, v2, Lଔ;->ฯ I
+004c new-instance v0, Ljava/util/ArrayList;
+0050 invoke-direct v0, Ljava/util/ArrayList;-><init>()V
+0056 iput-object v0, v2, Lଔ;->ᜤ Ljava/util/ArrayList;
+005a new-instance v0, L㑗;
+005e invoke-direct v0, v2, L㑗;-><init>(Lଔ;)V
+0064 iput-object v0, v2, Lଔ;->〧 Ljava/lang/Runnable;
+0068 new-instance v0, Lც;
+006c invoke-direct v0, v2, Lც;-><init>(Lଔ;)V
+0072 iput-object v0, v2, Lଔ;->ᛛ Ljava/lang/Runnable;
+0076 const/4 v0, 0
+0078 iput v0, v2, Lଔ;->㥹 F
+007c new-instance v0, Lଔ$㔃;
+0080 invoke-direct v0, v2, Lଔ$㔃;-><init>(Lଔ;)V
+0086 iput-object v0, v2, Lଔ;->㞖 Ljava/lang/Runnable;
+008a iput-object v3, v2, Lଔ;->ᬕ Lଔ$ጚ;
+008e iput-object v4, v2, Lଔ;->ᑬ Landroidx/camera/core/MeteringPointFactory;
+0092 iput-object v5, v2, Lଔ;->လ Landroidx/camera/core/Preview$SurfaceProvider;
+0096 const/4 v3, 0
+0098 iput-object v3, v2, Lଔ;->ᨧ Landroidx/camera/core/Preview$SurfaceProvider;
+009c iput-object v3, v2, Lଔ;->ᣆ Landroidx/camera/core/Preview$SurfaceProvider;
+00a0 return-void
+METHOD 㒟 (Ljava/util/ArrayList; F Z Ljava/lang/String;)[F
+0000 const/4 v0, 0
+0002 const-wide v1, 9218868437227405311
+000c move v3, v0
+000e move v4, v3
+0010 invoke-virtual v8, Ljava/util/ArrayList;->size()I
+0016 move-result v5
+0018 if-ge v3, v5, +02ah
+001c invoke-virtual v8, v0, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+0022 move-result-object v5
+0024 check-cast v5, Ljava/lang/Float;
+0028 invoke-virtual v5, Ljava/lang/Float;->floatValue()F
+002e move-result v5
+0030 mul-float/2addr v5, v9
+0032 invoke-virtual v8, v3, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+0038 move-result-object v6
+003a check-cast v6, Ljava/lang/Float;
+003e invoke-virtual v6, Ljava/lang/Float;->floatValue()F
+0044 move-result v6
+0046 div-float/2addr v5, v6
+0048 float-to-double v5, v5
+004a invoke-static v5, v6, Ljava/lang/Math;->log(D)D
+0050 move-result-wide v5
+0052 invoke-static v5, v6, Ljava/lang/Math;->abs(D)D
+0058 move-result-wide v5
+005a cmpg-double v7, v5, v1
+005e if-gez v7, +004h
+0062 move v4, v3
+0064 move-wide v1, v5
+0066 add-int/lit8 v3, v3, 1
+006a goto -2dh
+006c invoke-virtual v8, v4, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+0072 move-result-object v1
+0074 check-cast v1, Ljava/lang/Float;
+0078 invoke-virtual v1, Ljava/lang/Float;->floatValue()F
+007e move-result v1
+0080 invoke-virtual v8, Ljava/util/ArrayList;->size()I
+0086 move-result v2
+0088 new-array v3, v2, [F
+008c move v5, v0
+008e if-ge v5, v2, +013h
+0092 invoke-virtual v8, v5, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+0098 move-result-object v6
+009a check-cast v6, Ljava/lang/Float;
+009e invoke-virtual v6, Ljava/lang/Float;->floatValue()F
+00a4 move-result v6
+00a6 div-float v6, v1, v6
+00aa aput v6, v3, v5
+00ae add-int/lit8 v5, v5, 1
+00b2 goto -12h
+00b4 if-gtz v4, +004h
+00b8 const/high16 v9, 1065353216
+00bc aput v9, v3, v0
+00c0 if-lez v4, +003h
+00c4 const/4 v0, 1
+00c6 if-ge v0, v2, +015h
+00ca aget v8, v3, v0
+00ce invoke-static v8, Lߐ;->㠗(F)F
+00d4 move-result v8
+00d6 if-nez v10, +008h
+00da aget v9, v3, v0
+00de cmpg-float v9, v8, v9
+00e2 if-gez v9, +004h
+00e6 aput v8, v3, v0
+00ea add-int/lit8 v0, v0, 1
+00ee goto -14h
+00f0 if-nez v10, +00ch
+00f4 new-instance v8, Lハ;
+00f8 invoke-direct v8, v11, v3, Lハ;-><init>(Ljava/lang/String; [F)V
+00fe const-string v9, "CherryCam"
+0102 invoke-static v9, v8, Lࢳ;->ஓ(Ljava/lang/String; Lbj1;)V
+0108 return-object v3
+METHOD 㟤 (Landroidx/camera/core/CameraInfo; Z)F
+0000 sget-object v0, L㡭;->㦗 L㡭;
+0004 invoke-virtual v0, L㡭;->ḧ()Z
+000a move-result v0
+000c const/high16 v1, 1065353216
+0010 if-eqz v0, +01fh
+0014 if-nez v3, +01dh
+0018 invoke-static v2, Lଔ;->ⴭ(Landroidx/camera/core/CameraInfo;)Landroid/util/Range;
+001e move-result-object v2
+0020 if-eqz v2, +011h
+0024 invoke-virtual v2, Landroid/util/Range;->getLower()Ljava/lang/Comparable;
+002a move-result-object v2
+002c check-cast v2, Ljava/lang/Float;
+0030 invoke-virtual v2, Ljava/lang/Float;->floatValue()F
+0036 move-result v2
+0038 goto +6h
+003a move-exception v2
+003c invoke-static v2, Lࢳ;->㔀(Ljava/lang/Throwable;)V
+0042 move v2, v1
+0044 invoke-static v2, v1, Ljava/lang/Math;->min(F F)F
+004a move-result v2
+004c return v2
+004e return v1
+CLASS Lᶂ; DEX classes6.dex SUPER Ljava/lang/Object;
+METHOD ₵ ()F
+0000 iget-boolean v0, v4, Lᶂ;->㐹 Z
+0004 invoke-virtual v4, v0, Lᶂ;->လ(Z)Lᶂ$㔃;
+000a move-result-object v4
+000c const/high16 v0, 1056964608
+0010 if-eqz v4, +05ch
+0014 invoke-static v4, Lᶂ$㔃;->መ(Lᶂ$㔃;)Landroidx/camera/core/Camera;
+001a move-result-object v1
+001c if-eqz v1, +056h
+0020 invoke-static v4, Lᶂ$㔃;->መ(Lᶂ$㔃;)Landroidx/camera/core/Camera;
+0026 move-result-object v4
+0028 invoke-interface v4, Landroidx/camera/core/Camera;->getCameraInfo()Landroidx/camera/core/CameraInfo;
+002e move-result-object v4
+0030 invoke-interface v4, Landroidx/camera/core/CameraInfo;->getExposureState()Landroidx/camera/core/ExposureState;
+0036 move-result-object v4
+0038 invoke-interface v4, Landroidx/camera/core/ExposureState;->getExposureCompensationRange()Landroid/util/Range;
+003e move-result-object v1
+0040 invoke-interface v4, Landroidx/camera/core/ExposureState;->isExposureCompensationSupported()Z
+0046 move-result v2
+0048 if-eqz v2, +040h
+004c invoke-virtual v1, Landroid/util/Range;->getUpper()Ljava/lang/Comparable;
+0052 move-result-object v2
+0054 check-cast v2, Ljava/lang/Integer;
+0058 invoke-virtual v2, Ljava/lang/Integer;->intValue()I
+005e move-result v2
+0060 invoke-virtual v1, Landroid/util/Range;->getLower()Ljava/lang/Comparable;
+0066 move-result-object v3
+0068 check-cast v3, Ljava/lang/Integer;
+006c invoke-virtual v3, Ljava/lang/Integer;->intValue()I
+0072 move-result v3
+0074 if-le v2, v3, +02ah
+0078 invoke-interface v4, Landroidx/camera/core/ExposureState;->getExposureCompensationIndex()I
+007e move-result v4
+0080 invoke-virtual v1, Landroid/util/Range;->getLower()Ljava/lang/Comparable;
+0086 move-result-object v0
+0088 check-cast v0, Ljava/lang/Integer;
+008c invoke-virtual v0, Ljava/lang/Integer;->intValue()I
+0092 move-result v0
+0094 sub-int/2addr v4, v0
+0096 int-to-float v4, v4
+0098 invoke-virtual v1, Landroid/util/Range;->getUpper()Ljava/lang/Comparable;
+009e move-result-object v0
+00a0 check-cast v0, Ljava/lang/Integer;
+00a4 invoke-virtual v0, Ljava/lang/Integer;->intValue()I
+00aa move-result v0
+00ac invoke-virtual v1, Landroid/util/Range;->getLower()Ljava/lang/Comparable;
+00b2 move-result-object v1
+00b4 check-cast v1, Ljava/lang/Integer;
+00b8 invoke-virtual v1, Ljava/lang/Integer;->intValue()I
+00be move-result v1
+00c0 sub-int/2addr v0, v1
+00c2 int-to-float v0, v0
+00c4 div-float/2addr v4, v0
+00c6 return v4
+00c8 return v0
+CLASS Lଔ$ጚ; DEX classes.dex SUPER Ljava/lang/Object;
+METHOD <init> ()V
+0000 invoke-direct v1, Ljava/lang/Object;-><init>()V
+0006 new-instance v0, Landroidx/lifecycle/ڠ;
+000a invoke-direct v0, v1, Landroidx/lifecycle/ڠ;-><init>(Lax3;)V
+0010 iput-object v0, v1, Lଔ$ጚ;->ἄ Landroidx/lifecycle/ڠ;
+0014 sget-object v1, Landroidx/lifecycle/ॺ$㔃;->መ Landroidx/lifecycle/ॺ$㔃;
+0018 invoke-virtual v0, v1, Landroidx/lifecycle/ڠ;->ᑬ(Landroidx/lifecycle/ॺ$㔃;)V
+001e return-void
+METHOD ஓ ()V
+0000 invoke-virtual v1, Lଔ$ጚ;->㦗()Z
+0006 move-result v0
+0008 if-nez v0, +009h
+000c iget-object v1, v1, Lଔ$ጚ;->ἄ Landroidx/lifecycle/ڠ;
+0010 sget-object v0, Landroidx/lifecycle/ॺ$㔃;->መ Landroidx/lifecycle/ॺ$㔃;
+0014 invoke-virtual v1, v0, Landroidx/lifecycle/ڠ;->ᑬ(Landroidx/lifecycle/ॺ$㔃;)V
+001a return-void
+METHOD ᬕ ()V
+0000 iget-object v1, v1, Lଔ$ጚ;->ἄ Landroidx/lifecycle/ڠ;
+0004 sget-object v0, Landroidx/lifecycle/ॺ$㔃;->ր Landroidx/lifecycle/ॺ$㔃;
+0008 invoke-virtual v1, v0, Landroidx/lifecycle/ڠ;->ᑬ(Landroidx/lifecycle/ॺ$㔃;)V
+000e return-void
+METHOD ᴓ ()Landroidx/lifecycle/ॺ;
+0000 iget-object v0, v0, Lଔ$ጚ;->ἄ Landroidx/lifecycle/ڠ;
+0004 return-object v0
+METHOD ⷊ ()V
+0000 iget-object v1, v1, Lଔ$ጚ;->ἄ Landroidx/lifecycle/ڠ;
+0004 sget-object v0, Landroidx/lifecycle/ॺ$㔃;->ἄ Landroidx/lifecycle/ॺ$㔃;
+0008 invoke-virtual v1, v0, Landroidx/lifecycle/ڠ;->ᑬ(Landroidx/lifecycle/ॺ$㔃;)V
+000e return-void
+METHOD 㦗 ()Z
+0000 iget-object v1, v1, Lଔ$ጚ;->ἄ Landroidx/lifecycle/ڠ;
+0004 invoke-virtual v1, Landroidx/lifecycle/ڠ;->ஓ()Landroidx/lifecycle/ॺ$㔃;
+000a move-result-object v1
+000c sget-object v0, Landroidx/lifecycle/ॺ$㔃;->ἄ Landroidx/lifecycle/ॺ$㔃;
+0010 if-ne v1, v0, +004h
+0014 const/4 v1, 1
+0016 return v1
+0018 const/4 v1, 0
+001a return v1

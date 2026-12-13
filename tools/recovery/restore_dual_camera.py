@@ -47,6 +47,6 @@ for a,b in {
 s=s.replace('new Session(z, surfaceTexture, interfaceC0634)','new Session(this, z, surfaceTexture, interfaceC0634)')
 s=s.replace('this.f3678.rebind()', 'CameraXDualSource.this.rebind()').replace('this.f4000.onProviderReady(', 'CameraXDualSource.this.onProviderReady(').replace('this.f4079.onSurfaceRequested(', 'CameraXDualSource.this.onSurfaceRequested(').replace('this.f4100.onZoomReady(', 'CameraXDualSource.this.onZoomReady(')
 s=s.replace('for (CameraInfo cameraInfo3 : (List) it.next())','for (CameraInfo cameraInfo3 : (List<CameraInfo>) it.next())')
-# JADX emitted integer division despite this public API returning a normalized float.
-# Source DEX verification still required; do not silently alter the recovered operation.
+# DEX at 0x0096 and 0x00c2 converts both operands before div-float at 0x00c4.
+s=s.replace('return (exposureState.getExposureCompensationIndex() - ((Integer) exposureCompensationRange.getLower()).intValue()) / (((Integer) exposureCompensationRange.getUpper()).intValue() - ((Integer) exposureCompensationRange.getLower()).intValue());', 'return CameraZoomMath.normalizeExposure(exposureState.getExposureCompensationIndex(), ((Integer) exposureCompensationRange.getLower()).intValue(), ((Integer) exposureCompensationRange.getUpper()).intValue());')
 Path(sys.argv[2]).write_text(s)

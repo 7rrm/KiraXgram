@@ -334,7 +334,7 @@ public class CameraXDualSource {
             ExposureState exposureState = c0635M4422.f4129.getCameraInfo().getExposureState();
             Range exposureCompensationRange = exposureState.getExposureCompensationRange();
             if (exposureState.isExposureCompensationSupported() && ((Integer) exposureCompensationRange.getUpper()).intValue() > ((Integer) exposureCompensationRange.getLower()).intValue()) {
-                return (exposureState.getExposureCompensationIndex() - ((Integer) exposureCompensationRange.getLower()).intValue()) / (((Integer) exposureCompensationRange.getUpper()).intValue() - ((Integer) exposureCompensationRange.getLower()).intValue());
+                return CameraZoomMath.normalizeExposure(exposureState.getExposureCompensationIndex(), ((Integer) exposureCompensationRange.getLower()).intValue(), ((Integer) exposureCompensationRange.getUpper()).intValue());
             }
         }
         return 0.5f;

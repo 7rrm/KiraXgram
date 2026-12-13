@@ -107,3 +107,15 @@ The public CI run for a941073 completed failure at the required-source guard
 workspace no longer contains the prior SDK/JDK caches or full local build state.
 Sources were restored from the existing remote rather than treating the truncated
 workspace as a complete checkout. The remote already includes the profile work.
+
+## Camera arithmetic / DEX verification update
+
+Re-downloaded the official APK and verified its original SHA-256. DEX proves a
+floating-point exposure division that the decompiler had incorrectly emitted as
+integer division. Corrected the dual-camera source and regeneration script.
+Recovered CameraZoomMath as an additional supporting implementation, with 21
+passing regression assertions (68 total across all algorithm tests). Recovered
+an exact map of 48 camera-setting accessors from 24 retained Kotlin properties,
+and located the separate lifecycle class in classes.dex. Evidence and tools are
+in docs/recovery/camera-math.md and tools/recovery. Controller/slider recovery is
+still incomplete; 12/17 required entry points remain present. No APK is claimed.
