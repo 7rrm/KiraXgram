@@ -15,6 +15,8 @@ import org.telegram.messenger.MediaController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.utils.tlutils.TLKeyboardHelper;
 import org.telegram.tgnet.tl.TL_keyboard;
+import org.telegram.tgnet.tl.TL_iv;
+import org.telegram.ui.PhotoViewer;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.Reactions.ReactionsLayoutInBubble;
 import org.telegram.ui.Components.Premium.PremiumFeatureBottomSheet;
@@ -293,5 +295,20 @@ abstract class MessageMenuDelegateBridge implements ChatMessageCellDelegate {
             chat.selectReaction(cell, cell.getPrimaryMessageObject(), null, null, x, y,
                     ReactionsLayoutInBubble.VisibleReaction.fromTL(reaction.reaction), false, false, false, false);
         }
+    }
+
+    @Override public boolean openArticlePhoto(ChatMessageCell cell, TL_iv.PageBlock block) {
+        if (cell == null || block == null || chat.getParentActivity() == null) return false;
+        MessageObject current = cell.getMessageObject();
+        if (current == null || current.messageOwner == null || current.richLayout == null
+                || current.messageOwner.rich_message == null) return false;
+        ArrayList<TL_iv.PageBlock> blocks = new ArrayList<>();
+        current.richLayout.collectMediaBlocks(blocks);
+        int index = blocks.indexOf(block);
+        if (index < 0) return false;
+        PhotoViewer viewer = PhotoViewer.getInstance();
+        viewer.setParentActivity(chat.getParentActivity(), chat.getResourceProvider());
+        return viewer.openPhoto(index, new MessageMenuArticleAdapter(current.messageOwner.rich_message, blocks),
+                new MessageMenuPhotoProviders.ArticleProvider(previewCell, blocks));
     }
 }
