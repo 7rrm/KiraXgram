@@ -58,16 +58,15 @@ public final class Extra {
     public static final String[] XName_Arr = policy("XName_Arr");
     public static final String[] XName_ArrTwo = policy("XName_ArrTwo");
 
-    // Retained public upstream endpoints/markers. No donor IDs are embedded or granted.
-    // Independent KiraXgram badge delivery is a separate migration, not an entitlement bypass.
+    // Independent operator-owned supporter sources; no account IDs are embedded.
     public static final String[] FILE_NAME_HASH = encoded("donated_users_list.txt");
-    public static final String[] GITLAB_RAW_URL_HASH = upstream("donates.txt");
+    public static final String[] GITLAB_RAW_URL_HASH = operatorSource("donates.txt");
     public static final String[] FILE_NAME_MARKETPLACE_HASH = encoded("donated_users_list_marketlpace.txt");
-    public static final String[] GITLAB_RAW_URL_MARKETPLACE_HASH = upstream("donates_marketplace.txt");
+    public static final String[] GITLAB_RAW_URL_MARKETPLACE_HASH = operatorSource("donates_marketplace.txt");
     public static final String[] FILE_NAME_BLOCKED_HASH = encoded("blocked_users_list.txt");
-    public static final String[] GITLAB_RAW_URL_BLOCKED_HASH = upstream("blocked_users.txt");
+    public static final String[] GITLAB_RAW_URL_BLOCKED_HASH = operatorSource("blocked_users.txt");
     public static final String[] FILE_NAME_BADGE_COLORS_HASH = encoded("badge_colors.txt");
-    public static final String[] GITLAB_RAW_URL_BADGE_COLORS_HASH = upstream("badge_colors.txt");
+    public static final String[] GITLAB_RAW_URL_BADGE_COLORS_HASH = operatorSource("badge_colors.txt");
     public static final String[] FILE_NAME_TON_RATE_HASH = encoded("ton_usdt_rate.json");
     public static final String[] TG_BLOCKED_URL = encoded("https://t.me/cgTest1390/2");
     public static final String[] VERIF_LOG = encoded("DonateCalledSuccess");
@@ -84,8 +83,8 @@ public final class Extra {
     private static String[] encoded(String value) {
         return new String[]{Base64.encodeToString(value.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP)};
     }
-    private static String[] upstream(String file) {
-        return encoded("https://gitlab.com/arsLan4k1390/Cherrygram-IDS/-/raw/main/" + file + "?inline=false");
+    private static String[] operatorSource(String file) {
+        return encoded("https://raw.githubusercontent.com/7rrm/KiraXgram-IDs/main/" + file + "");
     }
     public int getAppID() {
         if (BuildConfig.KIRAX_TELEGRAM_API_ID <= 0) throw new IllegalStateException("Configure your own KIRAX_TELEGRAM_API_ID");

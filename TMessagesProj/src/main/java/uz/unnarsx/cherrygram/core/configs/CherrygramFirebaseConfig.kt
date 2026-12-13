@@ -81,7 +81,7 @@ object CherrygramFirebaseConfig: CoroutineScope by CoroutineScope(
 
     /** Deleted Gifts start */
     var showDeletedGifts by sharedPreferences.boolean("CG_ShowDeletedGifts", false)
-    var deletedGiftsConfigURL by sharedPreferences.string("CG_DeletedGiftsConfigURL", "https://gitlab.com/arsLan4k1390/Cherrygram-IDS/-/raw/main/gift_list.json?inline=false")
+    var deletedGiftsConfigURL by sharedPreferences.string("CG_DeletedGiftsConfigURL", "https://raw.githubusercontent.com/7rrm/KiraXgram-IDs/main/gift_list.json")
     var deletedGiftsStickerPackName by sharedPreferences.string("CG_DeletedGiftsStickerPackLink", "Cherrygram_HiddenGifts")
     var deletedGiftsStickerPackOffset by sharedPreferences.int("CG_DeletedGiftsStickerpackOffset", 0)
     /** Deleted Gifts finish */

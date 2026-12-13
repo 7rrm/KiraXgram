@@ -1,5 +1,12 @@
 cmake_minimum_required(VERSION 3.16)
 
+# Real compiler cache for all subsequently defined native targets.
+find_program(KIRAX_CCACHE ccache)
+if(KIRAX_CCACHE)
+    set(CMAKE_C_COMPILER_LAUNCHER "${KIRAX_CCACHE}")
+    set(CMAKE_CXX_COMPILER_LAUNCHER "${KIRAX_CCACHE}")
+endif()
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)

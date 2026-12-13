@@ -67,40 +67,35 @@ object CherrygramDonatesConfig {
 
     private const val FILE_NAME = "donates_config.json"
     private val REMOTE_URLS = listOf(
-        "https://gitlab.com/arsLan4k1390/Cherrygram-IDS/-/raw/main/donates_config.json?inline=false",
-        "https://raw.githubusercontent.com/arsLan4k1390/Cherrygram-IDS/main/donates_config.json",
-        "https://cdn.jsdelivr.net/gh/arsLan4k1390/Cherrygram-IDS@main/donates_config.json"
+        "https://raw.githubusercontent.com/7rrm/KiraXgram-IDs/main/donates_config.json",
+        "https://cdn.jsdelivr.net/gh/7rrm/KiraXgram-IDs@main/donates_config.json"
     )
 
     private class Entry(val value: String, val show: Boolean)
 
+    // No original developer payment destinations in this independent fork.
     private val defaults = mapOf(
-        VISA_USD to Entry("4278310028377794", true),
-        MASTERCARD to Entry("5397170005511325", true),
-        DONATIONALERTS to Entry("https://dalink.to/cherrygram", true),
-
-        ALFABANK to Entry("4278310028377794", true),
-        VTB to Entry("9860100128256904", true),
-        SBER to Entry("2204120134366927", true),
-        MIR to Entry("2204120134366927", true),
-        TBANK to Entry("9860100128256904", true),
-        YOOMONEY to Entry("4100116983696293", true),
-
-        HUMO to Entry("9860100128256904", true),
-        UZCARD to Entry("5614683588301333", true),
-        UZCARD_MIR to Entry("5614683516520707", true),
-
-        TONKEEPER_TON to Entry("UQBG--q68OfxTQNE_-wcWIWTWxSSL1GxYGUW75CyrTrTUUCT", true),
-        TONKEEPER_USDT to Entry("UQBG--q68OfxTQNE_-wcWIWTWxSSL1GxYGUW75CyrTrTUUCT", true),
-
-        WALLET_TON to Entry("UQCK2zt2pHa9ag-lUFTCuvsxW4lqPmkX6eSYFhS5xCKBwKAN", true),
-        WALLET_USDT to Entry("UQCK2zt2pHa9ag-lUFTCuvsxW4lqPmkX6eSYFhS5xCKBwKAN", true),
-        WALLET_BTC to Entry("bc1ql4f7nuxv44y6tc72zy5z4h2sucqzk93nnmpyrl", true),
-
-        BINANCE_ID to Entry("220943480", true),
-        BINANCE_BTC to Entry("1Pr6GqqWakgKWW1nDjVyHUYo1AcWbSN453", true),
-        BINANCE_ETH to Entry("0xa8392346f426443ef7e3d98047bace6dbcc0e7d8", CherrygramCoreConfig.isDevBuild()),
-        BINANCE_USDT to Entry("TKnPT5rojMf851ejov2Xu4pxKcMfSh4Ws9", true)
+        VISA_USD to Entry("", false),
+        MASTERCARD to Entry("", false),
+        DONATIONALERTS to Entry("", false),
+        ALFABANK to Entry("", false),
+        VTB to Entry("", false),
+        SBER to Entry("", false),
+        MIR to Entry("", false),
+        TBANK to Entry("", false),
+        YOOMONEY to Entry("", false),
+        HUMO to Entry("", false),
+        UZCARD to Entry("", false),
+        UZCARD_MIR to Entry("", false),
+        TONKEEPER_TON to Entry("", false),
+        TONKEEPER_USDT to Entry("", false),
+        WALLET_TON to Entry("", false),
+        WALLET_USDT to Entry("", false),
+        WALLET_BTC to Entry("", false),
+        BINANCE_ID to Entry("", false),
+        BINANCE_BTC to Entry("", false),
+        BINANCE_ETH to Entry("", false),
+        BINANCE_USDT to Entry("", false)
     )
 
     @Volatile
