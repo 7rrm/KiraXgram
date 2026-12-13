@@ -1,0 +1,281 @@
+Cherrygram 11.7.0 targeted DEX evidence: video handoff and clone; no credentials extracted.
+
+METHOD Lay5; Ὄ ()V
+invoke-direct v3, Lay5;->ᴓ()V
+iget-boolean v0, v3, Lay5;->ࢽ Z
+if-nez v0, +006h
+invoke-virtual v3, Lay5;->ḧ()V
+return-void 
+const/4 v0, 0
+iput-boolean v0, v3, Lay5;->ࢽ Z
+iget-object v0, v3, Lay5;->ⴏ Lorg/telegram/messenger/㢨;
+invoke-virtual v3, Lay5;->₵()Landroid/graphics/Bitmap;
+move-result-object v1
+if-eqz v0, +013h
+invoke-static Lorg/telegram/messenger/MediaController;->㐗()Lorg/telegram/messenger/MediaController;
+move-result-object v2
+invoke-virtual v2, v0, Lorg/telegram/messenger/MediaController;->ᚡ(Lorg/telegram/messenger/㢨;)Z
+move-result v0
+if-eqz v0, +009h
+invoke-static Lorg/telegram/messenger/MediaController;->㐗()Lorg/telegram/messenger/MediaController;
+move-result-object v0
+invoke-virtual v0, Lorg/telegram/messenger/MediaController;->ԙ()V
+const/4 v0, 1
+invoke-virtual v3, v0, v1, Lay5;->ᑔ(Z Landroid/graphics/Bitmap;)Z
+iget-object v0, v3, Lay5;->ḧ L㓾;
+invoke-virtual v0, L㓾;->invalidate()V
+invoke-virtual v3, Lay5;->ḧ()V
+invoke-static Lorg/telegram/messenger/MediaController;->㐗()Lorg/telegram/messenger/MediaController;
+move-result-object v3
+invoke-virtual v3, Lorg/telegram/messenger/MediaController;->ᲅ()V
+return-void 
+
+METHOD Lay5; ᑔ (Z Landroid/graphics/Bitmap;)Z
+iget-object v0, v1, Lay5;->ḧ L㓾;
+invoke-virtual v0, L㓾;->getMessageObject()Lorg/telegram/messenger/㢨;
+move-result-object v0
+if-eqz v0, +011h
+iget-object v0, v1, Lay5;->ḧ L㓾;
+invoke-virtual v0, Landroid/view/View;->getMeasuredWidth()I
+move-result v0
+if-eqz v0, +009h
+iget-object v1, v1, Lay5;->ḧ L㓾;
+invoke-virtual v1, v2, v3, L㓾;->そ(Z Landroid/graphics/Bitmap;)V
+const/4 v1, 1
+return v1
+const/4 v1, 0
+return v1
+
+METHOD Lay5; ⱗ ()V
+invoke-virtual v0, v6, Landroid/view/View;->setTranslationY(F)V
+iget-object v0, v11, Lay5;->ᨧ Landroid/widget/FrameLayout;
+mul-float/2addr v2, v4
+iget v4, v11, Lay5;->ᅥ I
+int-to-float v4, v4
+div-float/2addr v2, v4
+invoke-virtual v0, v2, Landroid/view/View;->setScaleX(F)V
+iget-object v0, v11, Lay5;->ᨧ Landroid/widget/FrameLayout;
+mul-float/2addr v3, v5
+invoke-virtual v0, v2, Landroid/view/View;->setScaleX(F)V
+iget-object v0, v11, Lay5;->ᨧ Landroid/widget/FrameLayout;
+mul-float/2addr v3, v5
+iget v2, v11, Lay5;->ᅥ I
+int-to-float v2, v2
+div-float/2addr v3, v2
+invoke-virtual v0, v3, Landroid/view/View;->setScaleY(F)V
+iget-object v0, v11, Lay5;->ⴏ Lorg/telegram/messenger/㢨;
+const/4 v2, 1
+sget v3, Lorg/telegram/messenger/㔃;->ࢽ I
+shl-int/2addr v3, v2
+add-int/2addr v3, v1
+int-to-float v2, v3
+int-to-float v1, v1
+div-float/2addr v2, v1
+invoke-virtual v0, v2, Landroid/view/View;->setScaleX(F)V
+iget-object v0, v11, Lay5;->㜬 Landroid/view/TextureView;
+invoke-virtual v0, v2, Landroid/view/View;->setScaleY(F)V
+
+METHOD Lorg/telegram/messenger/MediaController; ԙ ()V
+const/4 v0, 1
+invoke-virtual v3, v0, v0, Lorg/telegram/messenger/MediaController;->㐄(Z Z)V
+const/4 v0, 0
+iput-object v0, v3, Lorg/telegram/messenger/MediaController;->ᙯ Lᦐ;
+const/4 v1, 0
+iput-boolean v1, v3, Lorg/telegram/messenger/MediaController;->㠗 Z
+const/16 v2, 20
+if-ge v1, v2, +00ch
+invoke-static v1, Lorg/telegram/messenger/ᒌ;->ⵃ(I)Lorg/telegram/messenger/ᒌ;
+move-result-object v2
+invoke-virtual v2, Lorg/telegram/messenger/ᒌ;->ᴓ()V
+add-int/lit8 v1, v1, 1
+goto -dh
+iget-object v1, v3, Lorg/telegram/messenger/MediaController;->ฯ Ljava/util/ArrayList;
+invoke-virtual v1, Ljava/util/ArrayList;->clear()V
+iget-object v1, v3, Lorg/telegram/messenger/MediaController;->き Ljava/util/HashMap;
+invoke-virtual v1, Ljava/util/HashMap;->clear()V
+iput-object v0, v3, Lorg/telegram/messenger/MediaController;->ڽ Lorg/telegram/messenger/MediaController$ỷ;
+iput-object v0, v3, Lorg/telegram/messenger/MediaController;->ɹ Ljava/util/ArrayList;
+iput-object v0, v3, Lorg/telegram/messenger/MediaController;->ᜤ Landroid/util/SparseArray;
+invoke-virtual v3, Lorg/telegram/messenger/MediaController;->そ()V
+invoke-virtual v3, v0, Lorg/telegram/messenger/MediaController;->ઢ(Lorg/telegram/messenger/㢨;)V
+return-void 
+
+METHOD Lorg/telegram/messenger/MediaController; ᲅ ()V
+invoke-virtual v2, Lorg/telegram/messenger/MediaController;->ᆚ()Lorg/telegram/messenger/㢨;
+move-result-object v0
+if-eqz v0, +01bh
+invoke-virtual v2, Lorg/telegram/messenger/MediaController;->Ѓ()Z
+move-result v1
+if-eqz v1, +015h
+iget-boolean v1, v2, Lorg/telegram/messenger/MediaController;->〧 Z
+if-eqz v1, +011h
+invoke-virtual v0, Lorg/telegram/messenger/㢨;->㛞()Z
+move-result v1
+if-nez v1, +008h
+invoke-virtual v0, Lorg/telegram/messenger/㢨;->ट()Z
+move-result v1
+if-eqz v1, +005h
+invoke-virtual v2, v0, Lorg/telegram/messenger/MediaController;->㚢(Lorg/telegram/messenger/㢨;)Z
+const/4 v0, 0
+iput-boolean v0, v2, Lorg/telegram/messenger/MediaController;->〧 Z
+return-void 
+
+METHOD Lorg/telegram/messenger/㢨; ƙ ()V
+const/4 v0, 0
+iput v0, v2, Lorg/telegram/messenger/㢨;->audioProgress F
+const/4 v1, 0
+iput v1, v2, Lorg/telegram/messenger/㢨;->audioProgressSec I
+iput v0, v2, Lorg/telegram/messenger/㢨;->bufferedProgress F
+return-void 
+
+METHOD Lorg/telegram/messenger/㢨; ʥ ()Z
+iget-object v0, v2, Lorg/telegram/messenger/㢨;->messageOwner Lorg/telegram/tgnet/TLRPC$Message;
+if-eqz v0, +02ah
+invoke-virtual v2, Lorg/telegram/messenger/㢨;->㛞()Z
+move-result v0
+if-nez v0, +00eh
+invoke-virtual v2, Lorg/telegram/messenger/㢨;->Ꮑ()Z
+move-result v0
+if-eqz v0, +01eh
+invoke-static v2, Lxgg;->ⵃ(Lorg/telegram/messenger/㢨;)Z
+move-result v0
+if-eqz v0, +018h
+iget-object v0, v2, Lorg/telegram/messenger/㢨;->messageOwner Lorg/telegram/tgnet/TLRPC$Message;
+iget-boolean v1, v0, Lorg/telegram/tgnet/TLRPC$Message;->voiceTranscriptionOpen Z
+if-eqz v1, +012h
+iget-object v1, v0, Lorg/telegram/tgnet/TLRPC$Message;->voiceTranscription Ljava/lang/String;
+if-eqz v1, +00eh
+iget-boolean v0, v0, Lorg/telegram/tgnet/TLRPC$Message;->voiceTranscriptionFinal Z
+if-nez v0, +008h
+invoke-static v2, Lxgg;->ᕥ(Lorg/telegram/messenger/㢨;)Z
+move-result v2
+if-eqz v2, +004h
+const/4 v2, 1
+return v2
+const/4 v2, 0
+return v2
+
+METHOD Lnw5$ந; ừ (Landroid/view/MotionEvent;)Z
+invoke-virtual v2, L㓾;->getDelegate()L㓾$ඏ;
+invoke-virtual v2, L㓾;->getDelegate()L㓾$ඏ;
+invoke-interface v0, L㓾$ඏ;->㦗()Z
+invoke-super v2, v3, L㓾;->onTouchEvent(Landroid/view/MotionEvent;)Z
+invoke-virtual v2, v3, L㓾;->ത(Landroid/view/MotionEvent;)Z
+invoke-virtual v2, v3, L㓾;->Ը(Landroid/view/MotionEvent;)Z
+invoke-virtual v2, v3, v0, L㓾;->ଗ(Landroid/view/MotionEvent; I)Z
+invoke-virtual v2, v3, L㓾;->ҷ(Landroid/view/MotionEvent;)Z
+invoke-virtual v2, v3, L㓾;->ᥓ(Landroid/view/MotionEvent;)Z
+invoke-virtual v2, v3, L㓾;->ᔍ(Landroid/view/MotionEvent;)Z
+invoke-virtual v2, v3, L㓾;->ㅕ(Landroid/view/MotionEvent;)Z
+invoke-super v2, v3, L㓾;->onTouchEvent(Landroid/view/MotionEvent;)Z
+
+METHOD Lnw5$ந; dispatchDraw (Landroid/graphics/Canvas;)V
+invoke-virtual v7, L㓾;->getMessageObject()Lorg/telegram/messenger/㢨;
+invoke-virtual v7, L㓾;->getMessageObject()Lorg/telegram/messenger/㢨;
+iget v0, v0, Lorg/telegram/messenger/㢨;->overrideLinkColor I
+invoke-virtual v7, L㓾;->getMessageObject()Lorg/telegram/messenger/㢨;
+iget v0, v0, Lorg/telegram/messenger/㢨;->overrideLinkColor I
+iget-object v1, v7, Lnw5$ந;->ᣆ Lorg/telegram/ui/ChatActivity;
+invoke-virtual v1, Lorg/telegram/ui/ActionBar/ᾀ;->getCurrentAccount()I
+invoke-static v1, Lorg/telegram/messenger/ᨴ;->ᗯ(I)Lorg/telegram/messenger/ᨴ;
+iget-object v1, v1, Lorg/telegram/messenger/ᨴ;->ᆈ Lorg/telegram/messenger/ᨴ$Ң;
+invoke-virtual v1, v0, Lorg/telegram/messenger/ᨴ$Ң;->ⷊ(I)Lorg/telegram/messenger/ᨴ$㰄;
+invoke-virtual v2, Lorg/telegram/messenger/ᨴ$㰄;->ᑔ()I
+invoke-static v0, Lₜ;->ᖡ(I)I
+invoke-virtual v7, v1, L㓾;->ҫ(I)I
+invoke-static v0, Lₜ;->ᖡ(I)I
+invoke-virtual v7, v0, L㓾;->ҫ(I)I
+invoke-static v2, v3, Lₜ;->㐹(J)I
+invoke-virtual v7, v0, L㓾;->ҫ(I)I
+invoke-static v2, v3, Lₜ;->㐹(J)I
+invoke-virtual v7, v0, L㓾;->ҫ(I)I
+invoke-static v2, v3, Lₜ;->㐹(J)I
+invoke-virtual v7, v0, L㓾;->ҫ(I)I
+invoke-static v2, v3, Lₜ;->㐹(J)I
+invoke-virtual v7, v0, L㓾;->ҫ(I)I
+iget-object v2, v7, L㓾;->avatarDrawable Lₜ;
+iget-object v3, v7, Lnw5$ந;->መ L㜃;
+invoke-virtual v3, v1, L㜃;->ஓ(I)I
+iget-object v3, v7, Lnw5$ந;->ز L㜃;
+invoke-virtual v3, v0, L㜃;->ஓ(I)I
+invoke-virtual v2, v1, v0, Lₜ;->መ(I I)V
+iget-object v0, v7, Lnw5$ந;->መ L㜃;
+iget-object v1, v7, L㓾;->avatarDrawable Lₜ;
+invoke-virtual v1, Lₜ;->ⷊ()I
+invoke-virtual v0, v1, L㜃;->ஓ(I)I
+iget-object v0, v7, Lnw5$ந;->ز L㜃;
+iget-object v1, v7, L㓾;->avatarDrawable Lₜ;
+invoke-virtual v1, Lₜ;->ᵄ()I
+invoke-virtual v0, v1, L㜃;->ஓ(I)I
+invoke-virtual v7, L㓾;->getAvatarImage()Lorg/telegram/messenger/ImageReceiver;
+invoke-virtual v7, L㓾;->getAvatarImage()Lorg/telegram/messenger/ImageReceiver;
+invoke-virtual v0, Lorg/telegram/messenger/ImageReceiver;->ⱗ()F
+invoke-virtual v7, L㓾;->getPaddingTopAnimated()F
+invoke-virtual v7, L㓾;->getLayoutHeight()I
+invoke-virtual v7, L㓾;->getTransitionParams()Lᦣ;
+iget v2, v2, Lᦣ;->deltaBottom F
+invoke-virtual v7, L㓾;->ր()Z
+invoke-virtual v7, Landroid/view/View;->getMeasuredHeight()I
+invoke-virtual v7, L㓾;->getTransitionParams()Lᦣ;
+iget v3, v3, Lᦣ;->deltaBottom F
+invoke-static v0, v2, Ljava/lang/Math;->min(F F)F
+iget-object v2, v7, Lnw5$ந;->㜬 Lnw5;
+iget v2, v2, Lnw5;->ᬕ F
+invoke-static v2, Ljava/lang/Float;->isNaN(F)Z
+iget-object v2, v7, Lnw5$ந;->㜬 Lnw5;
+iget v2, v2, Lnw5;->ⷊ F
+invoke-virtual v7, Landroid/view/View;->getScaleY()F
+iget-object v2, v7, Lnw5$ந;->ր [I
+invoke-virtual v7, v2, Landroid/view/View;->getLocationOnScreen([I)V
+iget-object v2, v7, Lnw5$ந;->㜬 Lnw5;
+iget v2, v2, Lnw5;->ᬕ F
+iget-object v4, v7, Lnw5$ந;->ր [I
+invoke-virtual v7, Landroid/view/View;->getScaleY()F
+invoke-virtual v7, L㓾;->getPaddingTopAnimated()F
+invoke-static v5, Lorg/telegram/messenger/㔃;->ᙯ(F)I
+invoke-static v0, v2, Ljava/lang/Math;->min(F F)F
+invoke-static v4, v2, Ljava/lang/Math;->max(F F)F
+iget-object v4, v7, Lnw5$ந;->㜬 Lnw5;
+iget v4, v4, Lnw5;->ⷊ F
+invoke-static v0, v2, v4, Lorg/telegram/messenger/㔃;->શ(F F F)F
+invoke-virtual v7, L㓾;->getAvatarImage()Lorg/telegram/messenger/ImageReceiver;
+invoke-virtual v7, L㓾;->getAvatarImage()Lorg/telegram/messenger/ImageReceiver;
+invoke-virtual v4, Lorg/telegram/messenger/ImageReceiver;->ṫ()F
+invoke-static v5, Lorg/telegram/messenger/㔃;->ᙯ(F)I
+invoke-virtual v7, L㓾;->getAvatarImage()Lorg/telegram/messenger/ImageReceiver;
+invoke-virtual v5, Lorg/telegram/messenger/ImageReceiver;->Ș()F
+invoke-virtual v7, L㓾;->getAvatarImage()Lorg/telegram/messenger/ImageReceiver;
+invoke-virtual v6, Lorg/telegram/messenger/ImageReceiver;->ⱗ()F
+invoke-virtual v2, v4, v0, v5, v6, Lorg/telegram/messenger/ImageReceiver;->ࡅ(F F F F)V
+invoke-virtual v7, L㓾;->getAvatarImage()Lorg/telegram/messenger/ImageReceiver;
+invoke-virtual v7, L㓾;->getAvatarImage()Lorg/telegram/messenger/ImageReceiver;
+invoke-virtual v2, Lorg/telegram/messenger/ImageReceiver;->ⱗ()F
+invoke-virtual v0, v2, Lorg/telegram/messenger/ImageReceiver;->ᗧ(I)V
+invoke-virtual v7, L㓾;->getAvatarImage()Lorg/telegram/messenger/ImageReceiver;
+iget-object v2, v7, Lnw5$ந;->㜬 Lnw5;
+iget v2, v2, Lnw5;->ஓ F
+invoke-virtual v0, v3, v4, Lorg/telegram/messenger/ImageReceiver;->㛆(Z Z)V
+invoke-virtual v7, L㓾;->getAvatarImage()Lorg/telegram/messenger/ImageReceiver;
+iget-object v2, v7, Lnw5$ந;->㜬 Lnw5;
+iget v2, v2, Lnw5;->ஓ F
+invoke-virtual v0, v2, Lorg/telegram/messenger/ImageReceiver;->setAlpha(F)V
+iget-object v0, v7, Lnw5$ந;->㜬 Lnw5;
+iget v0, v0, Lnw5;->ஓ F
+invoke-virtual v7, L㓾;->getAvatarImage()Lorg/telegram/messenger/ImageReceiver;
+invoke-virtual v0, v8, Lorg/telegram/messenger/ImageReceiver;->㔀(Landroid/graphics/Canvas;)Z
+invoke-super v7, v8, Landroid/view/View;->dispatchDraw(Landroid/graphics/Canvas;)V
+
+METHOD Lnw5$ந; onTouchEvent (Landroid/view/MotionEvent;)Z
+iget-object v0, v5, Lnw5$ந;->㜬 Lnw5;
+iget-object v0, v0, Lnw5;->ᑔ Lcy5;
+invoke-virtual v6, Landroid/view/MotionEvent;->getActionMasked()I
+iget-boolean v3, v5, Lnw5$ந;->ἄ Z
+invoke-virtual v0, v6, Lcy5;->ᖡ(Landroid/view/MotionEvent;)V
+iget-object v3, v5, Lnw5$ந;->ᣆ Lorg/telegram/ui/ChatActivity;
+invoke-virtual v3, Lorg/telegram/ui/ActionBar/ᾀ;->getCurrentAccount()I
+invoke-static v3, Ljw5;->ᜇ(I)Ljw5;
+invoke-virtual v3, Ljw5;->ᙯ()Z
+invoke-virtual v5, v6, L㓾;->Ƶ(Landroid/view/MotionEvent;)Z
+invoke-direct v5, v6, Lnw5$ந;->ừ(Landroid/view/MotionEvent;)Z
+invoke-virtual v5, L㓾;->ઈ()Z
+invoke-virtual v0, Lcy5;->㐹()V
