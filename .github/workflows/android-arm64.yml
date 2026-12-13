@@ -48,6 +48,10 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: android-actions/setup-android@v3
+        with:
+          # The action defaults to the obsolete "tools" package, no longer published.
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
       - name: Install Android native toolchain and ccache
         run: |
           sudo apt-get update -qq
