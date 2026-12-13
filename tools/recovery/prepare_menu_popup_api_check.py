@@ -58,3 +58,38 @@ public class ActionBarPopupWindow {
   public void updateRadialSelectors() {}
  }
 }''')
+name = 'MessageMenuSelectionController.java'
+put(package + name, (project / 'TMessagesProj/src/main/java' / package / name).read_text())
+put('org/telegram/messenger/AndroidUtilities.java', '''package org.telegram.messenger;
+public class AndroidUtilities {
+ public static int dp(float v) {return (int)v;}
+ public static void cancelRunOnUIThread(Runnable r) {}
+ public static void runOnUIThread(Runnable r,long delay) {}
+}''')
+put('org/telegram/ui/ChatActivity.java', '''package org.telegram.ui;
+import org.telegram.ui.Cells.TextSelectionHelper;import org.telegram.ui.Components.UndoView;
+public class ChatActivity {
+ public TextSelectionHelper.ChatListTextSelectionHelper createMessageMenuTextSelectionHelper() {return null;}
+ public void createUndoView() {} public UndoView getUndoView() {return null;}
+ public void closeMenu() {}
+}''')
+put('org/telegram/ui/Components/UndoView.java', '''package org.telegram.ui.Components;
+public class UndoView {public static final int ACTION_TEXT_COPIED=58;
+ public void showWithAction(long id,int action,Runnable r) {}}
+''')
+put('org/telegram/ui/Cells/TextSelectionHelper.java', '''package org.telegram.ui.Cells;
+import android.view.*;import android.content.Context;
+public class TextSelectionHelper {
+ public static class Callback {public void onStateChanged(boolean s) {} public void onTextCopied() {}}
+ public class TextSelectionOverlay extends View {
+  public TextSelectionOverlay(Context c) {super(c);} public boolean checkOnTap(MotionEvent e) {return false;}
+ }
+ public static class ChatListTextSelectionHelper extends TextSelectionHelper {
+  public TextSelectionOverlay getOverlayView(Context c) {return null;}
+  public void setParentView(ViewGroup v) {} public void setCallback(Callback c) {}
+  public View getSelectedCell() {return null;} public boolean isInSelectionMode() {return false;}
+  public void stopScrolling() {} public void onParentScrolled() {}
+  public void clear(boolean instant) {} public void cancelAllAnimators() {}
+  public void cancelTextSelectionRunnable() {}
+ }
+}''')
