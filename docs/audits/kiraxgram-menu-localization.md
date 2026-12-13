@@ -27,3 +27,7 @@ The official 11.7.0 APK is available locally. A fresh bounded instruction audit 
 ## Validation and unfinished acceptance criteria
 
 Host regression suite and XML well-formedness can validate this initial branch, not actual Android rendering. Full Arabic coverage, completion of original-team identity/link migration, verified text-menu fix against APK, branch NDK/Gradle build and on-device retest remain outstanding. No new APK is delivered by this initial branch commit.
+
+### Follow-up APK extraction
+
+Located the actual main implementation `Ljw5;` in official classes6.dex, including create-menu `㟤` and frame-update `ྊ`. Its create-menu instruction trace confirms popup wrapper `Lbw5;`, selection wrapper `Lcy5;` and scroll setup. It also conditionally sets the root's minimum height after adding the scroll child; the current independent helper does not contain that corresponding root minimum-height call. This is a concrete parity difference worth testing, but not yet proven to explain the user's text-only failure. Do not label a speculative one-line addition as a verified fix.
