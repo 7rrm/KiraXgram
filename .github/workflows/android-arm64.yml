@@ -1,0 +1,83 @@
+name: KiraXgram arm64
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: kirax-arm64-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache-native
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_COMPILERCHECK: content
+      CCACHE_MAXSIZE: 2G
+      KIRAX_KEYSTORE: ${{ runner.temp }}/kirax-signing.jks
+      KIRAX_STORE_PASSWORD: ${{ secrets.KIRAX_STORE_PASSWORD }}
+      KIRAX_KEY_PASSWORD: ${{ secrets.KIRAX_KEY_PASSWORD }}
+      KIRAX_KEY_ALIAS: ${{ secrets.KIRAX_KEY_ALIAS }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Materialize private build configuration
+        env:
+          EXTRA: ${{ secrets.KIRAX_EXTRA_KT_B64 }}
+          FIREBASE: ${{ secrets.KIRAX_GOOGLE_SERVICES_B64 }}
+          KEYSTORE: ${{ secrets.KIRAX_KEYSTORE_B64 }}
+        run: |
+          set -eu
+          if [ -n "$EXTRA" ]; then printf '%s' "$EXTRA" | base64 -d > TMessagesProj/src/main/java/uz/unnarsx/cherrygram/Extra.kt; fi
+          if [ -n "$FIREBASE" ]; then printf '%s' "$FIREBASE" | base64 -d > TMessagesProj/google-services.json; fi
+          if [ -n "$KEYSTORE" ]; then printf '%s' "$KEYSTORE" | base64 -d > "$KIRAX_KEYSTORE"; fi
+      - name: Verify omitted upstream source inputs
+        run: python3 tools/check_source_inputs.py
+      - name: Initialize pinned submodules
+        run: git submodule update --init --recursive --depth 1 --jobs 4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android native toolchain and ccache
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ccache ninja-build
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+      - uses: actions/cache@v4
+        with:
+          path: .ccache-native
+          key: native-${{ runner.os }}-ndk27-arm64-${{ hashFiles('TMessagesProj/jni/**', '**/CMakeLists.txt', '**/build.gradle', '.gitmodules') }}
+          restore-keys: native-${{ runner.os }}-ndk27-arm64-
+      - name: Build standalone arm64 APK only
+        run: |
+          test -s "$KIRAX_KEYSTORE" || { echo 'Missing project signing keystore secrets'; exit 1; }
+          chmod +x gradlew
+          ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone --build-cache --parallel --stacktrace
+      - name: Verify APK architecture
+        run: |
+          python3 - <<'PY'
+          import glob, zipfile
+          files=glob.glob('TMessagesProj_AppStandalone/build/outputs/apk/**/*.apk',recursive=True)
+          assert len(files)==1, files
+          with zipfile.ZipFile(files[0]) as z:
+              abis={n.split('/')[1] for n in z.namelist() if n.startswith('lib/') and n.endswith('.so')}
+          assert abis=={'arm64-v8a'}, abis
+          print('Verified one arm64-v8a APK:', files[0])
+          PY
+          ccache --show-stats
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KiraXgram-arm64-v8a
+          path: TMessagesProj_AppStandalone/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+      - name: Remove private build configuration
+        if: always()
+        run: |
+          rm -f "$KIRAX_KEYSTORE" TMessagesProj/google-services.json TMessagesProj/src/main/java/uz/unnarsx/cherrygram/Extra.kt
