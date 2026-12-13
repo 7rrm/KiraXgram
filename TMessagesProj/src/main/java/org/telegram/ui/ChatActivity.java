@@ -33460,6 +33460,9 @@ public class ChatActivity extends BaseFragment implements
             }
 
             ActionBarPopupWindow.ActionBarPopupWindowLayout popupLayout = new ActionBarPopupWindow.ActionBarPopupWindowLayout(getParentActivity(), R.drawable.popup_fixed_alert4, themeDelegate, flags);
+            final uz.unnarsx.cherrygram.chats.ui.MessageMenuTrace menuTrace =
+                    new uz.unnarsx.cherrygram.chats.ui.MessageMenuTrace(getParentActivity(), popupLayout,
+                            getMessageMenuHelper().allowNewMessageMenu(message), message.type);
             popupLayout.setMinimumWidth(AndroidUtilities.dp(200));
             Rect backgroundPaddings = new Rect();
             Drawable shadowDrawable = getParentActivity().getResources().getDrawable(R.drawable.popup_fixed_alert4).mutate();
@@ -34879,7 +34882,10 @@ public class ChatActivity extends BaseFragment implements
                 }
             }
             scrimPopupWindow.setFocusable(true);
+            menuTrace.bind(scrimPopupContainerLayout);
+            menuTrace.event("before-initial-measure");
             scrimPopupContainerLayout.measure(View.MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(1000), View.MeasureSpec.AT_MOST), View.MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(1000), View.MeasureSpec.AT_MOST));
+            menuTrace.event("after-initial-measure");
             scrimPopupWindow.setInputMethodMode(ActionBarPopupWindow.INPUT_METHOD_NOT_NEEDED);
             scrimPopupWindow.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
             scrimPopupWindow.getContentView().setFocusableInTouchMode(true);
@@ -34953,7 +34959,9 @@ public class ChatActivity extends BaseFragment implements
                     scrimPopupWindow.setWidth(ViewGroup.LayoutParams.MATCH_PARENT);
                 }
 
+                menuTrace.event("before-showAtLocation");
                 scrimPopupWindow.showAtLocation(chatListView, Gravity.LEFT | Gravity.TOP, finalPopupX, finalPopupY);
+                menuTrace.shown();
                 keepScrimPopupAboveKeyboard(scrimPopupWindow);
                 if (isReactionsAvailableFinal && finalReactionsLayout != null) {
                     finalReactionsLayout.startEnterAnimation(true);
@@ -34966,6 +34974,7 @@ public class ChatActivity extends BaseFragment implements
                     }
                 }, 420);
             };
+            menuTrace.event("waiting-for-language=" + waitForLangDetection.get());
             if (waitForLangDetection.get()) {
                 onLangDetectionDone.set(showMenu);
             } else {

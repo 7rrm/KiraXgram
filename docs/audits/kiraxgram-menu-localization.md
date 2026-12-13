@@ -57,3 +57,17 @@ MessageMenuScrollView$ந.onGlobalLayout. Host algorithm/resource tests passed.
 These are source ports of specific lifecycle differences, NOT proof that the
 whole feature is now equivalent or that the text-menu bug is solved. No new APK
 has been built or tested on-device for this revision.
+
+### Temporary on-device tracing build (2026-11-29)
+User rejected ad36e7f at runtime: iOS plain-text actions still invisible; standard
+menu works. Added MessageMenuTrace to BOTH paths at ChatActivity panel creation.
+Records creation, measure, language wait, show, root attach/detach, iOS assembly,
+preview pre-draw, animation start/end, and snapshots at first pre-draw / 350ms /
+1400ms. Snapshots include panel/item counts, measured/layout size, visibility,
+alpha, scale, screen coordinates, global visible and clip rectangles, layers,
+scroll, material bounds, ancestor chain and bounded descendant tree.
+After popup root detaches a selectable report dialog offers manual Copy. If it
+never attaches, a 5s watchdog offers the report. Hold menu for 2 seconds first.
+Reports never read view text, message body, identifiers or URLs. No automatic
+clipboard read/write, disk logging or network export. Temporary instrumentation
+only; remove after diagnosis. This build is not a claim that the bug is fixed.
