@@ -633,4 +633,5 @@
     <!--Alternative Support-->
     <!--Cherrygram screens-->
 
+    <string name="KX_FixAnimationDuration">Fix animation duration</string>
 </resources>

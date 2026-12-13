@@ -52,3 +52,6 @@ python3 tests/recovery/test_integrity_policy.py
 
 # Host C++ tests of the actual APK certificate parser and signer pin, not Android runtime.
 python3 tests/recovery/test_native_signature.py
+
+# Operator identities and full extension-settings Arabic resource coverage.
+python3 tests/recovery/test_arabic_settings.py

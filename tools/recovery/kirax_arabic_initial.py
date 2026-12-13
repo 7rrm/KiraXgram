@@ -1,58 +1,47 @@
-"""Initial reviewed Arabic settings batch. Coverage is explicitly not yet complete."""
+"""Generate complete extension Arabic resources; keep source formatting arguments intact.
+Run at repo root. Named JSON keys make reordering the English resources safe.
+"""
 from pathlib import Path
+import copy
+import json
+import re
 import xml.etree.ElementTree as ET
-translations = {
-'CG_FollowChannelTitle':'الاشتراك في القناة الرسمية',
-'CG_FollowChannelInfo':'انضم إلى القناة لمتابعة أخبار KiraXgram وميزاته الجديدة!',
-'CG_DoNotRemindAgain':'عدم التذكير مجدداً',
-'CG_HiddenGifts':'الهدايا المخفية',
-'CG_QRLoginTitle':'تسجيل الدخول برمز QR',
-'CG_QRLoginMessage':'امسح رمز QR بجهاز آخر لتسجيل الدخول.',
-'CG_OpenOfficialApp':'فتح التطبيق الرسمي',
-'CG_FoldersTypeTitles':'الأسماء فقط',
-'CG_FoldersTypeIcons':'الأيقونات فقط',
-'CG_FoldersTypeIconsTitles':'الأيقونات والأسماء',
-'CG_ChooseFolderIcon':'اختيار أيقونة المجلد',
-'CP_NewTabs_NoCounter':'إخفاء العدّاد في علامات التبويب',
-'CP_IncludeMutedIn_FolderCounters':'تضمين المحادثات المكتومة في العدّادات',
-'CG_FwdMenu_Authorship':'اسم المرسل',
-'CG_FwdMenu_Captions':'الشروح',
-'CG_FwdMenu_Notify':'إرسال إشعار',
-'CP_MessageMenu':'قائمة الرسالة',
-'CP_MessageMenuItems':'عناصر قائمة الرسالة',
-'CP_BlurMessageMenu':'قائمة الرسائل بنمط iOS',
-'CP_BlurMessageMenu_Desc':'تمويه خلفية قائمة الرسالة وإظهار شريط التفاعلات فوقها، مثل تيليجرام على iOS. غير مدعوم على الأجهزة اللوحية.',
-'CP_MessageMenuNativeBlur':'التمويه الأصلي للنظام',
-'CP_MessageMenuNativeBlur_Desc':'استخدام نظام التمويه المدمج في أندرويد لخلفية قائمة الرسالة، بتمويه حي وسلس وتأثير محدود على الأداء.',
-'CG_MsgMenuOpenByLongPress':'فتح القائمة بالضغط المطوّل',
-'CG_MsgMenuOpenByLongPress_Desc':'اضغط مطوّلاً على الرسالة لفتح قائمتها، مثل iOS.',
-'CG_MsgMenuShowWholeAlbum':'عرض الألبوم كاملاً',
-'CG_MsgMenuShowWholeAlbum_Desc':'عند الضغط على صورة أو فيديو أو ملف من ألبوم، يعرض الألبوم كاملاً في القائمة بدلاً من رسالة واحدة.',
-'CP_RememberKeyboardState':'تذكّر حالة لوحة المفاتيح',
-'CP_MessageMenuCompactLayout':'تخطيط مختصر للقائمة',
-'CP_MessageMenuCompactLayout_Desc':'عرض إجراءات الرسالة الأساسية بتخطيط مختصر أسفل القائمة.',
-'CP_MessageMenuCompactLayout_Dot':'تشير النقطة بجانب الزر إلى وجود إجراء إضافي بالضغط المطوّل.',
-'CP_UnreadBadgeOnBackButton':'عرض عدّاد المحادثات غير المقروءة',
-'CP_UnreadBadgeOnBackButton_Desc':'إظهار عدّاد المحادثات غير المقروءة على زر الرجوع داخل المحادثة.',
-'CP_UnreadBadgeOnBackButton_IOS':'عدّاد بنمط iOS',
-'CP_ChatMenuShortcuts':'اختصارات قائمة المحادثة',
-'CP_AdminActions':'اختصارات المشرف',
-'DP_EnjoyingUs':'هل أعجبك KiraXgram؟',
-'DP_DonatesMoreInfo':'تريد المساهمة في تطوير KiraXgram؟ تواصل مع **@Lx5x5**.',
-'DP_Donate_Badge_desc':'1. **شارة KiraXgram** بجانب اسمك.',
-'DP_Donate_EpicBadge_desc':'1. **شارة KiraXgram مميزة** بجانب اسمك.',
-'DP_Donate_Cheque':'أرسل تأكيد الدفع إلى **@Lx5x5** للحصول على المزايا.',
-'DP_Donate_MsgMenuCompactView_Desc':'2. عرض مختصر لعناصر **قائمة الرسالة**.',
-'DP_Support':'هل يعجبك KiraXgram؟ ادعم تطويره!',
-'DP_CameraCutout':'عرض شعار KiraXgram',
-'DP_CameraCutoutDesc':'يمكنك عرض شعار KiraXgram تحت فتحة الكاميرا ليظهر في لقطات الشاشة.',
-}
-source=ET.parse('TMessagesProj/src/main/res-cherrygram/values/cg_strings.xml').getroot()
-known={x.attrib['name'] for x in source if x.tag=='string'}
-unknown=set(translations)-known
-assert not unknown,unknown
-out=ET.Element('resources')
-for key,value in translations.items():ET.SubElement(out,'string',{'name':key}).text=value
-path=Path('TMessagesProj/src/main/res-cherrygram/values-ar/cg_strings.xml');path.parent.mkdir(exist_ok=True)
-ET.indent(out,space='    ');ET.ElementTree(out).write(path,encoding='utf-8',xml_declaration=True)
-print('Reviewed Arabic batch:',len(translations),'of',len(known),'base string keys; full coverage pending')
+
+base = Path('TMessagesProj/src/main/res-cherrygram')
+source = ET.parse(base / 'values/cg_strings.xml').getroot()
+translations = json.loads(Path('config/kirax-arabic-translations.json').read_text())
+strings = {x.attrib['name']: x for x in source if x.tag == 'string'}
+assert strings.keys() == translations.keys(), (strings.keys() - translations.keys(), translations.keys() - strings.keys())
+output = ET.Element('resources')
+count = 0
+for key, original in strings.items():
+    text = translations[key]
+    assert text.strip(), key
+    placeholders = lambda value: sorted(re.findall(r'%(?:\d+\$)?[dsf]', value))
+    assert placeholders(''.join(original.itertext())) == placeholders(text), key
+    if original.get('translatable') == 'false':
+        continue  # Android must inherit non-translatable names/time patterns.
+    attrs = dict(original.attrib)
+    node = ET.SubElement(output, 'string', attrs)
+    node.text = text
+    # Preserve clickable documentation links rather than replacing them with plain URLs.
+    if key in ('CP_GeminiAI_API_Key_Desc', 'CP_GeminiAI_Model_Desc'):
+        original_text = ''.join(original.itertext())
+        match = re.search(r'<a href="([^"]+)">([^<]+)</a>', original_text)
+        assert match is not None, key
+        tail = ' للحصول على مفتاح API.' if key == 'CP_GeminiAI_API_Key_Desc' else ' للاطّلاع على النماذج المتاحة.'
+        node.text = 'زر <a href="' + match[1] + '">' + match[2] + '</a>' + tail
+    count += 1
+path = base / 'values-ar/cg_strings.xml'
+path.parent.mkdir(exist_ok=True)
+ET.indent(output, space='    ')
+ET.ElementTree(output).write(path, encoding='utf-8', xml_declaration=True)
+print(f'Arabic coverage: {len(translations)}/{len(strings)} extension keys, {count} localizable entries emitted; non-translatable entries inherited.')
+
+shared = json.loads(Path('config/kirax-arabic-shared-settings.json').read_text())
+shared_output = ET.Element('resources')
+for key, text in shared.items():
+    ET.SubElement(shared_output, 'string', {'name': key}).text = text.replace('\\\\n', '\\n')
+ET.indent(shared_output, space='    ')
+ET.ElementTree(shared_output).write(base / 'values-ar/kirax_shared_settings.xml', encoding='utf-8', xml_declaration=True)
+print(f'Shared settings Arabic additions: {len(shared)}')

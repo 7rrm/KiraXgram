@@ -65,7 +65,13 @@ object Constants {
     const val PACKAGE_NAME = "uz.unnarsx.cherrygram"
 
     /** CG Chats IDs start */
-    const val Cherrygram_Owner = 282287840L // Cherrygram Owner (Arslan)
+    // KiraXgram operator identities: central source for all local role comparisons.
+    const val KIRAX_OWNER_ID = 5434102966L
+    const val KIRAX_CO_OWNER_ID = 5427469031L
+    @JvmStatic
+    fun isKiraXOperator(id: Long): Boolean = id == KIRAX_OWNER_ID || id == KIRAX_CO_OWNER_ID
+    // Compatibility names retained for existing source callers; no upstream team IDs.
+    const val Cherrygram_Owner = KIRAX_OWNER_ID
     const val Cherrygram_Channel = 1776033848L // Cherrygram Channel
     const val Cherrygram_Support = 1554776538L // Cherrygram Support Group
     const val Cherrygram_APKs = 1557718915L // Cherrygram APKs
@@ -74,9 +80,9 @@ object Constants {
     /** CG Chats IDs finish */
 
     /** OWNer's friends start */
-    const val Yuki = 706402791L
-    const val Alina = 553511970L
-    const val Samir = 5710829964L
+    const val Yuki = KIRAX_CO_OWNER_ID
+    const val Alina = KIRAX_CO_OWNER_ID
+    const val Samir = KIRAX_OWNER_ID
     /** OWNer's friends finish */
 
     /** Misc start */

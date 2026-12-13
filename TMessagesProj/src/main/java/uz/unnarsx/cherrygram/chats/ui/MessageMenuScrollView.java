@@ -84,7 +84,17 @@ public final class MessageMenuScrollView {
     public void scrollToMessage(ScrollView scroll, View message) {
         scroll.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
             @Override public void onGlobalLayout() {
-                scroll.scrollTo(0, Math.max(0, message.getTop() - scroll.getHeight() / 2));
+                // getTop() is relative to the immediate stack, not to the scroll
+                // content. Text-selection wraps that stack in another FrameLayout.
+                // Resolve the full descendant rectangle before choosing the viewport.
+                Rect bounds = new Rect();
+                message.getDrawingRect(bounds);
+                scroll.offsetDescendantRectToMyCoords(message, bounds);
+                View content = scroll.getChildAt(0);
+                int contentHeight = content == null ? 0 : content.getHeight();
+                int target = MessageMenuScrollMath.initialScroll(bounds.top, bounds.height(),
+                        scroll.getHeight(), contentHeight, AndroidUtilities.dp(12));
+                scroll.scrollTo(0, target);
                 scroll.getViewTreeObserver().removeOnGlobalLayoutListener(this);
             }
         });

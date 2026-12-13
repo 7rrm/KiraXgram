@@ -254,6 +254,9 @@ public final class MessageMenuHelper {
             owner.setSelection(selection);
             scroll.addView(selection.getContainer());
         } else scroll.addView(stack);
+        // Official jw5 create-menu sets the root minimum height for native blur.
+        // Without it a short text clone can establish a short cached root height.
+        if (nativeBlur) root.setMinimumHeight(height);
         root.addView(scroll);
         root.setClipChildren(false);
         scroll.setClipChildren(false);
