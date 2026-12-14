@@ -155,7 +155,6 @@ public final class MessageMenuHelper {
     public void createMenu(ChatActivity host, View original, ChatScrimPopupContainerLayout root,
             ReactionsContainerLayout reactionView, MessageObject message,
             ActionBarPopupWindow.ActionBarPopupWindowLayout menu) {
-        MessageMenuTrace.mark(menu, "ios-createMenu-enter");
         if (chat != null) cleanup();
         long token = ++generation;
         chat = host;
@@ -266,9 +265,6 @@ public final class MessageMenuHelper {
             scroll.addView(selection.getContainer());
         } else scroll.addView(stack);
         root.addView(scroll);
-        MessageMenuTrace.mark(menu, "ios-stack-attached selection=" + (selection != null)
-                + " preview=" + (preview == null ? "none" : preview.getClass().getSimpleName())
-                + " nativeBlur=" + nativeBlur);
         // Original m521 uses display height, not the expanded scroll height.
         if (nativeBlur) root.setMinimumHeight(AndroidUtilities.displaySize.y);
         root.setClipChildren(false);
@@ -304,13 +300,10 @@ public final class MessageMenuHelper {
                 measuredPreview.getViewTreeObserver().removeOnPreDrawListener(this);
                 if (token != generation || closing || preview != measuredPreview) return true;
                 preDraw = null;
-                MessageMenuTrace.mark(menu, "ios-preview-preDraw");
                 if (clone != null) owner.updateVisiblePart(scroll, clone);
                 transition.open(source, location, press.isHeld(), () -> {
-                    MessageMenuTrace.mark(menu, "ios-animation-start");
                     setLayers(true); prepareWindow();
                 }, () -> {
-                    MessageMenuTrace.mark(menu, "ios-animation-end");
                     showSource(false); setLayers(false);
                 });
                 return true;

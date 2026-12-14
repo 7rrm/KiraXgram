@@ -84,3 +84,11 @@ Changed spacer type to the original FrameLayout; no forced panel height,
 feature bypass, blur disable, or synthetic menu actions. Source regression
 checks added; these are not Android measurement/integration tests. Keep trace
 for device confirmation that panel now measures nonzero and actions are usable.
+
+
+### Device-confirmed fix; temporary trace removed
+User confirmed that 6f44486 fixes the iOS text-message action menu. Removed the
+MessageMenuTrace class and all hooks from ChatActivity and MessageMenuHelper,
+including the report dialog, toast, snapshots and delayed diagnostic callbacks.
+The original FrameLayout spacer fix and normal menu behavior are unchanged.
+The source regression guard now checks both the spacer type and trace removal.

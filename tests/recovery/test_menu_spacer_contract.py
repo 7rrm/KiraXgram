@@ -1,8 +1,7 @@
 """Source regression guard for the original APK's spacer measurement contract.
-Not an Android runtime measurement test; keep device tracing for verification.
+Not an Android runtime measurement test; spacer fix was confirmed on-device.
 """
 from pathlib import Path
-import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,10 +15,13 @@ class MenuSpacerContractTest(unittest.TestCase):
         self.assertIn('spacer.setMinimumHeight(', source)
         self.assertIn('stack.addView(spacer, new LinearLayout.LayoutParams(-1, -2));', source)
 
-    def test_diagnostics_keep_action_panel_measurements(self):
-        source = (SOURCE.parent / 'MessageMenuTrace.java').read_text()
-        for marker in ['materialBounds=', 'linearChildren=', 'ios-animation-end']:
-            self.assertIn(marker, source + SOURCE.read_text())
+    def test_temporary_trace_removed(self):
+        self.assertFalse((SOURCE.parent / 'MessageMenuTrace.java').exists())
+        chat = ROOT / 'TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java'
+        for path in [SOURCE, chat]:
+            source = path.read_text()
+            self.assertNotIn('MessageMenuTrace', source)
+            self.assertNotIn('menuTrace.', source)
 
 if __name__ == '__main__':
     unittest.main()
