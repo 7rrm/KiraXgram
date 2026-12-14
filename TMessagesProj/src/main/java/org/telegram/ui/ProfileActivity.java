@@ -13103,10 +13103,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
 
                 if (Constants.isX5UpdatesChannel(chat)) {
-                    nameTextView.setRightDrawable(getContext().getResources().getDrawable(R.drawable.x5_badge).mutate());
+                    nameTextView.setRightDrawable(getEmojiStatusDrawable(Constants.CHERRY_EMOJI_ID, false, false, 18));
                     nameTextView.setRightDrawableOutside(true);
                 } else if (Constants.isX5QuotesChannel(chat)) {
-                    nameTextView.setRightDrawable(getContext().getResources().getDrawable(R.drawable.x5_badge).mutate());
+                    nameTextView.setRightDrawable(getEmojiStatusDrawable(Constants.CHERRY_EMOJI_ID, false, false, 18));
                     nameTextView.setRightDrawableOutside(true);
                 }
 
@@ -18498,11 +18498,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 cherrygramStatusDrawable.attach();
             }
         }
-        if (document_id == Constants.CHERRY_EMOJI_ID_VERIFIED || document_id == Constants.CHERRY_EMOJI_ID_VERIFIED_BRA) {
-            cherrygramStatusDrawable.set(getContext().getResources().getDrawable(R.drawable.x5_badge).mutate(), animated);
-        } else {
-            cherrygramStatusDrawable.set(document_id, animated);
-        }
+        cherrygramStatusDrawable.set(document_id, animated);
         cherrygramStatusDrawable.setParticles(showParticles, animated);
 
         updateEmojiStatusDrawableColor();

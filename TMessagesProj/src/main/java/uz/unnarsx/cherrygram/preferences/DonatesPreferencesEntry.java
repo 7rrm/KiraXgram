@@ -203,7 +203,7 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
         bonusesPriceTable.addFullRow(AndroidUtilities.replaceSingleTag(getString(R.string.DP_Donate_Cheque),
                 Theme.key_windowBackgroundWhiteLinkText,
                 AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
-                () -> Browser.openUrl(getContext(), "https://t.me/arsLan")
+                () -> Browser.openUrl(getContext(), uz.unnarsx.cherrygram.misc.Constants.CG_AUTHOR_URL)
         ));
         int counter = DonatesManager.INSTANCE.donatesCounter(2);
         if (counter > 1) {
@@ -224,7 +224,7 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
         CharSequence personalDataText = AndroidUtilities.replaceSingleTag(getString(R.string.DP_Donate_Method_Surname),
                 Theme.key_windowBackgroundWhiteLinkText,
                 AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
-                () -> Browser.openUrl(getContext(), "https://t.me/arsLan")
+                () -> Browser.openUrl(getContext(), uz.unnarsx.cherrygram.misc.Constants.CG_AUTHOR_URL)
         );
 
         addSection(items, getString(R.string.DP_Donate_Method_Int), personalDataText,

@@ -21531,7 +21531,7 @@ public class ChatActivity extends BaseFragment implements
             if (Constants.isX5UpdatesChannel(currentChat)
                     || Constants.isX5QuotesChannel(currentChat)
             ) {
-                leftIcon = getContext().getResources().getDrawable(R.drawable.x5_badge).mutate();
+                leftIcon = avatarContainer.getBotVerificationDrawable(Constants.CHERRY_EMOJI_ID, false, true);
             } else {
                 leftIcon = avatarContainer.getBotVerificationDrawable(DialogObject.getBotVerificationIcon(currentChat), false);
             }

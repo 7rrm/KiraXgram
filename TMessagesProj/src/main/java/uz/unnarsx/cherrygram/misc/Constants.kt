@@ -19,6 +19,9 @@ object Constants {
     @JvmField
     var CG_AUTHOR = "@Lx5x5"
 
+    @JvmField
+    var CG_AUTHOR_URL = "https://t.me/Lx5x5"
+
     /** CG Links start */
     @JvmField
     var CG_CHANNEL_USERNAME = "ArasGram1"
@@ -86,10 +89,10 @@ object Constants {
     /** OWNer's friends finish */
 
     /** Misc start */
-    const val CHERRY_EMOJI_ID = 5220045200780458122L // Cherrygram logo
-    const val CHERRY_EMOJI_ID_BRA = 5222458839256825177L // Cherrygram logo (bra)
-    const val CHERRY_EMOJI_ID_VERIFIED = 5449476181864779205L // Cherrygram Verified adaptive logo
-    const val CHERRY_EMOJI_ID_VERIFIED_BRA = 5451850156318181341L // Cherrygram Verified Bra adaptive logo
+    const val CHERRY_EMOJI_ID = 4972228830501537701L // Cherrygram logo
+    const val CHERRY_EMOJI_ID_BRA = 4972228830501537701L // Cherrygram logo (bra)
+    const val CHERRY_EMOJI_ID_VERIFIED = 4972190802861099374L // Cherrygram Verified adaptive logo
+    const val CHERRY_EMOJI_ID_VERIFIED_BRA = 4972190802861099374L // Cherrygram Verified Bra adaptive logo
     const val CHERRY_EMOJI_ID_DONATE = 5411229175971322671L // Cherry emoji with eyeglasses
     const val CHERRY_EMOJI_ID_PREMIUM = 5393391313502609448L // Cherry emoji with stars
     const val CHERRY_EMOJI_ID_PREMIUM_MOON = 5370777017904011118L // Evil moon emoji
