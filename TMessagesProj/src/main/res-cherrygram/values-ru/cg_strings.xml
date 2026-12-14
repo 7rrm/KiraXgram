@@ -116,13 +116,6 @@
     <!--Chats screen-->
 
     <!--Misc-->
-    <string name="CG_Edify_Desc">Автомонтаж видео для Reels</string>
-    <string name="CG_SafeStars_buy">Купить через SafeStars</string>
-    <string name="CG_SafeStars_Desc">Мультичейн и без KYC</string>
-    <string name="CG_SafeStars_BuyPremiumButton">Проверить на сайте</string>
-    <string name="CG_SafeStars_buy_Telegram">Купить звезды через Telegram</string>
-    <string name="CG_Stars_TOS">Продолжая, вы автоматически принимаете **Условия покупки Telegram** и **Пользовательское соглашение X5Gram**.</string>
-    <string name="CG_SafeSurf_TOS">Продолжая, вы автоматически принимаете **Пользовательское соглашение X5Gram**.</string>
 
     <string name="CG_SortByDate">Сортировка по дате сообщения</string>
     <string name="CG_SortByUnread">Сортировка по непрочитанным</string>
@@ -208,9 +201,6 @@
     <string name="CGP_Experimental_Desc">Экспериментальные, нестабильные и тестируемые функции приложения</string>
     <string name="CGP_Privacy_Desc">Настройки конфиденциальности, блокировки, скрытия чатов и защиты данных</string>
 
-    <string name="CGP_ADS">Посмотреть рекламу</string>
-    <string name="CGP_ADS_Advertiser">Рекламодатель:</string>
-    <string name="CGP_ADS_Click">Кликните на рекламу для получения информации</string>
     <!--Cherrygram Preferences-->
 
     <!--General Preferences-->
@@ -571,14 +561,12 @@
     <!--Updates Preferences-->
 
     <!--Donations-->
-    <string name="DP_EnjoyingUs">Нравится X5Gram?</string>
-    <string name="DP_RateUs">Оставьте отзыв в Google Play!</string>
 
     <string name="DP_DonatesMoreInfo">Хотите помочь развитию X5Gram? Загляните в чат **X5Gram Support**.</string>
     <string name="DP_DonatesThanks">Спасибо за поддержку! Вишенка счастлива благодаря вам ❤️️</string>
 
     <string name="DP_DonateBadge">Поддержите проект и получите бонусы</string>
-    <string name="DP_Donate_Desc">При поддержке от 3$ вы также получите небольшие бонусы:</string>
+
 
     <string name="DP_Donate_Badge_desc">1. **Значок X5Gram** рядом с вашим ником.</string>
     <string name="DP_Donate_MsgMenuCompactView_Desc">2. Компактный вид элементов **меню сообщения**.</string>
@@ -606,20 +594,12 @@
     \nЕсли логотип **отображается корректно и остается в пределах области камеры**, пожалуйста, оставьте эту функцию включённой.
     \nЭто поможет продвигать приложение и поддержать проект — мне будет очень приятно! ❤️</string>
 
-    <string name="DP_Donate_Method_Int">Международные платежные системы</string>
-    <string name="DP_Donate_Method_Rus">Для резидентов РФ</string>
-    <string name="DP_Donate_Method_Uzb">Для резидентов Узбекистана</string>
-    <string name="DP_Donate_Method_Surname">Пожалуйста, свяжитесь с **@Lx5x5**, если платежная система требует персональные данные получателя.</string>
 
     <string name="DP_Donate_Exclusive">Эксклюзив для поддержавших</string>
     <string name="DP_Donate_ExclusiveDesc">Поддержите проект и откройте доступ ко всем возможностям.</string>
     <!--Donations-->
 
     <!--Alternative Support-->
-    <string name="AS_Header">Альтернативная поддержка</string>
-    <string name="AS_ZeroCost">Поддержка без вложений</string>
-    <string name="AS_UsefulServices">Полезные сервисы</string>
-    <string name="AS_DigitalGoods">Цифровые товары</string>
     <!--Alternative Support-->
     <!--Cherrygram screens-->
 

@@ -58,8 +58,6 @@ public class ExperimentalPreferencesEntry extends BaseCGPreferencesEntry {
 
     private final int toastRpcRow = 5;
     private final int oldTimeStyleRow = 6;
-    private final int safeStarsRow = 7;
-    private final int safeSurfRow = 8;
     private final int performanceClassRow = 9;
     private final int fixCallsNotifRow = 10;
 
@@ -206,16 +204,7 @@ public class ExperimentalPreferencesEntry extends BaseCGPreferencesEntry {
                 .setChecked(CherrygramDebugConfig.INSTANCE.getOldTimeStyle())
                 .slug("oldTimeStyle")
         );
-        if (CherrygramCoreConfig.isDevBuild()) {
-            items.add(SettingsHelper.asSwitchCG(safeStarsRow, "Use SafeStars *")
-                    .setChecked(CherrygramFirebaseConfig.INSTANCE.getAllowSafeStars())
-                    .slug("safeStars")
-            );
-            items.add(SettingsHelper.asSwitchCG(safeSurfRow, "Use SafeSurf *")
-                    .setChecked(CherrygramFirebaseConfig.INSTANCE.getAllowSafeSurf())
-                    .slug("safeSurf")
-            );
-        }
+
         items.add(UItem.asButton(performanceClassRow, "Force performance class", SharedConfig.performanceClassName(SharedConfig.getDevicePerformanceClass()))
                 .slug("performanceClass")
         );
@@ -303,12 +292,6 @@ public class ExperimentalPreferencesEntry extends BaseCGPreferencesEntry {
         } else if (item.id == oldTimeStyleRow) {
             CherrygramDebugConfig.INSTANCE.setOldTimeStyle(!CherrygramDebugConfig.INSTANCE.getOldTimeStyle());
             SettingsHelper.updateCheckState(view, CherrygramDebugConfig.INSTANCE.getOldTimeStyle());
-        } else if (item.id == safeStarsRow) {
-            CherrygramFirebaseConfig.INSTANCE.setAllowSafeStars(!CherrygramFirebaseConfig.INSTANCE.getAllowSafeStars());
-            SettingsHelper.updateCheckState(view, CherrygramFirebaseConfig.INSTANCE.getAllowSafeStars());
-        } else if (item.id == safeSurfRow) {
-            CherrygramFirebaseConfig.INSTANCE.setAllowSafeSurf(!CherrygramFirebaseConfig.INSTANCE.getAllowSafeSurf());
-            SettingsHelper.updateCheckState(view, CherrygramFirebaseConfig.INSTANCE.getAllowSafeSurf());
         } else if (item.id == performanceClassRow) {
             showPerformanceClassDialog(view);
         } else if (item.id == fixCallsNotifRow) {

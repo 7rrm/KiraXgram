@@ -95,13 +95,6 @@
     <!--Search filter-->
     <!--Chats screen-->
     <!--Misc-->
-    <string name="CG_Edify_Desc">Автоматичне редагування відео для Reels</string>
-    <string name="CG_SafeStars_buy">Купити через SafeStars</string>
-    <string name="CG_SafeStars_Desc">Багатоланцюговий &amp; Немає KYC</string>
-    <string name="CG_SafeStars_BuyPremiumButton">Перевірте на вебсайті</string>
-    <string name="CG_SafeStars_buy_Telegram">Придбати Зірки через Telegram</string>
-    <string name="CG_Stars_TOS">Продовжуючи, ви автоматично погоджуєтеся з **Умови та положення Telegram** та **Умовами надання послуг X5Gram**.</string>
-    <string name="CG_SafeSurf_TOS">Продовжуючи, ви автоматично погоджуєтеся з **Умовами надання послуг X5Gram**.</string>
     <string name="CG_SortByDate">Сортувати повідомлення за датою</string>
     <string name="CG_SortByUnread">Сортувати перше непрочитані</string>
     <string name="CG_UnknownCherrySettingsOption">Немає такого параметра Cherry.</string>
@@ -175,9 +168,6 @@
     <string name="CGP_Camera_Desc">Налаштування камери та фото/відеозйомки</string>
     <string name="CGP_Experimental_Desc">Експериментальні, нестабільні та функції програми, що знаходяться в розробці</string>
     <string name="CGP_Privacy_Desc">Налаштування конфіденційності, блокування/приховування чату та захисту даних</string>
-    <string name="CGP_ADS">Дивитися рекламу</string>
-    <string name="CGP_ADS_Advertiser">Рекламодавець:</string>
-    <string name="CGP_ADS_Click">Натисніть на оголошення, щоб отримати більше інформації</string>
     <!--Cherrygram Preferences-->
     <!--General Preferences-->
     <string name="AP_Header_General">Основне</string>
@@ -482,12 +472,10 @@
     <string name="UP_Download">Звантажити</string>
     <!--Updates Preferences-->
     <!--Donations-->
-    <string name="DP_EnjoyingUs">Подобається X5Gram?</string>
-    <string name="DP_RateUs">Оцініть нас на Google Play!</string>
     <string name="DP_DonatesMoreInfo">Хочете допомогти X5Gram розвиватися? Перейдіть до **X5Gram Support** чату.</string>
     <string name="DP_DonatesThanks">Дякую за вашу підтримку! Ви зробили Вишню щасливою ❤️</string>
     <string name="DP_DonateBadge">Пожертвуйте і розблоковуйте бонуси</string>
-    <string name="DP_Donate_Desc">Коли ви робите пожертву $3 або більше, ви також отримаєте кілька бонусних подарунків:</string>
+
     <string name="DP_Donate_Badge_desc">**Значок X5Gram** поруч з вашим ім\'ям.</string>
     <string name="DP_Donate_MsgMenuCompactView_Desc">Компактний вигляд елементів **меню повідомлення**.</string>
     <string name="DP_Donate_FoldersAtBottom_Desc">3. **Панель тек** в нижній частині екрана.</string>
@@ -509,18 +497,10 @@
     <string name="DP_CameraCutoutDesc">Ви можете показати логотип X5Gram під Вашою камерою - він з\'явиться на скриншотах.
     \nЯкщо логотип **відображається правильно і залишається в зоні камери **, будь ласка, збережіть цю опцію.
     \nЦе допомагає додатку і підтримує проект - я буду дуже вдячний: ❤️</string>
-    <string name="DP_Donate_Method_Int">Міжнародні платіжні системи</string>
-    <string name="DP_Donate_Method_Rus">Для жителів Російської Федерації</string>
-    <string name="DP_Donate_Method_Uzb">Для жителів Узбекистану</string>
-    <string name="DP_Donate_Method_Surname">Будь ласка, зв\'яжіться з **@Lx5x5**, якщо платіжна система вимагає особисту інформацію одержувача.</string>
     <string name="DP_Donate_Exclusive">Ексклюзивно для тих, хто підтримує</string>
     <string name="DP_Donate_ExclusiveDesc">Підтримайте проект і розблокуйте всі функції.</string>
     <!--Donations-->
     <!--Alternative Support-->
-    <string name="AS_Header">Альтернативна підтримка</string>
-    <string name="AS_ZeroCost">Безкоштовна підтримка</string>
-    <string name="AS_UsefulServices">Корисні послуги</string>
-    <string name="AS_DigitalGoods">Цифрові товари</string>
     <!--Alternative Support-->
     <!--Cherrygram screens-->
 </resources>

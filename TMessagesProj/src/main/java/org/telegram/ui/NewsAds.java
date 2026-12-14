@@ -19,9 +19,6 @@ import org.telegram.tgnet.tl.TL_feed;
 import java.util.ArrayList;
 
 import uz.unnarsx.cherrygram.core.CherrygramLogger;
-import uz.unnarsx.cherrygram.donates.adsgram.AdsGramCell;
-import uz.unnarsx.cherrygram.donates.adsgram.AdsGramResponse;
-import uz.unnarsx.cherrygram.donates.adsgram.NewsAdsGram;
 
 public class NewsAds {
 
@@ -90,11 +87,7 @@ public class NewsAds {
             return slash > 0 ? d.substring(0, slash) : d;
         }
 
-        /** Cherrygram start */
-        public AdsGramResponse.BannerData banner;
-        long visibleSince, lastSeen;
-        /** Cherrygram finish */
-    }
+        }
 
     /**
      * One tab's ads: feed.getSponsoredMessages with the tab's for_you, the ads still to place, the ones placed (in feed
@@ -128,7 +121,6 @@ public class NewsAds {
         public void load(int classGuid, Runnable onLoaded) {
             if (loading || exhausted || !pending.isEmpty()) return;
             loading = true;
-            if (cgLoad(classGuid, onLoaded)) return;
             TL_feed.TL_feed_getSponsoredMessages req = new TL_feed.TL_feed_getSponsoredMessages();
             req.for_you = forYou;
             ConnectionsManager connections = ConnectionsManager.getInstance(account);
@@ -160,7 +152,6 @@ public class NewsAds {
         /** The feed opened again: the server is asked anew even if it had no ads. */
         public void newSession() {
             exhausted = false;
-            adsGram = null;
         }
 
         /** The feed was loaded anew from its top: the placed ads go with its old posts; the waiting ones stay. */
@@ -170,7 +161,6 @@ public class NewsAds {
 
         public void markViewed(Ad ad) {
             if (ad == null || ad.viewed) return;
-            if (cgMarkViewed(ad)) return;
             ad.viewed = true;
             TLRPC.TL_messages_viewSponsoredMessage req = new TLRPC.TL_messages_viewSponsoredMessage();
             req.random_id = ad.message.random_id;
@@ -178,53 +168,13 @@ public class NewsAds {
         }
 
         public void markClicked(Ad ad, boolean media) {
-            if (ad == null || ad.banner != null) return;
+            if (ad == null) return;
             TLRPC.TL_messages_clickSponsoredMessage req = new TLRPC.TL_messages_clickSponsoredMessage();
             req.random_id = ad.message.random_id;
             req.media = media;
             ConnectionsManager.getInstance(account).sendRequest(req, null);
         }
-        /** Cherrygram start */
-        private Boolean adsGram;
-        private boolean adsGramNoFill;
 
-        private boolean cgLoad(int classGuid, Runnable onLoaded) {
-            if (adsGram == null) adsGram = NewsAdsGram.isEnabled();
-            if (adsGram && !adsGramNoFill) {
-                NewsAdsGram.load(account, banner -> {
-                    loading = false;
-                    if (banner == null) {
-                        adsGramNoFill = true;
-                        load(classGuid, onLoaded);
-                        return;
-                    }
-                    if (!spacingSet) {
-                        spacingSet = true;
-                        firstAfterPosts = postsBetween;
-                    }
-                    Ad ad = new Ad(NewsAdsGram.toSponsoredMessage(banner));
-                    ad.banner = banner;
-                    pending.add(ad);
-                    if (onLoaded != null) onLoaded.run();
-                });
-                return true;
-            }
-            adsGramNoFill = false;
-            return false;
-        }
-
-        private boolean cgMarkViewed(Ad ad) {
-            if (ad.banner == null) return false;
-            long now = SystemClock.elapsedRealtime();
-            if (now - ad.lastSeen > 500) ad.visibleSince = now;
-            ad.lastSeen = now;
-            if (now - ad.visibleSince < 1000) return true;
-            ad.viewed = true;
-            AdsGramCell.openTracking(ad.banner.getTracking("show"));
-            CherrygramLogger.d("ADSgram", () -> "news show request sent");
-            return true;
-        }
-        /** Cherrygram finish */
     }
 
     // MARK: settings

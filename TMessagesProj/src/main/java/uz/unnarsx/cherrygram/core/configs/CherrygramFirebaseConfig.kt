@@ -41,33 +41,6 @@ object CherrygramFirebaseConfig: CoroutineScope by CoroutineScope(
 
     private val sharedPreferences: SharedPreferences = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE)
 
-    /** SafeStars start */
-    var allowSafeStars by sharedPreferences.boolean("CG_AllowSafeStarsUI1", true)
-    var safe_stars_URL by sharedPreferences.string("CP_SafeStarsURL", "https://safe-stars.com/?partner=cherrygram")
-    var safe_stars_URL_RU by sharedPreferences.string("CP_SafeStarsURL_RU", "https://safe-stars.com/ru/?partner=cherrygram")
-    /** SafeStars finish */
-
-    /** SafeSurf start */
-    var allowSafeSurf by sharedPreferences.boolean("CG_AllowSafeSurfUI", true)
-    var safe_surf_URL by sharedPreferences.string("CP_SafeSurfURL", "https://t.me/safe_surfbot?start=cherrygram")
-    /** SafeSurf finish */
-
-    /** SafePay start */
-    var allowSafePay by sharedPreferences.boolean("CG_AllowSafePayUI", true)
-    var safe_pay_URL by sharedPreferences.string("CP_SafePayURL", "https://t.me/safepaycard_bot?start=cherrygram")
-    /** SafePay finish */
-
-    /** Edify start */
-    var allowEdify by sharedPreferences.boolean("CG_AllowEdify", true)
-    var edify_URL by sharedPreferences.string("CP_EdifyURL", "https://t.me/edify_reels_bot?start=cherrygram")
-    /** Edify finish */
-
-    /** AdsGram start */
-    var showAdsRandomly by sharedPreferences.boolean("CG_ShowAdsRandomly", false)
-    var showAdsScreenInSettings by sharedPreferences.boolean("CG_ShowAdsScreenInSettings", true)
-    var showAdsInPlayStoreBuilds by sharedPreferences.boolean("CG_ShowAdsInPlayStoreBuilds", true)
-    var alwaysShowAdsGramInChats by sharedPreferences.boolean("CG_AlwaysShowAdsGramInChats", false)
-    /** AdsGram finish */
 
     /** Misc start */
     var useBrailleSpoiler by sharedPreferences.boolean("CG_UseBrailleSpoiler", false)
@@ -103,26 +76,6 @@ object CherrygramFirebaseConfig: CoroutineScope by CoroutineScope(
 
             RemoteConfigHelper.fetchAndActivate()
 
-            if (allowSafeStars) {
-                val messagesController = MessagesController.getInstance(UserConfig.selectedAccount)
-
-                val exceptions = messagesController.getWebBrowserExceptionsList(false)
-
-                delay(10000)
-                val inAppBrowserEnabled = messagesController.isWebBrowserInAppEnabled
-
-                val hasSafeStarsPro = exceptions.any { it.domain.equals("safestars.pro", ignoreCase = true) }
-                if (!hasSafeStarsPro) {
-                    messagesController.addWebBrowserException("safestars.pro", inAppBrowserEnabled)
-                }
-
-                delay(15000)
-
-                val hasSafeStarsCom = exceptions.any { it.domain.equals("safe-stars.com", ignoreCase = true) }
-                if (!hasSafeStarsCom) {
-                    messagesController.addWebBrowserException("safe-stars.com", inAppBrowserEnabled)
-                }
-            }
 
         }
     }

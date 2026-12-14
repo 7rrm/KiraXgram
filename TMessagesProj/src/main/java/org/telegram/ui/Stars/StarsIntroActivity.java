@@ -12,7 +12,6 @@ import static org.telegram.ui.Stars.StarsController.findAttribute;
 import static org.telegram.ui.Stars.StarsIntroActivity.StarsTransactionView.getPlatformDrawable;
 import static org.telegram.ui.bots.AffiliateProgramFragment.percents;
 
-import static uz.unnarsx.cherrygram.preferences.StarsIntroActivityCG.allowSafeStars;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -445,11 +444,9 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
                 AccountFrozenAlert.show(currentAccount);
                 return;
             }
-            if (allowSafeStars()) {
-                createSafeStars(null, null, -1);
-            } else {
+
                 new StarsOptionsSheet(context, resourceProvider).show();
-            }
+
         });
         oneButtonsLayout.addView(buyButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.FILL));
 
@@ -469,11 +466,9 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
         ssb.append(getString(R.string.StarsTopUp));
         topupButton.setText(ssb, false);
         topupButton.setOnClickListener(v -> {
-            if (allowSafeStars()) {
-                createSafeStars(null, null, -1);
-            } else {
+
                 new StarsOptionsSheet(context, resourceProvider).show();
-            }
+
         });
         twoButtonsLayout.addView(topupButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, Gravity.CENTER, 1, 0, 0, 8, 0));
 
@@ -2759,7 +2754,6 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
         private FrameLayout footerView;
         private FireworksOverlay fireworksOverlay;
 
-        public static boolean fromSafeStars = false;
 
         @Override
         public void didReceivedNotification(int id, int account, Object... args) {
@@ -2798,10 +2792,6 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
         ) {
             super(context, null, false, false, false, resourcesProvider);
 
-            if (allowSafeStars() && !fromSafeStars) {
-                createSafeStars(null, null, -1);
-                return;
-            }
 
             recyclerListView.setPadding(backgroundPaddingLeft, 0, backgroundPaddingLeft, 0);
             recyclerListView.setOnItemClickListener((view, position) -> {
@@ -3018,15 +3008,6 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
         ) {
             super(context, null, false, false, false, resourcesProvider);
 
-            if (allowSafeStars()) {
-                long balance = StarsController.getInstance(currentAccount).getBalance().amount;
-                createSafeStars(
-                        formatPluralString("StarsNeededTitle", (int) Math.max(0, starsNeeded - balance)),
-                        botName,
-                        type
-                );
-                return;
-            }
 
             topPadding = .2f;
 
@@ -6133,13 +6114,5 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
         return ssb;
     }
 
-    /** Cherrygram start */
-    public static void createSafeStars(String customTitle, String userName, int type) {
-        final BaseFragment lastFragment = LaunchActivity.getLastFragment();
-        if (lastFragment != null) {
-            CherrygramPreferencesNavigator.INSTANCE.createStars(lastFragment, customTitle, userName, type);
-        }
-    }
-    /** Cherrygram finish */
 
 }

@@ -68,10 +68,8 @@ object DonatesManager {
                 val marketplaceJob = async { updateDonateListMarketplace(context) }
                 val blockedJob = async { updateBlockedList(context) }
                 val colorsJob = async { updateBadgeColors(context) }
-                val tonRateJob = async { updateTonUsdtRate(context) }
-                val donatesConfigJob = async(Dispatchers.IO) { CherrygramDonatesConfig.refreshBlocking(force) }
 
-                awaitAll(donateJob, marketplaceJob, blockedJob, colorsJob, tonRateJob, donatesConfigJob)
+                awaitAll(donateJob, marketplaceJob, blockedJob, colorsJob)
 
                 if (!force) showToast("Loaded remote donate list")
             } catch (e: Exception) {
@@ -414,76 +412,6 @@ object DonatesManager {
     }
     /** Badge colors finish */
 
-    /** USDT to TON converter start */
-    private val FILE_NAME_TON_RATE = decodeBase64Array(Extra.FILE_NAME_TON_RATE_HASH)
-    private val TON_RATE_URL = "https://api.coinbase.com/v2/exchange-rates?currency=ton"
-
-    @Volatile
-    private var tonRateFinal = 0.0
-
-    fun loadLocalTonUsdtRateSync(context: Context) {
-        try {
-            val file = File(context.filesDir, FILE_NAME_TON_RATE)
-            if (!file.exists()) return
-
-            val jsonString = file.readText()
-            val json = JSONObject(jsonString)
-
-            val data = json.getJSONObject("data")
-            val rates = data.getJSONObject("rates")
-            val rawRate = rates.getString("USDT").toDouble()
-
-            tonRateFinal = rawRate
-        } catch (e: Exception) {
-            CherrygramLogger.e(e, true)
-        }
-    }
-
-    suspend fun updateTonUsdtRate(context: Context) {
-        withContext(Dispatchers.IO) {
-            try {
-                val url = URL(TON_RATE_URL)
-                val connection = openSecureConnection(url) ?: return@withContext
-
-                val jsonString = connection.inputStream.bufferedReader().use { it.readText() }
-                val json = JSONObject(jsonString)
-
-                val data = json.getJSONObject("data")
-                val rates = data.getJSONObject("rates")
-                val rawRate = rates.getString("USDT").toDouble()
-
-                tonRateFinal = rawRate
-
-                val file = File(context.filesDir, FILE_NAME_TON_RATE)
-                if (file.exists() && !canAccess(file)) file.delete()
-                if (!file.exists()) file.createNewFile()
-                file.setReadable(true, true)
-                file.setWritable(true, true)
-                file.writeText(jsonString)
-                FileIntegrityUtils.updateFileHash(context, file)
-            } catch (e: Exception) {
-                CherrygramLogger.e(e, true)
-                loadLocalTonUsdtRateSync(context)
-            }
-        }
-    }
-
-    fun getTonUsdtRate(context: Context): Double {
-        if (tonRateFinal == 0.0) loadLocalTonUsdtRateSync(context)
-        return tonRateFinal
-    }
-
-    fun getTonAmountForUsd(context: Context, usdPrice: Double, marketplace: Boolean): Double {
-        val rate = getTonUsdtRate(context) * 0.75
-        val amount = usdPrice / rate
-        return max(if (marketplace) 5.0 else 3.0, roundTo(amount, 2))
-    }
-
-    fun roundTo(value: Double, decimals: Int): Double {
-        val factor = 10.0.pow(decimals)
-        return round(value * factor) / factor
-    }
-    /** USDT to TON converter end */
 
     fun donatesCounter(type: Int) : Int {
         return when (type) {

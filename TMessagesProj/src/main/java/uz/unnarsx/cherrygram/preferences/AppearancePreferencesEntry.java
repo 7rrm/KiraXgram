@@ -66,6 +66,7 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
     private final int glareEffectsSectionRow = 11;
     private final int glareEffectsStyleRow = 12;
     private final int appIconRow = 13;
+    private final int brandedScreenshotsRow = 14;
     private boolean expandedGlareEffectsSectionRow = false;
 
     private static final Set<String> GLARE_EFFECTS_SECTION_SLUG = Set.of(
@@ -86,6 +87,11 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asHeader(getString(R.string.AP_Header)));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            items.add(SettingsHelper.asSwitchCG(brandedScreenshotsRow, getString(R.string.DP_CameraCutoutHeader), AndroidUtilities.replaceTags(getString(R.string.DP_CameraCutoutDesc)))
+                    .setChecked(uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig.INSTANCE.getCgBrandedScreenshots())
+                    .slug("logoUnderCamera"));
+        }
         items.add(SettingsHelper.asSwitchCG(centerTitleRow, getString(R.string.AP_CenterTitle))
                 .setChecked(CherrygramAppearanceConfig.INSTANCE.getCenterTitle())
                 .slug("centerTitle")
@@ -211,6 +217,15 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
+        if (item.id == brandedScreenshotsRow) {
+            boolean enabled = !uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig.INSTANCE.getCgBrandedScreenshots();
+            uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig.INSTANCE.setCgBrandedScreenshots(enabled);
+            SettingsHelper.updateCheckState(view, enabled);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                uz.unnarsx.cherrygram.misc.LogoOverlayView.apply(getParentActivity(), enabled);
+            }
+            return;
+        }
         if (item.id == glareEffectsSectionRow) {
             expandedGlareEffectsSectionRow = !expandedGlareEffectsSectionRow;
             item.collapsed = !item.collapsed;

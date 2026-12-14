@@ -67,7 +67,6 @@ public final class Extra {
     public static final String[] GITLAB_RAW_URL_BLOCKED_HASH = operatorSource("blocked_users.txt");
     public static final String[] FILE_NAME_BADGE_COLORS_HASH = encoded("badge_colors.txt");
     public static final String[] GITLAB_RAW_URL_BADGE_COLORS_HASH = operatorSource("badge_colors.txt");
-    public static final String[] FILE_NAME_TON_RATE_HASH = encoded("ton_usdt_rate.json");
     public static final String[] TG_BLOCKED_URL = encoded("https://t.me/cgTest1390/2");
     public static final String[] VERIF_LOG = encoded("DonateCalledSuccess");
 

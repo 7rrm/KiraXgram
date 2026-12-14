@@ -389,16 +389,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     avatarImage.setForUserOrChat(currentChat, avatarDrawable);
                 }
             } else if (messageObject.isSponsored()) {
-                /*if (messageObject.isAdsGram) {
-                    String iconUrl = messageObject.bannerData.getAsset("icon");
-                    if (iconUrl != null) {
-                        avatarImage.setImage(ImageLocation.getForPath(iconUrl), "100_100", null, null, null, 0);
-                    }
-                } else {
-                    if (messageObject.sponsoredPhoto != null) {
-                        avatarImage.setImage(ImageLocation.getForPhoto(FileLoader.getClosestPhotoSizeWithSize(messageObject.sponsoredPhoto.sizes, dp(50), false, null, true), messageObject.sponsoredPhoto), "50_50", avatarDrawable, null, null, 0);
-                    }
-                }*/
+
                 if (messageObject.sponsoredPhoto != null) {
                     avatarImage.setImage(ImageLocation.getForPhoto(FileLoader.getClosestPhotoSizeWithSize(messageObject.sponsoredPhoto.sizes, dp(50), false, null, true), messageObject.sponsoredPhoto), "50_50", avatarDrawable, null, null, 0);
                 }
@@ -1394,7 +1385,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     int timeAudioX;
 
 
-
     final ArrayList<PollButton> oldPollButtons = new ArrayList<>();
     public final ArrayList<PollButton> pollButtons = new ArrayList<>();
     float pollAnimationProgressTime;
@@ -1629,7 +1619,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private LoadingDrawable translationLoadingDrawable;
     private ArrayList<MessageObject.TextLayoutBlock> translationLoadingDrawableText;
     private StaticLayout translationLoadingDrawableLayout;
-
 
 
     private boolean hideSideButtonByQuickShare;
@@ -15526,12 +15515,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (!currentMessageObject.isDice()) {
             return false;
         }
-        
+
         Drawable drawable = photoImage.getDrawable();
         if (!(drawable instanceof RLottieDiceDrawable)) {
             return false;
         }
-        
+
         RLottieDiceDrawable lottieDrawable = (RLottieDiceDrawable) drawable;
         String emoji = currentMessageObject.getDiceEmoji();
         TLRPC.TL_messages_stickerSet stickerSet = MediaDataController.getInstance(currentAccount).getStickerSetByEmojiOrName(emoji);
@@ -15539,7 +15528,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             MediaDataController.getInstance(currentAccount).loadStickersByEmojiOrName(emoji, true, true);
             return false;
         }
-        
+
         int value = currentMessageObject.getDiceValue();
         if ("\uD83C\uDFB0".equals(currentMessageObject.getDiceEmoji())) {
             if (value >= 0 && value <= 64) {
@@ -17975,7 +17964,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
 
 
-
         final boolean hasUnsupportedBlocks = currentMessageObject.richLayout != null && currentMessageObject.richLayout.hasUnsupportedBlocks();
         final boolean hasRootUnsupportedBlocks = currentMessageObject.richLayout != null && currentMessageObject.richLayout.hasRootUnsupportedBlocks();
         ArrayList<RichMessageLayout.RichUnsupportedBlock> holes = null;
@@ -18077,7 +18065,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
             return result;
         }
-
 
 
         Drawable currentBackgroundShadowDrawable;
@@ -24821,7 +24808,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     private TL_stars.StarGift instantViewTypeIsGiftAuction;
-
 
 
     private static boolean isSmallImageLinkPreviewType(String type) {

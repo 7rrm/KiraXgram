@@ -131,7 +131,6 @@
 -keep class uz.unnarsx.cherrygram.chats.gemini.GeminiErrorDTO$ErrorDetail {*;}
 -keep class uz.unnarsx.cherrygram.chats.gemini.GeminiErrorDTO$ErrorDetails{*;}
 -keep class uz.unnarsx.cherrygram.chats.gemini.GeminiErrorDTO$Metadata {*;}
--keep class uz.unnarsx.cherrygram.donates.adsgram.** { *; }
 -keep class uz.unnarsx.cherrygram.core.helpers.DeeplinkHelper$** { *; }
 
 -keepnames class uz.unnarsx.cherrygram.core.firebase.crashlytics.FirebaseCrashlyticsHelper

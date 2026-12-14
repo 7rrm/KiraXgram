@@ -76,13 +76,6 @@
     <string name="CG_SearchFilter_GIFs">الصور المتحركة</string>
     <string name="CG_SearchFilter_Geolocation">الموقع الجغرافي</string>
     <string name="CG_SearchFilter_MyMentions">الإشارات إليّ</string>
-    <string name="CG_Edify_Desc">مونتاج تلقائي لمقاطع Reels</string>
-    <string name="CG_SafeStars_buy">الشراء عبر SafeStars</string>
-    <string name="CG_SafeStars_Desc">شبكات متعددة وبدون تحقق من الهوية</string>
-    <string name="CG_SafeStars_BuyPremiumButton">الاطّلاع على الموقع</string>
-    <string name="CG_SafeStars_buy_Telegram">شراء النجوم عبر تيليجرام</string>
-    <string name="CG_Stars_TOS">بالمتابعة، توافق تلقائياً على **شروط وأحكام تيليجرام** و**شروط خدمة X5Gram**.</string>
-    <string name="CG_SafeSurf_TOS">بالمتابعة، توافق تلقائياً على **شروط خدمة X5Gram**.</string>
     <string name="CG_SortByDate">الترتيب حسب تاريخ الرسالة</string>
     <string name="CG_SortByUnread">عرض غير المقروء أولاً</string>
     <string name="CG_UnknownCherrySettingsOption">لا يوجد هذا الخيار في إعدادات X5Gram.</string>
@@ -154,9 +147,6 @@
     <string name="CGP_Camera_Desc">إعدادات الكاميرا والتقاط الصور والفيديو</string>
     <string name="CGP_Experimental_Desc">ميزات تجريبية وغير مستقرة وقيد التطوير</string>
     <string name="CGP_Privacy_Desc">الخصوصية وقفل المحادثات وإخفاؤها وحماية البيانات</string>
-    <string name="CGP_ADS">مشاهدة الإعلانات</string>
-    <string name="CGP_ADS_Advertiser">المُعلِن:</string>
-    <string name="CGP_ADS_Click">اضغط على الإعلان لمعرفة المزيد</string>
     <string name="AP_Header_General">عام</string>
     <string name="CG_IgnoreMentions">تجاهل الإشارات</string>
     <string name="CG_IgnoreMentionsDesc">تعطيل إشعارات الإشارات والردود في المحادثات المحددة وإخفاء شارات الإشارات من قائمة المحادثات وداخلها.</string>
@@ -465,12 +455,10 @@
     <string name="UP_UpdateAvailable">يتوفر تحديث!</string>
     <string name="UP_Version">الإصدار</string>
     <string name="UP_Download">تنزيل</string>
-    <string name="DP_EnjoyingUs">هل أعجبك X5Gram؟</string>
-    <string name="DP_RateUs">قيّمنا على جوجل بلاي!</string>
     <string name="DP_DonatesMoreInfo">تريد المساهمة في تطوير X5Gram؟ تواصل مع **@Lx5x5**.</string>
     <string name="DP_DonatesThanks">شكراً لدعمك تطوير X5Gram! ❤️</string>
     <string name="DP_DonateBadge">ادعم المشروع وافتح المزايا</string>
-    <string name="DP_Donate_Desc">عند التبرع بـ3 دولارات أو أكثر، تحصل أيضاً على المزايا التالية:</string>
+
     <string name="DP_Donate_Badge_desc">1. **شارة X5Gram** بجانب اسمك.</string>
     <string name="DP_Donate_MsgMenuCompactView_Desc">2. عرض مختصر لعناصر **قائمة الرسالة**.</string>
     <string name="DP_Donate_FoldersAtBottom_Desc">3. **شريط المجلدات** أسفل الشاشة.</string>
@@ -490,16 +478,8 @@
     <string name="DP_CameraCutoutHeader">لقطات شاشة تحمل الشعار</string>
     <string name="DP_CameraCutout">عرض شعار X5Gram</string>
     <string name="DP_CameraCutoutDesc">يمكن عرض شعار X5Gram أسفل فتحة الكاميرا ليظهر في لقطات الشاشة.\nإذا ظهر الشعار بشكل صحيح داخل منطقة الكاميرا، يرجى إبقاء الخيار مفعّلاً.\nيساعد ذلك في التعريف بالتطبيق ودعم المشروع. شكراً لك! ❤️</string>
-    <string name="DP_Donate_Method_Int">أنظمة الدفع الدولية</string>
-    <string name="DP_Donate_Method_Rus">للمقيمين في الاتحاد الروسي</string>
-    <string name="DP_Donate_Method_Uzb">للمقيمين في أوزبكستان</string>
-    <string name="DP_Donate_Method_Surname">تواصل مع **@Lx5x5** إذا طلب نظام الدفع المعلومات الشخصية للمستلم.</string>
     <string name="DP_Donate_Exclusive">حصري للداعمين</string>
     <string name="DP_Donate_ExclusiveDesc">ادعم المشروع وافتح جميع الميزات.</string>
-    <string name="AS_Header">الدعم بطرق بديلة</string>
-    <string name="AS_ZeroCost">دعم مجاني</string>
-    <string name="AS_UsefulServices">خدمات مفيدة</string>
-    <string name="AS_DigitalGoods">سلع رقمية</string>
     <string name="KX_FixAnimationDuration">تصحيح مدة الحركة</string>
     <string name="AccDescrGIFs">الصور المتحركة</string>
     <string name="AccDescrMoreOptions">المزيد من الخيارات</string>
@@ -585,4 +565,7 @@
     <string name="UnlockPremiumIcons">فتح أيقونات Premium</string>
     <string name="UserColorTabProfile">الملف الشخصي</string>
     <string name="YourStarsBalance">رصيد نجومك</string>
+    <string name="X5_StarsStandardPrice">الاشتراك العادي — 50 نجمة ⭐</string>
+    <string name="X5_StarsFullPrice">الاشتراك الكامل — 100 نجمة ⭐</string>
+    <string name="X5_StarsManualInstructions">أرسل 50 نجمة للاشتراك العادي أو 100 نجمة للاشتراك الكامل إلى **@Lx5x5**، ثم أرسل إثبات الدفع ومعرّف حسابك. يتم التحقق والتفعيل يدويًا من المطوّر، وليس تلقائيًا.</string>
 </resources>

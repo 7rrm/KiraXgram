@@ -71,12 +71,8 @@ public class DeeplinkHelper {
             case DeepLinksRepo.CG_About -> {
                 fragment = CherrygramPreferencesNavigator.INSTANCE.createAbout(hostFragment);
             }
-            case DeepLinksRepo.CG_ADS -> {
-                fragment = CherrygramPreferencesNavigator.INSTANCE.createADS(hostFragment);
-            }
-            case DeepLinksRepo.CG_Alternative_Support -> {
-                fragment = CherrygramPreferencesNavigator.INSTANCE.createAlternativeSupport(hostFragment);
-            }
+
+
             case DeepLinksRepo.CG_Appearance -> {
                 fragment = CherrygramPreferencesNavigator.INSTANCE.createAppearance(hostFragment);
             }
@@ -105,13 +101,9 @@ public class DeeplinkHelper {
                 fragment = CherrygramPreferencesNavigator.INSTANCE.createDonate(hostFragment, true);
             }
             case DeepLinksRepo.CG_Stars -> {
-                if (CherrygramFirebaseConfig.INSTANCE.getAllowSafeStars()) {
-                    CherrygramPreferencesNavigator.INSTANCE.createStars(hostFragment, null, null, -1);
-                } else {
                     new StarsIntroActivity.StarsOptionsSheet(hostFragment.getContext(), hostFragment.getResourceProvider()).show();
+                    return;
                 }
-                return;
-            }
             case DeepLinksRepo.CG_Experimental -> {
                 fragment = CherrygramPreferencesNavigator.INSTANCE.createExperimental(hostFragment);
             }
@@ -144,7 +136,6 @@ public class DeeplinkHelper {
             }
             case DeepLinksRepo.CG_Proxy -> {
                 hostFragment.presentFragment(new ProxyListActivity());
-                AndroidUtilities.scrollToFragmentRow(hostFragment.getParentLayout(), "safeSurfRow");
                 return;
             }
             case DeepLinksRepo.CG_Restart, "cg_reboot", "reboot" -> {
@@ -177,9 +168,7 @@ public class DeeplinkHelper {
     }
 
     public static class DeepLinksRepo {
-        public static final String CG_ADS = "ads";
 
-        public static final String CG_Alternative_Support = "alternative_support";
 
         public static final String CG_Proxy = "proxy";
 
@@ -211,8 +200,6 @@ public class DeeplinkHelper {
         public static final String CG_Support = "support";
         public static final String CG_Support_Force = "support_force";
         public static final String CG_Stars = "stars";
-        public static final String CG_SafePay = "safePay";
-        public static final String CG_Edify = "edify";
 
         public static final String CG_About = "about";
         public static final String CG_Debug = "debug";
@@ -249,14 +236,8 @@ public class DeeplinkHelper {
                     CherrygramPreferencesNavigator.INSTANCE.createAbout(fragment);
                     return;
                 }
-                case DeepLinksRepoDeprecated.CG_ADS-> {
-                    CherrygramPreferencesNavigator.INSTANCE.createADS(fragment);
-                    return;
-                }
-                case DeepLinksRepoDeprecated.CG_Alternative_Support -> {
-                    CherrygramPreferencesNavigator.INSTANCE.createAlternativeSupport(fragment);
-                    return;
-                }
+
+
                 case DeepLinksRepoDeprecated.CG_Appearance -> {
                     CherrygramPreferencesNavigator.INSTANCE.createAppearance(fragment);
                     return;
@@ -290,11 +271,7 @@ public class DeeplinkHelper {
                     return;
                 }
                 case DeepLinksRepoDeprecated.CG_Stars -> {
-                    if (CherrygramFirebaseConfig.INSTANCE.getAllowSafeStars()) {
-                        CherrygramPreferencesNavigator.INSTANCE.createStars(fragment, null, null, -1);
-                    } else {
-                        new StarsIntroActivity.StarsOptionsSheet(fragment.getContext(), fragment.getResourceProvider()).show();
-                    }
+                    new StarsIntroActivity.StarsOptionsSheet(fragment.getContext(), fragment.getResourceProvider()).show();
                     return;
                 }
                 case DeepLinksRepoDeprecated.CG_Experimental -> {
@@ -336,7 +313,6 @@ public class DeeplinkHelper {
                 }
                 case DeepLinksRepoDeprecated.CG_Proxy -> {
                     fragment.presentFragment(new ProxyListActivity());
-                    AndroidUtilities.scrollToFragmentRow(fragment.getParentLayout(), "safeSurfRow");
                     return;
                 }
                 case DeepLinksRepoDeprecated.CG_Restart, "cg_reboot", "restart", "reboot" -> {
@@ -373,9 +349,7 @@ public class DeeplinkHelper {
     }
 
     public static class DeepLinksRepoDeprecated {
-        public static final String CG_ADS = "cg_ads";
 
-        public static final String CG_Alternative_Support = "cg_alternative_support";
 
         public static final String CG_Proxy = "cg_proxy";
 

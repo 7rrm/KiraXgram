@@ -87,12 +87,6 @@
     <!--Search filter-->
     <!--Chats screen-->
     <!--Misc-->
-    <string name="CG_SafeStars_buy">Comprar via SafeStars</string>
-    <string name="CG_SafeStars_Desc">Multi-cadeia &amp; sem KYC</string>
-    <string name="CG_SafeStars_BuyPremiumButton">Consulte no site</string>
-    <string name="CG_SafeStars_buy_Telegram">Compre estrelas via Telegram</string>
-    <string name="CG_Stars_TOS">Ao prosseguir, você concorda automaticamente com os **Termos e Condições do Telegram** e os **Termos de Serviço do X5Gram**.</string>
-    <string name="CG_SafeSurf_TOS">Ao prosseguir, você concorda automaticamente com os **Termos de Serviço da X5Gram**.</string>
     <string name="CG_SortByDate">Classificar por data da mensagem</string>
     <string name="CG_SortByUnread">Classificar primeiro por não lidos</string>
     <string name="CG_UnknownCherrySettingsOption">Essa opção de Configurações Cherry não existe.</string>
@@ -159,9 +153,6 @@ as configurações do sistema. Esta característica apaga completamente todas as
     <string name="CGP_Camera_Desc">Configurações da câmera e de captura de fotos/vídeos</string>
     <string name="CGP_Experimental_Desc">Funcionalidades experimentais, instáveis e em desenvolvimento no aplicativo</string>
     <string name="CGP_Privacy_Desc">Configurações de privacidade, bloqueio/ocultação de bate-papo e proteção de dados</string>
-    <string name="CGP_ADS">Watch ADS</string>
-    <string name="CGP_ADS_Advertiser">Advertiser:</string>
-    <string name="CGP_ADS_Click">Click the ad for more information</string>
     <!--Cherrygram Preferences-->
     <!--General Preferences-->
     <string name="AP_Header_General">Geral</string>
@@ -418,12 +409,10 @@ Se uma correspondência for encontrada dentro do link, toda a mensagem será aut
     <string name="UP_Download">Transferir</string>
     <!--Updates Preferences-->
     <!--Donations-->
-    <string name="DP_EnjoyingUs">Aproveitando o X5Gram?</string>
-    <string name="DP_RateUs">Avalie-nos no Google Play!</string>
     <string name="DP_DonatesMoreInfo">Quer ajudar o X5Gram a crescer? Confira o **chat de suporte do X5Gram.**</string>
     <string name="DP_DonatesThanks">Obrigada pelo seu apoio! Você fez a Cherry feliz ❤️</string>
     <string name="DP_DonateBadge">Faça uma doação e desbloqueie bônus</string>
-    <string name="DP_Donate_Desc">Ao doar $2 ou mais, você também receberá alguns brindes:</string>
+
     <string name="DP_Donate_Badge_desc">1. **Distintivo X5Gram** ao lado do seu nome.</string>
     <string name="DP_Donate_MsgMenuCompactView_Desc">2. Visão compacta dos itens do **menu de mensagens**.</string>
     <string name="DP_Donate_FoldersAtBottom_Desc">3. **Painel de pastas** na parte inferior da tela.</string>
@@ -445,10 +434,6 @@ Se uma correspondência for encontrada dentro do link, toda a mensagem será aut
     <string name="DP_CameraCutoutDesc">Pode mostrar a logo do X5Gram em baixo da sua câmara — Vai aparecer em capturas de tela.
     \nSe a logo **mostrar corretamente e ficar entre a área da sua câmara**, por favor deixe essa opção ativada.
     \nIsso ajuda a promover a ‘app’ e apoiar o projeto — Eu realmente agradeço! ❤️</string>
-    <string name="DP_Donate_Method_Int">Sistemas de pagamento internacionais</string>
-    <string name="DP_Donate_Method_Rus">Para residentes da Federação Russa</string>
-    <string name="DP_Donate_Method_Uzb">Para residentes do Uzbequistão</string>
-    <string name="DP_Donate_Method_Surname">Por favor, entre em contato com **@Lx5x5** caso o sistema de pagamento exija informações pessoais do destinatário.</string>
     <string name="DP_Donate_Exclusive">Exclusivo para apoiadores</string>
     <string name="DP_Donate_ExclusiveDesc">Apoie o projeto e desbloqueie todos os recursos.</string>
     <!--Donations-->

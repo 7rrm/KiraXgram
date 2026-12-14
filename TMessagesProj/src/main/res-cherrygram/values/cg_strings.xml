@@ -117,13 +117,6 @@
     <!--Chats screen-->
 
     <!--Misc-->
-    <string name="CG_Edify_Desc">Automated video editing for Reels</string>
-    <string name="CG_SafeStars_buy">Buy via SafeStars</string>
-    <string name="CG_SafeStars_Desc">Multi-chain &amp; No KYC</string>
-    <string name="CG_SafeStars_BuyPremiumButton">Check on the website</string>
-    <string name="CG_SafeStars_buy_Telegram">Buy Stars via Telegram</string>
-    <string name="CG_Stars_TOS">By proceeding, you automatically agree to the **Telegram Terms and Conditions** and the **X5Gram Terms of Service**.</string>
-    <string name="CG_SafeSurf_TOS">By proceeding, you automatically agree to the **X5Gram Terms of Service**.</string>
 
     <string name="CG_SortByDate">Sort by message date</string>
     <string name="CG_SortByUnread">Sort by unread first</string>
@@ -209,9 +202,6 @@
     <string name="CGP_Experimental_Desc">Experimental, unstable, and in-development app features</string>
     <string name="CGP_Privacy_Desc">Privacy, chat locking/hiding, and data protection settings</string>
 
-    <string name="CGP_ADS">Watch ADS</string>
-    <string name="CGP_ADS_Advertiser">Advertiser:</string>
-    <string name="CGP_ADS_Click">Click the ad for more information</string>
     <!--Cherrygram Preferences-->
 
     <!--General Preferences-->
@@ -581,14 +571,12 @@
     <!--Updates Preferences-->
 
     <!--Donations-->
-    <string name="DP_EnjoyingUs">Enjoying X5Gram?</string>
-    <string name="DP_RateUs">Rate us on Google Play!</string>
 
     <string name="DP_DonatesMoreInfo">Want to help X5Gram grow? Check out **X5Gram Support** chat.</string>
     <string name="DP_DonatesThanks">Thanks for your support! You made Cherry happy ❤️</string>
 
     <string name="DP_DonateBadge">Donate and unlock bonuses</string>
-    <string name="DP_Donate_Desc">When you donate $3 or more, you\'ll also get some bonus gifts:</string>
+
 
     <string name="DP_Donate_Badge_desc">1. **X5Gram badge** next to your name.</string>
     <string name="DP_Donate_MsgMenuCompactView_Desc">2. Compact view of **message menu** items.</string>
@@ -616,22 +604,17 @@
     \nIf the logo **displays correctly and stays within your camera area**, please keep this option enabled.
     \nIt helps promote the app and support the project — I would really appreciate it! ❤️</string>
 
-    <string name="DP_Donate_Method_Int">International payment systems</string>
-    <string name="DP_Donate_Method_Rus">For residents of the Russian Federation</string>
-    <string name="DP_Donate_Method_Uzb">For residents of Uzbekistan</string>
-    <string name="DP_Donate_Method_Surname">Please contact **@Lx5x5** if the payment system requires the recipient\'s personal information.</string>
 
     <string name="DP_Donate_Exclusive">Exclusive for supporters</string>
     <string name="DP_Donate_ExclusiveDesc">Support the project and unlock all features.</string>
     <!--Donations-->
 
     <!--Alternative Support-->
-    <string name="AS_Header">Alternative Support</string>
-    <string name="AS_ZeroCost">Zero-Cost Support</string>
-    <string name="AS_UsefulServices">Useful services</string>
-    <string name="AS_DigitalGoods">Digital Goods</string>
     <!--Alternative Support-->
     <!--Cherrygram screens-->
 
     <string name="KX_FixAnimationDuration">Fix animation duration</string>
+    <string name="X5_StarsStandardPrice">Standard — 50 Telegram Stars ⭐</string>
+    <string name="X5_StarsFullPrice">Full — 100 Telegram Stars ⭐</string>
+    <string name="X5_StarsManualInstructions">Send 50 Stars for Standard or 100 Stars for Full to **@Lx5x5**, then send proof of payment and your user ID. The developer verifies payment and activates access manually, not automatically.</string>
 </resources>

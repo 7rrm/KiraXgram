@@ -76,6 +76,7 @@ public class CGSettingsSearch {
         row("slowNetworkMode", R.string.EP_SlowNetworkMode, R.string.EP_Network);
 
         screen(DeepLinksRepo.CG_Appearance, R.string.AP_Header_Appearance, R.drawable.settings_palette_filled_solar);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) row("logoUnderCamera", R.string.DP_CameraCutoutHeader, R.string.DP_CameraCutoutDesc);
         row("centerTitle", R.string.AP_CenterTitle, R.string.AP_Header);
         row("hideSearchBar", R.string.AP_HideSearchBar, R.string.AP_Header);
         row("snowflakes", R.string.CP_Snowflakes_Header, R.string.AP_Header);
@@ -125,6 +126,7 @@ public class CGSettingsSearch {
 
         screen(DeepLinksRepo.CG_Chats, R.string.FilterChats, R.drawable.settings_chats_filled_solar);
         row("header", R.string.AP_Header, R.string.AP_Header_Appearance);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) row("logoUnderCamera", R.string.DP_CameraCutoutHeader, R.string.DP_CameraCutoutDesc);
         row("centerTitle", R.string.AP_CenterTitle, R.string.AP_Header_Appearance);
         row("adaptiveWidth", R.string.AP_CenterTitle_AdaptiveWidth, R.string.AP_Header_Appearance);
         row("unreadBadge", R.string.CP_UnreadBadgeOnBackButton, R.string.AP_Header_Appearance);
@@ -222,8 +224,6 @@ public class CGSettingsSearch {
         row("oomHandler", "OOM Handler", null);
         if (!CherrygramCoreConfig.isStandaloneStableBuild() && !CherrygramCoreConfig.isPlayStoreBuild()) row("toastRpcErrors", "Toast all RPC errors", "Misc");
         row("oldTimeStyle", "Default time style in chats", "Misc");
-        if (CherrygramCoreConfig.isDevBuild()) row("safeStars", "Use SafeStars", "Misc");
-        if (CherrygramCoreConfig.isDevBuild()) row("safeSurf", "Use SafeSurf", "Misc");
         row("performanceClass", "Force performance class", "Misc");
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) row("fixCalls", "Fix calls notification", "Misc");
         row("replacePunctuation", "Replace punctuation marks", R.string.FilterChats);
