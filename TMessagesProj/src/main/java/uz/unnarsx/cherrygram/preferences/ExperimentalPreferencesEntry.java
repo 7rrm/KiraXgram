@@ -97,7 +97,7 @@ public class ExperimentalPreferencesEntry extends BaseCGPreferencesEntry {
     @Override
     protected CharSequence getTitle() {
         FirebaseAnalyticsHelper.INSTANCE.trackEventWithEmptyBundle("experimental_preferences_screen");
-        return getString(R.string.EP_Category_Experimental) + " // W.I.P";
+        return getString(R.string.EP_Category_Experimental);
     }
 
     @Override

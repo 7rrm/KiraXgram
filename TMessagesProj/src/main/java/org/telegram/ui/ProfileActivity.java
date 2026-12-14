@@ -12929,9 +12929,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             peerColor = MessagesController.PeerColor.fromCollectible(chat.emoji_status);
             if (peerColor == null) {
                 int colorId = ChatObject.getProfileColorId(chat);
-                if (chat.id == Constants.Cherrygram_Channel || chat.id == Constants.Cherrygram_APKs) {
+                if (Constants.isX5UpdatesChannel(chat)) {
                     colorId = Constants.PROFILE_BACKGROUND_COLOR_ID_RED;
-                } else if (chat.id == Constants.Cherrygram_Support || chat.id == Constants.Cherrygram_Beta) {
+                } else if (Constants.isX5QuotesChannel(chat)) {
                     colorId = Constants.PROFILE_BACKGROUND_COLOR_ID_GREEN_BLUE;
                 }
                 MessagesController.PeerColors peerColors = MessagesController.getInstance(currentAccount).profilePeerColors;
@@ -12941,10 +12941,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 updatedPeerColor();
             }
             if (topView != null) {
-                if (chat.id == Constants.Cherrygram_Channel || chat.id == Constants.Cherrygram_APKs) {
-                    topView.setBackgroundEmojiId(Constants.CHERRY_EMOJI_ID, true, true);
-                } else if (chat.id == Constants.Cherrygram_Support || chat.id == Constants.Cherrygram_Beta) {
-                    topView.setBackgroundEmojiId(Constants.CHERRY_EMOJI_ID_BRA, true, true);
+                if (Constants.isX5UpdatesChannel(chat)) {
+                    topView.setBackgroundEmojiId(0, true, true);
+                } else if (Constants.isX5QuotesChannel(chat)) {
+                    topView.setBackgroundEmojiId(0, true, true);
                 }else {
                     topView.setBackgroundEmojiId(ChatObject.getProfileEmojiId(chat), chat != null && chat.emoji_status instanceof TLRPC.TL_emojiStatusCollectible, true);
                 }
@@ -13102,11 +13102,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     nameTextView.setRightDrawable(null);
                 }
 
-                if (chat.id == Constants.Cherrygram_Channel || chat.id == Constants.Cherrygram_APKs) {
-                    nameTextView.setRightDrawable(getEmojiStatusDrawable(Constants.CHERRY_EMOJI_ID, false, true, 18));
+                if (Constants.isX5UpdatesChannel(chat)) {
+                    nameTextView.setRightDrawable(getContext().getResources().getDrawable(R.drawable.x5_badge).mutate());
                     nameTextView.setRightDrawableOutside(true);
-                } else if (chat.id == Constants.Cherrygram_Support || chat.id == Constants.Cherrygram_Beta) {
-                    nameTextView.setRightDrawable(getEmojiStatusDrawable(Constants.CHERRY_EMOJI_ID_BRA, false, true, 18));
+                } else if (Constants.isX5QuotesChannel(chat)) {
+                    nameTextView.setRightDrawable(getContext().getResources().getDrawable(R.drawable.x5_badge).mutate());
                     nameTextView.setRightDrawableOutside(true);
                 }
 
@@ -18498,7 +18498,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 cherrygramStatusDrawable.attach();
             }
         }
-        cherrygramStatusDrawable.set(document_id, animated);
+        if (document_id == Constants.CHERRY_EMOJI_ID_VERIFIED || document_id == Constants.CHERRY_EMOJI_ID_VERIFIED_BRA) {
+            cherrygramStatusDrawable.set(getContext().getResources().getDrawable(R.drawable.x5_badge).mutate(), animated);
+        } else {
+            cherrygramStatusDrawable.set(document_id, animated);
+        }
         cherrygramStatusDrawable.setParticles(showParticles, animated);
 
         updateEmojiStatusDrawableColor();
@@ -18894,9 +18898,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 return collectibleColor;
             }
             int colorId = ChatObject.getProfileColorId(chat);
-            if (chat.id == Constants.Cherrygram_Channel || chat.id == Constants.Cherrygram_APKs) {
+            if (Constants.isX5UpdatesChannel(chat)) {
                 colorId = Constants.PROFILE_BACKGROUND_COLOR_ID_RED;
-            } else if (chat.id == Constants.Cherrygram_Support || chat.id == Constants.Cherrygram_Beta) {
+            } else if (Constants.isX5QuotesChannel(chat)) {
                 colorId = Constants.PROFILE_BACKGROUND_COLOR_ID_GREEN_BLUE;
             }
             final MessagesController.PeerColors peerColors = getMessagesController().profilePeerColors;

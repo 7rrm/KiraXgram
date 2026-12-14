@@ -268,13 +268,13 @@ tasks.register('copyFiles', Copy) {
     into desktopPath
 }
 
-def fileName = "KiraXgram-${APP_VERSION_NAME_CHERRY}-TG-${APP_VERSION_NAME}-arm64-v8a.apk"
+def fileName = "X5Gram-${APP_VERSION_NAME_CHERRY}-TG-${APP_VERSION_NAME}-arm64-v8a.apk"
 def apkFilePath = "${projectDir}/afat/standalone/${fileName}"
 
-def fileName2 = "KiraXgram-${APP_VERSION_NAME_CHERRY}-TG-${APP_VERSION_NAME}-armeabi-v7a.apk"
+def fileName2 = "X5Gram-${APP_VERSION_NAME_CHERRY}-TG-${APP_VERSION_NAME}-armeabi-v7a.apk"
 def apkFilePath2 = "${projectDir}/afat/standalone/${fileName2}"
 
-def fileName3 = "KiraXgram-${APP_VERSION_NAME_CHERRY}-TG-${APP_VERSION_NAME}-universal.apk"
+def fileName3 = "X5Gram-${APP_VERSION_NAME_CHERRY}-TG-${APP_VERSION_NAME}-universal.apk"
 def apkFilePath3 = "${projectDir}/afat/standalone/${fileName3}"
 
 tasks.register('sendApk') {
@@ -424,7 +424,7 @@ androidComponents {
     onVariants(selector().all()) { variant ->
         variant.outputs.each { output ->
             def abi = output.filters.find { it.filterType == FilterConfiguration.FilterType.ABI }?.identifier ?: 'universal'
-            output.outputFileName.set("KiraXgram-${APP_VERSION_NAME_CHERRY}-TG-${APP_VERSION_NAME}-${abi}.apk")
+            output.outputFileName.set("X5Gram-${APP_VERSION_NAME_CHERRY}-TG-${APP_VERSION_NAME}-${abi}.apk")
             output.versionCode.set(Integer.parseInt(APP_VERSION_CODE) * 10)
         }
     }

@@ -2,7 +2,7 @@
 <resources>
     <!-- by t.me/arsLan-->
     <string name="CG_FollowChannelTitle">Падпісацца на афіцыйны канал</string>
-    <string name="CG_FollowChannelInfo">Падключыцеся да нашага канала, каб быць у курсе ўсіх навін і функцый KiraXgram!</string>
+    <string name="CG_FollowChannelInfo">Падключыцеся да нашага канала, каб быць у курсе ўсіх навін і функцый X5Gram!</string>
     <string name="CG_DoNotRemindAgain">Больш не нагадваць</string>
     <!--Telegram screens-->
     <string name="CG_RegistrationDate">Дата рэгістрацыі:</string>
@@ -47,8 +47,8 @@
     <string name="CG_CreateCode">Стварыць код</string>
     <string name="CG_Without_Authorship">Без аўтарства</string>
     <!--Location screen-->
-    <string name="CG_LocationPermission">KiraXgram патрабуецца ваша месцазнаходжанне, каб вы маглі дзяліцца ёй з сябрамі. У вас запытаюць доступ да месцазнаходжання (калі вы выкарыстоўваеце праграму).</string>
-    <string name="CG_LocationPermission_Desc">Аднак, калі вы хаціце дзяліцца сваім месцазнаходжаннем, калі KiraXgram закрыты ці згорнуты, перайдзіце да \"Трансляцыя месцазнаходжання\". Пакуль вы не пагадзіцеся, па-за праграмай яно не будзе даступна.</string>
+    <string name="CG_LocationPermission">X5Gram патрабуецца ваша месцазнаходжанне, каб вы маглі дзяліцца ёй з сябрамі. У вас запытаюць доступ да месцазнаходжання (калі вы выкарыстоўваеце праграму).</string>
+    <string name="CG_LocationPermission_Desc">Аднак, калі вы хаціце дзяліцца сваім месцазнаходжаннем, калі X5Gram закрыты ці згорнуты, перайдзіце да \"Трансляцыя месцазнаходжання\". Пакуль вы не пагадзіцеся, па-за праграмай яно не будзе даступна.</string>
     <!--Location screen-->
     <!--Search filter-->
     <string name="CG_SearchFilter">Фільтр па выніках пошуку</string>
@@ -65,10 +65,10 @@
     <!--Misc-->
     <string name="CG_Restart">Перазапусціць прыкладанне</string>
     <string name="CG_RestartToApply">Перазапусціце дадатак, каб прымяніць змены</string>
-    <string name="CG_PushService">Сэрвіс апавяшчэнняў KiraXgram.</string>
-    <string name="CG_Kaboom">Доступ да гэтай функцыі можна атрымаць без пароля KiraXgram, праз сістэмныя наладкі. Гэтая функцыя цалкам выдаляе ўсе дадзеныя прыкладання. Яе можна выкарыстоўваць у аварыйных сітуацыях.</string>
+    <string name="CG_PushService">Сэрвіс апавяшчэнняў X5Gram.</string>
+    <string name="CG_Kaboom">Доступ да гэтай функцыі можна атрымаць без пароля X5Gram, праз сістэмныя наладкі. Гэтая функцыя цалкам выдаляе ўсе дадзеныя прыкладання. Яе можна выкарыстоўваць у аварыйных сітуацыях.</string>
     <string name="CG_AppCrashed">Нешта пайшло не так</string>
-    <string name="CG_AppCrashedDesc">KiraXgram перастаў працаваць.  Калі ласка, адпраўце логі распрацоўкам, каб яны маглі як мага хутчэй выправіць гэтую памылку.</string>
+    <string name="CG_AppCrashedDesc">X5Gram перастаў працаваць.  Калі ласка, адпраўце логі распрацоўкам, каб яны маглі як мага хутчэй выправіць гэтую памылку.</string>
     <string name="CG_CopyReportDetails">Скапіяваць дэталі справаздачы</string>
     <string name="CG_ReportDetailsCopied">Дэталі справаздачы скапіяваныя ў буфер абмену.</string>
     <string name="CG_TranslationLanguage">Мова перакладу</string>
@@ -92,8 +92,8 @@
     <!--Telegram screens-->
     <!--Cherrygram screens-->
     <!--Cherrygram Preferences-->
-    <string name="CGP_AdvancedSettings">Налады KiraXgram</string>
-    <string name="CGP_Header_About">Аб KiraXgram</string>
+    <string name="CGP_AdvancedSettings">Налады X5Gram</string>
+    <string name="CGP_Header_About">Аб X5Gram</string>
     <string name="CGP_Header_About_Desc">Абнаўлення, зыходны код і многае іншае</string>
     <string name="CGP_ToChannel">Афіцыйны канал</string>
     <string name="CGP_ToChat">Афіцыйны чат</string>
@@ -147,8 +147,8 @@
     <string name="CP_DisablePremStickAutoPlay">Адключыць аўтапрайграванне Premium стыкераў</string>
     <string name="CP_DisablePremStickAutoPlay_Desc">Premium анімацыя стыкераў не будзе прайграна аўтаматычна (функцыя не будзе працаваць калі Вы выключылі націскі на Premium стыкеры)</string>
     <string name="CP_Filters_Header">Папкі</string>
-    <string name="AP_FolderNameInHeader">Назва папкі заміж \"KiraXgram\"</string>
-    <string name="AP_FolderNameInHeader_Desc">Гэта зменіць \"KiraXgram\" у загалоўку зверху на назву Вашай папкі (зручна пры адлюстраванні іконкаў замест назваў папкаў)</string>
+    <string name="AP_FolderNameInHeader">Назва папкі заміж \"X5Gram\"</string>
+    <string name="AP_FolderNameInHeader_Desc">Гэта зменіць \"X5Gram\" у загалоўку зверху на назву Вашай папкі (зручна пры адлюстраванні іконкаў замест назваў папкаў)</string>
     <string name="CP_NewTabs_RemoveAllChats">Схаваць ўкладку \"Усе чаты\"</string>
     <string name="AP_Tab_Style">Стыль укладкі</string>
     <string name="AP_Tab_Style_Stroke">Дадаць абвядзенне</string>
@@ -227,7 +227,7 @@
     <string name="SP_AskPinBeforeDelete">Пацвярждаць выдаленне біяметрыкай.</string>
     <string name="SP_AskPinBeforeDelete_Desc">Калі вы захаціце выдаліць чат ці гісторыю, будзе патрабавацца пацверджане біяметрыяй. Код і біяметрыка ў сістэме павінны быць уключаны.</string>
     <string name="SP_AllowUseSystemPasscode">Выкарыстоўваць сістэмны Код/Узор</string>
-    <string name="SP_AllowUseSystemPasscode_Desc">Кнопка \"Скасаваць\" пры праверцы адбітка, будзе заменена на \"Код/Узор\" і дасць магчымасць разблакіраваць KiraXgram.</string>
+    <string name="SP_AllowUseSystemPasscode_Desc">Кнопка \"Скасаваць\" пры праверцы адбітка, будзе заменена на \"Код/Узор\" і дасць магчымасць разблакіраваць X5Gram.</string>
     <string name="SP_TestFingerprint">Тэст адбітка</string>
     <string name="SP_DeleteAccount">Выдаліць Telegram акаўнт</string>
     <!--Security Preferences-->
@@ -246,7 +246,7 @@
     <string name="UP_Download">Спампаваць</string>
     <!--Updates Preferences-->
     <!--Donations-->
-    <string name="DP_RateUs">Ацаніць KiraXgram</string>
+    <string name="DP_RateUs">Ацаніць X5Gram</string>
     <!--Donations-->
     <!--Cherrygram screens-->
 </resources>

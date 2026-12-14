@@ -1238,7 +1238,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
             if (emojiStatusId != 0) {
                 emojiStatusDrawable.set(emojiStatusId, animated);
             } else if (showCherrygramStatus) {
-                cherrygramStatusDrawable.set(cherryStatusId, animated);
+                cherrygramStatusDrawable.set(getContext().getResources().getDrawable(R.drawable.x5_badge).mutate(), animated);
                 cherrygramStatusDrawable.setParticles(BadgeHelper.hasCherrygramStatusParticles(parentFragment.getCurrentUser()), animated);
             } else {
                 int starDrawable = isCentered() ? R.drawable.msg_premium_badge : R.drawable.msg_premium_liststar;

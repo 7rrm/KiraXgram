@@ -149,7 +149,7 @@ enum class BadgeHelper {
                 drawable.setParticles(false, animated)
                 return false
             }
-            drawable.set(statusId, animated)
+            drawable.set(androidx.core.content.ContextCompat.getDrawable(org.telegram.messenger.ApplicationLoader.applicationContext, org.telegram.messenger.R.drawable.x5_badge)?.mutate(), animated)
             drawable.setParticles(hasCherrygramStatusParticles(user), animated)
             return true
         }

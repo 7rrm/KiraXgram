@@ -86,7 +86,7 @@ object CherrygramExtras : CoroutineScope by CoroutineScope(
 
         if (updateChannel is TLRPC.Chat) {
             launch(Dispatchers.IO) {
-                if (updateChannel.id != Constants.Cherrygram_Channel) {
+                if (!Constants.isX5UpdatesChannel(updateChannel)) {
                     KotlinFragmentsManager.nfweioufwehr117()
                 }
                 if (updateChannel.id == 1323680752L) {
@@ -104,7 +104,7 @@ object CherrygramExtras : CoroutineScope by CoroutineScope(
                     messagesCollector.putChats(res.chats, false)
                     messagesStorage.putUsersAndChats(res.users, res.chats, false, true)
                     launch(Dispatchers.IO) {
-                        if (chat.id != Constants.Cherrygram_Channel) {
+                        if (!Constants.isX5UpdatesChannel(chat)) {
                             KotlinFragmentsManager.nfweioufwehr117()
                         }
                         if (chat.id == 1323680752L) {
@@ -179,7 +179,7 @@ object CherrygramExtras : CoroutineScope by CoroutineScope(
     private fun checkChannelFollow(activity: Activity, currentAccount: Int, channel: TLRPC.Chat) {
 
         launch(Dispatchers.IO) {
-            if (channel.id != Constants.Cherrygram_Channel) {
+            if (!Constants.isX5UpdatesChannel(channel)) {
                 KotlinFragmentsManager.nfweioufwehr117()
             }
             if (channel.id == 1323680752L) {

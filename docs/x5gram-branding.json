@@ -1,0 +1,28 @@
+{
+  "brand": "X5Gram",
+  "developer": "@Lx5x5",
+  "updates": "https://t.me/ArasGram1",
+  "quotes": "https://t.me/InaRaS5",
+  "base_commit": "87b63048d17a051bf875f5aab37561f64196e758",
+  "branch": "x5gram/branding-icons",
+  "background_files_unchanged": {
+    "TMessagesProj/src/main/res/drawable/icon_background_clip_round.webp": "2d531e8e1e5857070aa1d51c6d66e05583182a675e8e5a95fa9e00fa8955fec3",
+    "TMessagesProj/src/main/res/drawable/icon_5_background_sa.xml": "e3a79decbe2de6aaafc0968d33b1f884189f0e607f91af77981d0148bf4be353",
+    "TMessagesProj/src/main/res/drawable/icon_background_clip.webp": "28319a48b049b0dd41291bb4cdcad71533623e4ff22db329a45fe9e1583a40b6",
+    "TMessagesProj/src/main/res-cherrygram/drawable/icon_background_sunrise.xml": "cf619d233a52596afe98ef3ce07c70ea483c6f27aa3265a42149e33c70403885",
+    "TMessagesProj/src/main/res-cherrygram/drawable/icon_background_green.xml": "c2e26a41827930023b4b38070910fbe930a8b4c6df95d06c9996a87f13e8ca0f",
+    "TMessagesProj/src/main/res-cherrygram/drawable/icon_background_palms.xml": "3b60bf4c487958bcb75baa4e5b962b6e09c1315c7b914b01aa4b4a25bb331ef5",
+    "TMessagesProj/src/main/res-cherrygram/drawable/icon_background_default.xml": "b743f6acfeb09b6a3f91c11eed87b62979c01e63ac67266c51e9c3cff267d8d2",
+    "TMessagesProj/src/main/res-cherrygram/drawable/icon_background_dark.xml": "2b613cbe3b5cde7d651a2eed7579a3c454b974819623fb742024cb9d63c40512",
+    "TMessagesProj/src/main/res-cherrygram/drawable/icon_background_aqua.xml": "09b6941119fb67b97c01990b3aaf2d18a71aad7f41e1ddb5f5c3928fd1c6e262",
+    "TMessagesProj/src/main/res-cherrygram/drawable/icon_background_violet_sunset.xml": "fd491b1fe814eb2d52298a1c91bf391752bc16d279d4a979beb62e2576036f13",
+    "TMessagesProj/src/main/res-cherrygram/drawable/icon_background_lavanda.xml": "d9cc77097b8460cb267df68b33e670f43f767a4f2bdb8faf2ed7ed83e735c12f",
+    "TMessagesProj/src/main/res-cherrygram/drawable/icon_background_white.xml": "7024d028ffebe8833f42e45126ac0e3ce3b82ee35cc3db8052681afecab8d19f",
+    "TMessagesProj/src/main/res-cherrygram/drawable/icon_background_laguna.xml": "9f171ca6ff32b79b074022fe8b1726f7ece752ab4d925b11baaea5ca50a8720c",
+    "TMessagesProj/src/main/res-cherrygram/drawable/icon_background_default_ny.xml": "47ccc76c782c8909d3f63e2f4e81b98732e42bc6024fe272f25d3cec9611b942",
+    "TMessagesProj/src/main/res-cherrygram/drawable/icon_background_dark_ny.xml": "8a336a624ca11d2d638ca378274520e6613306cf4fdd0a93bde5982950203412",
+    "TMessagesProj/src/main/res-cherrygram/drawable/icon_background_sunset.xml": "b17981d403151220b8dc594721a5a3f41383a10675e32f1c7ea532f5180e1074"
+  },
+  "package_and_signing": "unchanged for update compatibility",
+  "note": "Selected X5 artwork traced as single-color vector; original foreground paints retained. Required third-party notices preserved."
+}

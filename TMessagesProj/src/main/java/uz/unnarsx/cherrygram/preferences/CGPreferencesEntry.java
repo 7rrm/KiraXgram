@@ -215,7 +215,7 @@ public class CGPreferencesEntry extends BaseCGPreferencesEntry {
                         experimentalRow,
                         IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom,
                         R.drawable.settings_tube_filled_solar,
-                        getString(R.string.EP_Category_Experimental) + " // W.I.P",
+                        getString(R.string.EP_Category_Experimental),
                         getString(R.string.CGP_Experimental_Desc),
                         true
                 )

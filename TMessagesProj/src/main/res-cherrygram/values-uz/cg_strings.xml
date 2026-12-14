@@ -2,7 +2,7 @@
 <resources>
     <!-- by t.me/arsLan-->
     <string name="CG_FollowChannelTitle">Rasmiy kanalga obuna boʻlish</string>
-    <string name="CG_FollowChannelInfo">KiraXgram yangiliklari va imkoniyatlaridan xabardor boʻlish uchun kanalga qoʻshiling!</string>
+    <string name="CG_FollowChannelInfo">X5Gram yangiliklari va imkoniyatlaridan xabardor boʻlish uchun kanalga qoʻshiling!</string>
     <string name="CG_DoNotRemindAgain">Boshqa eslatilmasin</string>
 
     <!--Telegram screens-->
@@ -18,8 +18,8 @@
 
     <string name="CG_HiddenGifts">Yashirin</string>
     <!--Sign in screen-->
-    <string name="CG_PrivacyAccept">Men **KiraXgram Maxfiylik siyosati**ni qabul qilaman</string>
-    <string name="CG_PrivacyNotAccepted">Davom etish uchun KiraXgram Maxfiylik siyosatini qabul qiling</string>
+    <string name="CG_PrivacyAccept">Men **X5Gram Maxfiylik siyosati**ni qabul qilaman</string>
+    <string name="CG_PrivacyNotAccepted">Davom etish uchun X5Gram Maxfiylik siyosatini qabul qiling</string>
 
     <string name="CG_QRLoginTitle">QR orqali kirish</string>
     <string name="CG_QRLoginMessage">Tizimga kirish uchun QR kodni boshqa qurilma bilan skanerlang.</string>
@@ -28,7 +28,7 @@
     <string name="CG_DidNotGetTheCode">Agar kodni olmagan boʻlsangiz yoki boshqa qurilmada Telegram hisobingizga kirmagan boʻlsangiz, kodni olish uchun rasmiy Telegram ilovasidan foydalaning.\n\nTelegram muqobil ilovalar uchun **SMS orqali avtorizatsiya imkoniyatini oʻchirib qoʻygan**. Yangi qoidalarga koʻra, muqobil mijozlar foydalanuvchilari endi avtorizatsiya uchun SMS-kod ola olmaydi. Endi kodni olish uchun rasmiy Telegram ilovasidan foydalanish talab qilinadi.\n\nAgar hisobingizga kirishda muammo yuzaga kelsa, iltimos, Telegram qoʻllab-quvvatlash xizmatiga murojaat qiling.</string>
     <string name="CG_ChangePhoneNumber">Telegram uchinchi tomon ilovalarida **raqamni oʻzgartirish imkoniyatini oʻchirib qoʻygan**. Foydalanuvchilar raqamni faqat Telegram orqali oʻzgartirishi mumkin.</string>
 
-    <string name="CG_AddAccountWarning">5 va undan ortiq hisobdan bir vaqtda foydalanish ilovaning, ayniqsa kuchsiz qurilmalarda, beqaror ishlashiga (hatto ishga tushmay qolishiga) olib kelishi mumkin.\n\nSiz oʻz xavf-xataringiz ostida davom etasiz. Hisoblarga kirish huquqi yoʻqolishi uchun **KiraXgram javobgar emas**.</string>
+    <string name="CG_AddAccountWarning">5 va undan ortiq hisobdan bir vaqtda foydalanish ilovaning, ayniqsa kuchsiz qurilmalarda, beqaror ishlashiga (hatto ishga tushmay qolishiga) olib kelishi mumkin.\n\nSiz oʻz xavf-xataringiz ostida davom etasiz. Hisoblarga kirish huquqi yoʻqolishi uchun **X5Gram javobgar emas**.</string>
     <!--Sign in screen-->
 
     <!--Last seen status-->
@@ -97,8 +97,8 @@
     <string name="CG_CopyID">Foydalanuvchi ID raqamini nusxalash</string>
 
     <!--Location screen-->
-    <string name="CG_LocationPermission">Joylashuvingizni doʻstlaringiz bilan ulasha olishingiz uchun KiraXgram unga ruxsat talab qiladi. Hozir joylashuvingizdan foydalanishga ruxsat soʻraladi (ilova ochiq boʻlgan vaqtda).</string>
-    <string name="CG_LocationPermission_Desc">Biroq, agar KiraXgram yopiq va fon rejimida boʻlganda ham joylashuvingiz doʻstlaringizga koʻrinib turishini istasangiz, \"Live Location\" funksiyasiga oʻting. Live Location funksiyasidan foydalanishga rozilik bermaguningizcha, joylashuvingiz fon rejimida mavjud boʻlmaydi.</string>
+    <string name="CG_LocationPermission">Joylashuvingizni doʻstlaringiz bilan ulasha olishingiz uchun X5Gram unga ruxsat talab qiladi. Hozir joylashuvingizdan foydalanishga ruxsat soʻraladi (ilova ochiq boʻlgan vaqtda).</string>
+    <string name="CG_LocationPermission_Desc">Biroq, agar X5Gram yopiq va fon rejimida boʻlganda ham joylashuvingiz doʻstlaringizga koʻrinib turishini istasangiz, \"Live Location\" funksiyasiga oʻting. Live Location funksiyasidan foydalanishga rozilik bermaguningizcha, joylashuvingiz fon rejimida mavjud boʻlmaydi.</string>
     <string name="CG_Copy_Coordinates">Koordinatalar</string>
     <!--Location screen-->
 
@@ -121,8 +121,8 @@
     <string name="CG_SafeStars_Desc">Multichain, KYC talab qilinmaydi</string>
     <string name="CG_SafeStars_BuyPremiumButton">Saytda tekshirish</string>
     <string name="CG_SafeStars_buy_Telegram">Telegram orqali yulduzlar sotib olish</string>
-    <string name="CG_Stars_TOS">Davom etish orqali siz avtomatik ravishda **Telegram xarid shartlari** va **KiraXgram foydalanuvchi kelishuvi**ni qabul qilasiz.</string>
-    <string name="CG_SafeSurf_TOS">Davom etish orqali siz avtomatik ravishda **KiraXgram foydalanuvchi kelishuvi**ni qabul qilasiz.</string>
+    <string name="CG_Stars_TOS">Davom etish orqali siz avtomatik ravishda **Telegram xarid shartlari** va **X5Gram foydalanuvchi kelishuvi**ni qabul qilasiz.</string>
+    <string name="CG_SafeSurf_TOS">Davom etish orqali siz avtomatik ravishda **X5Gram foydalanuvchi kelishuvi**ni qabul qilasiz.</string>
 
     <string name="CG_SortByDate">Xabar sanasi boʻyicha saralash</string>
     <string name="CG_SortByUnread">Oʻqilmaganlar boʻyicha saralash</string>
@@ -130,10 +130,10 @@
     <string name="CG_UnknownCherrySettingsOption">Bunday Cherry parametri mavjud emas.</string>
     <string name="CG_Restart">Ilovani qayta ishga tushirish</string>
     <string name="CG_RestartToApply">Ilovani qayta ishga tushiring</string>
-    <string name="CG_PushService">KiraXgram bildirishnomalar xizmati.</string>
-    <string name="CG_Kaboom">Bu funksiyaga KiraXgram parolisiz, tizim sozlamalari orqali kirish mumkin. \n\nBu funksiya **ilovaning barcha maʼlumotlarini toʻliq oʻchirib tashlaydi**. Undan favqulodda vaziyatlarda foydalanish mumkin.</string>
+    <string name="CG_PushService">X5Gram bildirishnomalar xizmati.</string>
+    <string name="CG_Kaboom">Bu funksiyaga X5Gram parolisiz, tizim sozlamalari orqali kirish mumkin. \n\nBu funksiya **ilovaning barcha maʼlumotlarini toʻliq oʻchirib tashlaydi**. Undan favqulodda vaziyatlarda foydalanish mumkin.</string>
     <string name="CG_AppCrashed">Nimadir xato ketdi</string>
-    <string name="CG_AppCrashedDesc">KiraXgram ishlashdan toʻxtadi. Iltimos, xatoni imkon qadar tezroq tuzatishlari uchun loglarni dasturchilarga yuboring.</string>
+    <string name="CG_AppCrashedDesc">X5Gram ishlashdan toʻxtadi. Iltimos, xatoni imkon qadar tezroq tuzatishlari uchun loglarni dasturchilarga yuboring.</string>
     <string name="CG_CopyReportDetails">Hisobot tafsilotlarini nusxalash</string>
     <string name="CG_ReportDetailsCopied">Hisobot tafsilotlari buferga nusxalandi.</string>
     <string name="CG_TranslationLanguage">Tarjima tili</string>
@@ -152,7 +152,7 @@
     <string name="CG_ImportSettings">Sozlamalarni import qilish</string>
     <string name="CG_ImportSettingsAlert">Ilova sozlamalari qayta yozilsinmi\? Ishonchsiz manbalardan sozlamalarni import qilish ilovaning ishlamay qolishiga olib kelishi mumkin.</string>
     <string name="CG_ResetSettings">Sozlamalarni tiklash</string>
-    <string name="CG_ResetSettingsAlert">Barcha KiraXgram sozlamalari standart qiymatlarga qaytariladi. Bu amalni bekor qilib boʻlmaydi.</string>
+    <string name="CG_ResetSettingsAlert">Barcha X5Gram sozlamalari standart qiymatlarga qaytariladi. Bu amalni bekor qilib boʻlmaydi.</string>
     <string name="CG_OpenStickerPack">Stikerni ochish uchun bosing</string>
     <string name="CG_OpenEmojiPack">Emojini ochish uchun bosing</string>
 
@@ -165,7 +165,7 @@
     <string name="CG_Sleep">Uyqu taymeri</string>
     <string name="CG_Sleep_Timer">Uyqu taymeri **%s** ga oʻrnatildi</string>
     <string name="CG_Sleep_Disabled">Uyqu taymeri oʻchirildi</string>
-    <string name="CG_Sleep_Permission">Uyqu taymeri toʻgʻri ishlashi uchun KiraXgram ga aniq signallarni oʻrnatishga ruxsat bering.</string>
+    <string name="CG_Sleep_Permission">Uyqu taymeri toʻgʻri ishlashi uchun X5Gram ga aniq signallarni oʻrnatishga ruxsat bering.</string>
 
     <string name="CG_QR_Hint">Bu QR kodning raqamli nusxasi. Buferga nusxalash uchun bosing yoki galereyaga saqlash uchun bosib turing.</string>
     <string name="CG_WifiConnect">Ulanish</string>
@@ -182,7 +182,7 @@
 
     <!--Cherrygram screens-->
     <!--Cherrygram Preferences-->
-    <string name="CGP_AdvancedSettings">KiraXgram sozlamalari</string>
+    <string name="CGP_AdvancedSettings">X5Gram sozlamalari</string>
     <string name="CGP_Header_About">Ilova haqida</string>
     <string name="CGP_Header_About_Desc">Yangilanishlar, manba kodi va boshqalar</string>
     <string name="CGP_ToChannel">Yangiliklar va yangilanishlar</string>
@@ -191,7 +191,7 @@
     <string name="CGP_ToOfftopicChat">Flud uchun chat</string>
     <string name="CGP_About_Project">Loyiha</string>
     <string name="CGP_About_Website">Sayt</string>
-    <string name="CGP_About_Credits">Android uchun Telegram asosida. Kodi KiraXgram da ishlatilgan forklar mualliflariga rahmat.</string>
+    <string name="CGP_About_Credits">Android uchun Telegram asosida. Kodi X5Gram da ishlatilgan forklar mualliflariga rahmat.</string>
     <string name="CGP_Source">Manba kodi</string>
     <string name="CGP_Crowdin">Tarjimada yordam bering</string>
 
@@ -295,8 +295,8 @@
 
     <string name="CP_Filters_Header">Jildlar</string>
     <string name="AP_FoldersAtBottom">Jildlarni pastda koʻrsatish</string>
-    <string name="AP_FolderNameInHeader">\"KiraXgram\" oʻrniga jild nomi</string>
-    <string name="AP_FolderNameInHeader_Desc">Bu yuqoridagi sarlavhadagi \"KiraXgram\"ni jildingiz nomiga oʻzgartiradi (jild nomlari oʻrniga ikonkalar koʻrsatilganda qulay)</string>
+    <string name="AP_FolderNameInHeader">\"X5Gram\" oʻrniga jild nomi</string>
+    <string name="AP_FolderNameInHeader_Desc">Bu yuqoridagi sarlavhadagi \"X5Gram\"ni jildingiz nomiga oʻzgartiradi (jild nomlari oʻrniga ikonkalar koʻrsatilganda qulay)</string>
     <string name="CP_NewTabs_RemoveAllChats">\"Barcha chatlar\" jildini yashirish</string>
     <string name="AP_Tab_Style">Jildlar uslubi</string>
     <string name="AP_Tab_Style_Stroke">Chegara qoʻshish</string>
@@ -412,7 +412,7 @@
     <string name="CP_Message_Filtering_Exclusions_Bots">Botlarni istisno qilish</string>
     <string name="CP_Message_Filtering_Exclusions_Groups">Guruhlarni istisno qilish</string>
     <string name="CP_Message_Filtering_Exclusions_Channels">Kanallarni istisno qilish</string>
-    <string name="CP_Message_Filtering_Exclusions_Desc">KiraXgram tanlangan chatlardagi xabarlarni **filtrlamaydi**.</string>
+    <string name="CP_Message_Filtering_Exclusions_Desc">X5Gram tanlangan chatlardagi xabarlarni **filtrlamaydi**.</string>
     <string name="CP_Message_Filtering_Entities">Havolalar boʻyicha filtr</string>
     <string name="CP_Message_Filtering_EntitiesDesc">Yoqilganda bu parametr filtrlashni xabarlar ichidagi havolalarga (entities) ham kengaytiradi. Tizim URL manzillarini belgilangan kalit soʻzlar bor-yoʻqligiga tekshiradi. Agar havolada moslik topilsa, soʻzning oʻzi matnda boʻlmasa ham butun xabar spoyler ostiga yashiriladi.\n\nBu oddiy matnli filtrni chetlab oʻtishi mumkin boʻlgan niqoblangan reklama, yashirin spam-havolalar va fishing domenlaridan himoyalanish imkonini beradi.</string>
     <string name="CP_Message_Filtering_FilterBlocked">Bloklangan foydalanuvchilarning xabarlarini filtrlash</string>
@@ -534,7 +534,7 @@
     <string name="SP_LockedChats_Lock_Destination">qulflanganlar roʻyxatiga qoʻshish uchun</string>
     <string name="SP_LockedChats_Lock_Destination_Sure">qulflanadi</string>
     <string name="SP_HideArchive">Arxivni chatlar roʻyxatidan yashirish</string>
-    <string name="SP_HideArchive_Desc">Arxiv KiraXgram kanali sifatida niqoblanadi. \nArxivni yon menyudan yoki qidiruv tugmasini uzoq bosish orqali ochishingiz mumkin.</string>
+    <string name="SP_HideArchive_Desc">Arxiv X5Gram kanali sifatida niqoblanadi. \nArxivni yon menyudan yoki qidiruv tugmasini uzoq bosish orqali ochishingiz mumkin.</string>
     <string name="CG_AccSwipeForArchive">Kanalni ochish uchun pastga torting</string>
     <string name="CG_AccReleaseForArchive">Kanalni ochish uchun qoʻyib yuboring</string>
 
@@ -545,7 +545,7 @@
     <string name="SP_AskPinBeforeDelete_Desc">Agar chatni oʻchirmoqchi yoki tarixni tozalamoqchi boʻlsangiz, biometrik tasdiqlash talab qilinadi. Tizimda parol va biometrik tasdiqlash yoqilgan boʻlishi kerak.</string>
 
     <string name="SP_AllowUseSystemPasscode">Tizim PIN/grafik kalitidan foydalanish</string>
-    <string name="SP_AllowUseSystemPasscode_Desc">Barmoq izini tekshirish oynasidagi \"Bekor qilish\" tugmasi \"PIN/Grafik kalit\" bilan almashtiriladi va KiraXgram ni tizim PIN/grafik kaliti yordamida ochishingiz mumkin boʻladi.</string>
+    <string name="SP_AllowUseSystemPasscode_Desc">Barmoq izini tekshirish oynasidagi \"Bekor qilish\" tugmasi \"PIN/Grafik kalit\" bilan almashtiriladi va X5Gram ni tizim PIN/grafik kaliti yordamida ochishingiz mumkin boʻladi.</string>
     <string name="SP_TestFingerprint">Barmoq izini sinash</string>
     <string name="SP_TestFingerprint_Desc">Agar barmoq izi orqali autentifikatsiya allaqachon yoqilgan boʻlsa-yu, tegishli funksiyalarni koʻrmasangiz, muammoni hal qilish uchun \"Barmoq izini sinash\" tugmasini bosib koʻring.</string>
     <string name="SP_BiometricUnavailable_Test_Fixed">Barmoq izi muvaffaqiyatli aniqlandi!</string>
@@ -570,19 +570,19 @@
     <!--Updates Preferences-->
 
     <!--Donations-->
-    <string name="DP_EnjoyingUs">KiraXgram yoqdimi?</string>
+    <string name="DP_EnjoyingUs">X5Gram yoqdimi?</string>
     <string name="DP_RateUs">Google Play da sharh qoldiring!</string>
 
-    <string name="DP_DonatesMoreInfo">KiraXgram rivojiga yordam bermoqchimisiz? **KiraXgram Support** chatiga koʻz tashlang.</string>
+    <string name="DP_DonatesMoreInfo">X5Gram rivojiga yordam bermoqchimisiz? **X5Gram Support** chatiga koʻz tashlang.</string>
     <string name="DP_DonatesThanks">Qoʻllab-quvvatlaganingiz uchun rahmat! Gilos siz tufayli baxtli ❤️️</string>
 
     <string name="DP_DonateBadge">Loyihani qoʻllab-quvvatlang va bonuslarga ega boʻling</string>
     <string name="DP_Donate_Desc">3$ va undan koʻp miqdorda qoʻllab-quvvatlasangiz, kichik bonuslarni ham olasiz:</string>
 
-    <string name="DP_Donate_Badge_desc">1. Ismingiz yonida **KiraXgram belgisi**.</string>
+    <string name="DP_Donate_Badge_desc">1. Ismingiz yonida **X5Gram belgisi**.</string>
     <string name="DP_Donate_MsgMenuCompactView_Desc">2. **Xabar menyusi** elementlarining ixcham koʻrinishi.</string>
     <string name="DP_Donate_FoldersAtBottom_Desc">3. Ekran pastida **jildlar paneli**.</string>
-    <string name="DP_Donate_EpicBadge_desc">1. Ismingiz yonida **epik KiraXgram belgisi**.</string>
+    <string name="DP_Donate_EpicBadge_desc">1. Ismingiz yonida **epik X5Gram belgisi**.</string>
     <string name="DP_Donate_GiftMarket_Desc">2. Yon menyuda \"**Sovgʻalar marketpleysi**\" tugmasi.</string>
     <string name="DP_Donate_MessageFilter_Desc">3. \"**Xabarlar filtri**\" funksiyasi</string>
     <string name="DP_Donate_MessageMenu_Desc">4. \"**Telegram iOS uslubidagi**\" xabar menyusi. Planshetlarda qoʻllab-quvvatlanmaydi.</string>
@@ -594,14 +594,14 @@
     <string name="DP_Donate_Counter_many">**%1$d** kishi allaqachon loyihani qoʻllab-quvvatladi va bonuslar oldi</string>
     <string name="DP_Donate_Counter_other">**%1$d** kishi allaqachon loyihani qoʻllab-quvvatladi va bonuslar oldi</string>
 
-    <string name="DP_Donate_Bulletin">**%s** **KiraXgram** rivojini qoʻllab-quvvatladi!</string>
+    <string name="DP_Donate_Bulletin">**%s** **X5Gram** rivojini qoʻllab-quvvatladi!</string>
 
-    <string name="DP_Support">KiraXgram yoqdimi? Qoʻllab-quvvatlang!</string>
+    <string name="DP_Support">X5Gram yoqdimi? Qoʻllab-quvvatlang!</string>
     <string name="DP_SupportOptions">Qoʻllab-quvvatlash usullari</string>
 
     <string name="DP_CameraCutoutHeader">Brendli skrinshotlar</string>
-    <string name="DP_CameraCutout">KiraXgram logotipini koʻrsatish</string>
-    <string name="DP_CameraCutoutDesc">KiraXgram logotipini kamera ostida koʻrsatish mumkin — u skrinshotlarda koʻrinadi.
+    <string name="DP_CameraCutout">X5Gram logotipini koʻrsatish</string>
+    <string name="DP_CameraCutoutDesc">X5Gram logotipini kamera ostida koʻrsatish mumkin — u skrinshotlarda koʻrinadi.
     \nAgar logotip **toʻgʻri koʻrinsa va kamera hududidan chiqmasa**, iltimos, bu funksiyani yoqilgan holda qoldiring.
     \nBu ilovani targʻib qilishga va loyihani qoʻllab-quvvatlashga yordam beradi — men juda xursand boʻlaman! ❤️</string>
 

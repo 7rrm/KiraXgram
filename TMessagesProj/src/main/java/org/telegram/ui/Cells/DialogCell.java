@@ -3380,7 +3380,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             }
 
             if (customDialog.id == 1390) {
-                chat = MessagesController.getInstance(currentAccount).getChat(Constants.Cherrygram_Channel);
+                chat = MessagesController.getInstance(currentAccount).getChat(Constants.updatesChannelId(currentAccount));
                 avatarImage.setForUserOrChat(chat, avatarDrawable);
             }
             if (customDialog.id == 2003) {
@@ -3664,7 +3664,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 if (CherrygramPrivacyConfig.INSTANCE.getHideArchiveFromChatsList()) {
                     dialogMuted = true;
                     drawUnmute = false;
-                    dialogId = Constants.Cherrygram_Channel;
+                    dialogId = Constants.updatesChannelId(currentAccount);
                 } else {
                     dialogMuted = false;
                     drawUnmute = false;

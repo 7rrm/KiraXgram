@@ -1376,7 +1376,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             }
 
             if (emojiDocumentId != 0) {
-                cherrygramStatusDrawable.set(emojiDocumentId, false);
+                cherrygramStatusDrawable.set(getContext().getResources().getDrawable(R.drawable.x5_badge).mutate(), false);
 
                 int color = Theme.getColor(Theme.key_chats_verifiedBackground, resourcesProvider);
                 cherrygramStatusDrawable.setColor(BadgeHelper.Companion.getEmojiStatusColor(user.id, color, false));
