@@ -116,6 +116,37 @@ public class LogoOverlayView extends FrameLayout {
         }
     }
 
+    /** Keep editor offsets inside the actual movable range, not the whole status-bar height. */
+    public static void constrainEditorValues(Activity activity, int[] values) {
+        View view = activity.getWindow().getDecorView().findViewWithTag(TAG);
+        if (!(view instanceof LogoOverlayView)) return;
+        LogoOverlayView overlay = (LogoOverlayView) view;
+        if (!overlay.hasFit || overlay.getWidth() <= 0 || overlay.getHeight() <= 0) return;
+        values[0] = Math.max(50, Math.min(150, values[0]));
+        int[] loc = new int[2];
+        overlay.getLocationInWindow(loc);
+        float density = overlay.getResources().getDisplayMetrics().density;
+        // Match onLayout rounding, so one editor step is one actual dp of movement.
+        int baseW = Math.max(1, Math.round(overlay.fitRect.width()));
+        int baseH = Math.max(1, Math.round(overlay.fitRect.height()));
+        int baseL = Math.round(overlay.fitRect.left - loc[0]);
+        int baseT = Math.round(overlay.fitRect.top - loc[1]);
+        int band = Math.min(overlay.getHeight(), Math.max(1, org.telegram.messenger.AndroidUtilities.statusBarHeight));
+        float scale = Math.min(values[0] / 100f, Math.min(overlay.getWidth() / (float) baseW, band / (float) baseH));
+        int w = Math.max(1, Math.round(baseW * scale));
+        int h = Math.max(1, Math.round(baseH * scale));
+        float originX = baseL + (baseW - w) / 2f;
+        float originY = baseT + (baseH - h) / 2f;
+        int minX = (int) Math.ceil(-originX / density);
+        int maxX = (int) Math.floor((overlay.getWidth() - w - originX) / density);
+        int minY = (int) Math.ceil(-originY / density);
+        int maxY = (int) Math.floor((band - h - originY) / density);
+        if (minX > maxX) minX = maxX = Math.round(-originX / density);
+        if (minY > maxY) minY = maxY = Math.round(-originY / density);
+        values[1] = Math.max(minX, Math.min(maxX, values[1]));
+        values[2] = Math.max(minY, Math.min(maxY, values[2]));
+    }
+
     public static void preview(Activity activity, int scale, int x, int y) {
         apply(activity, true);
         View view = activity.getWindow().getDecorView().findViewWithTag(TAG);

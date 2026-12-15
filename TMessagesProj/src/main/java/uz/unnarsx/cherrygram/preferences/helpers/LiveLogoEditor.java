@@ -44,6 +44,7 @@ public final class LiveLogoEditor {
         position.setGravity(Gravity.CENTER);
         content.addView(position);
         Runnable refresh = () -> {
+            LogoOverlayView.constrainEditorValues(activity, values);
             sizeText.setText(getString(R.string.X5_LogoScale) + ": " + values[0] + "%");
             position.setText(getString(R.string.X5_LogoHorizontal) + ": " + values[1] + " dp\n" + getString(R.string.X5_LogoVertical) + ": " + values[2] + " dp");
             LogoOverlayView.preview(activity, values[0], values[1], values[2]);
@@ -74,8 +75,8 @@ public final class LiveLogoEditor {
                     background.setCornerRadius(AndroidUtilities.dp(8));
                     button.setBackground(background);
                     button.setOnClickListener(v -> {
-                        values[1] = Math.max(-limitX, Math.min(limitX, values[1] + dx));
-                        values[2] = Math.max(-limitY, Math.min(limitY, values[2] + dy));
+                        values[1] += dx;
+                        values[2] += dy;
                         refresh.run();
                     });
                     LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(AndroidUtilities.dp(52), AndroidUtilities.dp(52));
@@ -96,6 +97,7 @@ public final class LiveLogoEditor {
                 .setTitle(getString(R.string.X5_LogoEditor))
                 .setView(content)
                 .setPositiveButton(getString(R.string.Save), (d, which) -> {
+                    LogoOverlayView.constrainEditorValues(activity, values);
                     config.setLogoScalePercent(values[0]);
                     config.setLogoOffsetX(values[1]);
                     config.setLogoOffsetY(values[2]);
@@ -108,6 +110,7 @@ public final class LiveLogoEditor {
         dialog.show();
         if (dialog.getWindow() != null) dialog.getWindow().setDimAmount(0f);
         refresh.run();
+        content.postDelayed(refresh, 100);
     }
     private static TextView label(Activity activity, String text) {
         TextView view = new TextView(activity);

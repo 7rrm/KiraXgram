@@ -3523,7 +3523,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
     }
 
     private boolean cgShouldDrawSnow() {
-        return cgSnowEnabled() && !titleOverlayShown && !LocaleController.isRTL
+        return cgSnowEnabled() && !titleOverlayShown
                 && !isActionModeShowed() && !isSearchFieldVisible() && !doNotDrawChild;
     }
 
