@@ -132,7 +132,7 @@ public class ExperimentalPreferencesEntry extends BaseCGPreferencesEntry {
                     SettingsHelper.asExpandableSwitch(
                             oomSectionRow,
                             R.drawable.msg2_data,
-                            "OOM Handler",
+                            getString(R.string.X5_ExpMemory),
                             " "
                     )
                     .setCollapsed(!expandedOomSectionRow)
@@ -148,13 +148,13 @@ public class ExperimentalPreferencesEntry extends BaseCGPreferencesEntry {
                 final TableView tableView = new TableView(getContext(), getResourceProvider());
                 tableView.setPadding(dp(15), dp(10), dp(15), dp(10));
 
-                tableView.addFullRow("Heap info", true, true, 15, false);
-                tableView.addRow("Max heap available", monitor.getMaxMemoryMb() + " MB");
-                tableView.addRow("Used heap", monitor.getUsedMemoryMb() + " MB");
-                tableView.addRow("Used heap (%)", String.format(Locale.US, "%.1f%%", monitor.getCurrentUsagePercent()));
+                tableView.addFullRow(getString(R.string.X5_ExpHeap), true, true, 15, false);
+                tableView.addRow(getString(R.string.X5_ExpHeapMax), monitor.getMaxMemoryMb() + " MB");
+                tableView.addRow(getString(R.string.X5_ExpHeapUsed), monitor.getUsedMemoryMb() + " MB");
+                tableView.addRow(getString(R.string.X5_ExpHeapPercent), String.format(Locale.US, "%.1f%%", monitor.getCurrentUsagePercent()));
 
                 items.add(SettingsHelper.asCustomWithBackground(tableView));
-                items.add(UItem.asButton(cleanupHeapRow, "Cleanup heap")
+                items.add(UItem.asButton(cleanupHeapRow, getString(R.string.X5_ExpHeapClean))
                         .slug("cleanupHeap")
                 );
                 items.add(SettingsHelper.asSwitchCG(restartPopupRow, getString(R.string.CG_LowMemoryWarning))
@@ -164,7 +164,7 @@ public class ExperimentalPreferencesEntry extends BaseCGPreferencesEntry {
                 items.add(UItem.asShadow(null));
 
                 if (CherrygramExperimentalConfig.INSTANCE.getOomHandlerPopup()) {
-                    items.add(UItem.asHeader("Warn when app memory usage exceeds"));
+                    items.add(UItem.asHeader(getString(R.string.X5_ExpMemoryWarning)));
                     items.add(
                             UItem.asIntSlideView(
                                     1,
@@ -183,8 +183,8 @@ public class ExperimentalPreferencesEntry extends BaseCGPreferencesEntry {
                 }
 
                 if (CherrygramCoreConfig.isDevBuild()) {
-                    items.add(UItem.asHeader("For dev"));
-                    items.add(UItem.asButton(testOOMNotificationRow, "Test OOM notification")
+                    items.add(UItem.asHeader(getString(R.string.X5_ExpDeveloper)));
+                    items.add(UItem.asButton(testOOMNotificationRow, getString(R.string.X5_ExpMemoryTest))
                             .slug("testOOMNotification")
                     );
                     items.add(UItem.asShadow(null));
@@ -194,43 +194,43 @@ public class ExperimentalPreferencesEntry extends BaseCGPreferencesEntry {
             }
         }
 
-        items.add(UItem.asHeader("Misc"));
+        items.add(UItem.asHeader(getString(R.string.X5_ExpMisc)));
         if (!CherrygramCoreConfig.isStandaloneStableBuild() && !CherrygramCoreConfig.isPlayStoreBuild()) {
-            items.add(SettingsHelper.asSwitchCG(toastRpcRow, "Toast all RPC errors *", "You'll see RPC errors from Telegram's backend as toast messages.")
+            items.add(SettingsHelper.asSwitchCG(toastRpcRow, getString(R.string.X5_ExpRpc), getString(R.string.X5_ExpRpcDesc))
                     .setChecked(CherrygramDebugConfig.INSTANCE.getShowRPCErrors())
                     .slug("toastRpcErrors")
             );
         }
-        items.add(SettingsHelper.asSwitchCG(oldTimeStyleRow, "Default time style in chats *", "Unlike iOS and TDesktop")
+        items.add(SettingsHelper.asSwitchCG(oldTimeStyleRow, getString(R.string.X5_ExpTime), getString(R.string.X5_ExpTimeDesc))
                 .setChecked(CherrygramDebugConfig.INSTANCE.getOldTimeStyle())
                 .slug("oldTimeStyle")
         );
 
-        items.add(UItem.asButton(performanceClassRow, "Force performance class", SharedConfig.performanceClassName(SharedConfig.getDevicePerformanceClass()))
+        items.add(UItem.asButton(performanceClassRow, getString(R.string.X5_ExpPerformance), getPerformanceClassValue())
                 .slug("performanceClass")
         );
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            items.add(UItem.asButton(fixCallsNotifRow, "Fix calls notification *")
+            items.add(UItem.asButton(fixCallsNotifRow, getString(R.string.X5_ExpCalls))
                     .slug("fixCalls")
             );
         }
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.FilterChats)));
-        items.add(SettingsHelper.asSwitchCG(replacePunctuationRow, "Replace punctuation marks *", "Replace quotation marks and dashes like on TDesktop")
+        items.add(SettingsHelper.asSwitchCG(replacePunctuationRow, getString(R.string.X5_ExpPunctuation), getString(R.string.X5_ExpPunctuationDesc))
                 .setChecked(CherrygramDebugConfig.INSTANCE.getReplacePunctuationMarks())
                 .slug("replacePunctuation")
         );
-        items.add(SettingsHelper.asSwitchCG(editTextFixRow, "EditTextSugestionsFix *", "Emojis/formatting disappear when Samsung puts suggestions in edit")
+        items.add(SettingsHelper.asSwitchCG(editTextFixRow, getString(R.string.X5_ExpSuggestions), getString(R.string.X5_ExpSuggestionsDesc))
                 .setChecked(CherrygramDebugConfig.INSTANCE.getEditTextSuggestionsFix())
                 .slug("editTextSuggestionsFix")
         );
-        items.add(SettingsHelper.asSwitchCG(fixChineseKeyboardsRow, "Fix Chinese keyboards *", "Fix empty keyboard input")
+        items.add(SettingsHelper.asSwitchCG(fixChineseKeyboardsRow, getString(R.string.X5_ExpChinese), getString(R.string.X5_ExpChineseDesc))
                 .setChecked(CherrygramDebugConfig.INSTANCE.getFixChineseKeyboards())
                 .slug("fixChineseKeyboards")
         );
         if (CameraXUtils.isCurrentCameraCameraX()) {
-            items.add(SettingsHelper.asSwitchCG(fixZoomSlider, "Fix Zoom Presets *", "Fix zoom slider & presets on some devices")
+            items.add(SettingsHelper.asSwitchCG(fixZoomSlider, getString(R.string.X5_ExpZoom), getString(R.string.X5_ExpZoomDesc))
                     .setChecked(CherrygramCameraConfig.INSTANCE.getFixZoomSlider())
                     .slug("fixZoomSlider")
             );
@@ -239,24 +239,24 @@ public class ExperimentalPreferencesEntry extends BaseCGPreferencesEntry {
 
         items.add(UItem.asHeader(getString(R.string.CP_Header_Record)));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            items.add(UItem.asButton(audioSourceRow, "Microphone Audio Source *", getAudioSourceValue())
+            items.add(UItem.asButton(audioSourceRow, getString(R.string.X5_ExpAudio), getAudioSourceValue())
                     .slug("audioSource")
             );
         }
-        items.add(SettingsHelper.asSwitchCG(sendMaxQualityRow, "Send videos at max quality *", "Max quality will be automatically selected when you send a video")
+        items.add(SettingsHelper.asSwitchCG(sendMaxQualityRow, getString(R.string.X5_ExpVideoQuality), getString(R.string.X5_ExpVideoQualityDesc))
                 .setChecked(CherrygramDebugConfig.INSTANCE.getSendVideosAtMaxQuality())
                 .slug("sendVideosMaxQuality")
         );
-        items.add(SettingsHelper.asSwitchCG(playGifAsVideoRow, "Play GIFs as Videos *")
+        items.add(SettingsHelper.asSwitchCG(playGifAsVideoRow, getString(R.string.X5_ExpGif))
                 .setChecked(CherrygramDebugConfig.INSTANCE.getPlayGIFsAsVideos())
                 .slug("playGifsAsVideos")
         );
-        items.add(SettingsHelper.asSwitchCG(hideTimestampRow, "Hide video timestamp *", "Saved progress for videos. Return exactly where you left off.")
+        items.add(SettingsHelper.asSwitchCG(hideTimestampRow, getString(R.string.X5_ExpTimestamp), getString(R.string.X5_ExpTimestampDesc))
                 .setChecked(CherrygramDebugConfig.INSTANCE.getHideVideoTimestamp())
                 .slug("hideVideoTimestamp")
         );
 
-        items.add(UItem.asShadow("* Cherrygram's feature."));
+
     }
 
     @Override
@@ -342,15 +342,20 @@ public class ExperimentalPreferencesEntry extends BaseCGPreferencesEntry {
         super.scrollToRow(slug, unknown);
     }
 
+    private String getPerformanceClassValue() {
+        return getString(SharedConfig.getDevicePerformanceClass() == SharedConfig.PERFORMANCE_CLASS_HIGH ? R.string.X5_ExpHigh
+                : SharedConfig.getDevicePerformanceClass() == SharedConfig.PERFORMANCE_CLASS_LOW ? R.string.X5_ExpLow : R.string.X5_ExpAverage);
+    }
+
     private void showPerformanceClassDialog(View view) {
         AlertDialog.Builder builder2 = new AlertDialog.Builder(getParentActivity(), getResourceProvider());
-        builder2.setTitle("Force performance class");
+        builder2.setTitle(getString(R.string.X5_ExpPerformance));
         int currentClass = SharedConfig.getDevicePerformanceClass();
         int trueClass = SharedConfig.measureDevicePerformanceClass();
         builder2.setItems(new CharSequence[]{
-                AndroidUtilities.replaceTags((currentClass == SharedConfig.PERFORMANCE_CLASS_HIGH ? "**HIGH**" : "HIGH") + (trueClass == SharedConfig.PERFORMANCE_CLASS_HIGH ? " (measured)" : "")),
-                AndroidUtilities.replaceTags((currentClass == SharedConfig.PERFORMANCE_CLASS_AVERAGE ? "**AVERAGE**" : "AVERAGE") + (trueClass == SharedConfig.PERFORMANCE_CLASS_AVERAGE ? " (measured)" : "")),
-                AndroidUtilities.replaceTags((currentClass == SharedConfig.PERFORMANCE_CLASS_LOW ? "**LOW**" : "LOW") + (trueClass == SharedConfig.PERFORMANCE_CLASS_LOW ? " (measured)" : ""))
+                AndroidUtilities.replaceTags((currentClass == SharedConfig.PERFORMANCE_CLASS_HIGH ? "**" + getString(R.string.X5_ExpHigh) + "**" : getString(R.string.X5_ExpHigh)) + (trueClass == SharedConfig.PERFORMANCE_CLASS_HIGH ? getString(R.string.X5_ExpMeasured) : "")),
+                AndroidUtilities.replaceTags((currentClass == SharedConfig.PERFORMANCE_CLASS_AVERAGE ? "**" + getString(R.string.X5_ExpAverage) + "**" : getString(R.string.X5_ExpAverage)) + (trueClass == SharedConfig.PERFORMANCE_CLASS_AVERAGE ? getString(R.string.X5_ExpMeasured) : "")),
+                AndroidUtilities.replaceTags((currentClass == SharedConfig.PERFORMANCE_CLASS_LOW ? "**" + getString(R.string.X5_ExpLow) + "**" : getString(R.string.X5_ExpLow)) + (trueClass == SharedConfig.PERFORMANCE_CLASS_LOW ? getString(R.string.X5_ExpMeasured) : ""))
         }, (dialog2, which2) -> {
             int newClass = 2 - which2;
             if (newClass == trueClass) {
@@ -359,7 +364,7 @@ public class ExperimentalPreferencesEntry extends BaseCGPreferencesEntry {
                 SharedConfig.overrideDevicePerformanceClass(newClass);
             }
 
-            SettingsHelper.updateButtonValue(view, SharedConfig.performanceClassName(SharedConfig.getDevicePerformanceClass()));
+            SettingsHelper.updateButtonValue(view, getPerformanceClassValue());
 
             showRestartBulletin();
         });
@@ -371,40 +376,40 @@ public class ExperimentalPreferencesEntry extends BaseCGPreferencesEntry {
         ArrayList<String> configStringKeys = new ArrayList<>();
         ArrayList<Integer> configValues = new ArrayList<>();
 
-        configStringKeys.add("DEFAULT");
+        configStringKeys.add(getString(R.string.X5_AudioDefault));
         configValues.add(CherrygramDebugConfig.AUDIO_SOURCE_DEFAULT);
 
-        configStringKeys.add("CAMCORDER");
+        configStringKeys.add(getString(R.string.X5_AudioCamcorder));
         configValues.add(CherrygramDebugConfig.AUDIO_SOURCE_CAMCORDER);
 
-        configStringKeys.add("MIC");
+        configStringKeys.add(getString(R.string.X5_AudioMic));
         configValues.add(CherrygramDebugConfig.AUDIO_SOURCE_MIC);
 
-        configStringKeys.add("REMOTE_SUBMIX");
+        configStringKeys.add(getString(R.string.X5_AudioRemote));
         configValues.add(CherrygramDebugConfig.AUDIO_SOURCE_REMOTE_SUBMIX);
 
-        configStringKeys.add("UNPROCESSED");
+        configStringKeys.add(getString(R.string.X5_AudioRaw));
         configValues.add(CherrygramDebugConfig.AUDIO_SOURCE_UNPROCESSED);
 
-        configStringKeys.add("VOICE_CALL");
+        configStringKeys.add(getString(R.string.X5_AudioCall));
         configValues.add(CherrygramDebugConfig.AUDIO_SOURCE_VOICE_CALL);
 
-        configStringKeys.add("VOICE_COMMUNICATION");
+        configStringKeys.add(getString(R.string.X5_AudioCommunication));
         configValues.add(CherrygramDebugConfig.AUDIO_SOURCE_VOICE_COMMUNICATION);
 
-        configStringKeys.add("VOICE_DOWNLINK");
+        configStringKeys.add(getString(R.string.X5_AudioDownlink));
         configValues.add(CherrygramDebugConfig.AUDIO_SOURCE_VOICE_DOWNLINK);
 
-        configStringKeys.add("VOICE_PERFORMANCE");
+        configStringKeys.add(getString(R.string.X5_AudioPerformance));
         configValues.add(CherrygramDebugConfig.AUDIO_SOURCE_VOICE_PERFORMANCE);
 
-        configStringKeys.add("VOICE_RECOGNITION");
+        configStringKeys.add(getString(R.string.X5_AudioRecognition));
         configValues.add(CherrygramDebugConfig.AUDIO_SOURCE_VOICE_RECOGNITION);
 
-        configStringKeys.add("VOICE_UPLINK");
+        configStringKeys.add(getString(R.string.X5_AudioUplink));
         configValues.add(CherrygramDebugConfig.AUDIO_SOURCE_VOICE_UPLINK);
 
-        PopupHelper.show(configStringKeys, "Microphone Audio Source *", configValues.indexOf(CherrygramDebugConfig.INSTANCE.getAudioSource()), getContext(), i -> {
+        PopupHelper.show(configStringKeys, getString(R.string.X5_ExpAudio), configValues.indexOf(CherrygramDebugConfig.INSTANCE.getAudioSource()), getContext(), i -> {
             CherrygramDebugConfig.INSTANCE.setAudioSource(configValues.get(i));
             if (runnable != null) runnable.run();
         });
@@ -412,17 +417,17 @@ public class ExperimentalPreferencesEntry extends BaseCGPreferencesEntry {
 
     private String getAudioSourceValue() {
         return switch (CherrygramDebugConfig.INSTANCE.getAudioSource()) {
-            case CherrygramDebugConfig.AUDIO_SOURCE_CAMCORDER -> "CAMCORDER";
-            case CherrygramDebugConfig.AUDIO_SOURCE_MIC -> "MIC";
-            case CherrygramDebugConfig.AUDIO_SOURCE_REMOTE_SUBMIX -> "REMOTE_SUBMIX";
-            case CherrygramDebugConfig.AUDIO_SOURCE_UNPROCESSED -> "UNPROCESSED";
-            case CherrygramDebugConfig.AUDIO_SOURCE_VOICE_CALL -> "VOICE_CALL";
-            case CherrygramDebugConfig.AUDIO_SOURCE_VOICE_COMMUNICATION -> "VOICE_COMMUNICATION";
-            case CherrygramDebugConfig.AUDIO_SOURCE_VOICE_DOWNLINK -> "VOICE_DOWNLINK";
-            case CherrygramDebugConfig.AUDIO_SOURCE_VOICE_PERFORMANCE -> "VOICE_PERFORMANCE";
-            case CherrygramDebugConfig.AUDIO_SOURCE_VOICE_RECOGNITION -> "VOICE_RECOGNITION";
-            case CherrygramDebugConfig.AUDIO_SOURCE_VOICE_UPLINK -> "VOICE_UPLINK";
-            default -> "DEFAULT";
+            case CherrygramDebugConfig.AUDIO_SOURCE_CAMCORDER -> getString(R.string.X5_AudioCamcorder);
+            case CherrygramDebugConfig.AUDIO_SOURCE_MIC -> getString(R.string.X5_AudioMic);
+            case CherrygramDebugConfig.AUDIO_SOURCE_REMOTE_SUBMIX -> getString(R.string.X5_AudioRemote);
+            case CherrygramDebugConfig.AUDIO_SOURCE_UNPROCESSED -> getString(R.string.X5_AudioRaw);
+            case CherrygramDebugConfig.AUDIO_SOURCE_VOICE_CALL -> getString(R.string.X5_AudioCall);
+            case CherrygramDebugConfig.AUDIO_SOURCE_VOICE_COMMUNICATION -> getString(R.string.X5_AudioCommunication);
+            case CherrygramDebugConfig.AUDIO_SOURCE_VOICE_DOWNLINK -> getString(R.string.X5_AudioDownlink);
+            case CherrygramDebugConfig.AUDIO_SOURCE_VOICE_PERFORMANCE -> getString(R.string.X5_AudioPerformance);
+            case CherrygramDebugConfig.AUDIO_SOURCE_VOICE_RECOGNITION -> getString(R.string.X5_AudioRecognition);
+            case CherrygramDebugConfig.AUDIO_SOURCE_VOICE_UPLINK -> getString(R.string.X5_AudioUplink);
+            default -> getString(R.string.X5_AudioDefault);
         };
     }
 

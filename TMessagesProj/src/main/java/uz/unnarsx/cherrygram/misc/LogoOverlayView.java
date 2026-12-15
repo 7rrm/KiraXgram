@@ -96,7 +96,7 @@ public class LogoOverlayView extends FrameLayout {
         View existing = decor.findViewWithTag(TAG);
 
         if (enabled) {
-            if (existing != null) return;
+            if (existing != null) { existing.requestLayout(); existing.invalidate(); return; }
 
             decor.setSystemUiVisibility(decor.getSystemUiVisibility() | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
 
@@ -113,6 +113,20 @@ public class LogoOverlayView extends FrameLayout {
         } else if (existing != null) {
             decor.removeView(existing);
         }
+    }
+
+    /** Untransformed logo bounds in overlay coordinates, for the editor preview. */
+    public static RectF getBaseLogoBounds(Activity activity) {
+        if (activity == null) return null;
+        View view = activity.getWindow().getDecorView().findViewWithTag(TAG);
+        if (!(view instanceof LogoOverlayView)) return null;
+        LogoOverlayView overlay = (LogoOverlayView) view;
+        if (!overlay.hasFit) return null;
+        int[] loc = new int[2];
+        overlay.getLocationInWindow(loc);
+        RectF bounds = new RectF(overlay.fitRect);
+        bounds.offset(-loc[0], -loc[1]);
+        return bounds;
     }
 
     public LogoOverlayView(Context context) {
@@ -505,6 +519,16 @@ public class LogoOverlayView extends FrameLayout {
         int t = Math.round(fitRect.top - loc[1]);
         int w = Math.max(1, Math.round(fitRect.width()));
         int h = Math.max(1, Math.round(fitRect.height()));
+
+        uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig config = uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig.INSTANCE;
+        float scale = Math.max(25, Math.min(400, config.getLogoScalePercent())) / 100f;
+        float density = getResources().getDisplayMetrics().density;
+        int newW = Math.min(getWidth(), Math.max(1, Math.round(w * scale)));
+        int newH = Math.min(getHeight(), Math.max(1, Math.round(h * scale)));
+        l = Math.max(0, Math.min(getWidth() - newW, Math.round(l + (w - newW) / 2f + config.getLogoOffsetX() * density)));
+        t = Math.max(0, Math.min(getHeight() - newH, Math.round(t + (h - newH) / 2f + config.getLogoOffsetY() * density)));
+        w = newW;
+        h = newH;
 
         logoView.measure(
                 MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY),

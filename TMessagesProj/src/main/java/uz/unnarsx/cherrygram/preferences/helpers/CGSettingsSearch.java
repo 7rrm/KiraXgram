@@ -77,6 +77,7 @@ public class CGSettingsSearch {
 
         screen(DeepLinksRepo.CG_Appearance, R.string.AP_Header_Appearance, R.drawable.settings_palette_filled_solar);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) row("logoUnderCamera", R.string.DP_CameraCutoutHeader, R.string.DP_CameraCutoutDesc);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) row("logoPosition", R.string.X5_LogoEditor, R.string.X5_LogoHint);
         row("centerTitle", R.string.AP_CenterTitle, R.string.AP_Header);
         row("hideSearchBar", R.string.AP_HideSearchBar, R.string.AP_Header);
         row("snowflakes", R.string.CP_Snowflakes_Header, R.string.AP_Header);
@@ -221,19 +222,19 @@ public class CGSettingsSearch {
         row("centerControlButtons", R.string.CP_CenterCameraControlButtons, R.string.CP_Header_Videomessages);
 
         screen(DeepLinksRepo.CG_Experimental, R.string.EP_Category_Experimental, R.drawable.settings_tube_filled_solar);
-        row("oomHandler", "OOM Handler", null);
-        if (!CherrygramCoreConfig.isStandaloneStableBuild() && !CherrygramCoreConfig.isPlayStoreBuild()) row("toastRpcErrors", "Toast all RPC errors", "Misc");
-        row("oldTimeStyle", "Default time style in chats", "Misc");
-        row("performanceClass", "Force performance class", "Misc");
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) row("fixCalls", "Fix calls notification", "Misc");
-        row("replacePunctuation", "Replace punctuation marks", R.string.FilterChats);
-        row("editTextSuggestionsFix", "EditTextSugestionsFix", R.string.FilterChats);
-        row("fixChineseKeyboards", "Fix Chinese keyboards", R.string.FilterChats);
-        if (CameraXUtils.isCurrentCameraCameraX()) row("fixZoomSlider", "Fix Zoom Presets", R.string.FilterChats);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) row("audioSource", "Microphone Audio Source", R.string.CP_Header_Record);
-        row("sendVideosMaxQuality", "Send videos at max quality", R.string.CP_Header_Record);
-        row("playGifsAsVideos", "Play GIFs as Videos", R.string.CP_Header_Record);
-        row("hideVideoTimestamp", "Hide video timestamp", R.string.CP_Header_Record);
+        row("oomHandler", getString(R.string.X5_ExpMemory), null);
+        if (!CherrygramCoreConfig.isStandaloneStableBuild() && !CherrygramCoreConfig.isPlayStoreBuild()) row("toastRpcErrors", getString(R.string.X5_ExpRpc), getString(R.string.X5_ExpMisc));
+        row("oldTimeStyle", getString(R.string.X5_ExpTime), getString(R.string.X5_ExpMisc));
+        row("performanceClass", getString(R.string.X5_ExpPerformance), getString(R.string.X5_ExpMisc));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) row("fixCalls", getString(R.string.X5_ExpCalls), getString(R.string.X5_ExpMisc));
+        row("replacePunctuation", getString(R.string.X5_ExpPunctuation), R.string.FilterChats);
+        row("editTextSuggestionsFix", getString(R.string.X5_ExpSuggestions), R.string.FilterChats);
+        row("fixChineseKeyboards", getString(R.string.X5_ExpChinese), R.string.FilterChats);
+        if (CameraXUtils.isCurrentCameraCameraX()) row("fixZoomSlider", getString(R.string.X5_ExpZoom), R.string.FilterChats);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) row("audioSource", getString(R.string.X5_ExpAudio), R.string.CP_Header_Record);
+        row("sendVideosMaxQuality", getString(R.string.X5_ExpVideoQuality), R.string.CP_Header_Record);
+        row("playGifsAsVideos", getString(R.string.X5_ExpGif), R.string.CP_Header_Record);
+        row("hideVideoTimestamp", getString(R.string.X5_ExpTimestamp), R.string.CP_Header_Record);
 
         screen(DeepLinksRepo.CG_Privacy, R.string.SettingsPrivacySecurity, R.drawable.settings_privacy_solar_filled);
         row("hideArchive", R.string.SP_HideArchive, R.string.FilterChats);

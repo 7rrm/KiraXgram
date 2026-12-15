@@ -124,6 +124,9 @@ object CherrygramCoreConfig: CoroutineScope by CoroutineScope(
 
     /** Misc start */
     var cgBrandedScreenshots by sharedPreferences.boolean("DP_BrandedScreenshots", false)
+    var logoScalePercent by sharedPreferences.int("X5_LogoScale", 100)
+    var logoOffsetX by sharedPreferences.int("X5_LogoOffsetX", 0)
+    var logoOffsetY by sharedPreferences.int("X5_LogoOffsetY", 0)
     var sleepTimer by sharedPreferences.boolean("CG_Sleep_Timer", false)
 
     /** AppSec start */
