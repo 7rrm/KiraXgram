@@ -614,10 +614,13 @@
     <string name="X5_AudioRecognition">التعرّف على الصوت</string>
     <string name="X5_AudioUplink">الصوت الصادر</string>
     <string name="X5_LogoEditor">حجم الشعار وموقعه ومعاينته</string>
-    <string name="X5_LogoHint">اسحب الشعار داخل المعاينة. لا تُطبّق التغييرات إلا عند الحفظ. فعّل الشعار أولًا لمعاينة موضع فتحة الكاميرا بدقة.</string>
+    <string name="X5_LogoHint">المعاينة مباشرة على الشعار أعلى الشاشة. كل ضغطة تحرّكه 1dp، والحجم بين 50٪ و150٪ ضمن حدود شريط الحالة. حفظ لتثبيت التغييرات أو إلغاء لاسترجاع السابق.</string>
     <string name="X5_LogoScale">الحجم</string>
     <string name="X5_LogoHorizontal">الموقع الأفقي</string>
     <string name="X5_LogoVertical">الموقع العمودي</string>
     <string name="X5_LogoReset">إعادة ضبط الحجم والموقع</string>
-    <string name="X5_LogoApproximate">معاينة تقريبية: فعّل الشعار على جهاز يدعم فتحة الكاميرا لتحديد الموقع بدقة.</string>
+    <string name="X5_LogoUp">فوق</string>
+    <string name="X5_LogoDown">تحت</string>
+    <string name="X5_LogoLeft">يسار</string>
+    <string name="X5_LogoRight">يمين</string>
 </resources>

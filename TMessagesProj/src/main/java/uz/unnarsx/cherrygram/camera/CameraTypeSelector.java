@@ -57,7 +57,7 @@ public class CameraTypeSelector extends LinearLayout {
 
     int[] icons = new int[]{
             R.drawable.camera_icon_telegram,
-            R.drawable.camera_icon_cherrygram
+            R.drawable.camera_icon_x5gram
     };
     int currentIcon = CherrygramCameraConfig.INSTANCE.getCameraType();
 

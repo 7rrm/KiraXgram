@@ -68,6 +68,7 @@ public class LogoOverlayView extends FrameLayout {
     private static final float LOGO_NUDGE_TO_EDGE_DP = 1f;
 
     private ImageView logoView;
+    private int[] editorValues;
 
     private float[] logoPts = new float[0];
     private float logoAr = 1f;
@@ -115,18 +116,19 @@ public class LogoOverlayView extends FrameLayout {
         }
     }
 
-    /** Untransformed logo bounds in overlay coordinates, for the editor preview. */
-    public static RectF getBaseLogoBounds(Activity activity) {
-        if (activity == null) return null;
+    public static void preview(Activity activity, int scale, int x, int y) {
+        apply(activity, true);
         View view = activity.getWindow().getDecorView().findViewWithTag(TAG);
-        if (!(view instanceof LogoOverlayView)) return null;
-        LogoOverlayView overlay = (LogoOverlayView) view;
-        if (!overlay.hasFit) return null;
-        int[] loc = new int[2];
-        overlay.getLocationInWindow(loc);
-        RectF bounds = new RectF(overlay.fitRect);
-        bounds.offset(-loc[0], -loc[1]);
-        return bounds;
+        if (view instanceof LogoOverlayView) {
+            ((LogoOverlayView) view).editorValues = new int[]{scale, x, y};
+            view.requestLayout();
+        }
+    }
+
+    public static void finishPreview(Activity activity, boolean enabled) {
+        View view = activity.getWindow().getDecorView().findViewWithTag(TAG);
+        if (view instanceof LogoOverlayView) ((LogoOverlayView) view).editorValues = null;
+        apply(activity, enabled);
     }
 
     public LogoOverlayView(Context context) {
@@ -521,12 +523,17 @@ public class LogoOverlayView extends FrameLayout {
         int h = Math.max(1, Math.round(fitRect.height()));
 
         uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig config = uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig.INSTANCE;
-        float scale = Math.max(25, Math.min(400, config.getLogoScalePercent())) / 100f;
+        int scalePercent = editorValues == null ? config.getLogoScalePercent() : editorValues[0];
+        int offsetX = editorValues == null ? config.getLogoOffsetX() : editorValues[1];
+        int offsetY = editorValues == null ? config.getLogoOffsetY() : editorValues[2];
+        float scale = Math.max(50, Math.min(150, scalePercent)) / 100f;
         float density = getResources().getDisplayMetrics().density;
-        int newW = Math.min(getWidth(), Math.max(1, Math.round(w * scale)));
-        int newH = Math.min(getHeight(), Math.max(1, Math.round(h * scale)));
-        l = Math.max(0, Math.min(getWidth() - newW, Math.round(l + (w - newW) / 2f + config.getLogoOffsetX() * density)));
-        t = Math.max(0, Math.min(getHeight() - newH, Math.round(t + (h - newH) / 2f + config.getLogoOffsetY() * density)));
+        int bandHeight = Math.min(getHeight(), Math.max(1, org.telegram.messenger.AndroidUtilities.statusBarHeight));
+        float fitScale = Math.min(scale, Math.min(getWidth() / (float) w, bandHeight / (float) h));
+        int newW = Math.max(1, Math.round(w * fitScale));
+        int newH = Math.max(1, Math.round(h * fitScale));
+        l = Math.max(0, Math.min(getWidth() - newW, Math.round(l + (w - newW) / 2f + offsetX * density)));
+        t = Math.max(0, Math.min(bandHeight - newH, Math.round(t + (h - newH) / 2f + offsetY * density)));
         w = newW;
         h = newH;
 

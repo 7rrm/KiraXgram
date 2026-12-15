@@ -663,10 +663,13 @@
     <string name="X5_AudioRecognition">VOICE_RECOGNITION</string>
     <string name="X5_AudioUplink">VOICE_UPLINK</string>
     <string name="X5_LogoEditor">Logo size, position and preview</string>
-    <string name="X5_LogoHint">Drag the logo in the preview. Changes are applied only when saved. Enable the logo first for an exact camera-cutout preview.</string>
+    <string name="X5_LogoHint">Live preview on the actual logo above. Each arrow moves 1dp. Size is limited to 50–150% and the logo stays inside the status bar. Save to keep changes or cancel to restore.</string>
     <string name="X5_LogoScale">Size</string>
     <string name="X5_LogoHorizontal">Horizontal position</string>
     <string name="X5_LogoVertical">Vertical position</string>
     <string name="X5_LogoReset">Reset position and size</string>
-    <string name="X5_LogoApproximate">Approximate preview: enable the logo on a supported camera-cutout device for exact positioning.</string>
+    <string name="X5_LogoUp">Up</string>
+    <string name="X5_LogoDown">Down</string>
+    <string name="X5_LogoLeft">Left</string>
+    <string name="X5_LogoRight">Right</string>
 </resources>

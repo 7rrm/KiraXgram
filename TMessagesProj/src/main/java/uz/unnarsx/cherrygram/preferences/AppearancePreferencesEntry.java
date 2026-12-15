@@ -221,7 +221,7 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
     protected void onClick(UItem item, View view, int position, float x, float y) {
         if (item.id == logoEditorRow) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                uz.unnarsx.cherrygram.preferences.helpers.LogoPositionEditor.show(this);
+                uz.unnarsx.cherrygram.preferences.helpers.LiveLogoEditor.show(this);
             }
             return;
         }
