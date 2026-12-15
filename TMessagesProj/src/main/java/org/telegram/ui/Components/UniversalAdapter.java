@@ -600,7 +600,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
                 } else if (viewType == VIEW_TYPE_ROUND_GROUP_CHECKBOX) {
                     checkBoxType = CheckBoxCell.TYPE_CHECK_BOX_ROUND_GROUP;
                 }
-                CheckBoxCell checkBoxCell = new CheckBoxCell(context, checkBoxType, 21, true, resourcesProvider);
+                CheckBoxCell checkBoxCell = new CheckBoxCell(context, checkBoxType, 21, !(viewType == VIEW_TYPE_ROUND_GROUP_CHECKBOX || viewType == VIEW_TYPE_USER_GROUP_CHECKBOX || viewType == VIEW_TYPE_ROUND_CHECKBOX), resourcesProvider);
                 checkBoxCell.getCheckBoxRound().setColor(Theme.key_switch2TrackChecked, Theme.key_radioBackground, Theme.key_checkboxCheck);
                 view = checkBoxCell;
                 break;

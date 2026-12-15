@@ -343,7 +343,7 @@ public class CheckBoxCell extends FrameLayout {
                 availableWidth -= dp(34);
             }
             if (valueTextView.getLayoutParams() instanceof MarginLayoutParams) {
-                availableWidth -= ((MarginLayoutParams) valueTextView.getLayoutParams()).rightMargin;
+                availableWidth -= LocaleController.isRTL ? ((MarginLayoutParams) valueTextView.getLayoutParams()).leftMargin : ((MarginLayoutParams) valueTextView.getLayoutParams()).rightMargin;
             }
 
             int takenSpace = 0;

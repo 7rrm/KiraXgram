@@ -180,9 +180,8 @@
     <string name="CGP_Header_About_Desc">Yangilanishlar, manba kodi va boshqalar</string>
     <string name="CGP_ToChannel">Yangiliklar va yangilanishlar</string>
     <string name="CGP_ToBetaChannel">Beta versiyalar</string>
-    <string name="CGP_ToChat">Asosiy chat</string>
-    <string name="CGP_ToOfftopicChat">Flud uchun chat</string>
-    <string name="CGP_About_Project">Loyiha</string>
+
+
     <string name="CGP_About_Website">Sayt</string>
     <string name="CGP_About_Credits">Android uchun Telegram asosida. Kodi X5Gram da ishlatilgan forklar mualliflariga rahmat.</string>
     <string name="CGP_Source">Manba kodi</string>

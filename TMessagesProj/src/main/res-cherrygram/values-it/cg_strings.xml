@@ -137,7 +137,7 @@
     <string name="CGP_Header_About">Informazioni Su X5Gram</string>
     <string name="CGP_Header_About_Desc">Aggiornamenti, codice sorgente e altro</string>
     <string name="CGP_ToChannel">Canale ufficiale</string>
-    <string name="CGP_ToChat">Chat ufficiale</string>
+
     <string name="CGP_Source">Codice sorgente</string>
     <string name="CGP_Crowdin">Contribuisci alla traduzione</string>
     <string name="CGP_General_Desc">Impostazioni principali e funzionalità non correlate a sezioni specifiche</string>

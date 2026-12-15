@@ -134,7 +134,7 @@
     <string name="CGP_Header_About">关于 X5Gram</string>
     <string name="CGP_Header_About_Desc">更新、源代码及更多</string>
     <string name="CGP_ToChannel">官方频道</string>
-    <string name="CGP_ToChat">官方群组</string>
+
     <string name="CGP_Source">开源代码</string>
     <string name="CGP_Crowdin">帮助翻译</string>
     <!--Cherrygram Preferences-->

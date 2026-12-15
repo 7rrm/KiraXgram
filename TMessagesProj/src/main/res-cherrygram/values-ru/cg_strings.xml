@@ -181,9 +181,8 @@
     <string name="CGP_Header_About_Desc">Обновления, исходный код и другое</string>
     <string name="CGP_ToChannel">Новости и обновления</string>
     <string name="CGP_ToBetaChannel">Бета-версии</string>
-    <string name="CGP_ToChat">Основной чат</string>
-    <string name="CGP_ToOfftopicChat">Чат для флуда</string>
-    <string name="CGP_About_Project">Проект</string>
+
+
     <string name="CGP_About_Website">Сайт</string>
     <string name="CGP_About_Credits">Основано на Telegram для Android. Спасибо авторам форков, чей код используется в X5Gram.</string>
     <string name="CGP_Source">Исходный код</string>

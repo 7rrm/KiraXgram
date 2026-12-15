@@ -120,7 +120,7 @@
     <string name="CGP_Header_About">X5Gramについて</string>
     <string name="CGP_Header_About_Desc">更新とソースコード、その他</string>
     <string name="CGP_ToChannel">公式チャンネル</string>
-    <string name="CGP_ToChat">公式チャット</string>
+
     <string name="CGP_Source">ソースコード</string>
     <string name="CGP_Crowdin">翻訳を手伝う</string>
     <!--Cherrygram Preferences-->

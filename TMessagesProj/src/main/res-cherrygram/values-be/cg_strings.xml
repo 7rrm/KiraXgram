@@ -96,7 +96,7 @@
     <string name="CGP_Header_About">Аб X5Gram</string>
     <string name="CGP_Header_About_Desc">Абнаўлення, зыходны код і многае іншае</string>
     <string name="CGP_ToChannel">Афіцыйны канал</string>
-    <string name="CGP_ToChat">Афіцыйны чат</string>
+
     <string name="CGP_Source">Зыходны код</string>
     <string name="CGP_Crowdin">Дапамажы нам з перакладам</string>
     <!--Cherrygram Preferences-->

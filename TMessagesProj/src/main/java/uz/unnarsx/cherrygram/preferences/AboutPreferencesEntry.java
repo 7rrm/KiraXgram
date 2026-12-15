@@ -45,8 +45,6 @@ import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.LauncherIconController;
 import org.telegram.ui.LaunchActivity;
-import org.telegram.ui.community.CommunitySheet;
-import org.telegram.ui.community.cells.CommunityLinkView;
 
 import java.util.ArrayList;
 
@@ -61,32 +59,24 @@ public class AboutPreferencesEntry extends BaseCGPreferencesEntry {
 
     private final int channelRow = 1;
     private final int betaChannelRow = 2;
-    private final int chatRow = 3;
-    private final int offtopicChatRow = 4;
 
-    private final int tikTokRow = 5;
+    private final int developerRow = 5;
 
-    private final int githubRow = 6;
-    private final int crowdinRow = 7;
 
     private final int headerItem = 8;
     private final int chatsItem = 9;
     private final int communityItem = 10;
-    private final int projectItem = 11;
     private final int footerItem = 12;
-    private final int tikTokShadowItem = 13;
-    private final int tikTokItem = 14;
+    private final int developerShadowItem = 13;
+    private final int developerItem = 14;
 
     private final Theme.ResourcesProvider darkResourcesProvider = new AppIconsPreferencesEntry.DefaultDarkThemeProvider();
 
-    private TLRPC.Chat cherrygramSupportChat;
-    private boolean cherrygramSupportChatLoaded;
 
     private AboutHeaderView headerView;
     private LinearLayout communityGroup;
     private int communityGroupItem;
-    private LinearLayout tikTokGroup;
-    private LinearLayout projectGroup;
+    private LinearLayout developerGroup;
     private LinearLayout footerView;
     private TextView websiteView;
     private TextView policyView;
@@ -138,13 +128,11 @@ public class AboutPreferencesEntry extends BaseCGPreferencesEntry {
         if (communityGroup != null) {
             items.add(asFullyCustom(communityGroupItem, communityGroup));
         }
-        UItem tikTokShadow = UItem.asShadow(null);
-        tikTokShadow.id = tikTokShadowItem;
-        items.add(tikTokShadow);
-        items.add(asFullyCustom(tikTokItem, tikTokGroup));
-        if (projectGroup != null) {
-            items.add(asFullyCustom(projectItem, projectGroup));
-        }
+        UItem developerShadow = UItem.asShadow(null);
+        developerShadow.id = developerShadowItem;
+        items.add(developerShadow);
+        items.add(asFullyCustom(developerItem, developerGroup));
+
         items.add(asFullyCustom(footerItem, footerView));
     }
 
@@ -180,21 +168,9 @@ public class AboutPreferencesEntry extends BaseCGPreferencesEntry {
                     getMessagesController().openByUserName(Constants.CG_CHANNEL_USERNAME, AboutPreferencesEntry.this, 1);
                 } else if (id == betaChannelRow) {
                     getMessagesController().openByUserName(Constants.CG_BETA_APKS_CHANNEL_USERNAME, AboutPreferencesEntry.this, 1);
-                } else if (id == chatRow) {
-                    getMessagesController().openByUserName(Constants.CG_CHAT_USERNAME, AboutPreferencesEntry.this, 1);
-                } else if (id == offtopicChatRow) {
-                    getMessagesController().openByUserName(Constants.CG_OFFTOPIC_CHAT_USERNAME, AboutPreferencesEntry.this, 1);
-                } else if (id == tikTokRow) {
-                    Browser.openUrl(getContext(), Constants.TIKTOK_URL);
-                } else if (id == githubRow) {
-                    if (CherrygramCoreConfig.isStandaloneBetaBuild() || CherrygramCoreConfig.isDevBuild()) {
-                        Browser.openInTelegramBrowser(getContext(), Constants.CG_GITHUB_URL, null);
-                    } else {
-                        Browser.openInTelegramBrowser(getContext(), Constants.CG_GITHUB_URL + "/commit/" + BuildConfig.GIT_COMMIT_HASH, null);
-                    }
-                } else if (id == crowdinRow) {
-                    Browser.openInTelegramBrowser(getContext(), Constants.CG_CROWDIN_URL, null);
-                }
+                }   else if (id == developerRow) {
+                    Browser.openUrl(getContext(), Constants.CG_AUTHOR_URL);
+                }  
             }
 
             @Override
@@ -203,17 +179,9 @@ public class AboutPreferencesEntry extends BaseCGPreferencesEntry {
                     AndroidUtilities.addToClipboard("@" + Constants.CG_CHANNEL_USERNAME);
                 } else if (id == betaChannelRow) {
                     AndroidUtilities.addToClipboard("@" + Constants.CG_BETA_APKS_CHANNEL_USERNAME);
-                } else if (id == chatRow) {
-                    AndroidUtilities.addToClipboard("@" + Constants.CG_CHAT_USERNAME);
-                } else if (id == offtopicChatRow) {
-                    AndroidUtilities.addToClipboard("@" + Constants.CG_OFFTOPIC_CHAT_USERNAME);
-                } else if (id == tikTokRow) {
-                    AndroidUtilities.addToClipboard(Constants.TIKTOK_URL);
-                } else if (id == githubRow) {
-                    AndroidUtilities.addToClipboard(BuildConfig.GIT_COMMIT_HASH);
-                } else if (id == crowdinRow) {
-                    AndroidUtilities.addToClipboard(Constants.CG_CROWDIN_URL);
-                } else {
+                }   else if (id == developerRow) {
+                    AndroidUtilities.addToClipboard(Constants.CG_AUTHOR_URL);
+                }   else {
                     return false;
                 }
                 return true;
@@ -222,20 +190,9 @@ public class AboutPreferencesEntry extends BaseCGPreferencesEntry {
 
         listView.addItemDecoration(headerView.new Background(), 0);
 
-        ArrayList<AboutHeaderView.Link> tikTok = new ArrayList<>();
-        tikTok.add(new AboutHeaderView.Link(tikTokRow, R.drawable.tiktok_logo_outline, "TikTok", "@cherrygram_official"));
-        tikTokGroup = headerView.createGroup(null, null, tikTok, 0);
-
-        ArrayList<AboutHeaderView.Link> project = new ArrayList<>();
-        if (!CherrygramCoreConfig.isStandalonePremiumBuild()) {
-            String source = "commit " + BuildConfig.GIT_COMMIT_HASH.substring(0, 8);
-            if (CherrygramCoreConfig.isStandaloneBetaBuild() || CherrygramCoreConfig.isDevBuild()) {
-                source = "GitHub";
-            }
-            project.add(new AboutHeaderView.Link(githubRow, R.drawable.github_cat, getString(R.string.CGP_Source), source));
-        }
-        project.add(new AboutHeaderView.Link(crowdinRow, R.drawable.msg_translate_solar, getString(R.string.CGP_Crowdin), "Crowdin"));
-        projectGroup = headerView.createGroup(getString(R.string.CGP_About_Project), null, project, 11);
+        ArrayList<AboutHeaderView.Link> developer = new ArrayList<>();
+        developer.add(new AboutHeaderView.Link(developerRow, R.drawable.msg_contacts_solar, getString(R.string.X5_Developer), "@Lx5x5"));
+        developerGroup = headerView.createGroup(null, null, developer, 0);
 
         footerView = new AboutHeaderView.FullWidthLayout(context);
         footerView.setPadding(0, 0, 0, dp(16));
@@ -270,15 +227,6 @@ public class AboutPreferencesEntry extends BaseCGPreferencesEntry {
         footerView.addView(donateView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 36, Gravity.CENTER_HORIZONTAL, 16, 8, 16, 0));
 
         updateCommunity(false);
-        getChatWithFallback(Constants.Cherrygram_Support, Constants.CG_CHAT_USERNAME,
-                cgCommunity -> {
-                    if (getParentActivity() == null || headerView == null) return;
-
-                    cherrygramSupportChatLoaded = true;
-                    cherrygramSupportChat = cgCommunity;
-                    updateCommunity(true);
-                }
-        );
 
         return view;
     }
@@ -334,67 +282,19 @@ public class AboutPreferencesEntry extends BaseCGPreferencesEntry {
     }
 
     private void updateCommunity(boolean animated) {
-        TLRPC.Chat linkedCommunity = null;
-        if (cherrygramSupportChatLoaded && cherrygramSupportChat != null && cherrygramSupportChat.linked_community_id != 0) {
-            linkedCommunity = getMessagesController().getChat(cherrygramSupportChat.linked_community_id);
-        }
-
         ArrayList<AboutHeaderView.Link> chats = new ArrayList<>();
-        CommunityLinkView communityLinkView = null;
-        if (linkedCommunity != null && getParentActivity() != null) {
-            communityLinkView = new CommunityLinkView(getParentActivity(), getResourceProvider());
-            communityLinkView.setChat(currentAccount, linkedCommunity);
-            long communityId = cherrygramSupportChat.linked_community_id;
-            communityLinkView.setOnClickListener(v -> showDialog(new CommunitySheet(this, communityId)));
-            communityGroupItem = communityItem;
-        } else {
-            chats.add(new AboutHeaderView.Link(channelRow, R.drawable.msg_channel_solar, getString(R.string.CGP_ToChannel), "@" + Constants.CG_CHANNEL_USERNAME));
-            chats.add(new AboutHeaderView.Link(betaChannelRow, R.drawable.msg_channel_solar, getString(R.string.CGP_ToBetaChannel), "@" + Constants.CG_BETA_APKS_CHANNEL_USERNAME));
-            chats.add(new AboutHeaderView.Link(chatRow, R.drawable.msg_discuss_solar, getString(R.string.CGP_ToChat), "@" + Constants.CG_CHAT_USERNAME));
-            chats.add(new AboutHeaderView.Link(offtopicChatRow, R.drawable.msg_discuss_solar, getString(R.string.CGP_ToOfftopicChat), "@" + Constants.CG_OFFTOPIC_CHAT_USERNAME));
-            communityGroupItem = chatsItem;
-        }
-        communityGroup = headerView.createGroup(getString(R.string.Community), communityLinkView, chats, 4);
+        chats.add(new AboutHeaderView.Link(channelRow, R.drawable.msg_channel_solar, getString(R.string.CGP_ToChannel), "@" + Constants.CG_CHANNEL_USERNAME));
+        chats.add(new AboutHeaderView.Link(betaChannelRow, R.drawable.msg_channel_solar, getString(R.string.CGP_ToBetaChannel), "@" + Constants.CG_BETA_APKS_CHANNEL_USERNAME));
+        communityGroupItem = chatsItem;
+        communityGroup = headerView.createGroup(getString(R.string.Community), null, chats, 4);
         updateRows(animated);
     }
+
 
     public static String getLastCheckUpdateTime() {
         return getString(R.string.UP_LastCheck) + ": " + LocaleController.formatDateTime(SharedConfig.lastUpdateCheckTime / 1000, true);
     }
 
-    protected void getChatWithFallback(
-            long chatID,
-            String username,
-            Utilities.Callback<TLRPC.Chat> callback
-    ) {
-        TLRPC.Chat chat = getMessagesController().getChat(-chatID);
 
-        if (chat != null) {
-            callback.run(chat);
-            return;
-        }
-
-        TLRPC.TL_contacts_resolveUsername req = new TLRPC.TL_contacts_resolveUsername();
-        req.username = username;
-
-        getConnectionsManager().sendRequest(req, (res, err) -> {
-            if (err != null || !(res instanceof TLRPC.TL_contacts_resolvedPeer resolvedPeer)) {
-                AndroidUtilities.runOnUIThread(() -> callback.run(null));
-                return;
-            }
-
-            if (resolvedPeer.chats == null || resolvedPeer.chats.isEmpty()) {
-                AndroidUtilities.runOnUIThread(() -> callback.run(null));
-                return;
-            }
-
-            getMessagesController().putUsers(resolvedPeer.users, false);
-            getMessagesController().putChats(resolvedPeer.chats, false);
-            getMessagesStorage().putUsersAndChats(resolvedPeer.users, resolvedPeer.chats, false, true);
-
-            TLRPC.Chat loadedChat = resolvedPeer.chats.get(0);
-            AndroidUtilities.runOnUIThread(() -> callback.run(loadedChat));
-        });
-    }
 
 }

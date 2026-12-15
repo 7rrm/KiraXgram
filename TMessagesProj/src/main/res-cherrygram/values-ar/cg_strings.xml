@@ -129,9 +129,8 @@
     <string name="CGP_Header_About_Desc">التحديثات والمصدر والمزيد</string>
     <string name="CGP_ToChannel">الأخبار والتحديثات</string>
     <string name="CGP_ToBetaChannel">الإصدارات التجريبية</string>
-    <string name="CGP_ToChat">المحادثة العامة</string>
-    <string name="CGP_ToOfftopicChat">محادثة خارج الموضوع</string>
-    <string name="CGP_About_Project">المشروع</string>
+
+
     <string name="CGP_About_Website">الموقع الإلكتروني</string>
     <string name="CGP_About_Credits">مبني على تيليجرام لأندرويد. نشكر مطوّري النسخ التي استُخدم كودها في X5Gram.</string>
     <string name="CGP_Source">الكود المصدري</string>
@@ -623,4 +622,5 @@
     <string name="X5_LogoDown">تحت</string>
     <string name="X5_LogoLeft">يسار</string>
     <string name="X5_LogoRight">يمين</string>
+    <string name="X5_Developer">المطوّر</string>
 </resources>

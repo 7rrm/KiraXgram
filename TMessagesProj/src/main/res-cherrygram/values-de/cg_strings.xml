@@ -92,7 +92,7 @@
     <string name="CGP_Header_About">Über X5Gram</string>
     <string name="CGP_Header_About_Desc">Updates, Quellcode und mehr</string>
     <string name="CGP_ToChannel">Offizieller Kanal</string>
-    <string name="CGP_ToChat">Offizieller Chat</string>
+
     <string name="CGP_Source">Quellcode</string>
     <string name="CGP_Crowdin">Hilf beim Übersetzen</string>
     <!--Cherrygram Preferences-->

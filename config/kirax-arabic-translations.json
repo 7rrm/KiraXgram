@@ -129,9 +129,6 @@
   "CGP_Header_About_Desc": "التحديثات والمصدر والمزيد",
   "CGP_ToChannel": "الأخبار والتحديثات",
   "CGP_ToBetaChannel": "الإصدارات التجريبية",
-  "CGP_ToChat": "المحادثة العامة",
-  "CGP_ToOfftopicChat": "محادثة خارج الموضوع",
-  "CGP_About_Project": "المشروع",
   "CGP_About_Website": "الموقع الإلكتروني",
   "CGP_About_Credits": "مبني على تيليجرام لأندرويد. نشكر مطوّري النسخ التي استُخدم كودها في KiraXgram.",
   "CGP_Source": "الكود المصدري",
@@ -543,5 +540,6 @@
   "X5_LogoUp": "فوق",
   "X5_LogoDown": "تحت",
   "X5_LogoLeft": "يسار",
-  "X5_LogoRight": "يمين"
+  "X5_LogoRight": "يمين",
+  "X5_Developer": "المطوّر"
 }

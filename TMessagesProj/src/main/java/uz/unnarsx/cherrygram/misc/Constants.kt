@@ -34,9 +34,9 @@ object Constants {
     var CG_APKS_CHANNEL_URL = "https://t.me/ArasGram1"
 
     @JvmField
-    var CG_BETA_APKS_CHANNEL_USERNAME = "ArasGram1"
+    var CG_BETA_APKS_CHANNEL_USERNAME = "XFivebeta"
     @JvmField
-    var CG_BETA_APKS_CHANNEL_URL = "https://t.me/ArasGram1"
+    var CG_BETA_APKS_CHANNEL_URL = "https://t.me/XFivebeta"
 
     @JvmField
     var CG_CHAT_USERNAME = "Lx5x5"
@@ -62,7 +62,6 @@ object Constants {
     var CG_GITHUB_URL = "https://github.com/7rrm/KiraXgram/tree/x5gram/branding-icons"
 
     @JvmField
-    var TIKTOK_URL = "https://t.me/InaRaS5"
     /** CG Links finish */
 
     const val PACKAGE_NAME = "uz.unnarsx.cherrygram"

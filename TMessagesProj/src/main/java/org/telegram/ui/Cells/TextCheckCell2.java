@@ -61,7 +61,7 @@ public class TextCheckCell2 extends FrameLayout {
             ThemeBind.textColor(animatedTextView, Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
             animatedTextView.setTypeface(AndroidUtilities.bold());
             animatedTextView.setAnimationProperties(.4f, 0, 320, CubicBezierInterpolator.EASE_OUT_QUINT);
-            collapseViewContainer.addView(animatedTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 20));
+            collapseViewContainer.addView(animatedTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 20));
 
             collapsedArrow = new View(getContext());
             Drawable drawable = getContext().getResources().getDrawable(R.drawable.arrow_more).mutate();
@@ -150,6 +150,15 @@ public class TextCheckCell2 extends FrameLayout {
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        updateTextEndMargin();
+        if (collapseViewContainer != null && collapseViewContainer.getVisibility() == VISIBLE) {
+            collapseViewContainer.measure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec) / 2, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(48), MeasureSpec.AT_MOST));
+            LayoutParams lp = (LayoutParams) textView.getLayoutParams();
+            int extra = collapseViewContainer.getMeasuredWidth() + dp(6);
+            if (LocaleController.isRTL) lp.leftMargin += extra; else lp.rightMargin += extra;
+            textView.setLayoutParams(lp);
+        }
+
         if (isMultiline) {
             super.onMeasure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
         } else {
@@ -161,18 +170,13 @@ public class TextCheckCell2 extends FrameLayout {
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
         super.onLayout(changed, left, top, right, bottom);
 
-        if (collapseViewContainer != null) {
-            boolean fixPaddingsCG = imageView != null && imageView.getVisibility() == View.VISIBLE;
-            float ty = fixPaddingsCG ? dp(1) : 0;
-            animatedTextView.setTranslationY(ty);
-            collapsedArrow.setTranslationY(ty);
-
-            int pad = collapseViewContainer.getPaddingLeft(); // = dp(8)
-            if (LocaleController.isRTL) {
-                collapseViewContainer.setTranslationX(textView.getLeft() - collapseViewContainer.getMeasuredWidth() - dp(8) + pad);
-            } else {
-                collapseViewContainer.setTranslationX(textView.getRight() + dp(8) - pad);
-            }
+        if (collapseViewContainer != null && collapseViewContainer.getVisibility() == VISIBLE) {
+            int cw = collapseViewContainer.getMeasuredWidth();
+            int ch = collapseViewContainer.getMeasuredHeight();
+            int endSpace = dp(checkBoxHidden ? 13 : 76);
+            int x = LocaleController.isRTL ? endSpace : getMeasuredWidth() - endSpace - cw;
+            collapseViewContainer.setTranslationX(0);
+            collapseViewContainer.layout(x, (getMeasuredHeight() - ch) / 2, x + cw, (getMeasuredHeight() + ch) / 2);
         }
     }
 
@@ -336,7 +340,8 @@ public class TextCheckCell2 extends FrameLayout {
         LayoutParams layoutParams = (LayoutParams) textView.getLayoutParams();
         layoutParams.height = LayoutParams.MATCH_PARENT;
         layoutParams.topMargin = 0;
-        layoutParams.leftMargin = dp(64);
+        layoutParams.leftMargin = dp(LocaleController.isRTL ? (checkBoxHidden ? 21 : 64) : 64);
+        layoutParams.rightMargin = dp(LocaleController.isRTL ? 64 : (checkBoxHidden ? 21 : 64));
         textView.setLayoutParams(layoutParams);
         setWillNotDraw(!divider);
     }
@@ -352,16 +357,13 @@ public class TextCheckCell2 extends FrameLayout {
 
     private void updateTextEndMargin() {
         LayoutParams lp = (LayoutParams) textView.getLayoutParams();
-        int end = dp(checkBoxHidden ? 21 : 64);
-        if (LocaleController.isRTL) {
-            if (lp.leftMargin == end) return;
-            lp.leftMargin = end;
-        } else {
-            if (lp.rightMargin == end) return;
-            lp.rightMargin = end;
-        }
+        int start = dp(imageView.getVisibility() == VISIBLE ? 64 : 21);
+        int end = dp(checkBoxHidden ? 21 : 76);
+        lp.leftMargin = LocaleController.isRTL ? end : start;
+        lp.rightMargin = LocaleController.isRTL ? start : end;
         textView.setLayoutParams(lp);
     }
+
     /** Cherrygram finish */
 
 }
