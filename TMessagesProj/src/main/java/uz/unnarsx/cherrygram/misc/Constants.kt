@@ -24,14 +24,14 @@ object Constants {
 
     /** CG Links start */
     @JvmField
-    var CG_CHANNEL_USERNAME = "ArasGram1"
+    var CG_CHANNEL_USERNAME = "XFiveGram"
     @JvmField
-    var CG_CHANNEL_URL = "https://t.me/ArasGram1"
+    var CG_CHANNEL_URL = "https://t.me/XFiveGram"
 
     @JvmField
-    var CG_APKS_CHANNEL_USERNAME = "ArasGram1"
+    var CG_APKS_CHANNEL_USERNAME = "XFiveGram"
     @JvmField
-    var CG_APKS_CHANNEL_URL = "https://t.me/ArasGram1"
+    var CG_APKS_CHANNEL_URL = "https://t.me/XFiveGram"
 
     @JvmField
     var CG_BETA_APKS_CHANNEL_USERNAME = "XFivebeta"

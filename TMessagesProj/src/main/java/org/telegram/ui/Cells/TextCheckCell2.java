@@ -151,18 +151,26 @@ public class TextCheckCell2 extends FrameLayout {
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         updateTextEndMargin();
-        if (collapseViewContainer != null && collapseViewContainer.getVisibility() == VISIBLE) {
+        boolean hasCollapse = collapseViewContainer != null && collapseViewContainer.getVisibility() == VISIBLE;
+        textView.setSingleLine(!hasCollapse);
+        textView.setMaxLines(hasCollapse ? Integer.MAX_VALUE : 1);
+        textView.setEllipsize(hasCollapse ? null : TextUtils.TruncateAt.END);
+        int collapsedRowHeight = dp(50);
+        if (hasCollapse) {
             collapseViewContainer.measure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec) / 2, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(48), MeasureSpec.AT_MOST));
             LayoutParams lp = (LayoutParams) textView.getLayoutParams();
             int extra = collapseViewContainer.getMeasuredWidth() + dp(6);
             if (LocaleController.isRTL) lp.leftMargin += extra; else lp.rightMargin += extra;
             textView.setLayoutParams(lp);
+            int available = Math.max(1, MeasureSpec.getSize(widthMeasureSpec) - lp.leftMargin - lp.rightMargin);
+            textView.measure(MeasureSpec.makeMeasureSpec(available, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+            collapsedRowHeight = Math.max(collapsedRowHeight, textView.getMeasuredHeight() + dp(20));
         }
 
         if (isMultiline) {
             super.onMeasure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
         } else {
-            super.onMeasure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(valueTextView.getVisibility() == VISIBLE ? 64 : 50) + (needDivider ? 1 : 0), MeasureSpec.EXACTLY));
+            super.onMeasure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec((hasCollapse ? collapsedRowHeight : dp(valueTextView.getVisibility() == VISIBLE ? 64 : 50)) + (needDivider ? 1 : 0), MeasureSpec.EXACTLY));
         }
     }
 

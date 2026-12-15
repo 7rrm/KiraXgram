@@ -35,7 +35,7 @@ import uz.unnarsx.cherrygram.misc.Constants;
 
 public abstract class BaseRemoteHelper {
 
-    protected static final SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("x5remoteconfig_v2", Activity.MODE_PRIVATE);
+    protected static final SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("x5remoteconfig_v3", Activity.MODE_PRIVATE);
 
     protected MessagesController getMessagesController() {
         return MessagesController.getInstance(UserConfig.selectedAccount);
@@ -166,12 +166,12 @@ public abstract class BaseRemoteHelper {
     }
 
     public static String getMetadataChannel() {
-        return getUpdateChannelUsername();
+        return "x5five";
     }
 
     public static long getMetadataChannelID() {
-        // Resolve operator channels by username; never reuse upstream numeric identities.
-        return getUpdateChannelID();
+        // Shared metadata channel is resolved independently from the APK channels.
+        return 0L;
     }
 
 }
