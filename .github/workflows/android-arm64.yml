@@ -35,7 +35,10 @@ jobs:
           set -eu
           export KIRAX_KEYSTORE="$RUNNER_TEMP/kirax-signing.jks"
           echo "KIRAX_KEYSTORE=$KIRAX_KEYSTORE" >> "$GITHUB_ENV"
-          if [ -n "$FIREBASE" ]; then printf '%s' "$FIREBASE" | base64 -d > TMessagesProj/google-services.json; fi
+          if [ -n "$FIREBASE" ]; then
+            printf '%s' "$FIREBASE" | base64 -d > TMessagesProj/google-services.json
+            cp TMessagesProj/google-services.json TMessagesProj_AppStandalone/google-services.json
+          fi
           if [ -n "$KEYSTORE" ]; then printf '%s' "$KEYSTORE" | base64 -d > "$KIRAX_KEYSTORE"; fi
       - name: Run recovered algorithm tests
         run: bash tools/test_recovered_algorithms.sh
@@ -100,4 +103,4 @@ jobs:
       - name: Remove private build configuration
         if: always()
         run: |
-          rm -f "$RUNNER_TEMP/kirax-signing.jks" TMessagesProj/google-services.json
+          rm -f "$RUNNER_TEMP/kirax-signing.jks" TMessagesProj/google-services.json TMessagesProj_AppStandalone/google-services.json
