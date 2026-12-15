@@ -31,16 +31,7 @@ object FirebaseCrashlyticsHelper {
             FirebaseCrashlytics.getInstance()
         } else null
 
-    // TEMPORARY FIREBASE TEST: remove after operator confirms receipt.
-    fun sendOperatorTestReport(user: TLRPC.User?): Boolean {
-        val instance = crashlytics ?: return false
-        updateUser(user)
-        instance.setCustomKey("operator_test", true)
-        instance.recordException(IllegalStateException("X5Gram_Test_Report"))
-        instance.setCustomKey("operator_test", false)
-        instance.sendUnsentReports()
-        return true
-    }
+
 
     fun updateUser(user: TLRPC.User?) {
         if (user == null) {

@@ -125,9 +125,6 @@ public class ExperimentalPreferencesEntry extends BaseCGPreferencesEntry {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-        // TEMPORARY FIREBASE TEST: remove after operator confirms receipt.
-        items.add(UItem.asButton(19001, "اختبار تقرير Firebase / Test report"));
-        items.add(UItem.asShadow("اختبار مؤقت: يرسل تقريرًا تقنيًا مع آيدي حسابك واليوزرنيم إلى مشروع Firebase الخاص بالتطبيق، بدون إغلاقه."));
 
         MemoryMonitor monitor = CherrygramExperimentalConfig.INSTANCE.getUse_CG_OOMHandler() ? MemoryMonitor.getInstance() : null;
         if (monitor != null) {
@@ -264,20 +261,7 @@ public class ExperimentalPreferencesEntry extends BaseCGPreferencesEntry {
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
-        if (item.id == 19001) {
-            new AlertDialog.Builder(getParentActivity(), getResourceProvider())
-                    .setTitle("اختبار Firebase")
-                    .setMessage("هل توافق على إرسال تقرير اختبار مع آيدي حسابك واليوزرنيم؟ لن يغلق التطبيق ولن تُمسح بياناتك.")
-                    .setPositiveButton("إرسال", (dialog, which) -> {
-                        boolean queued = uz.unnarsx.cherrygram.core.firebase.crashlytics.FirebaseCrashlyticsHelper.INSTANCE.sendOperatorTestReport(getUserConfig().getCurrentUser());
-                        new AlertDialog.Builder(getParentActivity(), getResourceProvider())
-                                .setTitle("Firebase")
-                                .setMessage(queued ? "تم تسجيل تقرير الاختبار محليًا. أغلق التطبيق وافتحه من جديد وأنت متصل بالإنترنت، ثم افحص Crashlytics. هذا لا يؤكد وصول التقرير بعد." : "تعذر تهيئة Firebase. تأكد من تثبيت بناء الاختبار الجديد.")
-                                .setPositiveButton("حسنًا", null).show();
-                    })
-                    .setNegativeButton("إلغاء", null).show();
-            return;
-        }
+
 
         if (item.id == oomSectionRow) {
             expandedOomSectionRow = !expandedOomSectionRow;
