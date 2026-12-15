@@ -61,7 +61,6 @@ object Constants {
     @JvmField
     var CG_GITHUB_URL = "https://github.com/7rrm/KiraXgram/tree/x5gram/branding-icons"
 
-    @JvmField
     /** CG Links finish */
 
     const val PACKAGE_NAME = "uz.unnarsx.cherrygram"
