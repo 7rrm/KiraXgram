@@ -217,6 +217,10 @@ public final class PlayerStyle {
         return item(MaterialConfig.playerMiniPrevious).Bool();
     }
 
+    public static int bubbleShape() { return Math.min(1, Math.max(0, miniShape())); }
+    public static boolean showSeekFive() { return item(MaterialConfig.playerShowSeekFive).Bool(); }
+    public static boolean miniSeekFive() { return item(MaterialConfig.playerMiniSeekFive).Bool(); }
+
     public static boolean miniNext() {
         return item(MaterialConfig.playerMiniNext).Bool();
     }

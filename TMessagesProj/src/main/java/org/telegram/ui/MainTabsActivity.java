@@ -113,7 +113,7 @@ import uz.unnarsx.cherrygram.preferences.folders.FoldersPreferencesEntry;
 import uz.unnarsx.cherrygram.preferences.folders.helpers.FolderIconHelper;
 
 public class MainTabsActivity extends ViewPagerActivity implements NotificationCenter.NotificationCenterDelegate, FactorAnimator.Target {
-    private uz.unnarsx.cherrygram.material.PlayerMiniView x5MiniPlayer;
+    private uz.unnarsx.cherrygram.material.X5GramMusicBubble x5MiniPlayer;
 
 
     public static final int TABS_COUNT = 4;
@@ -571,10 +571,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         updateLayout();
         checkUnreadCount(false);
-        x5MiniPlayer = new uz.unnarsx.cherrygram.material.PlayerMiniView(context, this, resourceProvider);
-        x5MiniPlayer.setBottomOnly(true);
-        x5MiniPlayer.setOffsetListener(() -> androidx.core.view.ViewCompat.requestApplyInsets(contentView));
-        contentView.addView(x5MiniPlayer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, uz.unnarsx.cherrygram.material.PlayerMiniView.HEIGHT_DP + 16, Gravity.BOTTOM));
+        x5MiniPlayer = new uz.unnarsx.cherrygram.material.X5GramMusicBubble(context, currentAccount);
+        x5MiniPlayer.setHostFragment(this);
+        x5MiniPlayer.setOnLayoutChanged(this::positionX5MiniPlayer);
+        contentView.addView(x5MiniPlayer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        x5MiniPlayer.attach();
         contentView.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> positionX5MiniPlayer());
         positionX5MiniPlayer();
         return contentView;
@@ -1200,7 +1201,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         if (x5MiniPlayer == null) return;
         int tabs = tabsViewWrapper != null && tabsViewWrapper.getVisibility() == View.VISIBLE ? tabsViewWrapper.getMeasuredHeight() : navigationBarHeight;
         int update = updateLayoutWrapper != null && updateLayoutWrapper.isUpdateLayoutVisible() ? dp(UpdateLayoutWrapper.HEIGHT) : 0;
-        x5MiniPlayer.setHostPosition(-Math.max(navigationBarHeight, tabs) - update, 1f);
+        x5MiniPlayer.place(contentView.getWidth(), contentView.getHeight(), Math.max(navigationBarHeight, tabs) + update);
     }
 
     @Override
@@ -1229,7 +1230,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             if (tabletLayout) {
                 bottomMargin = Math.max(bottomMargin, navigationBarHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS));
             }
-            if (x5MiniPlayer != null) bottomMargin += (int) x5MiniPlayer.getVisibleOffset();
             lp = (ViewGroup.MarginLayoutParams) viewPager.getLayoutParams();
             if (lp.bottomMargin != bottomMargin || lp.leftMargin != systemInsets.left || lp.rightMargin != systemInsets.right) {
                 lp.leftMargin = systemInsets.left;
@@ -1453,6 +1453,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             observersGroup = null;
         }
 
+        if (x5MiniPlayer != null) x5MiniPlayer.detach();
         super.onFragmentDestroy();
     }
 

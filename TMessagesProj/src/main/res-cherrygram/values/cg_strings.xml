@@ -963,4 +963,7 @@
 <string name="X5_MaterialEnable">Enable Material Design 3</string>
 <string name="X5_MaterialEnableDesc">Enable Material Design 3 styles. Requires the full subscription.</string>
 <string name="X5_MaterialBenefit">5. **Material Design 3** styles.</string>
+    <string name="OEPlayerSeekBackFive">Rewind 5 seconds</string>
+    <string name="OEPlayerSeekForwardFive">Forward 5 seconds</string>
+    <string name="OEPlayerShowSeekFive">5-second seek buttons</string>
 </resources>

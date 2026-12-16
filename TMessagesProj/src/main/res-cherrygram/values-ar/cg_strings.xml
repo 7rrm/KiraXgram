@@ -911,4 +911,7 @@
 <string name="X5_MaterialEnable">تفعيل ماتيريال ديزاين 3</string>
 <string name="X5_MaterialEnableDesc">تفعيل أنماط ماتيريال ديزاين 3. متاح ضمن الاشتراك الكامل.</string>
 <string name="X5_MaterialBenefit">5. ميزة **ماتيريال ديزاين 3**.</string>
+    <string name="OEPlayerSeekBackFive">ترجيع 5 ثوانٍ</string>
+    <string name="OEPlayerSeekForwardFive">تقديم 5 ثوانٍ</string>
+    <string name="OEPlayerShowSeekFive">أزرار التقديم والترجيع 5 ثوانٍ</string>
 </resources>

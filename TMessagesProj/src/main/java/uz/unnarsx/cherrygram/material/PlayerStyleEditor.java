@@ -72,7 +72,7 @@ public class PlayerStyleEditor extends LinearLayout {
     private ElementCard titleCard;
     private final ElementCard[] blockCard = new ElementCard[3];
     private LinearLayout blockCards;
-    private PlayerMiniView miniPreview;
+    private X5GramMusicBubble miniPreview;
     private View extendRow;
     private ChipGroup coverChips;
     private final LinearLayout[] sections = new LinearLayout[3];
@@ -152,6 +152,7 @@ public class PlayerStyleEditor extends LinearLayout {
         }, value -> MaterialConfig.playerControlsSize.setConfigInt(value));
         ChipGroup controlChips = addChips();
         addChip(controlChips, R.string.OEPlayerShowModes, MaterialConfig.playerShowModes);
+        addChip(controlChips, R.string.OEPlayerShowSeekFive, MaterialConfig.playerShowSeekFive);
 
         blockCard[PlayerStyle.BLOCK_ACTIONS] = new ElementCard(context, TARGET_ACTIONS, getString(R.string.OEPlayerBlockActions),
                 MaterialConfig.playerShowActions, true);
@@ -161,8 +162,8 @@ public class PlayerStyleEditor extends LinearLayout {
         layoutBlockCards();
 
         section = sections[2];
-        miniPreview = PlayerMiniView.preview(context);
-        section.addView(miniPreview, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, PlayerMiniView.HEIGHT_DP + 16));
+        miniPreview = new X5GramMusicBubble(context, org.telegram.messenger.UserConfig.selectedAccount);
+        section.addView(miniPreview.createPanelPreview(), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
         addInfo(R.string.OEPlayerMiniMoveHint);
         addHeader(R.string.OEPlayerStyleCover);
         addSegmented(new String[]{
@@ -170,8 +171,8 @@ public class PlayerStyleEditor extends LinearLayout {
         }, PlayerStyle::miniCover, value -> MaterialConfig.playerMiniCover.setConfigInt(value));
         addHeader(R.string.OEPlayerMiniShape);
         addSegmented(new String[]{
-                getString(R.string.OEPlayerMiniShapeRounded), getString(R.string.OEPlayerMiniShapePill), getString(R.string.OEPlayerMiniShapeSquare)
-        }, PlayerStyle::miniShape, value -> MaterialConfig.playerMiniShape.setConfigInt(value));
+                getString(R.string.OEPlayerMiniShapeRounded), getString(R.string.OEPlayerMiniShapePill)
+        }, PlayerStyle::bubbleShape, value -> MaterialConfig.playerMiniShape.setConfigInt(value));
         addHeader(R.string.OEPlayerMiniProgress);
         addSegmented(new String[]{
                 getString(R.string.OEPlayerMiniProgressRing), getString(R.string.OEPlayerMiniProgressLine),
@@ -189,7 +190,8 @@ public class PlayerStyleEditor extends LinearLayout {
         addChip(miniChips, R.string.OEPlayerMiniArtist, MaterialConfig.playerMiniArtist);
         addChip(miniChips, R.string.OEPlayerMiniPrevious, MaterialConfig.playerMiniPrevious);
         addChip(miniChips, R.string.OEPlayerMiniNext, MaterialConfig.playerMiniNext);
-        addChip(miniChips, R.string.OEPlayerMiniClose, MaterialConfig.playerMiniClose);
+        addChip(miniChips, R.string.OEPlayerShowSeekFive, MaterialConfig.playerMiniSeekFive);
+
 
         selectSection(selectedSection);
         refreshVisibility();
@@ -306,9 +308,9 @@ public class PlayerStyleEditor extends LinearLayout {
 
     private void refreshMini() {
         if (miniPreview != null) {
-            miniPreview.applyStyle(true);
+            miniPreview.refreshPanelPreview();
         }
-        PlayerMiniView.styleChanged();
+        X5GramMusicBubble.styleChanged();
     }
 
     private void changed() {

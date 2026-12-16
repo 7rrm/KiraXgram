@@ -9,11 +9,13 @@ public final class MaterialConfig {
     public static boolean fullAccess(){return DonatesManager.INSTANCE.didUserDonateForMarketplace(UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId());}
     public static boolean masterEnabled(){return fullAccess() && preferences().getBoolean("master_enabled",false);}
     public static boolean selected(boolean mini){return preferences().getBoolean(mini?"mini_enabled":"enabled",false);}
-    public static void setMasterEnabled(boolean enabled){preferences().edit().putBoolean("master_enabled",enabled && fullAccess()).apply();PlayerMiniView.styleChanged();}
+    public static void setMasterEnabled(boolean enabled){preferences().edit().putBoolean("master_enabled",enabled && fullAccess()).apply();X5GramMusicBubble.styleChanged();}
     public static boolean md3Player(){return masterEnabled() && selected(false);}
     public static boolean md3MiniPlayer(){return masterEnabled() && selected(true);}
-    public static void setEnabled(boolean enabled,boolean mini){preferences().edit().putBoolean(mini?"mini_enabled":"enabled",enabled && fullAccess()).apply();PlayerMiniView.styleChanged();}
+    public static void setEnabled(boolean enabled,boolean mini){preferences().edit().putBoolean(mini?"mini_enabled":"enabled",enabled && fullAccess()).apply();X5GramMusicBubble.styleChanged();}
     public static void ensureLoaded(){}
+    public static final PlayerConfigItem playerShowSeekFive=new PlayerConfigItem("playerShowSeekFive",PlayerConfigItem.configTypeBool,true);
+    public static final PlayerConfigItem playerMiniSeekFive=new PlayerConfigItem("playerMiniSeekFive",PlayerConfigItem.configTypeBool,true);
     public static final PlayerConfigItem lrclibAllowed=new PlayerConfigItem("lrclibAllowed",PlayerConfigItem.configTypeBool,false);
     public static final PlayerConfigItem playerCoverStyle=new PlayerConfigItem("playerCoverStyle",PlayerConfigItem.configTypeInt,0);
     public static final PlayerConfigItem playerCoverSize=new PlayerConfigItem("playerCoverSize",PlayerConfigItem.configTypeInt,100);
@@ -44,5 +46,5 @@ public final class MaterialConfig {
     public static final PlayerConfigItem playerMiniNext=new PlayerConfigItem("playerMiniNext",PlayerConfigItem.configTypeBool,true);
     public static final PlayerConfigItem playerMiniClose=new PlayerConfigItem("playerMiniClose",PlayerConfigItem.configTypeBool,true);
     public static final PlayerConfigItem playerMiniTop=new PlayerConfigItem("playerMiniTop",PlayerConfigItem.configTypeBool,false);
-    public static java.util.List<PlayerConfigItem> playerStyleItems(){return java.util.Arrays.asList(playerCoverStyle,playerCoverSize,playerCoverRadius,playerDiscSpin,playerCoverSwipe,playerTitleAlign,playerTitleSize,playerTitleAbove,playerOrder,playerShowActions,playerShowModes,playerShowLike,playerShowSource,playerWavy,playerControlsSize,playerActionsStyle,playerColors,playerBackground,playerCoverExtend,playerMiniCover,playerMiniShape,playerMiniProgress,playerMiniColors,playerMiniCompact,playerMiniArtist,playerMiniPrevious,playerMiniNext,playerMiniClose,playerMiniTop);}
+    public static java.util.List<PlayerConfigItem> playerStyleItems(){return java.util.Arrays.asList(playerShowSeekFive,playerMiniSeekFive,playerCoverStyle,playerCoverSize,playerCoverRadius,playerDiscSpin,playerCoverSwipe,playerTitleAlign,playerTitleSize,playerTitleAbove,playerOrder,playerShowActions,playerShowModes,playerShowLike,playerShowSource,playerWavy,playerControlsSize,playerActionsStyle,playerColors,playerBackground,playerCoverExtend,playerMiniCover,playerMiniShape,playerMiniProgress,playerMiniColors,playerMiniCompact,playerMiniArtist,playerMiniPrevious,playerMiniNext,playerMiniClose,playerMiniTop);}
 }

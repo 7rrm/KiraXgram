@@ -39,17 +39,12 @@ public final class Md3Player {
                 PlayerSheet.instance.dismissImmediately();
             }
             PlayerSheet sheet = new PlayerSheet(context, resourcesProvider);
-            android.app.Activity activity = org.telegram.messenger.AndroidUtilities.findActivity(context);
-            if (activity != null) {
-                PlayerMiniView source = PlayerMiniView.findTransitionSource(activity);
-                if (source != null && source.canTransition()) sheet.setTransitionSource(source);
-            }
             return sheet;
         }
         return new AudioPlayerAlert(context, resourcesProvider);
     }
 
-    public static void open(BaseFragment fragment, PlayerMiniView source) {
+    public static void open(BaseFragment fragment, PlayerTransitionSource source) {
         if (fragment == null || fragment.getParentActivity() == null) {
             return;
         }

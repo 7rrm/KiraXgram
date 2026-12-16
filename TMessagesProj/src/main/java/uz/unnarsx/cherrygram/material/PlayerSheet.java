@@ -174,7 +174,7 @@ public class PlayerSheet extends BottomSheet implements NotificationCenter.Notif
     private final Rect morphSrc = new Rect();
     private final Path morphPath = new Path();
     private final Paint morphPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-    private PlayerMiniView miniSource;
+    private PlayerTransitionSource miniSource;
     private View morphCoverView;
     private float morphCoverBaseRadius;
     private boolean backPreview;
@@ -511,6 +511,10 @@ public class PlayerSheet extends BottomSheet implements NotificationCenter.Notif
         layout.addView(timeRow);
 
         controls = new ControlsRow(context);
+        controls.seekBack.setOnClickListener(v -> seekFiveSeconds(-5000));
+        controls.seekForward.setOnClickListener(v -> seekFiveSeconds(5000));
+        controls.seekBack.setContentDescription(getString(R.string.OEPlayerSeekBackFive));
+        controls.seekForward.setContentDescription(getString(R.string.OEPlayerSeekForwardFive));
         controls.shuffle.setOnClickListener(v -> {
             MediaController.getInstance().setPlaybackOrderType(SharedConfig.shuffleMusic || SharedConfig.playOrderReversed ? 0 : 2);
             updateModes(true);
@@ -652,7 +656,7 @@ public class PlayerSheet extends BottomSheet implements NotificationCenter.Notif
         return 0;
     }
 
-    public void setTransitionSource(PlayerMiniView source) {
+    public void setTransitionSource(PlayerTransitionSource source) {
         miniSource = source;
     }
 
@@ -845,7 +849,7 @@ public class PlayerSheet extends BottomSheet implements NotificationCenter.Notif
     }
 
     private boolean prepareMorph(boolean hideCover) {
-        PlayerMiniView mini = miniSource;
+        PlayerTransitionSource mini = miniSource;
         if (skipMorph || editing || editorFraction > 0f || mini == null || !mini.canTransition() || root.getWidth() == 0 || !root.isAttachedToWindow()) {
             return false;
         }
@@ -1388,6 +1392,22 @@ public class PlayerSheet extends BottomSheet implements NotificationCenter.Notif
         return mo != null ? mo.audioProgress : 0f;
     }
 
+    private void seekFiveSeconds(int offsetMs) {
+        MessageObject mo = current;
+        if (previewMode || editing || mo == null || mo.getDuration() <= 0) return;
+        MediaController mc = MediaController.getInstance();
+        if (mc.isDownloadingCurrentMessage()) return;
+        long position = mc.getProgressMs(mo);
+        if (position < 0) return;
+        long duration = (long) (mo.getDuration() * 1000);
+        long target = Math.max(0L, Math.min(duration, position + offsetMs));
+        if (mc.seekToProgressMs(mo, target)) {
+            mo.audioProgress = Math.min(1f, (float) target / duration);
+            mo.audioProgressSec = (int) (target / 1000);
+            updateProgress();
+        }
+    }
+
     private void updateProgress() {
         MessageObject mo = current;
         if (mo == null) {
@@ -1864,6 +1884,8 @@ public class PlayerSheet extends BottomSheet implements NotificationCenter.Notif
         timeLeft.setTextColor(c.onSurfaceVariant);
         bubbleBg.setColor(c.onSurface);
         bubble.setTextColor(c.surface);
+        controls.seekBack.setColors(0, c.onSurfaceVariant, 0, c.onSurfaceVariant);
+        controls.seekForward.setColors(0, c.onSurfaceVariant, 0, c.onSurfaceVariant);
         controls.shuffle.setColors(0, c.onSurfaceVariant, c.secondaryContainer, c.onSecondaryContainer);
         controls.repeat.setColors(0, c.onSurfaceVariant, c.secondaryContainer, c.onSecondaryContainer);
         controls.repeat.setBadgeColors(c.primary, c.onPrimary);
@@ -2130,7 +2152,7 @@ public class PlayerSheet extends BottomSheet implements NotificationCenter.Notif
         }
         headerCenter.setVisibility(PlayerStyle.showSource() ? View.VISIBLE : View.INVISIBLE);
         seekBar.setMaxAmplitude(PlayerStyle.wavy() ? dp(4) : 0);
-        controls.setStyle(PlayerStyle.controlsScale(), PlayerStyle.showModes());
+        controls.setStyle(PlayerStyle.controlsScale(), PlayerStyle.showModes(), PlayerStyle.showSeekFive());
         group.setVisibility(PlayerStyle.showActions() ? View.VISIBLE : View.GONE);
         applyActionsStyle();
 
