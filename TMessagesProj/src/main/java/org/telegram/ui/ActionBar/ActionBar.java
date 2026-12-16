@@ -2717,16 +2717,16 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                         }
                         width = Math.min(width, widthDefault);
 
+                        // Center the capsule in the free zone between back and avatar/menu.
+                        // Keep the same center for text; clamp widths for long names/unread counts.
+                        final float zoneCenter = (leftDefault + rightDefault) / 2f;
                         final SimpleTextView title = chatAvatarContainer2.getTitleTextView();
-                        final float center = chatAvatarContainer2.getWidth() > 0 && title.getWidth() > 0
+                        final float textCenter = chatAvatarContainer2.getWidth() > 0 && title.getWidth() > 0
                                 ? chatAvatarContainer2.getX() + title.getLeft() + title.getWidth() / 2f
-                                : (baseLeftDefault + rightDefault) / 2f;
-                        final int naturalLeft = Math.round(center - width / 2f);
-
-                        left = Math.max(leftDefault, Math.min(naturalLeft, rightDefault - width));
+                                : zoneCenter;
+                        left = Math.round(zoneCenter - width / 2f);
                         right = left + width;
-
-                        textShift = left - naturalLeft;
+                        textShift = Math.round(zoneCenter - textCenter);
                     } else {
                         left = leftDefault;
                         right = rightDefault;
