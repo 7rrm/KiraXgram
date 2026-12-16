@@ -426,6 +426,7 @@ public class X5GramMusicBubble extends FrameLayout implements NotificationCenter
 
     /** يُستدعى من المضيف بعد حساب حدود المنطقة المتاحة (فوق شريط التبويبات). */
     public void place(int hostWidth, int hostHeight, int bottomInset) {
+        if (previewMode || hostWidth <= dp(SIZE_DP) || hostHeight <= dp(SIZE_DP)) return;
         final int size = dp(SIZE_DP);
         bottomInsetDp = (int) (bottomInset / getResources().getDisplayMetrics().density);
         if (deleteTarget != null) positionDeleteTarget();
@@ -1153,15 +1154,12 @@ public class X5GramMusicBubble extends FrameLayout implements NotificationCenter
     /** The editor uses the actual panel view, without activating playback controls. */
     public View createEditorPreview() {
         previewMode = true;
-        android.widget.LinearLayout preview = new android.widget.LinearLayout(getContext());
-        preview.setOrientation(android.widget.LinearLayout.VERTICAL);
-        removeView(bubble);
-        bubble.setVisibility(VISIBLE);
-        bubble.setAlpha(1f);
-        bubble.setScaleX(1f);
-        bubble.setScaleY(1f);
-        preview.addView(bubble, LayoutHelper.createLinear(SIZE_DP, SIZE_DP, Gravity.CENTER_HORIZONTAL, 0, 8, 0, 12));
-        preview.addView(createPanelPreview(), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        android.widget.FrameLayout preview = new android.widget.FrameLayout(getContext());
+        preview.setPadding(dp(12), dp(8), dp(12), dp(8));
+        View panelPreview = createPanelPreview();
+        preview.addView(panelPreview, LayoutHelper.createFrame(
+                PlayerStyle.miniCompact() ? 200 : PANEL_WIDTH_DP,
+                LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
         return preview;
     }
 
@@ -1170,6 +1168,10 @@ public class X5GramMusicBubble extends FrameLayout implements NotificationCenter
         removeView(panel);
         panel.setVisibility(VISIBLE);
         panel.setAlpha(1f);
+        panel.setTranslationX(0f);
+        panel.setTranslationY(0f);
+        panel.setScaleX(1f);
+        panel.setScaleY(1f);
         refreshPanelPreview();
         return panel;
     }
@@ -1188,6 +1190,13 @@ public class X5GramMusicBubble extends FrameLayout implements NotificationCenter
         ViewGroup.LayoutParams lp = panel.getLayoutParams();
         if (lp != null) {
             lp.width = dp(PlayerStyle.miniCompact() ? 200 : PANEL_WIDTH_DP);
+            if (lp instanceof android.widget.FrameLayout.LayoutParams) {
+                android.widget.FrameLayout.LayoutParams fp = (android.widget.FrameLayout.LayoutParams) lp;
+                fp.gravity = Gravity.CENTER_HORIZONTAL;
+                fp.leftMargin = fp.rightMargin = fp.topMargin = fp.bottomMargin = 0;
+            }
+            panel.setTranslationX(0f);
+            panel.setTranslationY(0f);
             panel.setLayoutParams(lp);
         }
     }
