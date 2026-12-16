@@ -624,7 +624,7 @@
     <string name="X5_LogoRight">يمين</string>
     <string name="X5_Developer">المطوّر</string>
 
-    <string name="X5_MaterialStyles">Material Design 3</string>
+    <string name="X5_MaterialStyles">ماتيريال ديزاين 3</string>
     <string name="X5_MaterialPlayer">مشغّل الموسيقى</string>
     <string name="X5_MaterialMini">المشغّل المصغّر</string>
 
@@ -908,8 +908,7 @@
 
 
 
-<string name="X5_MaterialEnable">تفعيل Material Design 3</string>
-<string name="X5_MaterialEnableDesc">تفعيل أنماط Material Design 3. متاح ضمن الاشتراك الكامل.</string>
-<string name="X5_MaterialDesc">تخصيص مشغّل الموسيقى والمشغّل المصغّر بأنماط Material Design 3</string>
-<string name="X5_MaterialBenefit">5. ميزة **Material Design 3**.</string>
+<string name="X5_MaterialEnable">تفعيل ماتيريال ديزاين 3</string>
+<string name="X5_MaterialEnableDesc">تفعيل أنماط ماتيريال ديزاين 3. متاح ضمن الاشتراك الكامل.</string>
+<string name="X5_MaterialBenefit">5. ميزة **ماتيريال ديزاين 3**.</string>
 </resources>

@@ -962,6 +962,5 @@
 
 <string name="X5_MaterialEnable">Enable Material Design 3</string>
 <string name="X5_MaterialEnableDesc">Enable Material Design 3 styles. Requires the full subscription.</string>
-<string name="X5_MaterialDesc">Material Design 3 music player and mini player styles</string>
 <string name="X5_MaterialBenefit">5. **Material Design 3** styles.</string>
 </resources>

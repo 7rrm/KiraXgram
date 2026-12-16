@@ -10,7 +10,7 @@ import org.telegram.ui.Components.UniversalAdapter;
 import uz.unnarsx.cherrygram.material.MaterialConfig;
 import uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper;
 public class MaterialPreferencesEntry extends BaseCGPreferencesEntry {
-    private static final int ENABLE=1, PLAYER=2, MINI=3;
+    private static final int ENABLE=1, PLAYER=2, MINI=3, CUSTOMIZE=4;
     @Override protected CharSequence getTitle(){return getString(R.string.X5_MaterialStyles);}
     @Override protected String getKey(){return "material";}
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter){
@@ -25,8 +25,11 @@ public class MaterialPreferencesEntry extends BaseCGPreferencesEntry {
         items.add(SettingsHelper.asSwitchCG(MINI,getString(R.string.X5_MaterialMini))
                 .setChecked(MaterialConfig.selected(true)).setEnabled(active).slug("miniPlayer"));
         items.add(UItem.asShadow(null));
+        items.add(UItem.asButton(CUSTOMIZE,R.drawable.msg_customize,getString(R.string.OEPlayerCustomize)).slug("playerStyle"));
+        items.add(UItem.asShadow(null));
     }
     @Override protected void onClick(UItem item,View view,int position,float x,float y){
+        if(item.id==CUSTOMIZE){presentFragment(new MaterialPlayerStylePreferencesEntry());return;}
         if(!MaterialConfig.fullAccess()){
             if(item.id==ENABLE){AndroidUtilities.shakeViewSpring(view);BotWebViewVibrationEffect.APP_ERROR.vibrate();showDonateBulletin();}
             return;

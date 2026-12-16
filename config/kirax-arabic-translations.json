@@ -542,7 +542,7 @@
   "X5_LogoLeft": "يسار",
   "X5_LogoRight": "يمين",
   "X5_Developer": "المطوّر",
-  "X5_MaterialStyles": "Material Design 3",
+  "X5_MaterialStyles": "ماتيريال ديزاين 3",
   "X5_MaterialPlayer": "مشغّل الموسيقى",
   "X5_MaterialMini": "المشغّل المصغّر",
   "OEPlayerFromChat": "من الدردشة",
@@ -638,8 +638,7 @@
   "OEPlayerEditorTapHint": "اضغط على جزء من المشغل في الأعلى لفتح إعداداته",
   "OEPlayerBlockActions": "الإجراءات",
   "OEPlayerDragToReorder": "اسحب لإعادة الترتيب",
-  "X5_MaterialEnable": "تفعيل Material Design 3",
-  "X5_MaterialEnableDesc": "تفعيل أنماط Material Design 3. متاح ضمن الاشتراك الكامل.",
-  "X5_MaterialDesc": "تخصيص مشغّل الموسيقى والمشغّل المصغّر بأنماط Material Design 3",
-  "X5_MaterialBenefit": "5. ميزة **Material Design 3**."
+  "X5_MaterialEnable": "تفعيل ماتيريال ديزاين 3",
+  "X5_MaterialEnableDesc": "تفعيل أنماط ماتيريال ديزاين 3. متاح ضمن الاشتراك الكامل.",
+  "X5_MaterialBenefit": "5. ميزة **ماتيريال ديزاين 3**."
 }

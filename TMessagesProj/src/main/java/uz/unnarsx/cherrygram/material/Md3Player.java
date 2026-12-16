@@ -69,6 +69,6 @@ public final class Md3Player {
             return false;
         }
         Bundle args = fragment.getArguments();
-        return (fragment instanceof org.telegram.ui.ChatActivity && ((org.telegram.ui.ChatActivity) fragment).hasMaterialMiniPlayer()) || (args != null && args.getBoolean("hasMainTabs", false));
+        return (args != null && args.getBoolean("hasMainTabs", false));
     }
 }

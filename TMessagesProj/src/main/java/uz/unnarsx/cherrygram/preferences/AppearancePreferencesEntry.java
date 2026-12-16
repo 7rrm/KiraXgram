@@ -111,12 +111,7 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.AP_Header_Appearance)));
-        items.add(SettingsActivity.SettingCell.Factory.of(materialRow,
-                Theme.getColor(Theme.key_windowBackgroundWhiteBlueText),
-                Theme.getColor(Theme.key_windowBackgroundWhiteBlueText),
-                R.drawable.x5_material_styles,
-                SettingsHelper.applyProSpan(getString(R.string.X5_MaterialStyles), getResourceProvider()),
-                getString(R.string.X5_MaterialDesc), true).slug("material"));
+
 
         items.add(UItem.asButton(iconPackRow, getString(R.string.AP_IconReplacements), getIconPackValueText())
                 .slug("iconPack")
@@ -129,6 +124,14 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
                 .setChecked(CherrygramAppearanceConfig.INSTANCE.getDisableDividers())
                 .slug("dividers")
         );
+        items.add(UItem.asShadow(null));
+
+        items.add(SettingsActivity.SettingCell.Factory.of(materialRow,
+                Theme.getColor(Theme.key_windowBackgroundWhiteBlueText),
+                Theme.getColor(Theme.key_windowBackgroundWhiteBlueText),
+                R.drawable.x5_material_styles,
+                SettingsHelper.applyProSpan(getString(R.string.X5_MaterialStyles), getResourceProvider()),
+                null, true).slug("material"));
         items.add(UItem.asShadow(null));
 
         LauncherIconDrawable appIconDrawable = new LauncherIconDrawable(getContext(), LauncherIconController.getCurrentIcon(), AndroidUtilities.dp(30));
