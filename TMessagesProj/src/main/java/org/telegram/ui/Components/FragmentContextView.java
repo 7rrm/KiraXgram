@@ -1031,12 +1031,33 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
     private int x5MusicCloseColor() {
         return currentStyle == STYLE_AUDIO_PLAYER ? ((resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark()) ? android.graphics.Color.WHITE : android.graphics.Color.BLACK) : getThemedColor(Theme.key_inappPlayerClose);
     }
+    private static final class CompactArtistSpan extends android.text.style.AbsoluteSizeSpan {
+        CompactArtistSpan(int pixels) { super(pixels); }
+    }
+    private void applyX5ArtistSize(TextView view) {
+        if (view == null) return;
+        CharSequence text = view.getText();
+        CompactArtistSpan[] old = text instanceof Spanned ? ((Spanned)text).getSpans(0,text.length(),CompactArtistSpan.class) : new CompactArtistSpan[0];
+        boolean compact = isMusic && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music();
+        if (!compact && old.length == 0) return;
+        if (compact && old.length == 1 && old[0].getSize() == dp(10)) return;
+        android.text.SpannableStringBuilder styled = new android.text.SpannableStringBuilder(text);
+        for (CompactArtistSpan span : old) styled.removeSpan(span);
+        MessageObject playing = MediaController.getInstance().getPlayingMessageObject();
+        if (compact && playing != null && playing.isMusic()) {
+            String author = playing.getMusicAuthor();
+            if (author != null && author.length() > 0 && text.toString().startsWith(author))
+                styled.setSpan(new CompactArtistSpan(dp(10)), 0, author.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        view.setText(styled);
+    }
     private void applyX5MusicTypography() {
         if (currentStyle != STYLE_AUDIO_PLAYER) return;
         for (int i=0;i<2;i++) {
             TextView title=titleTextView==null?null:(i==0?titleTextView.getTextView():titleTextView.getNextTextView());
             TextView artist=subtitleTextView==null?null:(i==0?subtitleTextView.getTextView():subtitleTextView.getNextTextView());
             if(title!=null) title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, isMusic && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music()?12:15);
+            applyX5ArtistSize(title);
             if(artist!=null) artist.setTextSize(TypedValue.COMPLEX_UNIT_DIP, isMusic && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music()?10:13);
         }
     }
@@ -2116,6 +2137,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 TypefaceSpan span = new TypefaceSpan(AndroidUtilities.bold(), 0, getThemedColor(Theme.key_inappPlayerPerformer));
                 stringBuilder.setSpan(span, 0, messageObject.getMusicAuthor().length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
                 titleTextView.setText(stringBuilder, !create && wasVisible && isMusic);
+                applyX5MusicTypography();
             }
         }
     }
