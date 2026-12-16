@@ -912,4 +912,13 @@
     <string name="OEPlayerSeekBackFive">ترجيع 5 ثوانٍ</string>
     <string name="OEPlayerSeekForwardFive">تقديم 5 ثوانٍ</string>
     <string name="OEPlayerShowSeekFive">أزرار التقديم والترجيع 5 ثوانٍ</string>
+
+    <string name="X5_CompactSizes">تصغير المقاسات</string>
+    <string name="X5_CompactTop">تصغير مقاسات الشريط العلوي</string>
+    <string name="X5_CompactTopInfo">مقاسات مصغّرة للشريط العلوي. عطّل الخيار لاستعادة مقاساته الأصلية.</string>
+    <string name="X5_CompactPinned">تصغير مقاسات الرسائل المثبّتة</string>
+    <string name="X5_CompactPinnedInfo">تصغير خط عنوان المثبّت والعدّاد ونص الرسالة، بدون تغيير ارتفاع الشريط.</string>
+    <string name="X5_CompactMusic">تصغير مقاسات شريط الموسيقى</string>
+    <string name="X5_CompactMusicInfo">تصغير خط اسم الأغنية والفنان فقط في الشريط العادي وشريط ميتريال، بدون تغيير أبعاد الشريط أو أزراره.</string>
+    <string name="X5_TypingNamesMore">%1$s و%2$d آخرون</string>
 </resources>

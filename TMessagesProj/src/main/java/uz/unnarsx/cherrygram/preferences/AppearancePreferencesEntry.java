@@ -69,7 +69,7 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
     private final int brandedScreenshotsRow = 14;
     private final int logoEditorRow = 15;
     private boolean expandedGlareEffectsSectionRow = false;
-    private static final int materialRow=1601;
+    private static final int materialRow=1601, compactSizesRow=1602;
 
 
     private static final Set<String> GLARE_EFFECTS_SECTION_SLUG = Set.of(
@@ -132,6 +132,9 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
                 R.drawable.x5_material_styles,
                 SettingsHelper.applyProSpan(getString(R.string.X5_MaterialStyles), getResourceProvider()),
                 null, true).slug("material"));
+        items.add(UItem.asShadow(null));
+
+        items.add(UItem.asButton(compactSizesRow,R.drawable.msg_customize,getString(R.string.X5_CompactSizes)).slug("compactSizes"));
         items.add(UItem.asShadow(null));
 
         LauncherIconDrawable appIconDrawable = new LauncherIconDrawable(getContext(), LauncherIconController.getCurrentIcon(), AndroidUtilities.dp(30));
@@ -231,6 +234,7 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
+        if (item.id == compactSizesRow) { presentFragment(new CompactSizesPreferencesEntry()); return; }
         if (item.id == materialRow) { presentFragment(new MaterialPreferencesEntry()); return; }
         if (item.id == logoEditorRow) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {

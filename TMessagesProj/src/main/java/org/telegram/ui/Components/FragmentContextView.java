@@ -446,7 +446,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 if (currentStyle == STYLE_AUDIO_PLAYER || currentStyle == STYLE_LIVE_LOCATION) {
                     textView.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
                     textView.setTypeface(Typeface.DEFAULT);
-                    textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
+                    textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, currentStyle == STYLE_AUDIO_PLAYER && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music() ? 12 : 15);
                 } else if (currentStyle == STYLE_INACTIVE_GROUP_CALL) {
                     textView.setGravity(Gravity.TOP | Gravity.LEFT);
                     ThemeBind.textColor(textView, Theme.key_inappPlayerPerformer, FragmentContextView.this.resourcesProvider);
@@ -479,6 +479,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
         };
         addView(subtitleTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 36, Gravity.LEFT | Gravity.TOP, 35, 10, 36 + (isSideMenued ? 64 : 0), 0));
 
+        uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.watch(this, this::applyX5MusicTypography);
         joinButtonFlicker = new CellFlickerDrawable();
         joinButtonFlicker.setProgress(1);
         joinButtonFlicker.repeatEnabled = false;
@@ -703,7 +704,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
 
         closeButton = new ImageView(context);
         closeButton.setImageResource(R.drawable.miniplayer_close);
-        ThemeBind.colorFilter(closeButton, Theme.key_inappPlayerClose, resourcesProvider, PorterDuff.Mode.MULTIPLY);
+        closeButton.setColorFilter(new PorterDuffColorFilter(x5MusicCloseColor(), PorterDuff.Mode.MULTIPLY));
         closeButton.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_inappPlayerClose) & 0x19ffffff, 1, dp(14)));
         closeButton.setScaleType(ImageView.ScaleType.CENTER);
         addView(closeButton, LayoutHelper.createFrame(36, 36, Gravity.RIGHT | Gravity.TOP, 0, 0, 4, 0));
@@ -1027,7 +1028,21 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
     private PorterDuffColorFilter playButtonFilter, closeButtonFilter;
     private int playButtonFilterColor, closeButtonFilterColor, lastSpeedButtonColor;
 
+    private int x5MusicCloseColor() {
+        return currentStyle == STYLE_AUDIO_PLAYER ? ((resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark()) ? android.graphics.Color.WHITE : android.graphics.Color.BLACK) : getThemedColor(Theme.key_inappPlayerClose);
+    }
+    private void applyX5MusicTypography() {
+        if (currentStyle != STYLE_AUDIO_PLAYER) return;
+        for (int i=0;i<2;i++) {
+            TextView title=titleTextView==null?null:(i==0?titleTextView.getTextView():titleTextView.getNextTextView());
+            TextView artist=subtitleTextView==null?null:(i==0?subtitleTextView.getTextView():subtitleTextView.getNextTextView());
+            if(title!=null) title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music()?12:15);
+            if(artist!=null) artist.setTextSize(TypedValue.COMPLEX_UNIT_DIP, uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music()?10:13);
+        }
+    }
     public void updateColors() {
+        applyX5MusicTypography();
+        if (md3Bar != null) md3Bar.updateForeground();
         capsuleBlobDrawable.updateColors();  // final field, initialized before the constructor body
         float currentPlaybackSpeed = MediaController.getInstance().getPlaybackSpeed(isMusic);
         final int color = getThemedColor(!equals(currentPlaybackSpeed, 1.0f) ? Theme.key_featuredStickers_addButtonPressed : Theme.key_inappPlayerClose);
@@ -1053,7 +1068,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             }
         }
         if (closeButton != null) {
-            final int closeColor = getThemedColor(Theme.key_inappPlayerClose);
+            final int closeColor = x5MusicCloseColor();
             if (closeButtonFilter == null || closeColor != closeButtonFilterColor) {
                 closeButton.setColorFilter(closeButtonFilter = new PorterDuffColorFilter(closeButtonFilterColor = closeColor, PorterDuff.Mode.MULTIPLY));
             }
@@ -1428,6 +1443,8 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 playbackSpeedButton.setTag(null);
             }
         }
+        applyX5MusicTypography();
+        if (closeButton != null) closeButton.setColorFilter(new PorterDuffColorFilter(x5MusicCloseColor(), PorterDuff.Mode.MULTIPLY));
     }
 
     @Override

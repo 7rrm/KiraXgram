@@ -188,6 +188,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
 
     public ChatAvatarContainer(Context context, BaseFragment baseFragment, boolean needTime, Theme.ResourcesProvider resourcesProvider) {
         super(context);
+        uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.watch(this, () -> { if(glassMode) setGlassMode(); requestLayout(); invalidate(); });
         this.resourcesProvider = resourcesProvider;
         if (baseFragment instanceof ChatActivity) {
             parentFragment = (ChatActivity) baseFragment;
@@ -386,7 +387,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         ThemeBind.textColor(titleTextView, Theme.key_actionBarDefaultTitle, resourcesProvider);
         titleTextView.setTextSize(18);
         titleTextView.setGravity(isCentered() ? Gravity.CENTER_HORIZONTAL : Gravity.LEFT);
-        titleTextView.setTypeface(glassMode && isCentered() ? android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) : AndroidUtilities.bold());
+        titleTextView.setTypeface(glassMode && isCentered() && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.top() ? android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) : AndroidUtilities.bold());
         titleTextView.setLeftDrawableTopPadding(-dp(1.3f));
         titleTextView.setCanHideRightDrawable(false);
         titleTextView.setRightDrawableOutside(!isCentered());
@@ -861,7 +862,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         int textMaxWidth = availableWidth - padding;
         if (isCentered() && !isPreviewMode()) {
             int avatarLeft = width - leftPadding - (dp(avatarSizeInDp) - 2) - 1;
-            textMaxWidth = glassMode && actionBar != null ? Math.max(0, actionBar.getCenteredChatTitleMaxWidth() - dp(44)) : Math.min(textMaxWidth, avatarLeft - 2 * getCenteredTextGap());
+            textMaxWidth = glassMode && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.top() && actionBar != null ? Math.max(0, actionBar.getCenteredChatTitleMaxWidth() - dp(44)) : Math.min(textMaxWidth, avatarLeft - 2 * getCenteredTextGap());
         }
 
         avatarImageView.measure(MeasureSpec.makeMeasureSpec(dp(avatarSizeInDp) - 2, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(avatarSizeInDp) - 2, MeasureSpec.EXACTLY));
@@ -905,9 +906,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         titleTextLargerCopyView = new SimpleTextView(getContext());
         this.titleTextLargerCopyView.set(titleTextLargerCopyView);
         ThemeBind.textColor(titleTextLargerCopyView, Theme.key_actionBarDefaultTitle, resourcesProvider);
-        titleTextLargerCopyView.setTextSizePx(dp(glassMode ? 15f : 18));
+        titleTextLargerCopyView.setTextSizePx(dp(glassMode ? (uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.top() ? 15f : 17.5f) : 18));
         titleTextLargerCopyView.setGravity(isCentered() ? Gravity.CENTER_HORIZONTAL : Gravity.LEFT);
-        titleTextLargerCopyView.setTypeface(glassMode && isCentered() ? android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) : AndroidUtilities.bold());
+        titleTextLargerCopyView.setTypeface(glassMode && isCentered() && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.top() ? android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) : AndroidUtilities.bold());
         titleTextLargerCopyView.setLeftDrawableTopPadding(-dp(1.3f));
         titleTextLargerCopyView.setRightDrawable(titleTextView.getRightDrawable());
         titleTextLargerCopyView.setRightDrawable2(titleTextView.getRightDrawable2());
@@ -931,7 +932,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         this.subtitleTextLargerCopyView.set(subtitleTextLargerCopyView);
         ThemeBind.textColor(subtitleTextLargerCopyView, Theme.key_actionBarDefaultSubtitle, resourcesProvider);
         subtitleTextLargerCopyView.setTag(Theme.key_actionBarDefaultSubtitle);
-        subtitleTextLargerCopyView.setTextSizePx(dp(glassMode ? 12f : 14));
+        subtitleTextLargerCopyView.setTextSizePx(dp(glassMode ? (uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.top() ? 12f : 13.5f) : 14));
         subtitleTextLargerCopyView.setGravity(isCentered() ? Gravity.CENTER_HORIZONTAL : Gravity.LEFT);
         if (subtitleTextView != null) {
             subtitleTextLargerCopyView.setText(subtitleTextView.getText());
@@ -956,12 +957,14 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
     private boolean glassMode;
     public void setGlassMode() {
         if (titleTextView != null) {
-            titleTextView.setTextSizePx(dp(15f));
+            titleTextView.setTextSizePx(dp(uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.top() ? 15f : 17.5f));
         }
         if (subtitleTextView != null) {
-            subtitleTextView.setTextSizePx(dp(12f));
+            subtitleTextView.setTextSizePx(dp(uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.top() ? 12f : 13.5f));
         }
-        if (titleTextView != null && isCentered()) titleTextView.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        if (titleTextView != null && isCentered()) titleTextView.setTypeface(uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.top() ? android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) : AndroidUtilities.bold());
+        SimpleTextView copy = titleTextLargerCopyView == null ? null : titleTextLargerCopyView.get();
+        if (copy != null) { copy.setTextSizePx(dp(uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.top() ? 15f : 17.5f)); copy.setTypeface(isCentered() && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.top() ? android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) : AndroidUtilities.bold()); }
         glassMode = true;
     }
 
@@ -969,11 +972,11 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
         final int actionBarHeight = ActionBar.getCurrentActionBarHeight();
         final int viewTop = (actionBarHeight - avatarImageView.getMeasuredHeight() - 2) / 2 + (occupyStatusBar ? AndroidUtilities.statusBarHeight : 0);
-        final int subtitleTop = viewTop + dp(glassMode ? 23f : 24);
+        final int subtitleTop = viewTop + dp(glassMode ? (uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.top() ? 23f : 23.66f) : 24);
 
         int avatarLeft = 1 + leftPadding;
         if (isCentered()) {
-            avatarLeft = getWidth() - leftPadding - avatarImageView.getMeasuredWidth() - 1 - (glassMode ? dp(2) : 0);
+            avatarLeft = getWidth() - leftPadding - avatarImageView.getMeasuredWidth() - 1 - (glassMode && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.top() ? dp(2) : 0);
         }
         final int avatarShiftX = isCentered() ? avatarOffsetX : 0;
         final int avatarShiftY = isCentered() ? avatarOffsetY : 0;
@@ -987,7 +990,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         );
 
         int l;
-        if (isCentered() && glassMode && actionBar != null) {
+        if (isCentered() && glassMode && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.top() && actionBar != null) {
             int origin = getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams ? ((android.view.ViewGroup.MarginLayoutParams) getLayoutParams()).leftMargin : getLeft();
             l = actionBar.getMeasuredWidth() / 2 - origin - titleTextView.getMeasuredWidth() / 2;
         } else if (isCentered()) {
@@ -1016,9 +1019,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         }
         SimpleTextView titleTextLargerCopyView = this.titleTextLargerCopyView.get();
         if (getSubtitleTextView().getVisibility() != GONE) {
-            titleTextView.layout(l, viewTop + dp(glassMode ? 5f : 1.66f) - titleTextView.getPaddingTop(), l + titleTextView.getMeasuredWidth(), viewTop + titleTextView.getTextHeight() + dp(1.66f) - titleTextView.getPaddingTop() + titleTextView.getPaddingBottom());
+            titleTextView.layout(l, viewTop + dp(glassMode && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.top() ? 5f : 1.66f) - titleTextView.getPaddingTop(), l + titleTextView.getMeasuredWidth(), viewTop + titleTextView.getTextHeight() + dp(glassMode && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.top() ? 5f : 1.66f) - titleTextView.getPaddingTop() + titleTextView.getPaddingBottom());
             if (titleTextLargerCopyView != null) {
-                titleTextLargerCopyView.layout(l, viewTop + dp(glassMode ? 5f : 1.66f), l + titleTextLargerCopyView.getMeasuredWidth(), viewTop + titleTextLargerCopyView.getTextHeight() + dp(1.66f));
+                titleTextLargerCopyView.layout(l, viewTop + dp(glassMode && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.top() ? 5f : 1.66f), l + titleTextLargerCopyView.getMeasuredWidth(), viewTop + titleTextLargerCopyView.getTextHeight() + dp(glassMode && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.top() ? 5f : 1.66f));
             }
         } else {
             titleTextView.layout(l, viewTop + dp(11) - titleTextView.getPaddingTop(), l + titleTextView.getMeasuredWidth(), viewTop + titleTextView.getTextHeight() + dp(11) - titleTextView.getPaddingTop() + titleTextView.getPaddingBottom());
@@ -1324,6 +1327,8 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
                     subtitleTextView.setLeftDrawable(statusDrawables[type]);
                 }
                 currentTypingDrawable = statusDrawables[type];
+                subtitleTextView.requestLayout();
+                subtitleTextView.invalidate();
                 for (int a = 0; a < statusDrawables.length; a++) {
                     if (statusDrawables[a] == null) continue;
                     if (a == type) {

@@ -210,6 +210,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
 
     public ActionBar(Context context, Theme.ResourcesProvider resourcesProvider) {
         super(context);
+        uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.watch(this, () -> { checkAvatarContainerWidth(false); requestLayout(); invalidate(); });
         this.resourcesProvider = resourcesProvider;
         setOnClickListener(v -> {
             if (isSearchFieldVisible()) {
@@ -2512,7 +2513,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
     }
 
     private boolean compactCenteredHeader() {
-        return glassMode && chatAvatarContainer2 != null && chatAvatarContainer2.isCentered();
+        return uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.top() && glassMode && chatAvatarContainer2 != null && chatAvatarContainer2.isCentered();
     }
 
     public int getCenteredChatTitleMaxWidth() {
@@ -2669,9 +2670,9 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
 
         final int p = dp(6);
         final int s = dp(compactCenteredHeader() ? 44 : 46);
-        if (compactCenteredHeader()) {
-            if (glassDrawable != null) glassDrawable.setRadius(dp(22));
-            if (glassDrawableBack != null) glassDrawableBack.setRadius(dp(22));
+        if (glassMode && chatAvatarContainer2 != null && chatAvatarContainer2.isCentered()) {
+            if (glassDrawable != null) glassDrawable.setRadius(dp(compactCenteredHeader() ? 22 : 23));
+            if (glassDrawableBack != null) glassDrawableBack.setRadius(dp(compactCenteredHeader() ? 22 : 23));
         }
         final boolean inCrossfade = parentFragment != null && parentFragment.getParentLayout() != null && parentFragment.getParentLayout().isActionBarInCrossfade();
         crossfadeGlassTitle = crossfadeGlassBack = crossfadeGlassMenu = crossfadeMenuWithAvatar = false;
@@ -3255,7 +3256,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         if (extra > 0) {
             width = Math.max(width, dp(BACK_COUNTER_LEFT_OFFSET_DP) + extra + getBackPillCounterRightPadding());
         }
-        return width;
+        return compactCenteredHeader() ? Math.max(dp(52), width - dp(4)) : width;
     }
 
     public int getBackPillCounterRightPadding() {

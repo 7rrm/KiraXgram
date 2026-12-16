@@ -39,8 +39,10 @@ public class PlayerBarView extends FrameLayout implements NotificationCenter.Not
     private final PlayerIcon closeIcon = PlayerIcon.stroke(PlayerIcon.CLOSE, 20);
     private MessageObject current;
 
+    private final Theme.ResourcesProvider resourcesProvider;
     public PlayerBarView(Context context, Theme.ResourcesProvider resourcesProvider, Runnable onOpen, Runnable onClose) {
         super(context);
+        this.resourcesProvider = resourcesProvider;
         PlayerColors theme = PlayerColors.fromSeed(PlayerColors.fallbackSeed(resourcesProvider), PlayerColors.isDark(resourcesProvider));
 
         setBackground(Theme.getSelectorDrawable(false));
@@ -54,13 +56,13 @@ public class PlayerBarView extends FrameLayout implements NotificationCenter.Not
         LinearLayout texts = new LinearLayout(context);
         texts.setOrientation(LinearLayout.VERTICAL);
         titleView = new TextView(context);
-        titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music() ? 12 : 15);
         titleView.setTypeface(AndroidUtilities.bold());
         titleView.setSingleLine(true);
         titleView.setEllipsize(TextUtils.TruncateAt.END);
         texts.addView(titleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
         artistView = new TextView(context);
-        artistView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
+        artistView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music() ? 10 : 13);
         artistView.setSingleLine(true);
         artistView.setEllipsize(TextUtils.TruncateAt.END);
         texts.addView(artistView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 1, 0, 0));
@@ -102,7 +104,7 @@ public class PlayerBarView extends FrameLayout implements NotificationCenter.Not
         titleView.setTextColor(text);
         artistView.setTextColor(ColorUtils.setAlphaComponent(secondary, 0xbf));
         nextIcon.setColor(icons);
-        closeIcon.setColor(icons);
+        closeIcon.setColor(PlayerColors.isDark(resourcesProvider) ? android.graphics.Color.WHITE : android.graphics.Color.BLACK);
         int ripple = icons & 0x19ffffff;
         nextButton.setBackground(Theme.createSelectorDrawable(ripple, Theme.RIPPLE_MASK_CIRCLE_20DP));
         closeButton.setBackground(Theme.createSelectorDrawable(ripple, Theme.RIPPLE_MASK_CIRCLE_20DP));
@@ -110,6 +112,18 @@ public class PlayerBarView extends FrameLayout implements NotificationCenter.Not
         int accent = Theme.getColor(Theme.key_inappPlayerPlayPause, resourcesProvider);
         playButton.setColors(accent, ColorUtils.setAlphaComponent(accent, 51), accent);
         cover.setColors(theme.primaryContainer, theme.onPrimaryContainer);
+        uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.watch(this, () -> {
+            titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music() ? 12 : 15);
+            artistView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music() ? 10 : 13);
+            closeIcon.setColor(PlayerColors.isDark(resourcesProvider) ? android.graphics.Color.WHITE : android.graphics.Color.BLACK);
+        });
+    }
+
+    public void updateForeground() {
+        closeIcon.setColor(PlayerColors.isDark(resourcesProvider) ? android.graphics.Color.WHITE : android.graphics.Color.BLACK);
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music() ? 12 : 15);
+        artistView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music() ? 10 : 13);
+        invalidate();
     }
 
     @Override

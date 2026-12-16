@@ -647,6 +647,21 @@ public class ChatActivity extends BaseFragment implements
     private View emojiButtonRed;
     private FrameLayout pinnedMessageView;
     private BluredView blurredView;
+    private int x5PanelForeground() {
+        return (themeDelegate != null ? themeDelegate.isDark() : Theme.isCurrentThemeDark()) ? Color.WHITE : Color.BLACK;
+    }
+    private void applyX5PinnedPresentation() {
+        int color = x5PanelForeground();
+        boolean compact = uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.pinned();
+        if (pinnedCounterTextView != null) { pinnedCounterTextView.setTextSize(compact ? 12 : 14); pinnedCounterTextView.setTextColor(color); }
+        for (int i=0;i<2;i++) {
+            if(pinnedNameTextView[i]!=null) { pinnedNameTextView[i].setTextSizePx(dp(compact ? 12.5f : 14f)); pinnedNameTextView[i].setTextColor(color); }
+            if(pinnedMessageTextView[i]!=null) pinnedMessageTextView[i].setTextSizePx(dp(compact ? 12.5f : 14f));
+        }
+        if(pinnedListButton!=null) pinnedListButton.setColorFilter(new PorterDuffColorFilter(color,PorterDuff.Mode.SRC_IN));
+        if(pinnedLineView!=null) pinnedLineView.updateColors();
+    }
+
     private PinnedLineView pinnedLineView;
     private boolean setPinnedTextTranslationX;
     private BackupImageView[] pinnedMessageImageView = new BackupImageView[2];
@@ -12672,6 +12687,7 @@ public class ChatActivity extends BaseFragment implements
                 updateMessagesVisiblePart(false);
             }
         });
+        uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.watch(pinnedMessageView, this::applyX5PinnedPresentation);
         pinnedMessageView.setEnabled(!isInPreviewMode());
         pinnedMessageView.setBackground(Theme.getSelectorDrawable(false));
 
@@ -12681,15 +12697,15 @@ public class ChatActivity extends BaseFragment implements
 
         pinnedCounterTextView = new NumberTextView(getContext());
         pinnedCounterTextView.setAddNumber();
-        pinnedCounterTextView.setTextSize(14);
-        pinnedCounterTextView.setTextColor(getThemedColor(Theme.key_chat_topPanelTitle));
+        pinnedCounterTextView.setTextSize(uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.pinned() ? 12 : 14);
+        pinnedCounterTextView.setTextColor(x5PanelForeground());
         pinnedCounterTextView.setTypeface(AndroidUtilities.bold());
         pinnedMessageView.addView(pinnedCounterTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 18, Gravity.TOP | Gravity.LEFT, 23, 7, 44 + possibleLeftMarginDp, 0));
 
         for (int a = 0; a < 2; a++) {
             pinnedNameTextView[a] = new TrackingWidthSimpleTextView(getContext());
-            pinnedNameTextView[a].setTextSize(14);
-            ThemeBind.textColor(pinnedNameTextView[a], Theme.key_chat_topPanelTitle, getResourceProvider());
+            pinnedNameTextView[a].setTextSizePx(dp(uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.pinned() ? 12.5f : 14f));
+            pinnedNameTextView[a].setTextColor(x5PanelForeground());
             pinnedNameTextView[a].setTypeface(AndroidUtilities.bold());
             pinnedMessageView.addView(pinnedNameTextView[a], LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 18, Gravity.TOP | Gravity.LEFT, 23, 7.3f, 44 + possibleLeftMarginDp, 0));
 
@@ -12706,7 +12722,7 @@ public class ChatActivity extends BaseFragment implements
                     }
                 }
             };
-            pinnedMessageTextView[a].setTextSize(14);
+            pinnedMessageTextView[a].setTextSizePx(dp(uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.pinned() ? 12.5f : 14f));
             ThemeBind.textColor(pinnedMessageTextView[a], Theme.key_chat_topPanelMessage, getResourceProvider());
             pinnedMessageView.addView(pinnedMessageTextView[a], LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 18, Gravity.TOP | Gravity.LEFT, 23, 25.3f, 44 + possibleLeftMarginDp, 0));
 
@@ -12759,7 +12775,7 @@ public class ChatActivity extends BaseFragment implements
 
         pinnedListButton = new ImageView(getContext());
         pinnedListButton.setImageResource(R.drawable.msg_pinnedlist);
-        ThemeBind.colorFilter(pinnedListButton, Theme.key_chat_topPanelClose, getResourceProvider(), PorterDuff.Mode.MULTIPLY);
+        pinnedListButton.setColorFilter(new PorterDuffColorFilter(x5PanelForeground(), PorterDuff.Mode.SRC_IN));
         pinnedListButton.setScaleType(ImageView.ScaleType.CENTER);
         pinnedListButton.setContentDescription(LocaleController.getString(R.string.AccPinnedMessagesList));
         pinnedListButton.setVisibility(View.INVISIBLE);
@@ -32049,6 +32065,7 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        applyX5PinnedPresentation();
         checkShowBlur(false);
         activityResumeTime = System.currentTimeMillis();
         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
@@ -50035,7 +50052,7 @@ public class ChatActivity extends BaseFragment implements
                 bottomOverlayProgress.setProgressColor(getThemedColor(bottomOverlayProgressColorKey));
             }
             if (pinnedCounterTextView != null) {
-                pinnedCounterTextView.setTextColor(getThemedColor(Theme.key_chat_topPanelTitle));
+                pinnedCounterTextView.setTextColor(x5PanelForeground());
             }
             if (pinnedProgress != null) {
                 pinnedProgress.setProgressColor(getThemedColor(Theme.key_chat_topPanelLine));
@@ -50130,6 +50147,7 @@ public class ChatActivity extends BaseFragment implements
         }
         if (pinnedLineView != null) {
             pinnedLineView.updateColors();
+            applyX5PinnedPresentation();
         }
         if (chatActivityEnterTopView != null && chatActivityEnterTopView.getEditView() != null) {
             chatActivityEnterTopView.getEditView().updateColors();

@@ -9449,7 +9449,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         type = 5;
                     } else {
                         if (isGroup) {
-                            text = LocaleController.formatString("IsTypingGroup", R.string.IsTypingGroup, getUserNameForTyping(user));
+                            text = getUserNameForTyping(user);
                             if (CherrygramChatsConfig.INSTANCE.getCenterChatTitle()) text = getUserNameForTyping(user);
                         } else {
                             text = LocaleController.getString(R.string.Typing);
@@ -9457,52 +9457,16 @@ public class MessagesController extends BaseController implements NotificationCe
                         type = 0;
                     }
                 } else {
-                    int count = 0;
-                    StringBuilder label = new StringBuilder();
-                    for (PrintingUser pu : arr) {
-                        TLRPC.User user = getUser(pu.userId);
-                        if (user != null) {
-                            if (label.length() != 0) {
-                                label.append(", ");
-                            }
-                            label.append(getUserNameForTyping(user));
-                            count++;
-                        }
-                        if (count == 2) {
-                            break;
-                        }
+                    java.util.ArrayList<String> names = new java.util.ArrayList<>();
+                    for (PrintingUser participant : arr) {
+                        TLRPC.User typingUser = getUser(participant.userId);
+                        if (typingUser != null) names.add(getUserNameForTyping(typingUser));
                     }
-                    if (label.length() != 0) {
-                        if (CherrygramChatsConfig.INSTANCE.getCenterChatTitle()) {
-                            String input = label.toString();
-                            int commaIndex = input.indexOf(',');
-                            String output = (commaIndex != -1) ? input.substring(0, commaIndex).trim() : input.trim();
-
-                            if (label.length() < 25) {
-                                text = label.toString();
-                            } else {
-                                String plural = LocaleController.getPluralString("CG_AndMoreTypingGroup", arr.size() - 1);
-                                try {
-                                    text = String.format(plural, output, arr.size() - 1);
-                                } catch (Exception e) {
-                                    text = "LOC_ERR: CG_AndMoreTypingGroup";
-                                }
-                            }
+                    if (!names.isEmpty()) {
+                        if (arr.size() > 2) {
+                            text = LocaleController.formatString("X5_TypingNamesMore", R.string.X5_TypingNamesMore, names.get(0), arr.size() - 1);
                         } else {
-                            if (count == 1) {
-                                text = LocaleController.formatString("IsTypingGroup", R.string.IsTypingGroup, label.toString());
-                            } else {
-                                if (arr.size() > 2) {
-                                    String plural = LocaleController.getPluralString("AndMoreTypingGroup", arr.size() - 2);
-                                    try {
-                                        text = String.format(plural, label.toString(), arr.size() - 2);
-                                    } catch (Exception e) {
-                                        text = "LOC_ERR: AndMoreTypingGroup";
-                                    }
-                                } else {
-                                    text = LocaleController.formatString("AreTypingGroup", R.string.AreTypingGroup, label.toString());
-                                }
-                            }
+                            text = android.text.TextUtils.join(", ", names);
                         }
                         type = 0;
                     }

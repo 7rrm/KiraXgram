@@ -964,4 +964,13 @@
     <string name="OEPlayerSeekBackFive">Rewind 5 seconds</string>
     <string name="OEPlayerSeekForwardFive">Forward 5 seconds</string>
     <string name="OEPlayerShowSeekFive">5-second seek buttons</string>
+
+    <string name="X5_CompactSizes">Compact sizes</string>
+    <string name="X5_CompactTop">Compact top bar</string>
+    <string name="X5_CompactTopInfo">Compact header sizes. Turn off to restore the original header sizes.</string>
+    <string name="X5_CompactPinned">Compact pinned messages</string>
+    <string name="X5_CompactPinnedInfo">Reduce the pinned title, counter and message text sizes without changing the bar height.</string>
+    <string name="X5_CompactMusic">Compact music text</string>
+    <string name="X5_CompactMusicInfo">Reduce only the song title and artist text in the standard and Material bars.</string>
+    <string name="X5_TypingNamesMore">%1$s and %2$d others</string>
 </resources>
