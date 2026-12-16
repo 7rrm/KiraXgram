@@ -4401,7 +4401,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         }
                         return;
                     }
-                    showDialog(new AudioPlayerAlert(getContext(), getResourceProvider()));
+                    showDialog(uz.unnarsx.cherrygram.material.Md3Player.create(getContext(), getResourceProvider()));
                 }
             });
 

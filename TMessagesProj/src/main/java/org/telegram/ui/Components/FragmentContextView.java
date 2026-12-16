@@ -774,9 +774,9 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                     if (messageObject.isMusic()) {
                         final Activity activity = AndroidUtilities.findActivity(getContext());
                         if (activity instanceof LaunchActivity) {
-                            new AudioPlayerAlert(activity, resourcesProvider).show();
+                            uz.unnarsx.cherrygram.material.Md3Player.create(activity, resourcesProvider).show();
                         } else if (AndroidUtilities.isContextSafe(LaunchActivity.instance)) {
-                            new AudioPlayerAlert(LaunchActivity.instance, resourcesProvider).show();
+                            uz.unnarsx.cherrygram.material.Md3Player.create(LaunchActivity.instance, resourcesProvider).show();
                         }
                     } else {
                         long dialogId = 0;
@@ -855,7 +855,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 if (fragment != null && messageObject != null) {
                     if (messageObject.isVoice()) {
                         if (getContext() instanceof LaunchActivity) {
-                            AudioPlayerAlert audioPlayerAlert = new AudioPlayerAlert(getContext(), resourcesProvider);
+                            AudioPlayerAlert audioPlayerAlert = uz.unnarsx.cherrygram.material.Md3Player.create(getContext(), resourcesProvider);
                             audioPlayerAlert.hideBottomButtons = true;
                             fragment.showDialog(audioPlayerAlert);
                         }
@@ -1875,7 +1875,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             }
         }
         boolean wasVisible = visible;
-        if (messageObject == null || messageObject.getId() == 0 || messageObject.isVideo()) {
+        if (messageObject == null || messageObject.getId() == 0 || messageObject.isVideo() || uz.unnarsx.cherrygram.material.Md3Player.hidesContextPlayer(fragment, messageObject)) {
             lastMessageObject = null;
             boolean callAvailable = supportsCalls && VoIPService.getSharedInstance() != null && !VoIPService.getSharedInstance().isHangingUp() && VoIPService.getSharedInstance().getCallState() != VoIPService.STATE_WAITING_INCOMING && !GroupCallPip.isShowing();
             if (!isPlayingVoice() && !callAvailable && chatActivity != null && !GroupCallPip.isShowing()) {

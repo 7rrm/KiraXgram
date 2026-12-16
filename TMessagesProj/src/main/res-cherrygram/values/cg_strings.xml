@@ -185,7 +185,7 @@
 
 
     <string name="CGP_About_Website">Website</string>
-    <string name="CGP_About_Credits">Based on Telegram for Android. Thanks to the authors of the forks whose code is used in X5Gram.</string>
+    <string name="CGP_About_Credits">Based on Telegram for Android. Thanks to the authors of the forks whose code is used in X5Gram.\nMaterial music player adapted from exteraless (GPL); source and notices included in the project.</string>
     <string name="CGP_Source">Source code</string>
     <string name="CGP_Crowdin">Help with translation</string>
 
@@ -672,4 +672,9 @@
     <string name="X5_LogoLeft">Left</string>
     <string name="X5_LogoRight">Right</string>
     <string name="X5_Developer">Developer</string>
+
+    <string name="X5_MaterialStyles">Material Design 3</string>
+    <string name="X5_MaterialPlayer">Music player</string>
+    <string name="X5_MaterialMini">Mini player</string>
+    <string name="X5_MaterialFullOnly">Available with the full 100 Stars subscription.</string>
 </resources>

@@ -623,4 +623,9 @@
     <string name="X5_LogoLeft">يسار</string>
     <string name="X5_LogoRight">يمين</string>
     <string name="X5_Developer">المطوّر</string>
+
+    <string name="X5_MaterialStyles">Material Design 3</string>
+    <string name="X5_MaterialPlayer">مشغّل الموسيقى</string>
+    <string name="X5_MaterialMini">المشغّل المصغّر</string>
+    <string name="X5_MaterialFullOnly">متاح ضمن الاشتراك الكامل — 100 نجمة.</string>
 </resources>

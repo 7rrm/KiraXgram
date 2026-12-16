@@ -113,6 +113,8 @@ import uz.unnarsx.cherrygram.preferences.folders.FoldersPreferencesEntry;
 import uz.unnarsx.cherrygram.preferences.folders.helpers.FolderIconHelper;
 
 public class MainTabsActivity extends ViewPagerActivity implements NotificationCenter.NotificationCenterDelegate, FactorAnimator.Target {
+    private uz.unnarsx.cherrygram.material.PlayerMiniView x5MiniPlayer;
+
 
     public static final int TABS_COUNT = 4;
     /**
@@ -356,6 +358,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     @Override
     public void onResume() {
+        if (x5MiniPlayer != null) { x5MiniPlayer.update(false); positionX5MiniPlayer(); }
         super.onResume();
         blur3_updateColors();
         checkContactsTabBadge();
@@ -568,6 +571,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         updateLayout();
         checkUnreadCount(false);
+        x5MiniPlayer = new uz.unnarsx.cherrygram.material.PlayerMiniView(context, this, resourceProvider);
+        x5MiniPlayer.setBottomOnly(true);
+        contentView.addView(x5MiniPlayer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, uz.unnarsx.cherrygram.material.PlayerMiniView.HEIGHT_DP + 16, Gravity.BOTTOM));
+        contentView.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> positionX5MiniPlayer());
+        positionX5MiniPlayer();
         return contentView;
     }
 
@@ -1187,6 +1195,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private int insetRight;
 
     @NonNull
+    private void positionX5MiniPlayer() {
+        if (x5MiniPlayer == null) return;
+        int tabs = tabsViewWrapper != null && tabsViewWrapper.getVisibility() == View.VISIBLE ? tabsViewWrapper.getMeasuredHeight() : navigationBarHeight;
+        int update = updateLayoutWrapper != null && updateLayoutWrapper.isUpdateLayoutVisible() ? dp(UpdateLayoutWrapper.HEIGHT) : 0;
+        x5MiniPlayer.setHostPosition(-Math.max(navigationBarHeight, tabs) - update, 1f);
+    }
+
     @Override
     protected WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull WindowInsetsCompat insets) {
         final Insets systemInsets = AndroidUtilities.getDefaultWindowInsets(insets, false);

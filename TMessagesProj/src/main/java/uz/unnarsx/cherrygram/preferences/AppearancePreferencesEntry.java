@@ -69,6 +69,9 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
     private final int brandedScreenshotsRow = 14;
     private final int logoEditorRow = 15;
     private boolean expandedGlareEffectsSectionRow = false;
+    private boolean materialExpanded;
+    private static final int materialRow=1601, materialPlayerRow=1602, materialMiniRow=1603;
+
 
     private static final Set<String> GLARE_EFFECTS_SECTION_SLUG = Set.of(
             "glareEffectsType"
@@ -108,6 +111,21 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
         );
         items.add(UItem.asShadow(null));
 
+        int materialCount = (uz.unnarsx.cherrygram.material.MaterialConfig.md3Player() ? 1 : 0) + (uz.unnarsx.cherrygram.material.MaterialConfig.md3MiniPlayer() ? 1 : 0);
+        items.add(SettingsHelper.asExpandableSwitch(materialRow, R.drawable.x5_material_styles, getString(R.string.X5_MaterialStyles), materialCount + "/2")
+                .setChecked(materialCount > 0).setCollapsed(!materialExpanded)
+                .setClickCallback(v -> {
+                    if (!uz.unnarsx.cherrygram.material.MaterialConfig.fullAccess()) { presentFragment(new DonatesPreferencesEntry()); return; }
+                    boolean enable = !(uz.unnarsx.cherrygram.material.MaterialConfig.md3Player() || uz.unnarsx.cherrygram.material.MaterialConfig.md3MiniPlayer());
+                    uz.unnarsx.cherrygram.material.MaterialConfig.setEnabled(enable, false);
+                    uz.unnarsx.cherrygram.material.MaterialConfig.setEnabled(enable, true);
+                    updateRows(true);
+                }).slug("md3Styles"));
+        if (materialExpanded) {
+            items.add(UItem.asRoundCheckbox(materialPlayerRow, getString(R.string.X5_MaterialPlayer)).setChecked(uz.unnarsx.cherrygram.material.MaterialConfig.md3Player()).setPad(1));
+            items.add(UItem.asRoundCheckbox(materialMiniRow, getString(R.string.X5_MaterialMini)).setChecked(uz.unnarsx.cherrygram.material.MaterialConfig.md3MiniPlayer()).setPad(1));
+            items.add(UItem.asShadow(getString(R.string.X5_MaterialFullOnly)));
+        }
         items.add(UItem.asHeader(getString(R.string.AP_Header_Appearance)));
         items.add(UItem.asButton(iconPackRow, getString(R.string.AP_IconReplacements), getIconPackValueText())
                 .slug("iconPack")
@@ -219,6 +237,15 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
+        if (item.id == materialRow) { materialExpanded = !materialExpanded; updateRows(true); return; }
+        if (item.id == materialPlayerRow || item.id == materialMiniRow) {
+            if (!uz.unnarsx.cherrygram.material.MaterialConfig.fullAccess()) { presentFragment(new DonatesPreferencesEntry()); return; }
+            boolean mini = item.id == materialMiniRow;
+            boolean old = mini ? uz.unnarsx.cherrygram.material.MaterialConfig.md3MiniPlayer() : uz.unnarsx.cherrygram.material.MaterialConfig.md3Player();
+            uz.unnarsx.cherrygram.material.MaterialConfig.setEnabled(!old, mini);
+            updateRows(true); return;
+        }
+
         if (item.id == logoEditorRow) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 uz.unnarsx.cherrygram.preferences.helpers.LiveLogoEditor.show(this);

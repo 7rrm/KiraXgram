@@ -2969,6 +2969,21 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         return playMessage(current);
     }
 
+    public boolean movePlaylistItem(int from, int to) {
+        if (SharedConfig.shuffleMusic || from == to || from < 0 || to < 0 || from >= playlist.size() || to >= playlist.size()) {
+            return false;
+        }
+        MessageObject current = currentPlaylistNum >= 0 && currentPlaylistNum < playlist.size() ? playlist.get(currentPlaylistNum) : null;
+        playlist.add(to, playlist.remove(from));
+        if (current != null) {
+            int index = playlist.indexOf(current);
+            if (index >= 0) {
+                currentPlaylistNum = index;
+            }
+        }
+        return true;
+    }
+
     private void sortPlaylist() {
         Collections.sort(playlist, (o1, o2) -> {
             int mid1 = o1.getId();
