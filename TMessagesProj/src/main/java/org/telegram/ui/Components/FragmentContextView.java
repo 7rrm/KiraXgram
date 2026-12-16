@@ -446,7 +446,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 if (currentStyle == STYLE_AUDIO_PLAYER || currentStyle == STYLE_LIVE_LOCATION) {
                     textView.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
                     textView.setTypeface(Typeface.DEFAULT);
-                    textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, currentStyle == STYLE_AUDIO_PLAYER && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music() ? 12 : 15);
+                    textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, currentStyle == STYLE_AUDIO_PLAYER && isMusic && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music() ? 12 : 15);
                 } else if (currentStyle == STYLE_INACTIVE_GROUP_CALL) {
                     textView.setGravity(Gravity.TOP | Gravity.LEFT);
                     ThemeBind.textColor(textView, Theme.key_inappPlayerPerformer, FragmentContextView.this.resourcesProvider);
@@ -1036,8 +1036,8 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
         for (int i=0;i<2;i++) {
             TextView title=titleTextView==null?null:(i==0?titleTextView.getTextView():titleTextView.getNextTextView());
             TextView artist=subtitleTextView==null?null:(i==0?subtitleTextView.getTextView():subtitleTextView.getNextTextView());
-            if(title!=null) title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music()?12:15);
-            if(artist!=null) artist.setTextSize(TypedValue.COMPLEX_UNIT_DIP, uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music()?10:13);
+            if(title!=null) title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, isMusic && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music()?12:15);
+            if(artist!=null) artist.setTextSize(TypedValue.COMPLEX_UNIT_DIP, isMusic && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music()?10:13);
         }
     }
     public void updateColors() {

@@ -72,9 +72,11 @@ public class PinnedLineView extends View {
         updateColors();
     }
 
+    private boolean monochromePanel;
+    public void setMonochromePanel(boolean enabled) { monochromePanel=enabled; updateColors(); invalidate(); }
     public void updateColors() {
-        color = (resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark()) ? Color.WHITE : Color.BLACK;
-        paint.setColor(ColorUtils.setAlphaComponent(color, (int) ((Color.alpha(color) / 255f) * 128)));
+        color = monochromePanel ? ((resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark()) ? Color.WHITE : Color.BLACK) : getThemedColor(Theme.key_chat_topPanelLine);
+        paint.setColor(ColorUtils.setAlphaComponent(color, (int) ((Color.alpha(color) / 255f) * (monochromePanel ? 128 : 112))));
         selectedPaint.setColor(color);
     }
 

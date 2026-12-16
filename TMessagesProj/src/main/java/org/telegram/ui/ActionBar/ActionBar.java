@@ -2738,7 +2738,10 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                         final SimpleTextView title = chatAvatarContainer2.getTitleTextView();
                         // Keep the title pill centered in the free space between the
                         // actual back capsule (including its unread counter) and menu/avatar.
-                        final float center = compactCenteredHeader() ? getWidth() / 2f : (leftDefault + rightDefault) / 2f;
+                        final float center = compactCenteredHeader() ? getWidth() / 2f
+                                : (chatAvatarContainer2.getWidth() > 0 && title.getWidth() > 0
+                                ? chatAvatarContainer2.getX() + title.getLeft() + title.getWidth() / 2f
+                                : (baseLeftDefault + rightDefault) / 2f);
                         final int naturalLeft = Math.round(center - width / 2f);
 
                         left = Math.max(leftDefault, Math.min(naturalLeft, rightDefault - width));
