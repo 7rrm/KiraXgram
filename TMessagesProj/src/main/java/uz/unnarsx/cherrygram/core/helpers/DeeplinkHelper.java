@@ -73,6 +73,10 @@ public class DeeplinkHelper {
             }
 
 
+            case "material" -> {
+                fragment = new uz.unnarsx.cherrygram.preferences.MaterialPreferencesEntry();
+                hostFragment.presentFragment(fragment);
+            }
             case DeepLinksRepo.CG_Appearance -> {
                 fragment = CherrygramPreferencesNavigator.INSTANCE.createAppearance(hostFragment);
             }

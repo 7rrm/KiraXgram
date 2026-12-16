@@ -7,8 +7,11 @@ public final class MaterialConfig {
     private MaterialConfig(){}
     public static SharedPreferences preferences(){return ApplicationLoader.applicationContext.getSharedPreferences("x5_material_player",0);}
     public static boolean fullAccess(){return DonatesManager.INSTANCE.didUserDonateForMarketplace(UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId());}
-    public static boolean md3Player(){return fullAccess() && preferences().getBoolean("enabled",false);}
-    public static boolean md3MiniPlayer(){return fullAccess() && preferences().getBoolean("mini_enabled",false);}
+    public static boolean masterEnabled(){return fullAccess() && preferences().getBoolean("master_enabled",false);}
+    public static boolean selected(boolean mini){return preferences().getBoolean(mini?"mini_enabled":"enabled",false);}
+    public static void setMasterEnabled(boolean enabled){preferences().edit().putBoolean("master_enabled",enabled && fullAccess()).apply();PlayerMiniView.styleChanged();}
+    public static boolean md3Player(){return masterEnabled() && selected(false);}
+    public static boolean md3MiniPlayer(){return masterEnabled() && selected(true);}
     public static void setEnabled(boolean enabled,boolean mini){preferences().edit().putBoolean(mini?"mini_enabled":"enabled",enabled && fullAccess()).apply();PlayerMiniView.styleChanged();}
     public static void ensureLoaded(){}
     public static final PlayerConfigItem lrclibAllowed=new PlayerConfigItem("lrclibAllowed",PlayerConfigItem.configTypeBool,false);

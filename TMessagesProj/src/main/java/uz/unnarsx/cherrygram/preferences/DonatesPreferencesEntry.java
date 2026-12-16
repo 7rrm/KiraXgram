@@ -188,7 +188,7 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
         bonusesPriceTable.addRow(getString(R.string.GiftValue2), getString(R.string.Gift2UniqueTitle2), null);
         bonusesPriceTable.addRow(getString(R.string.X5_StarsStandardPrice), generateDescForDonates(bonusesPriceTable));
         bonusesPriceTable.addRow(getString(R.string.X5_StarsFullPrice), generateDescForMarketplace(bonusesPriceTable));
-        bonusesPriceTable.addFullRow(getString(R.string.X5_MaterialStyles) + " — " + getString(R.string.X5_MaterialPlayer) + " / " + getString(R.string.X5_MaterialMini), false, true, 15, false);
+
         bonusesPriceTable.addFullRow(AndroidUtilities.replaceSingleTag(getString(R.string.DP_Donate_Cheque),
                 Theme.key_windowBackgroundWhiteLinkText,
                 AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
@@ -307,6 +307,12 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
             sb.append("\n");
             sb.append(messageMenuText);
         }
+
+        sb.append("\n");
+        sb.append(AndroidUtilities.replaceSingleTag(getString(R.string.X5_MaterialBenefit),
+                Theme.key_windowBackgroundWhiteLinkText,
+                AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
+                () -> presentFragment(new MaterialPreferencesEntry())));
 
         return sb;
     }

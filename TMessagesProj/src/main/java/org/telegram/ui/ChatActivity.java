@@ -419,6 +419,9 @@ public class ChatActivity extends BaseFragment implements
         InstantCameraViewBase.Delegate,
         FactorAnimator.Target
 {
+    private uz.unnarsx.cherrygram.material.PlayerMiniView x5ChatMiniPlayer;
+    public boolean hasMaterialMiniPlayer() { return x5ChatMiniPlayer != null; }
+
     private final static boolean PULL_DOWN_BACK_FRAGMENT = false;
     private final static boolean DISABLE_PROGRESS_VIEW = true;
     private final static int SKELETON_DISAPPEAR_MS = 200;
@@ -8131,6 +8134,17 @@ public class ChatActivity extends BaseFragment implements
                     topPanelLayout.setViewVisible(fragmentContextViewWrapper, visibility == VISIBLE);
                 }
             };
+            x5ChatMiniPlayer = new uz.unnarsx.cherrygram.material.PlayerMiniView(context, this, themeDelegate);
+            x5ChatMiniPlayer.setBottomOnly(true);
+            android.widget.FrameLayout x5ChatMiniHost = new android.widget.FrameLayout(context);
+            x5ChatMiniHost.addView(x5ChatMiniPlayer, new android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(uz.unnarsx.cherrygram.material.PlayerMiniView.HEIGHT_DP + 16)));
+            topPanelLayout.addView(x5ChatMiniHost);
+            topPanelLayout.setPriority(x5ChatMiniHost, 5);
+            topPanelLayout.setDebugName(x5ChatMiniHost, "Material mini player");
+            topPanelLayout.setViewVisible(x5ChatMiniHost, false, false);
+            x5ChatMiniPlayer.setOffsetListener(() -> {
+                topPanelLayout.setViewVisible(x5ChatMiniHost, x5ChatMiniPlayer.getVisibleOffset() > 0);
+            });
             fragmentContextView.setSpeedHintViewParent(contentView);
             topPanelLayout.setCallFragmentContextView(fragmentContextView);
             fragmentContextViewWrapper.addView(fragmentContextView);
@@ -32047,6 +32061,7 @@ public class ChatActivity extends BaseFragment implements
 
     @Override
     public void onResume() {
+        if (x5ChatMiniPlayer != null) x5ChatMiniPlayer.update(false);
         super.onResume();
         checkShowBlur(false);
         activityResumeTime = System.currentTimeMillis();
