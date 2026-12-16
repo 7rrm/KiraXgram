@@ -386,7 +386,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         ThemeBind.textColor(titleTextView, Theme.key_actionBarDefaultTitle, resourcesProvider);
         titleTextView.setTextSize(18);
         titleTextView.setGravity(isCentered() ? Gravity.CENTER_HORIZONTAL : Gravity.LEFT);
-        titleTextView.setTypeface(AndroidUtilities.bold());
+        titleTextView.setTypeface(glassMode && isCentered() ? android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) : AndroidUtilities.bold());
         titleTextView.setLeftDrawableTopPadding(-dp(1.3f));
         titleTextView.setCanHideRightDrawable(false);
         titleTextView.setRightDrawableOutside(!isCentered());
@@ -861,7 +861,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         int textMaxWidth = availableWidth - padding;
         if (isCentered() && !isPreviewMode()) {
             int avatarLeft = width - leftPadding - (dp(avatarSizeInDp) - 2) - 1;
-            textMaxWidth = Math.min(textMaxWidth, avatarLeft - 2 * getCenteredTextGap());
+            textMaxWidth = glassMode && actionBar != null ? Math.max(0, actionBar.getCenteredChatTitleMaxWidth() - dp(44)) : Math.min(textMaxWidth, avatarLeft - 2 * getCenteredTextGap());
         }
 
         avatarImageView.measure(MeasureSpec.makeMeasureSpec(dp(avatarSizeInDp) - 2, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(avatarSizeInDp) - 2, MeasureSpec.EXACTLY));
@@ -907,7 +907,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         ThemeBind.textColor(titleTextLargerCopyView, Theme.key_actionBarDefaultTitle, resourcesProvider);
         titleTextLargerCopyView.setTextSizePx(dp(glassMode ? 15f : 18));
         titleTextLargerCopyView.setGravity(isCentered() ? Gravity.CENTER_HORIZONTAL : Gravity.LEFT);
-        titleTextLargerCopyView.setTypeface(AndroidUtilities.bold());
+        titleTextLargerCopyView.setTypeface(glassMode && isCentered() ? android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) : AndroidUtilities.bold());
         titleTextLargerCopyView.setLeftDrawableTopPadding(-dp(1.3f));
         titleTextLargerCopyView.setRightDrawable(titleTextView.getRightDrawable());
         titleTextLargerCopyView.setRightDrawable2(titleTextView.getRightDrawable2());
@@ -961,6 +961,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         if (subtitleTextView != null) {
             subtitleTextView.setTextSizePx(dp(12f));
         }
+        if (titleTextView != null && isCentered()) titleTextView.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
         glassMode = true;
     }
 
@@ -972,7 +973,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
 
         int avatarLeft = 1 + leftPadding;
         if (isCentered()) {
-            avatarLeft = getWidth() - leftPadding - avatarImageView.getMeasuredWidth() - 1;
+            avatarLeft = getWidth() - leftPadding - avatarImageView.getMeasuredWidth() - 1 - (glassMode ? dp(2) : 0);
         }
         final int avatarShiftX = isCentered() ? avatarOffsetX : 0;
         final int avatarShiftY = isCentered() ? avatarOffsetY : 0;
@@ -986,7 +987,10 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         );
 
         int l;
-        if (isCentered()) {
+        if (isCentered() && glassMode && actionBar != null) {
+            int origin = getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams ? ((android.view.ViewGroup.MarginLayoutParams) getLayoutParams()).leftMargin : getLeft();
+            l = actionBar.getMeasuredWidth() / 2 - origin - titleTextView.getMeasuredWidth() / 2;
+        } else if (isCentered()) {
             int centerX = getWidth() / 2;
 
             l = centerX - titleTextView.getMeasuredWidth() / 2;

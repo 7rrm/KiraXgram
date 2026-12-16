@@ -2511,6 +2511,17 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         }
     }
 
+    private boolean compactCenteredHeader() {
+        return glassMode && chatAvatarContainer2 != null && chatAvatarContainer2.isCentered();
+    }
+
+    public int getCenteredChatTitleMaxWidth() {
+        int center = getMeasuredWidth() / 2;
+        int left = dp(58) + getBackPillGrowth();
+        int right = getMeasuredWidth() - dp(56);
+        return Math.max(0, 2 * Math.min(center - left, right - center));
+    }
+
     public void checkAvatarContainerWidth(boolean animated) {
         if (getWidth() == 0) {
             return;
@@ -2536,7 +2547,8 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
             if (chatAvatarContainer2.getSubtitleTextView() instanceof SimpleTextView simpleTextView) {
                 subtitleWidth = (int) simpleTextView.getExactWidthIncludeDrawables();
             }
-            final int targetWidth = Math.max(dp(100), Math.max(titleWidth, subtitleWidth) + dp(40)) + dp(15);
+            final int targetWidth = compactCenteredHeader() ? Math.max(titleWidth, subtitleWidth) + dp(44)
+                    : Math.max(dp(100), Math.max(titleWidth, subtitleWidth) + dp(40)) + dp(15);
 
             if (animated) {
                 if (animatorAdaptiveWidth.getToFactor() != targetWidth) {
@@ -2656,7 +2668,11 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         }
 
         final int p = dp(6);
-        final int s = dp(46);
+        final int s = dp(compactCenteredHeader() ? 44 : 46);
+        if (compactCenteredHeader()) {
+            if (glassDrawable != null) glassDrawable.setRadius(dp(22));
+            if (glassDrawableBack != null) glassDrawableBack.setRadius(dp(22));
+        }
         final boolean inCrossfade = parentFragment != null && parentFragment.getParentLayout() != null && parentFragment.getParentLayout().isActionBarInCrossfade();
         crossfadeGlassTitle = crossfadeGlassBack = crossfadeGlassMenu = crossfadeMenuWithAvatar = false;
 
@@ -2716,11 +2732,12 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                             width = (int) animatorAdaptiveWidth.getFactor();
                         }
                         width = Math.min(width, widthDefault);
+                        if (compactCenteredHeader()) width = Math.min(width, getCenteredChatTitleMaxWidth());
 
                         final SimpleTextView title = chatAvatarContainer2.getTitleTextView();
                         // Keep the title pill centered in the free space between the
                         // actual back capsule (including its unread counter) and menu/avatar.
-                        final float center = (leftDefault + rightDefault) / 2f;
+                        final float center = compactCenteredHeader() ? getWidth() / 2f : (leftDefault + rightDefault) / 2f;
                         final int naturalLeft = Math.round(center - width / 2f);
 
                         left = Math.max(leftDefault, Math.min(naturalLeft, rightDefault - width));
@@ -2772,7 +2789,22 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
             }
         }
         if (glassDrawableMenu != null && menuWidth > 0 && !glassOnlyBack && !doNotDrawGlassMenu && !isMenuPillInOverlay()) {
-            glassDrawableMenu.setBounds(getWidth() - Math.max(s, menuWidth) - p * 2, t, getWidth(), b);
+            int menuLeft = getWidth() - Math.max(s, menuWidth) - p * 2;
+            int menuTop = t, menuRight = getWidth(), menuBottom = b;
+            if (compactCenteredHeader()) {
+                View avatar = chatAvatarContainer2.getAvatarImageView();
+                if (avatar != null && avatar.getVisibility() == View.VISIBLE && avatar.getWidth() > 0) {
+                    int inset = p + dp(2);
+                    int x = Math.round(chatAvatarContainer2.getX() + avatar.getX());
+                    int y = Math.round(chatAvatarContainer2.getY() + avatar.getY());
+                    float tools = Math.max(searchFactor, actionModeFactor);
+                    menuLeft = Math.round(lerp(x - inset, menuLeft, tools));
+                    menuTop = Math.round(lerp(y - inset, menuTop, tools));
+                    menuRight = Math.round(lerp(x + avatar.getWidth() + inset, menuRight, tools));
+                    menuBottom = Math.round(lerp(y + avatar.getHeight() + inset, menuBottom, tools));
+                }
+            }
+            glassDrawableMenu.setBounds(menuLeft, menuTop, menuRight, menuBottom);
             glassDrawableMenu.setAlpha(hasForcedMenuWidth || isTitleCentered() ? 255 : (int) (255 * animatorHasMenuItems.getFloatValue()));
             if (inCrossfade) {
                 crossfadeGlassMenu = true;
@@ -3217,7 +3249,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
 
     private int getBackPillWidth() {
         final int p = dp(6);
-        final int s = dp(46);
+        final int s = dp(compactCenteredHeader() ? 44 : 46);
         int width = s + p * 2;
         int extra = getBackPillCounterExtraWidth();
         if (extra > 0) {
