@@ -163,7 +163,7 @@ public class PlayerStyleEditor extends LinearLayout {
 
         section = sections[2];
         miniPreview = new X5GramMusicBubble(context, org.telegram.messenger.UserConfig.selectedAccount);
-        section.addView(miniPreview.createPanelPreview(), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        section.addView(miniPreview.createEditorPreview(), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
         addInfo(R.string.OEPlayerMiniMoveHint);
         addHeader(R.string.OEPlayerStyleCover);
         addSegmented(new String[]{

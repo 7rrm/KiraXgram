@@ -48,7 +48,7 @@ public class PlayerIcon extends Drawable {
 
     private static final HashMap<String, Path> cache = new HashMap<>();
 
-    private final Path strokePath;
+    private Path strokePath;
     private final Path fillPath;
     private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -101,6 +101,8 @@ public class PlayerIcon extends Drawable {
             invalidateSelf();
         }
     }
+
+    public void setIcon(String data) { strokePath = data == null ? null : path(data); invalidateSelf(); }
 
     public void setFillStroke(boolean fill) {
         if (fillStroke != fill) {

@@ -850,7 +850,6 @@
 <string name="OEPlayerMiniShapePill">كبسولة</string>
     
 
-<string name="OEPlayerMiniShapeSquare">حاد</string>
     
 
 <string name="OEPlayerMiniProgress">التقدّم</string>
@@ -871,7 +870,7 @@
 <string name="OEPlayerMiniColors">الألوان</string>
     
 
-<string name="OEPlayerMiniMoveHint">في تبويب الدردشات، اضغط مطولاً على المشغل المصغر واسحبه إلى أسفل البحث أو أعده إلى الأسفل</string>
+<string name="OEPlayerMiniMoveHint">اسحب دائرة الموسيقى لتغيير مكانها، واضغط عليها لفتح أزرار التحكّم.</string>
     
 
 <string name="OEPlayerMiniCompact">مضغوط</string>
@@ -886,7 +885,6 @@
 <string name="OEPlayerMiniNext">زر «التالي»</string>
     
 
-<string name="OEPlayerMiniClose">زر «إغلاق»</string>
     
 
 <string name="OEPlayerStyleElements">العناصر</string>

@@ -710,6 +710,7 @@ public class X5GramMusicBubble extends FrameLayout implements NotificationCenter
 
         @Override
         public boolean onTouchEvent(MotionEvent event) {
+            if (previewMode) return false;
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
                     dragArmed = true;
@@ -1150,6 +1151,20 @@ public class X5GramMusicBubble extends FrameLayout implements NotificationCenter
     }
 
     /** The editor uses the actual panel view, without activating playback controls. */
+    public View createEditorPreview() {
+        previewMode = true;
+        android.widget.LinearLayout preview = new android.widget.LinearLayout(getContext());
+        preview.setOrientation(android.widget.LinearLayout.VERTICAL);
+        removeView(bubble);
+        bubble.setVisibility(VISIBLE);
+        bubble.setAlpha(1f);
+        bubble.setScaleX(1f);
+        bubble.setScaleY(1f);
+        preview.addView(bubble, LayoutHelper.createLinear(SIZE_DP, SIZE_DP, Gravity.CENTER_HORIZONTAL, 0, 8, 0, 12));
+        preview.addView(createPanelPreview(), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        return preview;
+    }
+
     public View createPanelPreview() {
         previewMode = true;
         removeView(panel);
@@ -1167,6 +1182,8 @@ public class X5GramMusicBubble extends FrameLayout implements NotificationCenter
         current = playing != null && playing.isMusic() ? playing : null;
         dark = PlayerColors.isDark(null);
         colors = current == null ? PlayerColors.fromSeed(PlayerColors.fallbackSeed(null), dark) : resolveColors(current, false);
+        bubbleColors = colors;
+        bubble.invalidate();
         panel.bind(current, colors);
         ViewGroup.LayoutParams lp = panel.getLayoutParams();
         if (lp != null) {

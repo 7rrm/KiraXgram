@@ -225,14 +225,6 @@ public final class PlayerStyle {
         return item(MaterialConfig.playerMiniNext).Bool();
     }
 
-    public static boolean miniClose() {
-        return item(MaterialConfig.playerMiniClose).Bool();
-    }
-
-    public static boolean miniTop() {
-        return item(MaterialConfig.playerMiniTop).Bool();
-    }
-
     public static void reset() {
         for (PlayerConfigItem item : MaterialConfig.playerStyleItems()) {
             switch (item.type) {

@@ -800,7 +800,6 @@
 <string name="OEPlayerMiniArtist">Artist</string>
     
 
-<string name="OEPlayerMiniClose">Close</string>
     
 
 <string name="OEPlayerMiniColors">Colors</string>
@@ -818,7 +817,7 @@
 <string name="OEPlayerMiniCoverRounded">Rounded</string>
     
 
-<string name="OEPlayerMiniMoveHint">Long-press the mini player in Chats to drag it to the top or bottom.</string>
+<string name="OEPlayerMiniMoveHint">Drag the music bubble to move it. Tap it to open playback controls.</string>
     
 
 <string name="OEPlayerMiniNext">Next</string>
@@ -851,7 +850,6 @@
 <string name="OEPlayerMiniShapeRounded">Rounded</string>
     
 
-<string name="OEPlayerMiniShapeSquare">Square</string>
     
 
 <string name="OEPlayerMoveDown">Move down</string>
