@@ -243,6 +243,7 @@ public class PlayerMiniView extends FrameLayout implements NotificationCenter.No
     public static void styleChanged() {
         for (int i = 0; i < attachedViews.size(); i++) {
             attachedViews.get(i).applyStyle(true);
+            attachedViews.get(i).update(true);
         }
     }
 

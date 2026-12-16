@@ -573,6 +573,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         checkUnreadCount(false);
         x5MiniPlayer = new uz.unnarsx.cherrygram.material.PlayerMiniView(context, this, resourceProvider);
         x5MiniPlayer.setBottomOnly(true);
+        x5MiniPlayer.setOffsetListener(() -> androidx.core.view.ViewCompat.requestApplyInsets(contentView));
         contentView.addView(x5MiniPlayer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, uz.unnarsx.cherrygram.material.PlayerMiniView.HEIGHT_DP + 16, Gravity.BOTTOM));
         contentView.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> positionX5MiniPlayer());
         positionX5MiniPlayer();
@@ -1228,6 +1229,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             if (tabletLayout) {
                 bottomMargin = Math.max(bottomMargin, navigationBarHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS));
             }
+            if (x5MiniPlayer != null) bottomMargin += (int) x5MiniPlayer.getVisibleOffset();
             lp = (ViewGroup.MarginLayoutParams) viewPager.getLayoutParams();
             if (lp.bottomMargin != bottomMargin || lp.leftMargin != systemInsets.left || lp.rightMargin != systemInsets.right) {
                 lp.leftMargin = systemInsets.left;

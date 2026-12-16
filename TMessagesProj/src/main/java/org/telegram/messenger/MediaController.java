@@ -1898,6 +1898,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                         try {
                             File cacheFile = FileLoader.getInstance(UserConfig.selectedAccount).getPathToMessage(playingMessageObject.messageOwner);
                             audioInfo = AudioInfo.getAudioInfo(cacheFile);
+                            AndroidUtilities.runOnUIThread(() -> {
+                                if (playingMessageObject != null) NotificationCenter.getInstance(playingMessageObject.currentAccount).postNotificationName(NotificationCenter.audioInfoLoaded);
+                            });
                         } catch (Exception e) {
                             FileLog.e(e);
                         }
@@ -2969,12 +2972,15 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         return playMessage(current);
     }
 
+    private boolean x5PlaylistReordered;
+
     public boolean movePlaylistItem(int from, int to) {
         if (SharedConfig.shuffleMusic || from == to || from < 0 || to < 0 || from >= playlist.size() || to >= playlist.size()) {
             return false;
         }
         MessageObject current = currentPlaylistNum >= 0 && currentPlaylistNum < playlist.size() ? playlist.get(currentPlaylistNum) : null;
         playlist.add(to, playlist.remove(from));
+        x5PlaylistReordered = true;
         if (current != null) {
             int index = playlist.indexOf(current);
             if (index >= 0) {
@@ -2985,6 +2991,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     }
 
     private void sortPlaylist() {
+        if (x5PlaylistReordered) return;
         Collections.sort(playlist, (o1, o2) -> {
             int mid1 = o1.getId();
             int mid2 = o2.getId();
@@ -4049,6 +4056,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 } else {
                     try {
                         audioInfo = AudioInfo.getAudioInfo(cacheFile);
+                            AndroidUtilities.runOnUIThread(() -> {
+                                if (playingMessageObject != null) NotificationCenter.getInstance(playingMessageObject.currentAccount).postNotificationName(NotificationCenter.audioInfoLoaded);
+                            });
                     } catch (Exception e) {
                         FileLog.e(e);
                     }

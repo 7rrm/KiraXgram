@@ -471,7 +471,7 @@ public class LyricsView extends FrameLayout {
 
         LineView(Context context) {
             super(context);
-            paint.setTypeface(tw.nekomimi.nekogram.helpers.TypefaceHelper.lyricsTypeface());
+            paint.setTypeface(org.telegram.messenger.AndroidUtilities.bold());
         }
 
         void setText(String value, boolean isPlain) {

@@ -855,7 +855,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 if (fragment != null && messageObject != null) {
                     if (messageObject.isVoice()) {
                         if (getContext() instanceof LaunchActivity) {
-                            AudioPlayerAlert audioPlayerAlert = uz.unnarsx.cherrygram.material.Md3Player.create(getContext(), resourcesProvider);
+                            AudioPlayerAlert audioPlayerAlert = new AudioPlayerAlert(getContext(), resourcesProvider);
                             audioPlayerAlert.hideBottomButtons = true;
                             fragment.showDialog(audioPlayerAlert);
                         }

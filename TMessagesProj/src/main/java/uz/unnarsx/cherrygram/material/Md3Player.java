@@ -38,7 +38,13 @@ public final class Md3Player {
             if (PlayerSheet.instance != null) {
                 PlayerSheet.instance.dismissImmediately();
             }
-            return new PlayerSheet(context, resourcesProvider);
+            PlayerSheet sheet = new PlayerSheet(context, resourcesProvider);
+            android.app.Activity activity = org.telegram.messenger.AndroidUtilities.findActivity(context);
+            if (activity != null) {
+                PlayerMiniView source = PlayerMiniView.findTransitionSource(activity);
+                if (source != null && source.canTransition()) sheet.setTransitionSource(source);
+            }
+            return sheet;
         }
         return new AudioPlayerAlert(context, resourcesProvider);
     }
@@ -63,6 +69,6 @@ public final class Md3Player {
             return false;
         }
         Bundle args = fragment.getArguments();
-        return fragment instanceof org.telegram.ui.DialogsActivity || (args != null && args.getBoolean("hasMainTabs", false));
+        return args != null && args.getBoolean("hasMainTabs", false);
     }
 }

@@ -783,71 +783,11 @@ public class PlayerSheet extends BottomSheet implements NotificationCenter.Notif
         return true;
     }
 
-    @Override
-    protected boolean onCustomBackStarted(int swipeDirection) {
-        if (editing) {
-            return true;
-        }
-        if (miniSource == null || skipMorph) {
-            return false;
-        }
-        if (closing || (morphProgress >= 0f && !backPreview)) {
-            return true;
-        }
-        if (backPreview) {
-            cancelBackAnimator();
-        } else if (root.getTranslationY() != 0f || !prepareMorph(false)) {
-            return false;
-        } else {
-            morphCoverBase.set(morphCoverTo);
-            morphCoverBaseRadius = morphCoverToRadius;
-            morphProgress = 1f;
-            backProgress = 0f;
-            backPreview = true;
-        }
-        backDirection = swipeDirection;
-        applyBackPreview();
-        return true;
-    }
 
-    @Override
-    protected void onCustomBackProgressed(float progress) {
-        if (editing || !backPreview || closing) {
-            return;
-        }
-        cancelBackAnimator();
-        backProgress = progress;
-        applyBackPreview();
-    }
 
-    @Override
-    protected void onCustomBackCancelled() {
-        if (editing || !backPreview || closing) {
-            return;
-        }
-        cancelBackAnimator();
-        backAnimator = ValueAnimator.ofFloat(backProgress, 0f);
-        backAnimator.addUpdateListener(a -> {
-            backProgress = (float) a.getAnimatedValue();
-            applyBackPreview();
-        });
-        backAnimator.addListener(new AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(Animator animation) {
-                backAnimator = null;
-                backPreview = false;
-                clearMorph();
-                if (miniSource != null) {
-                    miniSource.setTransitionHidden(false);
-                }
-                morphBarsState = -1;
-                applySystemBars(true);
-            }
-        });
-        backAnimator.setDuration((long) (250 * clamp01(backProgress)));
-        backAnimator.setInterpolator(CubicBezierInterpolator.DEFAULT);
-        backAnimator.start();
-    }
+
+
+
 
     private void applyBackPreview() {
         float t = BACK_GESTURE.getInterpolation(clamp01(backProgress));
@@ -1173,6 +1113,7 @@ public class PlayerSheet extends BottomSheet implements NotificationCenter.Notif
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
+        if (!MaterialConfig.fullAccess()) { dismissImmediately(); return; }
         if (id == NotificationCenter.messagePlayingDidStart) {
             MessageObject mo = MediaController.getInstance().getPlayingMessageObject();
             if (mo == null || !mo.isMusic()) {
@@ -1342,9 +1283,9 @@ public class PlayerSheet extends BottomSheet implements NotificationCenter.Notif
         int mode = SharedConfig.repeatMode;
         boolean repeatActive = mode == 1 || mode == 2;
         boolean reversed = SharedConfig.playOrderReversed;
-        controls.setModes(SharedConfig.shuffleMusic, reversed, repeatActive, mode == 2, mode == AudioPlayerAlert.PLAY_ONCE, animated);
+        controls.setModes(SharedConfig.shuffleMusic, reversed, repeatActive, mode == 2, false, animated);
         controls.shuffle.setContentDescription(getString(reversed ? R.string.ReverseOrder : R.string.ShuffleList));
-        controls.repeat.setContentDescription(getString(mode == AudioPlayerAlert.PLAY_ONCE ? R.string.PlayOnce : mode == 2 ? R.string.AccDescrRepeatOne : mode == 1 ? R.string.AccDescrRepeatList : R.string.AccDescrRepeatOff));
+        controls.repeat.setContentDescription(getString(false ? R.string.PlayOnce : mode == 2 ? R.string.AccDescrRepeatOne : mode == 1 ? R.string.AccDescrRepeatList : R.string.AccDescrRepeatOff));
     }
 
     private void showPlaybackOptions(View anchor) {
@@ -1355,7 +1296,7 @@ public class PlayerSheet extends BottomSheet implements NotificationCenter.Notif
 
     private void addPlaybackOptions(ItemOptions o, Runnable close) {
         int mode = SharedConfig.repeatMode;
-        o.addChecked(mode == AudioPlayerAlert.PLAY_ONCE, R.drawable.photo_timer, getString(R.string.PlayOnce), () -> toggleRepeatMode(AudioPlayerAlert.PLAY_ONCE, close));
+
         o.addChecked(mode == 2, R.drawable.player_new_repeatone, getString(R.string.RepeatSong), () -> toggleRepeatMode(2, close));
         o.addChecked(mode == 1, R.drawable.player_new_repeatall, getString(R.string.RepeatList), () -> toggleRepeatMode(1, close));
         o.addGap();

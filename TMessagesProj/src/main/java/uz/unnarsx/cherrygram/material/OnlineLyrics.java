@@ -168,7 +168,7 @@ public final class OnlineLyrics {
             synchronized (APPLE_TOKEN_LOCK) {
                 client = http;
                 if (client == null) {
-                    client = tw.nekomimi.nekogram.utils.HttpClient.INSTANCE.getInstance().newBuilder()
+                    client = new OkHttpClient.Builder()
                             .connectTimeout(8, TimeUnit.SECONDS)
                             .readTimeout(15, TimeUnit.SECONDS)
                             .callTimeout(30, TimeUnit.SECONDS)
