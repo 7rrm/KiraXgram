@@ -29,7 +29,7 @@ public class MaterialPreferencesEntry extends BaseCGPreferencesEntry {
         items.add(UItem.asShadow(null));
     }
     @Override protected void onClick(UItem item,View view,int position,float x,float y){
-        if(item.id==CUSTOMIZE){presentFragment(new MaterialPlayerStylePreferencesEntry());return;}
+        if(item.id==CUSTOMIZE){uz.unnarsx.cherrygram.material.PlayerSheet.openStyleEditor(this);return;}
         if(!MaterialConfig.fullAccess()){
             if(item.id==ENABLE){AndroidUtilities.shakeViewSpring(view);BotWebViewVibrationEffect.APP_ERROR.vibrate();showDonateBulletin();}
             return;

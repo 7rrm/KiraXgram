@@ -74,8 +74,8 @@ public class DeeplinkHelper {
 
 
             case "player_style" -> {
-                fragment = new uz.unnarsx.cherrygram.preferences.MaterialPlayerStylePreferencesEntry();
-                hostFragment.presentFragment(fragment);
+                uz.unnarsx.cherrygram.material.PlayerSheet.openStyleEditor(hostFragment);
+                return;
             }
             case "material" -> {
                 fragment = new uz.unnarsx.cherrygram.preferences.MaterialPreferencesEntry();

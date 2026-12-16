@@ -1113,7 +1113,7 @@ public class PlayerSheet extends BottomSheet implements NotificationCenter.Notif
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
-        if (!MaterialConfig.fullAccess()) { dismissImmediately(); return; }
+        if (!MaterialConfig.fullAccess() && !editing) { dismissImmediately(); return; }
         if (id == NotificationCenter.messagePlayingDidStart) {
             MessageObject mo = MediaController.getInstance().getPlayingMessageObject();
             if (mo == null || !mo.isMusic()) {
