@@ -12187,4 +12187,6 @@
 
     <string name="X5_AlternateChatsHeader">iOS-style chats header</string>
     <string name="X5_AlternateChatsHeaderInfo">Edit, proxy, story and new-message buttons. Turn off to restore the original header.</string>
+    <string name="X5_HeaderEdgeGlare">Capsule edge shine</string>
+    <string name="X5_HeaderEdgeGlareInfo">A periodic glint along header capsule edges. Keeps the existing glass and pauses between sweeps.</string>
 </resources>

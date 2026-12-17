@@ -98,6 +98,12 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         rect.set(boundProps.boundsWithPadding);
     }
 
+    /** Read-only geometry for effects that must follow this drawable's actual existing rim. */
+    public void copyCornerRadii(float[] out) {
+        if (out == null || out.length < 8) throw new IllegalArgumentException("Eight corner values required");
+        System.arraycopy(boundProps.radii, 0, out, 0, 8);
+    }
+
     private boolean clipToOutline = true;
 
     public BlurredBackgroundDrawable setClipToOutline(boolean clipToOutline) {

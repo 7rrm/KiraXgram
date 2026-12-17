@@ -76,11 +76,12 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
 
     private final int notificationSoundRow = 30, vibrateInChatsRow = 31;
 
+    private final int headerEdgeGlareRow = 32;
     private boolean expandedHeaderSettingsSection = false;
     private boolean expandedBottomBarSettingsSection = false;
 
     private static final Set<String> HEADER_SECTION_SLUGS = Set.of(
-            "centerTitle", "adaptiveWidth", "unreadBadge", "unreadBadgeIOS"
+            "centerTitle", "adaptiveWidth", "unreadBadge", "unreadBadgeIOS", "headerEdgeGlare"
     );
 
     private static final Set<String> BOTTOM_BAR_SECTION_SLUGS = Set.of(
@@ -144,6 +145,10 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
                         .slug("unreadBadgeIOS")
                 );
             }
+            items.add(SettingsHelper.asSwitchCG(headerEdgeGlareRow, getString(R.string.X5_HeaderEdgeGlare), getString(R.string.X5_HeaderEdgeGlareInfo))
+                    .setChecked(CherrygramChatsConfig.INSTANCE.getHeaderEdgeGlare())
+                    .slug("headerEdgeGlare")
+            );
         }
         items.add(UItem.asShadow(null));
 
@@ -342,6 +347,10 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
             CherrygramChatsConfig.INSTANCE.setUnreadBadgeOnBackButton_iOS(!CherrygramChatsConfig.INSTANCE.getUnreadBadgeOnBackButton_iOS());
             SettingsHelper.updateCheckState(view, CherrygramChatsConfig.INSTANCE.getUnreadBadgeOnBackButton_iOS());
 
+            updateRows(true);
+        } else if (item.id == headerEdgeGlareRow) {
+            CherrygramChatsConfig.INSTANCE.setHeaderEdgeGlare(!CherrygramChatsConfig.INSTANCE.getHeaderEdgeGlare());
+            SettingsHelper.updateCheckState(view, CherrygramChatsConfig.INSTANCE.getHeaderEdgeGlare());
             updateRows(true);
         } else if (item.id == chatMenuShortcutsRow) {
             showChatMenuItemsConfigurator(this);

@@ -15155,7 +15155,22 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     private void x5CreateChatsHeader(Context context) {
         if (!x5ChatsHeader) return;
-        x5HeaderButtons = new FrameLayout(context);
+        x5HeaderButtons = new FrameLayout(context) {
+            private org.telegram.ui.Components.X5HeaderEdgeGlare edgeGlare;
+            @Override protected void dispatchDraw(Canvas canvas) {
+                super.dispatchDraw(canvas);
+                if (!org.telegram.ui.Components.X5HeaderEdgeGlare.isEnabled()) {
+                    if (edgeGlare != null) edgeGlare.stop();
+                    return;
+                }
+                if (edgeGlare == null) edgeGlare = new org.telegram.ui.Components.X5HeaderEdgeGlare(this);
+                edgeGlare.begin();
+                edgeGlare.addCapsule(x5EditButton);
+                edgeGlare.addCapsule(x5ProxyStoryCapsule);
+                edgeGlare.addCapsule(x5ComposeButton);
+                edgeGlare.draw(canvas, resourceProvider);
+            }
+        };
         x5HeaderButtons.setClipChildren(false);
         x5HeaderButtons.setClipToPadding(false);
         actionBar.setClipChildren(false);
@@ -15186,6 +15201,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         proxy.setScaleType(ImageView.ScaleType.CENTER);
         x5ProxyDrawable = new ProxyDrawable(context);
         proxy.setImageDrawable(x5ProxyDrawable);
+        proxy.setColorFilter(getThemedColor(Theme.key_actionBarDefaultIcon));
         proxy.setContentDescription(getString(R.string.ProxySettings));
         proxy.setOnClickListener(v -> presentFragment(new ProxyListActivity()));
         x5ProxyStoryCapsule.addView(proxy, LayoutHelper.createFrame(44, 44, Gravity.LEFT));
@@ -15311,6 +15327,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (!x5ChatsHeader || x5HeaderButtons == null) return;
         x5EditButton.updateColors(); x5ComposeButton.updateColors();
         x5StoryView.setColorFilter(getThemedColor(Theme.key_actionBarDefaultIcon));
+        x5ProxyView.setColorFilter(getThemedColor(Theme.key_actionBarDefaultIcon));
         if (x5ReadButton != null) { x5ReadButton.updateColors(); x5DeleteButton.updateColors(); }
     }
 

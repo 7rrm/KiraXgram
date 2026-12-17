@@ -222,6 +222,8 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         });
     }
 
+    private org.telegram.ui.Components.X5HeaderEdgeGlare x5EdgeGlare;
+
     private int x5StoryStackTitleLift;
     public void setX5StoryStackProgress(float progress) {
         int lift = Math.round(dp(6) * Math.max(0f, Math.min(1f, progress)));
@@ -2898,6 +2900,18 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         }
 
         super.dispatchDraw(canvas);
+        // Overlay only a moving segment of the real capsule rim, never a filled/duplicate border.
+        if (!org.telegram.ui.Components.X5HeaderEdgeGlare.isEnabled() || !glassMode
+                || inCrossfade || searchFactor != 0f || actionModeFactor != 0f || glassOnlyBack) {
+            if (x5EdgeGlare != null) x5EdgeGlare.stop();
+        } else {
+            if (x5EdgeGlare == null) x5EdgeGlare = new org.telegram.ui.Components.X5HeaderEdgeGlare(this);
+            x5EdgeGlare.begin();
+            if (hasBackButton) x5EdgeGlare.addDrawable(glassDrawableBack);
+            if (drawGlassTitle && !doNotDrawCenterGlass) x5EdgeGlare.addDrawable(glassDrawable);
+            if (menuWidth > 0 && !doNotDrawGlassMenu && !isMenuPillInOverlay()) x5EdgeGlare.addDrawable(glassDrawableMenu);
+            x5EdgeGlare.draw(canvas, resourcesProvider);
+        }
     }
 
     private int customHeaderAlpha = 255;
