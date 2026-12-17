@@ -5199,6 +5199,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
 
         if (filterTabsView != null) {
+            filterTabsView.setLiquidGlass(contentView, iBlur3SourceGlass);
             if (FoldersHelper.INSTANCE.moveFoldersToBottom()) {
                 FoldersHelper.INSTANCE.setupFilterTabs(
                         getContext(),

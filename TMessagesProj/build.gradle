@@ -82,6 +82,8 @@ def kiraDeploymentValue = { key ->
 }
 
 dependencies {
+    implementation project(':TMessagesProj_LegacyFingerprint')
+    implementation project(':TMessagesProj_LiquidGlass')
     testImplementation 'junit:junit:4.13.2'
     implementation 'androidx.core:core-ktx:1.18.0'
     // Used directly (MutableIntList etc.). Since AGP 9 the compile classpath is no longer aligned
@@ -186,7 +188,7 @@ kotlin {
 }
 
 android {
-    compileSdk 36
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     buildToolsVersion '36.0.0'
     ndkVersion "27.2.12479018"
 

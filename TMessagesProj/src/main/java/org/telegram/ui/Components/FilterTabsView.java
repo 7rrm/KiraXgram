@@ -38,6 +38,12 @@ import android.util.Property;
 import android.util.SparseIntArray;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
+import android.view.MotionEvent;
+import android.view.ViewTreeObserver;
+import org.telegram.liquidglass.LiquidTabBarView;
+import org.telegram.messenger.LiteMode;
+import org.telegram.utils.glass.source.GlassSource;
+import java.util.Collections;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.FrameLayout;
@@ -848,6 +854,12 @@ public class FilterTabsView extends FrameLayout {
             }
         }
 
+        @Override
+        public void invalidate() {
+            super.invalidate();
+            if (liquidTabsUsed && liquidTabs != null) liquidTabs.invalidateTabs();
+        }
+
         public void clearTransitionParams() {
             animateChange = false;
             animateTabCounter = false;
@@ -1048,6 +1060,11 @@ public class FilterTabsView extends FrameLayout {
 
             @Override
             protected void dispatchDraw(@NonNull Canvas canvas) {
+        if (liquidTabsUsed) {
+            liquidTabs.setSelectedIndex(currentPosition);
+            super.dispatchDraw(canvas);
+            return;
+        }
                 // drawSelector(canvas);
                 super.dispatchDraw(canvas);
             }
@@ -1638,7 +1655,7 @@ public class FilterTabsView extends FrameLayout {
     @Override
     protected boolean drawChild(@NonNull Canvas canvas, View child, long drawingTime) {
         boolean result = super.drawChild(canvas, child, drawingTime);
-        if (child == listView) {
+        if (child == listView && !liquidTabsUsed) {
             drawSelector(canvas);
         }
         long newTime = SystemClock.elapsedRealtime();
@@ -1779,6 +1796,11 @@ public class FilterTabsView extends FrameLayout {
 
     @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
+        if (liquidTabsUsed) {
+            liquidTabs.setSelectedIndex(currentPosition);
+            super.dispatchDraw(canvas);
+            return;
+        }
         canvas.save();
         canvas.clipPath(clipPath);
         super.dispatchDraw(canvas);
@@ -1800,6 +1822,8 @@ public class FilterTabsView extends FrameLayout {
             unreadOnlyBanner.updateColors();
         }
         invalidate();
+    
+        updateLiquidTabsColors();
     }
 
     @Override
@@ -1849,6 +1873,10 @@ public class FilterTabsView extends FrameLayout {
         }
         final int height = getPaddingTop() + dp(TABS_HEIGHT_DP) + getPaddingBottom() + (int) getUnreadOnlyBannerHeight();
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
+    
+        if (liquidTabs != null) liquidTabs.measure(
+            MeasureSpec.makeMeasureSpec(getMeasuredWidth(), MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(getMeasuredHeight(), MeasureSpec.EXACTLY));
     }
 
     private Tab findDefaultTab() {
@@ -1891,6 +1919,11 @@ public class FilterTabsView extends FrameLayout {
                     delegate.onPageScrolled(1.0f);
                 }
             }
+        }
+    
+        if (liquidTabs != null) {
+            liquidTabs.layout(0, 0, r - l, b - t);
+            checkLiquidTabs();
         }
     }
 
@@ -1992,6 +2025,8 @@ public class FilterTabsView extends FrameLayout {
             });
             orderChanged = false;
         }
+    
+        checkLiquidTabs();
     }
 
     public void checkTabsCounter() {
@@ -2432,5 +2467,219 @@ public class FilterTabsView extends FrameLayout {
         unreadOnlyBannerOnTop = true;
     }
     /** Cherrygram finish */
+
+    private static final int LIQUID_TABS_MAX = 5;
+    private static final float LIQUID_TABS_INSET_DP = 6.666f;
+
+    private LiquidTabBarView liquidTabs;
+    private boolean liquidTabsUsed;
+    private final ArrayList<View> liquidTabViews = new ArrayList<>();
+    private final ArrayList<View> liquidTabViewsTmp = new ArrayList<>();
+    private final int[] liquidTabsLocation = new int[2];
+    private int liquidTabsLastX = Integer.MIN_VALUE, liquidTabsLastY = Integer.MIN_VALUE;
+    private ViewTreeObserver liquidTabsTree;
+    private final ViewTreeObserver.OnPreDrawListener liquidTabsWatcher = () -> {
+        checkLiquidTabs();
+        // What is behind the glass is a RenderNode and updates by itself; only a move of the bar
+        // (it scrolls away with the list) needs the backdrop recorded again
+        if (liquidTabsUsed && liquidTabs != null) {
+            liquidTabs.getLocationInWindow(liquidTabsLocation);
+            if (liquidTabsLocation[0] != liquidTabsLastX || liquidTabsLocation[1] != liquidTabsLastY) {
+                liquidTabsLastX = liquidTabsLocation[0];
+                liquidTabsLastY = liquidTabsLocation[1];
+                liquidTabs.invalidateBackdrop();
+            }
+        }
+        return true;
+    };
+
+    /**
+     * Makes the tabs Liquid Glass where they fit; source draws what is behind them, in the
+     * coordinates of sourceView.
+     */
+    public void setLiquidGlass(View sourceView, GlassSource source) {
+        if (liquidTabs != null || sourceView == null || source == null || !LiquidTabBarView.isSupported()) {
+            return;
+        }
+        liquidTabs = new LiquidTabBarView(getContext());
+        liquidTabs.setSource(new LiquidTabBarView.Source() {
+            @Override
+            public View getSourceView() {
+                return sourceView;
+            }
+
+            @Override
+            public void draw(Canvas canvas) {
+                source.draw(canvas, 0, 0, sourceView.getWidth(), sourceView.getHeight());
+            }
+        });
+        liquidTabs.setListener(new LiquidTabBarView.Listener() {
+            @Override
+            public void onTabSelected(int index) {
+                onLiquidTabSelected(index);
+            }
+
+            @Override
+            public void onTabLongPress(int index) {
+                if (index < 0 || index >= liquidTabViews.size() || delegate == null || isEditing || !delegate.canPerformActions()) {
+                    return;
+                }
+                delegate.didSelectTab((TabView) liquidTabViews.get(index), index == currentPosition);
+            }
+        });
+        liquidTabs.setReselectListener(index -> {
+            if (delegate != null && !isEditing && delegate.canPerformActions()) {
+                delegate.onSamePageSelected();
+            }
+        });
+        liquidTabs.setTextTabs(true);
+        // The glass background was padded by this much around the capsule
+        liquidTabs.setInset(dp(LIQUID_TABS_INSET_DP));
+        liquidTabs.setVisibility(View.GONE);
+        addView(liquidTabs, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        updateLiquidTabsColors();
+        if (isAttachedToWindow()) {
+            watchLiquidTabs(true);
+        }
+        requestLayout();
+    }
+
+    // Pressed, the bar and its drop grow and lean past this view: it and its parent stop cutting
+    // them off until they have settled
+    private ViewGroup liquidUnclippedParent;
+    private boolean liquidUnclippedSelf;
+    private final Runnable liquidRestoreClip = () -> {
+        if (liquidUnclippedParent != null) {
+            liquidUnclippedParent.setClipChildren(true);
+            liquidUnclippedParent.invalidate();
+            liquidUnclippedParent = null;
+        }
+        if (liquidUnclippedSelf) {
+            setClipChildren(true);
+            liquidUnclippedSelf = false;
+        }
+    };
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (liquidTabsUsed) {
+            final int action = ev.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) {
+                AndroidUtilities.cancelRunOnUIThread(liquidRestoreClip);
+                if (getClipChildren()) {
+                    setClipChildren(false);
+                    liquidUnclippedSelf = true;
+                }
+                if (liquidUnclippedParent == null && getParent() instanceof ViewGroup && ((ViewGroup) getParent()).getClipChildren()) {
+                    liquidUnclippedParent = (ViewGroup) getParent();
+                    liquidUnclippedParent.setClipChildren(false);
+                }
+            } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                AndroidUtilities.cancelRunOnUIThread(liquidRestoreClip);
+                AndroidUtilities.runOnUIThread(liquidRestoreClip, 1000);
+            }
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    private void onLiquidTabSelected(int index) {
+        if (index == currentPosition) {
+            return;
+        }
+        if (index < 0 || index >= tabs.size() || delegate == null || isEditing || !delegate.canPerformActions()) {
+            liquidTabs.resetSelectedIndex();
+            return;
+        }
+        scrollToTab(tabs.get(index), index);
+        if (currentPosition != index) {
+            // A locked folder: the screen says why instead of opening it, and the drop goes back
+            liquidTabs.resetSelectedIndex();
+        }
+    }
+
+    private void updateLiquidTabsColors() {
+        if (liquidTabs == null) {
+            return;
+        }
+        liquidTabs.setAccentColor(Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider));
+        liquidTabs.setLight(!Theme.isCurrentThemeDark());
+        liquidTabs.invalidateTabs();
+    }
+
+    private void watchLiquidTabs(boolean watch) {
+        if (liquidTabsTree != null && liquidTabsTree.isAlive()) {
+            liquidTabsTree.removeOnPreDrawListener(liquidTabsWatcher);
+        }
+        liquidTabsTree = null;
+        if (watch && liquidTabs != null) {
+            liquidTabsTree = getViewTreeObserver();
+            liquidTabsTree.addOnPreDrawListener(liquidTabsWatcher);
+        }
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        watchLiquidTabs(true);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        watchLiquidTabs(false);
+        AndroidUtilities.cancelRunOnUIThread(liquidRestoreClip);
+        liquidRestoreClip.run();
+        super.onDetachedFromWindow();
+    }
+
+    /** Puts the tabs on the liquid bar when they all fit side by side, or back in the list. */
+    private void checkLiquidTabs() {
+        if (liquidTabs == null) {
+            return;
+        }
+        liquidTabViewsTmp.clear();
+        for (int a = 0, N = listView.getChildCount(); a < N; a++) {
+            final View child = listView.getChildAt(a);
+            if (child instanceof TabView && listView.getChildAdapterPosition(child) != RecyclerView.NO_POSITION) {
+                liquidTabViewsTmp.add(child);
+            }
+        }
+        Collections.sort(liquidTabViewsTmp, (a, b) -> Integer.compare(listView.getChildAdapterPosition(a), listView.getChildAdapterPosition(b)));
+
+        final int count = tabs.size();
+        boolean use = !unreadOnlyBannerVisible && unreadOnlyBannerProgress == 0f
+            && LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) && !isEditing && count >= 2 && count <= LIQUID_TABS_MAX
+            && liquidTabViewsTmp.size() == count && getMeasuredWidth() > 0;
+        if (use) {
+            // Each tab gets the same slot; a title (with its counter) wider than that keeps the list
+            final float slot = (getMeasuredWidth() - dp(LIQUID_TABS_INSET_DP) * 2 - dp(8)) / count;
+            for (int a = 0; a < count; a++) {
+                if (tabs.get(a).getWidth(false) + dp(20) > slot) {
+                    use = false;
+                    break;
+                }
+            }
+        }
+        if (use) {
+            if (!liquidTabViewsTmp.equals(liquidTabViews)) {
+                liquidTabViews.clear();
+                liquidTabViews.addAll(liquidTabViewsTmp);
+                liquidTabs.setTabs(liquidTabViews);
+            }
+            liquidTabs.setSelectedIndex(currentPosition);
+        }
+        liquidTabViewsTmp.clear();
+        if (liquidTabsUsed != use) {
+            liquidTabsUsed = use;
+            liquidTabs.setVisibility(use ? View.VISIBLE : View.GONE);
+            // The list stays laid out for its tabs, which the bar paints; the bar has its own glass
+            listView.setAlpha(use ? 0f : 1f);
+            setBackground(blurredBackgroundDrawable);
+            // The padding is the capsule's edge: clipped to it, the pressed drop, taller than the
+            // capsule, was cut flat at its top and bottom
+            setClipToPadding(!use);
+            invalidate();
+        }
+    }
+
 
 }

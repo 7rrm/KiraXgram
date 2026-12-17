@@ -47,3 +47,8 @@ if (rootLocalProperties.exists()) {
 }
 
 includeMedia3.execute(media3Dir)
+
+include ':TMessagesProj_LiquidGlass'
+
+// Legacy platform fingerprint API is compiled against its last supported SDK.
+include ':TMessagesProj_LegacyFingerprint'

@@ -8,6 +8,7 @@ import static org.telegram.ui.Components.Premium.LimitReachedBottomSheet.TYPE_AC
 import org.telegram.messenger.FileLog;
 import android.animation.Animator;
 import android.content.Context;
+import org.telegram.liquidglass.LiquidTabBarView;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -42,6 +43,7 @@ import androidx.core.math.MathUtils;
 import androidx.core.view.WindowInsetsCompat;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.BuildConfig;
@@ -561,6 +563,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsViewWrapper.setClipToPadding(false);
         contentView.addView(tabsViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
 
+        if (LiquidTabBarView.isSupported()) {
+            createLiquidTabs(context);
+            tabsViewWrapper.setClipChildren(false);
+            tabsViewWrapper.addView(liquidTabs, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS, Gravity.BOTTOM));
+            lastLiquidTabsEnabled = !useLiquidTabs();
+            syncLiquidTabRenderer();
+        }
         updateLayoutWrapper = new UpdateLayoutWrapper(context);
         contentView.addView(updateLayoutWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
 
@@ -1708,6 +1717,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             searchButton.invalidate();
             searchButton.updateColorsLottie();
         }
+    
+        blur3_updateLiquidTabsColors();
     }
 
     @Override
@@ -1899,6 +1910,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         }
 
         tabsView.requestLayout();
+    
+        if(liquidTabs!=null) { tabsView.setExternalRenderer(lastLiquidTabsEnabled ? () -> liquidTabs.invalidateTabs() : null); checkUi_liquidTabs(); }
     }
 
 //    private int selectedTab = -1;
@@ -1917,6 +1930,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         for (int a = 0; a < tabs.length; a++) {
             tabs[a].setSelected(a == position, animated);
         }
+    
+        checkUi_liquidTabs();
     }
 
     public void setGestureSelectedOverride(float value, boolean allow) {
@@ -2243,5 +2258,140 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         return true;
     }
     /** Cherrygram finish */
+
+    private final android.view.ViewTreeObserver.OnPreDrawListener liquidTabsLayoutListener = () -> {
+        syncLiquidTabRenderer();
+        checkUi_liquidTabsBounds();
+        return true;
+    };
+    private boolean lastLiquidTabsEnabled;
+    private void syncLiquidTabRenderer() {
+        if(liquidTabs==null || tabsView==null) return;
+        boolean enabled=useLiquidTabs();
+        if(enabled!=lastLiquidTabsEnabled) {
+            lastLiquidTabsEnabled=enabled;
+            tabsView.setExternalRenderer(enabled ? () -> liquidTabs.invalidateTabs() : null);
+            tabsView.setBackground(tabsViewBackground);
+            liquidTabs.setVisibility(enabled ? tabsView.getVisibility() : View.GONE);
+            checkUi_liquidTabs();
+        }
+    }
+    private LiquidTabBarView liquidTabs;
+    private final ArrayList<View> liquidVisibleTabs = new ArrayList<>();
+
+    private boolean useLiquidTabs() {
+        return LiquidTabBarView.isSupported()
+            && iBlur3SourceTabGlass != null
+            && LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS);
+    }
+
+    private void createLiquidTabs(Context context) {
+        liquidTabs = new LiquidTabBarView(context);
+        liquidTabs.setReselectListener(index -> {
+            if(index>=0 && index<liquidVisibleTabs.size()) liquidVisibleTabs.get(index).performClick();
+        });
+        liquidTabs.setSource(new LiquidTabBarView.Source() {
+            @Override
+            public View getSourceView() {
+                return contentView;
+            }
+
+            @Override
+            public void draw(Canvas canvas) {
+                iBlur3SourceTabGlass.draw(canvas, 0, 0, contentView.getWidth(), contentView.getHeight());
+            }
+        });
+        liquidTabs.setListener(new LiquidTabBarView.Listener() {
+            @Override
+            public void onTabSelected(int index) {
+                if (index >= 0 && index < liquidVisibleTabs.size()) {
+                    liquidVisibleTabs.get(index).performClick();
+                }
+            }
+
+            @Override
+            public void onTabLongPress(int index) {
+                if (index >= 0 && index < liquidVisibleTabs.size()) {
+                    liquidVisibleTabs.get(index).performLongClick();
+                }
+            }
+        });
+        liquidTabs.setInset(dp(DialogsActivity.MAIN_TABS_MARGIN - 0.334f));
+        lastLiquidTabsEnabled = !useLiquidTabs();
+        syncLiquidTabRenderer();
+        tabsView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) { v.getViewTreeObserver().addOnPreDrawListener(liquidTabsLayoutListener); }
+            @Override public void onViewDetachedFromWindow(View v) {
+                if(v.getViewTreeObserver().isAlive()) v.getViewTreeObserver().removeOnPreDrawListener(liquidTabsLayoutListener);
+            }
+        });
+        if(tabsView.isAttachedToWindow()) tabsView.getViewTreeObserver().addOnPreDrawListener(liquidTabsLayoutListener);
+        blur3_updateLiquidTabsColors();
+        checkUi_liquidTabs();
+    }
+
+    private void checkUi_liquidTabs() {
+        if (liquidTabs == null || tabs == null) {
+            return;
+        }
+        liquidVisibleTabs.clear();
+        int selected = 0;
+        for (int a = 0, N = tabsView.getChildCount(); a < N; a++) {
+            final View child = tabsView.getChildAt(a);
+            if (!tabsView.isViewVisible(child)) {
+                continue;
+            }
+            if (child instanceof GlassTabView && ((GlassTabView) child).isTabSelected()) {
+                selected = liquidVisibleTabs.size();
+            }
+            liquidVisibleTabs.add(child);
+        }
+        liquidTabs.setTabs(liquidVisibleTabs);
+        liquidTabs.setSelectedIndex(selected);
+        liquidTabs.invalidateTabs();
+    }
+
+    private void blur3_updateLiquidTabsColors() {
+        if (liquidTabs == null) {
+            return;
+        }
+        liquidTabs.setAccentColor(getThemedColor(Theme.key_glass_tabSelected));
+        liquidTabs.setLight(!Theme.isCurrentThemeDark());
+        liquidTabs.invalidateTabs();
+    }
+
+    /** Keeps the bar on top of the (invisible) tabs layout: same bounds and transforms. */
+    private void checkUi_liquidTabsBounds() {
+        if (liquidTabs == null || tabsView == null) {
+            return;
+        }
+        final android.graphics.Rect rect = new android.graphics.Rect();
+        tabsView.getDrawingRect(rect);
+        tabsViewWrapper.offsetDescendantRectToMyCoords(tabsView, rect);
+        final int l=rect.left, t=rect.top, r=rect.right, b=rect.bottom;
+        if (liquidTabs.getLeft() != l || liquidTabs.getTop() != t || liquidTabs.getRight() != r || liquidTabs.getBottom() != b) {
+            liquidTabs.measure(
+                View.MeasureSpec.makeMeasureSpec(r - l, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(b - t, View.MeasureSpec.EXACTLY));
+            liquidTabs.layout(l, t, r, b);
+        }
+        liquidTabs.setTranslationX(0f);
+        liquidTabs.setTranslationY(0f);
+        liquidTabs.setAlpha(tabsView.getAlpha());
+        liquidTabs.setVisibility(lastLiquidTabsEnabled ? tabsView.getVisibility() : View.GONE);
+
+        // The content behind the glass is a RenderNode and updates by itself; only a move of
+        // the bar (it slides in and out with tabsViewWrapper) needs the backdrop re-recorded.
+        liquidTabs.getLocationInWindow(liquidTabsLocation);
+        if (liquidTabsLocation[0] != liquidTabsLastX || liquidTabsLocation[1] != liquidTabsLastY) {
+            liquidTabsLastX = liquidTabsLocation[0];
+            liquidTabsLastY = liquidTabsLocation[1];
+            liquidTabs.invalidateBackdrop();
+        }
+    }
+
+    private final int[] liquidTabsLocation = new int[2];
+    private int liquidTabsLastX = Integer.MIN_VALUE, liquidTabsLastY = Integer.MIN_VALUE;
+
 
 }

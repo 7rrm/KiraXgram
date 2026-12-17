@@ -342,6 +342,22 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         } else if (defaultShadowRadius >= 0) {
             setShadowParams(defaultShadowRadius, defaultShadowDx, defaultShadowDy);
         }
+        // Separate global-lens branch. Native iOS tint alpha is not a
+        // complete material: Android needs its own light backing for contrast.
+        // Use the open iOS fallback panel's 70% white backing in light mode;
+        // use the user-requested 70% black tint in dark mode.
+        // Refraction and sheen remain in the existing lens shader.
+        if (isLiquidGlassEffectEnabled()) {
+            final boolean dark = Theme.isCurrentThemeDark();
+            if (dark) {
+                backgroundColor = Color.argb(Math.round(255f * 0.70f), 0, 0, 0);
+            } else {
+                backgroundColor = Color.argb(Math.round(255f * 0.70f), 255, 255, 255);
+            }
+            strokeColorTop = dark ? 0x18FFFFFF : 0x18000000;
+            strokeColorBottom = dark ? 0x0CFFFFFF : 0x10000000;
+            shadowColor = dark ? 0x04000000 : 0x18000000;
+        }
         rimFromColors = null;
         if (renderNodeImpl != null) {
             renderNodeImpl.onColorsChanged();
@@ -404,7 +420,15 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         return rimFromColors;
     }
 
+    private final Paint liquidPerimeterPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private void drawRim(Canvas canvas, float alpha) {
+        if (isLiquidGlassEffectEnabled() && alpha > 0f) {
+            liquidPerimeterPaint.setStyle(Paint.Style.STROKE);
+            liquidPerimeterPaint.setStrokeWidth(dpf2(0.6f));
+            liquidPerimeterPaint.setColor(Theme.isCurrentThemeDark() ? 0x55FFFFFF : 0x33000000);
+            liquidPerimeterPaint.setAlpha(Math.round((Theme.isCurrentThemeDark() ? 85 : 51) * alpha));
+            boundProps.draw(canvas, liquidPerimeterPaint);
+        }
         final Rect r = boundProps.boundsWithPadding;
         if (boundProps.hasArrow()) {
             rimRenderer.drawPath(canvas, boundProps.path, boundProps.shapeKey, r.left, r.top, r.right, r.bottom, cgGetRim(getRim()), alpha);
@@ -740,6 +764,8 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         if (!liquidGlassEffectAllowed) {
             liquidGlassEffectAllowed = true;
             implInvalidated = true;
+            updateColors();
+            invalidateSelf();
         }
     }
 
