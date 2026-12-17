@@ -82,6 +82,7 @@ def kiraDeploymentValue = { key ->
 }
 
 dependencies {
+    implementation project(':TMessagesProj_LegacyFingerprint')
     implementation project(':TMessagesProj_LiquidGlass')
     testImplementation 'junit:junit:4.13.2'
     implementation 'androidx.core:core-ktx:1.18.0'

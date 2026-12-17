@@ -21,7 +21,7 @@ import android.content.Context;
 import android.hardware.fingerprint.FingerprintManager;
 import android.os.Handler;
 
-import org.telegram.messenger.FileLog;
+import android.util.Log;
 
 import java.security.Signature;
 
@@ -43,7 +43,7 @@ public final class FingerprintManagerCompatApi23 {
             }
             return fingerprintManager.hasEnrolledFingerprints();
         } catch (Exception e) {
-            FileLog.e(e);
+            Log.e("FingerprintCompat", "Fingerprint service call failed", e);
         }
         return false;
     }
@@ -56,7 +56,7 @@ public final class FingerprintManagerCompatApi23 {
             }
             return fingerprintManager.isHardwareDetected();
         } catch (Exception e) {
-            FileLog.e(e);
+            Log.e("FingerprintCompat", "Fingerprint service call failed", e);
         }
         return false;
     }
@@ -64,11 +64,17 @@ public final class FingerprintManagerCompatApi23 {
     public static void authenticate(Context context, CryptoObject crypto, int flags, Object cancel,
                                     AuthenticationCallback callback, Handler handler) {
         try {
-            getFingerprintManager(context).authenticate(wrapCryptoObject(crypto),
+            FingerprintManager manager = getFingerprintManager(context);
+            if (manager == null) {
+                callback.onAuthenticationError(1, "Fingerprint service unavailable");
+                return;
+            }
+            manager.authenticate(wrapCryptoObject(crypto),
                     (android.os.CancellationSignal) cancel, flags,
                     wrapCallback(callback), handler);
         } catch (Exception e) {
-            FileLog.e(e);
+            Log.e("FingerprintCompat", "Fingerprint service call failed", e);
+            callback.onAuthenticationError(1, "Fingerprint service unavailable");
         }
     }
 
