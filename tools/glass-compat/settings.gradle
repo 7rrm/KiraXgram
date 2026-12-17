@@ -1,0 +1,4 @@
+pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+rootProject.name = 'X5GlassCompatibility'
+include ':TMessagesProj_LiquidGlass'
+project(':TMessagesProj_LiquidGlass').projectDir = file('../../TMessagesProj_LiquidGlass')

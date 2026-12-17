@@ -20,4 +20,4 @@ jobs:
       - name: Compile isolated liquid glass module
         run: |
           chmod +x gradlew
-          ./gradlew :TMessagesProj_LiquidGlass:assembleDebug --stacktrace
+          ./gradlew -p tools/glass-compat :TMessagesProj_LiquidGlass:assembleDebug --stacktrace
