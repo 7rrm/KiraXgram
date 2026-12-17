@@ -52,8 +52,6 @@ jobs:
           java-version: '21'
       - uses: android-actions/setup-android@v3
         with:
-          packages: platform-tools
-        with:
           # The action defaults to the obsolete "tools" package, no longer published.
           packages: platform-tools
           log-accepted-android-sdk-licenses: false
