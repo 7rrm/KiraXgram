@@ -15348,7 +15348,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (actionBar.getTitlesContainer() != null && visible)
             actionBar.getTitlesContainer().setTranslationX(0f);
         if (dialogStoriesCell != null) {
-            float minLeft = dp(24) + x5EditButton.getDesiredWidth();
+            // Anchor to the actual Edit capsule edge, not a guessed text width or screen center.
+            float editRight = x5EditButton.getWidth() > 0 ? x5EditButton.getRight()
+                : dp(16) + x5EditButton.getDesiredWidth();
+            float minLeft = editRight + dp(4);
             dialogStoriesCell.setX5CenterCollapsedRow(visible,
                 minLeft - dialogStoriesCell.getX(), dialogStoriesCell.getX() + x5HeaderRightInset);
         }

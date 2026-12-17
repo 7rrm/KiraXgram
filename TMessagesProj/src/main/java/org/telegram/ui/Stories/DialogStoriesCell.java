@@ -455,7 +455,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
     }
 
     private boolean x5CenterCollapsedRow;
-    private float x5CenterMinLeft, x5CenterEndInset, x5CenterRowWidth;
+    private float x5CenterMinLeft, x5CenterEndInset;
 
     public void setX5CenterCollapsedRow(boolean center, float minLeft, float endInset) {
         if (x5CenterCollapsedRow == center && x5CenterMinLeft == minLeft && x5CenterEndInset == endInset) return;
@@ -473,8 +473,9 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
 
     private float x5CollapsedRowLeft() {
         if (!x5CenterCollapsedRow) return menuItemsOffset;
-        float width = x5CenterRowWidth > 0 ? x5CenterRowWidth : dp(140);
-        return Math.max(x5CenterMinLeft, Math.min((getWidth()-width)/2f, getWidth()-x5CenterEndInset-width));
+        // The compact avatars start beside Edit. Centering a short group across the screen
+        // creates a variable empty gap and unnecessarily pushes the app name into the end capsule.
+        return x5CenterMinLeft;
     }
 
     public void setMenuItemsOffset(float menuItemsOffset) {
@@ -981,12 +982,6 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
             telegramLogoView.setPivotY(telegramLogoView.getHeight()/2f);
             telegramLogoView.setScaleX(logoScale); telegramLogoView.setScaleY(logoScale);
             emojiStatusView.setTranslationX(titleView.getTranslationX() - dpf2(3.33f) + telegramLogoView.getLayoutParams().width * logoScale);
-            if (x5CenterCollapsedRow) {
-                float right = telegramLogoView.getX() + telegramLogoView.getLayoutParams().width * logoScale;
-                if (statusDrawable != null && statusDrawable.getDrawable() != null) right = Math.max(right, emojiStatusView.getX() + dp(24));
-                float width = right - listViewMini.getX();
-                if (width > 0 && Math.abs(width - x5CenterRowWidth) > .5f) { x5CenterRowWidth = width; invalidate(); }
-            }
             emojiStatusView.setTranslationY(bottomY - barOffset + dp(14 - 11 + FAKE_TOP_PADDING + 4.333f) + translationOffset);
 
             subtitleOverlayContainer.setTranslationX(titleView.getTranslationX());
