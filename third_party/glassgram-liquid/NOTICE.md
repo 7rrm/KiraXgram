@@ -15,3 +15,12 @@ and disabled liquid-glass power settings retain the original folder list.
 
 Preserve GPL project licenses and existing author/source comments. The Glassgram
 project license is included in this directory. Physical-device testing remains required.
+
+Revision: replaced the uniform added border and Aras shader rim lighting with
+Kyant backdrop-android 2.0.2 DefaultHighlightShaderString (Apache-2.0), as used
+by Glassgram Highlight.Default. Native renderer uses the same 45-degree/falloff
+formula and clipped half-dp outline; native drawing is an adaptation, not the
+Compose renderer itself. Source copyright is retained in the shader resource.
+Overflow folders now use attached native TabView mirrors and LiquidScrollTabs,
+with the bottom bar's full magnification parameters. Only editing/unread banner
+and unsupported/disabled-glass cases retain the original native list.

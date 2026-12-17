@@ -40,11 +40,6 @@ half4 main(float2 coord) {
     half4 base = img.eval(clamp(sourcePoint, lo, hi));
     half4 tint = half4(foreground_color_premultiplied);
     half4 color = tint + base * (1.0 - tint.a);
-    float facingLight = dot(outward, float2(-0.6, -0.8));
-    float rimWidth = max(size.y * 0.045, 0.35);
-    float rim = exp(-depth / rimWidth);
-    float inner = exp(-abs(depth - edgeWidth * 0.7) / max(edgeWidth * 0.18, 0.35));
-    float light = rim * (0.025 + 0.20 * max(facingLight, 0.0)) + inner * 0.018 * max(-facingLight, 0.0);
-    color.rgb = clamp(color.rgb * (1.0 - rim * 0.045) + light * color.a, 0.0, color.a);
+    // The perimeter is drawn once by the Glassgram/Kyant highlight pass.
     return color;
 }

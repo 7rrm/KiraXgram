@@ -236,27 +236,6 @@ internal fun LiquidScrollTabs(
                 .graphicsLayer {
                     translationX = panelOffset
                 }
-                .drawBackdrop(
-                    backdrop = backdrop,
-                    shadow = glassOuterShadow(),
-                    shape = { Capsule() },
-                    effects = {
-                        if (blurs) {
-                            vibrancy()
-                            blur(8f.dp.toPx())
-                        }
-                        if (refracts) {
-                            lens(24f.dp.toPx(), 24f.dp.toPx(), depthEffect = true)
-                        }
-                    },
-                    layerBlock = {
-                        val progress = dampedDragAnimation.pressProgress
-                        val scale = lerp(1f, 1f + barGrowth.toPx() / size.width, progress)
-                        scaleX = scale
-                        scaleY = scale
-                    },
-                    onDrawSurface = { drawRect(containerColor) }
-                )
                 .then(interactiveHighlight.modifier)
                 .height(barHeight)
                 .fillMaxWidth()

@@ -420,15 +420,55 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         return rimFromColors;
     }
 
-    private final Paint liquidPerimeterPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private void drawRim(Canvas canvas, float alpha) {
-        if (isLiquidGlassEffectEnabled() && alpha > 0f) {
-            liquidPerimeterPaint.setStyle(Paint.Style.STROKE);
-            liquidPerimeterPaint.setStrokeWidth(dpf2(0.6f));
-            liquidPerimeterPaint.setColor(Theme.isCurrentThemeDark() ? 0x55FFFFFF : 0x33000000);
-            liquidPerimeterPaint.setAlpha(Math.round((Theme.isCurrentThemeDark() ? 85 : 51) * alpha));
-            boundProps.draw(canvas, liquidPerimeterPaint);
+    // Glassgram uses Kyant Highlight.Default: a half-dp, angle-dependent highlight,
+    // not an even solid stroke. Keep it separate from the Aras refraction shader.
+    private Paint glassgramHighlightPaint;
+    private Paint glassgramHighlightComposite;
+    private android.graphics.RuntimeShader glassgramHighlightShader;
+    private final Matrix glassgramHighlightMatrix = new Matrix();
+    private boolean glassgramHighlightUnavailable;
+
+    @RequiresApi(33)
+    private boolean drawGlassgramHighlight(Canvas canvas, float alpha) {
+        if (glassgramHighlightUnavailable || !canvas.isHardwareAccelerated()) return false;
+        try {
+            if (glassgramHighlightShader == null) {
+                glassgramHighlightShader = new android.graphics.RuntimeShader(
+                    org.telegram.messenger.AndroidUtilities.readRes(org.telegram.messenger.R.raw.glassgram_default_highlight));
+                glassgramHighlightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                glassgramHighlightPaint.setStyle(Paint.Style.STROKE);
+                glassgramHighlightPaint.setShader(glassgramHighlightShader);
+                glassgramHighlightComposite = new Paint(Paint.ANTI_ALIAS_FLAG);
+                glassgramHighlightComposite.setBlendMode(android.graphics.BlendMode.PLUS);
+            }
+            final Rect r = boundProps.boundsWithPadding;
+            if (r.isEmpty()) return true;
+            glassgramHighlightShader.setFloatUniform("size", r.width(), r.height());
+            final float maxRadius = Math.min(r.width(), r.height()) / 2f;
+            glassgramHighlightShader.setFloatUniform("cornerRadii", Math.min(boundProps.radii[0], maxRadius), Math.min(boundProps.radii[2], maxRadius), Math.min(boundProps.radii[4], maxRadius), Math.min(boundProps.radii[6], maxRadius));
+            glassgramHighlightShader.setColorUniform("color", Color.WHITE);
+            glassgramHighlightShader.setFloatUniform("angle", (float)Math.PI / 4f);
+            glassgramHighlightShader.setFloatUniform("falloff", 1f);
+            glassgramHighlightMatrix.setTranslate(r.left, r.top);
+            glassgramHighlightShader.setLocalMatrix(glassgramHighlightMatrix);
+            // Match HighlightNode: double width clipped to the inside of the shape.
+            glassgramHighlightPaint.setStrokeWidth((float)Math.ceil(dpf2(0.5f)) * 2f);
+            glassgramHighlightPaint.setAlpha(Math.round(127.5f * alpha));
+            final int layer = canvas.saveLayer(r.left - 1, r.top - 1, r.right + 1, r.bottom + 1, glassgramHighlightComposite);
+            canvas.clipPath(boundProps.path);
+            boundProps.draw(canvas, glassgramHighlightPaint);
+            canvas.restoreToCount(layer);
+            return true;
+        } catch (RuntimeException error) {
+            glassgramHighlightUnavailable = true;
+            org.telegram.messenger.FileLog.e(error);
+            return false;
         }
+    }
+
+    private void drawRim(Canvas canvas, float alpha) {
+        if (isLiquidGlassEffectEnabled() && Build.VERSION.SDK_INT >= 33
+                && drawGlassgramHighlight(canvas, alpha)) return;
         final Rect r = boundProps.boundsWithPadding;
         if (boundProps.hasArrow()) {
             rimRenderer.drawPath(canvas, boundProps.path, boundProps.shapeKey, r.left, r.top, r.right, r.bottom, cgGetRim(getRim()), alpha);

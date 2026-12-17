@@ -43,7 +43,6 @@ import android.view.ViewTreeObserver;
 import org.telegram.liquidglass.LiquidTabBarView;
 import org.telegram.messenger.LiteMode;
 import org.telegram.utils.glass.source.GlassSource;
-import java.util.Collections;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.FrameLayout;
@@ -1060,11 +1059,6 @@ public class FilterTabsView extends FrameLayout {
 
             @Override
             protected void dispatchDraw(@NonNull Canvas canvas) {
-        if (liquidTabsUsed) {
-            liquidTabs.setSelectedIndex(currentPosition);
-            super.dispatchDraw(canvas);
-            return;
-        }
                 // drawSelector(canvas);
                 super.dispatchDraw(canvas);
             }
@@ -2358,6 +2352,15 @@ public class FilterTabsView extends FrameLayout {
     }
 
     public void shakeLock(int id) {
+        if (liquidTabsUsed) {
+            for (TabView v : liquidTabProxies) {
+                if (v.currentTab.id == id) {
+                    v.shakeLockIcon(1, 0);
+                    try { performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); } catch (Exception ignore) {}
+                    return;
+                }
+            }
+        }
         for (int i = 0; i < listView.getChildCount(); i++) {
             if (listView.getChildAt(i) instanceof TabView) {
                 TabView tabView = (TabView) listView.getChildAt(i);
@@ -2468,13 +2471,13 @@ public class FilterTabsView extends FrameLayout {
     }
     /** Cherrygram finish */
 
-    private static final int LIQUID_TABS_MAX = 5;
     private static final float LIQUID_TABS_INSET_DP = 6.666f;
 
     private LiquidTabBarView liquidTabs;
     private boolean liquidTabsUsed;
     private final ArrayList<View> liquidTabViews = new ArrayList<>();
-    private final ArrayList<View> liquidTabViewsTmp = new ArrayList<>();
+    private FrameLayout liquidTabProxyHost;
+    private final ArrayList<TabView> liquidTabProxies = new ArrayList<>();
     private final int[] liquidTabsLocation = new int[2];
     private int liquidTabsLastX = Integer.MIN_VALUE, liquidTabsLastY = Integer.MIN_VALUE;
     private ViewTreeObserver liquidTabsTree;
@@ -2532,7 +2535,12 @@ public class FilterTabsView extends FrameLayout {
                 delegate.onSamePageSelected();
             }
         });
-        liquidTabs.setTextTabs(true);
+        // Use the same magnifying drop, spring, growth and chromatic lens as bottom tabs.
+        liquidTabs.setTextTabs(false);
+        liquidTabProxyHost = new FrameLayout(getContext());
+        liquidTabProxyHost.setAlpha(0f);
+        liquidTabProxyHost.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        addView(liquidTabProxyHost, 0, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, TABS_HEIGHT_DP, Gravity.TOP));
         // The glass background was padded by this much around the capsule
         liquidTabs.setInset(dp(LIQUID_TABS_INSET_DP));
         liquidTabs.setVisibility(View.GONE);
@@ -2631,51 +2639,70 @@ public class FilterTabsView extends FrameLayout {
         super.onDetachedFromWindow();
     }
 
-    /** Puts the tabs on the liquid bar when they all fit side by side, or back in the list. */
+    /** All folders keep their magnifying drop; overflowing labels use scrollable slots. */
     private void checkLiquidTabs() {
-        if (liquidTabs == null) {
-            return;
-        }
-        liquidTabViewsTmp.clear();
-        for (int a = 0, N = listView.getChildCount(); a < N; a++) {
-            final View child = listView.getChildAt(a);
-            if (child instanceof TabView && listView.getChildAdapterPosition(child) != RecyclerView.NO_POSITION) {
-                liquidTabViewsTmp.add(child);
-            }
-        }
-        Collections.sort(liquidTabViewsTmp, (a, b) -> Integer.compare(listView.getChildAdapterPosition(a), listView.getChildAdapterPosition(b)));
-
+        if (liquidTabs == null) return;
         final int count = tabs.size();
-        boolean use = !unreadOnlyBannerVisible && unreadOnlyBannerProgress == 0f
-            && LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) && !isEditing && count >= 2 && count <= LIQUID_TABS_MAX
-            && liquidTabViewsTmp.size() == count && getMeasuredWidth() > 0;
+        final boolean use = !unreadOnlyBannerVisible && unreadOnlyBannerProgress == 0f
+            && LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) && !isEditing
+            && count >= 2 && getMeasuredWidth() > 0 && delegate != null;
         if (use) {
-            // Each tab gets the same slot; a title (with its counter) wider than that keeps the list
-            final float slot = (getMeasuredWidth() - dp(LIQUID_TABS_INSET_DP) * 2 - dp(8)) / count;
-            for (int a = 0; a < count; a++) {
-                if (tabs.get(a).getWidth(false) + dp(20) > slot) {
-                    use = false;
-                    break;
+            boolean changed = liquidTabProxies.size() != count;
+            while (liquidTabProxies.size() > count) {
+                TabView v = liquidTabProxies.remove(liquidTabProxies.size() - 1);
+                liquidTabProxyHost.removeView(v);
+            }
+            while (liquidTabProxies.size() < count) {
+                TabView v = new TabView(getContext());
+                // Bind before attaching: TabView's lifecycle expects a valid tab.
+                v.setTab(tabs.get(liquidTabProxies.size()), liquidTabProxies.size());
+                liquidTabProxies.add(v);
+                liquidTabProxyHost.addView(v, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, TABS_HEIGHT_DP));
+            }
+            float[] widths = new float[count];
+            float totalWidth = 0;
+            for (int i = 0; i < count; i++) {
+                TabView v = liquidTabProxies.get(i);
+                Tab tab = tabs.get(i);
+                if (v.currentTab != tab || v.currentPosition != i) {
+                    v.setTab(tab, i);
+                    v.progressToLocked = tab.isLocked ? 1f : 0f;
+                    changed = true;
                 }
+                // Mirrors use the same Tab objects: counters, folder icons and emoji stay native.
+                final int width = tab.getWidth(false) + dp(TAB_PADDING_WIDTH) + additionalTabWidth;
+                if (v.getMeasuredWidth() != width || v.getMeasuredHeight() != dp(TABS_HEIGHT_DP) || v.isLayoutRequested()) {
+                    v.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                        MeasureSpec.makeMeasureSpec(dp(TABS_HEIGHT_DP), MeasureSpec.EXACTLY));
+                    v.layout(0, 0, v.getMeasuredWidth(), v.getMeasuredHeight());
+                    changed = true;
+                }
+                widths[i] = v.getMeasuredWidth();
+                totalWidth += widths[i];
             }
-        }
-        if (use) {
-            if (!liquidTabViewsTmp.equals(liquidTabViews)) {
+            if (changed || liquidTabViews.size() != count) {
                 liquidTabViews.clear();
-                liquidTabViews.addAll(liquidTabViewsTmp);
+                liquidTabViews.addAll(liquidTabProxies);
                 liquidTabs.setTabs(liquidTabViews);
+                liquidTabs.invalidateTabs();
             }
+            float available = getMeasuredWidth() - dp(LIQUID_TABS_INSET_DP) * 2 - dp(8);
+            boolean equalSlots = true;
+            for (float width : widths) if (width > available / count) { equalSlots = false; break; }
+            liquidTabs.setTabWidths(equalSlots ? null : widths);
             liquidTabs.setSelectedIndex(currentPosition);
+        } else if (!liquidTabProxies.isEmpty()) {
+            liquidTabProxyHost.removeAllViews();
+            liquidTabProxies.clear();
+            liquidTabViews.clear();
+            liquidTabs.setTabs(liquidTabViews);
         }
-        liquidTabViewsTmp.clear();
         if (liquidTabsUsed != use) {
             liquidTabsUsed = use;
             liquidTabs.setVisibility(use ? View.VISIBLE : View.GONE);
-            // The list stays laid out for its tabs, which the bar paints; the bar has its own glass
             listView.setAlpha(use ? 0f : 1f);
+            listView.setImportantForAccessibility(use ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
             setBackground(blurredBackgroundDrawable);
-            // The padding is the capsule's edge: clipped to it, the pressed drop, taller than the
-            // capsule, was cut flat at its top and bottom
             setClipToPadding(!use);
             invalidate();
         }
