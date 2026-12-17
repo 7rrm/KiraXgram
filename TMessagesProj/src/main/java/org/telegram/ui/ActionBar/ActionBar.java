@@ -228,6 +228,8 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         boolean hadInsets = x5ChatsHeaderLeft > 0 || x5ChatsHeaderRight > 0;
         x5ChatsHeaderLeft = left; x5ChatsHeaderRight = right;
         if (hadInsets && left == 0 && right == 0) {
+            for (SimpleTextView title : titleTextView) if (title != null)
+                title.setGravity(isTitleCentered() || centerTitleAndGlass ? Gravity.CENTER : Gravity.LEFT | Gravity.CENTER_VERTICAL);
             if (subtitleTextView != null) subtitleTextView.setAlpha(1f);
             if (additionalSubtitleTextView != null) additionalSubtitleTextView.setAlpha(1f);
         }
@@ -1924,6 +1926,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
             for (SimpleTextView title : titleTextView) {
                 if (title == null || title.getVisibility() == GONE) continue;
                 int w = Math.min(available, title.getMeasuredWidth());
+                title.setGravity(Gravity.CENTER);
                 int x = Math.max(x5ChatsHeaderLeft, Math.min((getMeasuredWidth()-w)/2, getMeasuredWidth()-x5ChatsHeaderRight-w));
                 int y = additionalTop+(getCurrentActionBarHeight()-title.getTextHeight())/2-title.getPaddingTop();
                 title.layout(x, y, x+w, y+title.getTextHeight()+title.getPaddingTop()+title.getPaddingBottom());

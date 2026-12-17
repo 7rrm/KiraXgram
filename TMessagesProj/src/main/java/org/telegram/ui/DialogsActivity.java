@@ -1694,7 +1694,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         containersAlpha *= (1f - factorSearch);
         if (containersAlpha != 1f) {
             actionBar.getTitlesContainer().setPivotY(AndroidUtilities.statusBarHeight);
-            actionBar.getTitlesContainer().setPivotX(dp(20));
+            actionBar.getTitlesContainer().setPivotX(x5ChatsHeader ? x5HeaderTitlePivotX() : dp(20));
             float s = 0.4f + 0.6f * containersAlpha;
             actionBar.getTitlesContainer().setScaleY(s);
             actionBar.getTitlesContainer().setScaleX(s);
@@ -3202,6 +3202,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         x5HeaderButtons = null; x5ProxyStoryCapsule = null; x5EditBar = null;
         x5EditButton = null; x5ComposeButton = null; x5ReadButton = null; x5DeleteButton = null;
         x5ProxyDrawable = null; x5LastProxyState = -1;
+        x5ProxyView = null; x5StoryView = null; x5HeaderRightInset = 0;
         x5ChatsHeader = CherrygramAppearanceConfig.INSTANCE.getAlternateChatsHeader()
             && initialDialogsType == DIALOGS_TYPE_DEFAULT && !onlySelect && folderId == 0
             && communityId == 0 && searchString == null && !inPreviewMode;
@@ -13908,12 +13909,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             return;
         }
 
-        if (x5ChatsHeader) {
-            if (!SharedConfig.passcodeHash.isEmpty()) io.add(R.drawable.outline_header_lock_24, getString(R.string.AccDescrPasscodeLock),
-                () -> actionBar.getActionBarMenuOnItemClick().onItemClick(1));
-            if (downloadsItemVisible) io.add(R.drawable.msg_download, getString(R.string.DownloadsTabs),
-                () -> actionBar.getActionBarMenuOnItemClick().onItemClick(3));
-        }
         final boolean isCurrentThemeDark;
         if (resourceProvider != null) {
             isCurrentThemeDark = resourceProvider.isDark();
@@ -15134,6 +15129,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private FrameLayout x5HeaderButtons, x5ProxyStoryCapsule, x5EditBar;
     private org.telegram.ui.Components.X5ChatsHeaderButton x5EditButton, x5ComposeButton, x5ReadButton, x5DeleteButton;
     private ProxyDrawable x5ProxyDrawable;
+    private ImageView x5ProxyView, x5StoryView;
+    private int x5HeaderRightInset = 0;
     private int x5LastProxyState = -1;
     private android.view.ViewTreeObserver x5HeaderTree;
     private final android.view.ViewTreeObserver.OnPreDrawListener x5HeaderPreDraw = () -> { x5SyncHeaderVisibility(); return true; };
@@ -15184,25 +15181,25 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         x5ProxyStoryCapsule.setBackground(iBlur3FactoryLiquidGlass.create(x5ProxyStoryCapsule,
             BlurredBackgroundProviderImpl.topPanel(resourceProvider)).setRadius(dp(22)));
         x5HeaderButtons.addView(x5ProxyStoryCapsule, LayoutHelper.createFrame(88, 44, Gravity.RIGHT|Gravity.CENTER_VERTICAL, 0, 0, 72, 0));
-        ImageView proxy = new ImageView(context);
+        ImageView proxy = x5ProxyView = new ImageView(context);
         proxy.setScaleType(ImageView.ScaleType.CENTER);
         x5ProxyDrawable = new ProxyDrawable(context);
         proxy.setImageDrawable(x5ProxyDrawable);
         proxy.setContentDescription(getString(R.string.ProxySettings));
         proxy.setOnClickListener(v -> presentFragment(new ProxyListActivity()));
         x5ProxyStoryCapsule.addView(proxy, LayoutHelper.createFrame(44, 44, Gravity.LEFT));
-        ImageView story = new ImageView(context);
+        ImageView story = x5StoryView = new ImageView(context);
         story.setScaleType(ImageView.ScaleType.CENTER);
         story.setImageResource(R.drawable.x5_header_story_add);
         story.setColorFilter(getThemedColor(Theme.key_actionBarDefaultIcon));
         story.setContentDescription(getString(R.string.StoryPrivacyButtonPost));
         story.setOnClickListener(v -> openStoriesRecorder());
         x5ProxyStoryCapsule.addView(story, LayoutHelper.createFrame(44, 44, Gravity.RIGHT));
-        x5HeaderButtons.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> {
-            if (x5HeaderButtons.getVisibility() == View.VISIBLE)
-                actionBar.setX5ChatsHeaderInsets(x5EditButton.getRight()+dp(8), dp(168));
-        });
-        actionBar.setX5ChatsHeaderInsets(dp(24)+x5EditButton.getDesiredWidth(), dp(168));
+        // Reuse Telegram's actual controls: callbacks, lock animation and download progress stay intact.
+        AndroidUtilities.removeFromParent(passcodeItem);
+        AndroidUtilities.removeFromParent(downloadsItem);
+        x5ProxyStoryCapsule.addView(passcodeItem, LayoutHelper.createFrame(44, 44, Gravity.LEFT));
+        x5ProxyStoryCapsule.addView(downloadsItem, LayoutHelper.createFrame(44, 44, Gravity.LEFT));
         x5SyncHeaderVisibility();
     }
 
@@ -15214,9 +15211,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         x5HeaderButtons.setVisibility(visible ? View.VISIBLE : View.GONE);
         actionBar.createMenu().setVisibility(visible ? View.INVISIBLE : View.VISIBLE);
         checkUi_itemBackButtonVisibility();
-        actionBar.setX5ChatsHeaderInsets(visible ? dp(24)+x5EditButton.getDesiredWidth() : 0, visible ? dp(168) : 0);
+        x5LayoutHeaderCapsule();
+        actionBar.setX5ChatsHeaderInsets(visible ? dp(24)+x5EditButton.getDesiredWidth() : 0, visible ? x5HeaderRightInset : 0);
+        x5LayoutHeaderTitles(visible);
         x5ComposeButton.setVisibility(x5HeaderEditing ? View.INVISIBLE : View.VISIBLE);
-        x5ProxyStoryCapsule.setVisibility(x5HeaderEditing ? View.INVISIBLE : View.VISIBLE);
         if (x5ProxyDrawable != null) {
             boolean enabled = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE).getBoolean("proxy_enabled", false);
             boolean connected = currentConnectionState == ConnectionsManager.ConnectionStateConnected
@@ -15309,8 +15307,51 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private void x5UpdateHeaderColors() {
         if (!x5ChatsHeader || x5HeaderButtons == null) return;
         x5EditButton.updateColors(); x5ComposeButton.updateColors();
-        ((ImageView)x5ProxyStoryCapsule.getChildAt(1)).setColorFilter(getThemedColor(Theme.key_actionBarDefaultIcon));
+        x5StoryView.setColorFilter(getThemedColor(Theme.key_actionBarDefaultIcon));
         if (x5ReadButton != null) { x5ReadButton.updateColors(); x5DeleteButton.updateColors(); }
+    }
+
+
+    private void x5LayoutHeaderCapsule() {
+        boolean proxyShown = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE)
+            .getBoolean("proxy_enabled", false) || !SharedConfig.proxyList.isEmpty();
+        View[] controls = {passcodeItem, downloadsItem, x5ProxyView, x5StoryView};
+        boolean[] shown = {!SharedConfig.passcodeHash.isEmpty(), downloadsItemVisible, proxyShown, storiesEnabled};
+        int count = 0;
+        for (int i = 0; i < controls.length; i++) {
+            View control = controls[i];
+            control.setVisibility(shown[i] ? View.VISIBLE : View.GONE);
+            if (!shown[i]) continue;
+            // Native visibility hooks may have animated them to zero while their old menu was hidden.
+            control.setAlpha(1f); control.setScaleX(1f); control.setScaleY(1f);
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) control.getLayoutParams();
+            int left = dp(44) * count++;
+            if (lp.width != dp(44) || lp.height != dp(44) || lp.leftMargin != left || lp.gravity != Gravity.LEFT) {
+                lp.width = lp.height = dp(44); lp.leftMargin = left; lp.rightMargin = 0; lp.gravity = Gravity.LEFT;
+                control.setLayoutParams(lp);
+            }
+        }
+        int width = dp(44) * count;
+        FrameLayout.LayoutParams capsuleLp = (FrameLayout.LayoutParams)x5ProxyStoryCapsule.getLayoutParams();
+        if (capsuleLp.width != width) { capsuleLp.width = width; x5ProxyStoryCapsule.setLayoutParams(capsuleLp); }
+        x5ProxyStoryCapsule.setVisibility(count > 0 && !x5HeaderEditing ? View.VISIBLE : View.GONE);
+        // Compose: 16 margin + 44 button; capsule gap 12 and title clearance 8.
+        x5HeaderRightInset = x5HeaderEditing ? dp(16) : dp(count > 0 ? 80 + 44 * count : 68);
+    }
+
+    private float x5HeaderTitlePivotX() {
+        SimpleTextView title = actionBar.getTitleTextView();
+        return title == null ? actionBar.getWidth()/2f : title.getLeft() + title.getMeasuredWidth()/2f;
+    }
+
+    private void x5LayoutHeaderTitles(boolean visible) {
+        if (actionBar.getTitlesContainer() != null && visible)
+            actionBar.getTitlesContainer().setTranslationX(0f);
+        if (dialogStoriesCell != null) {
+            float minLeft = dp(24) + x5EditButton.getDesiredWidth();
+            dialogStoriesCell.setX5CenterCollapsedRow(visible,
+                minLeft - dialogStoriesCell.getX(), dialogStoriesCell.getX() + x5HeaderRightInset);
+        }
     }
 
 }

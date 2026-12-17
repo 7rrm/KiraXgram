@@ -330,7 +330,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
         titleView.setTextColor(getTextLogoColor());
         titleView.setTypeface(FontHelper.createTypeface2(FontHelper.TYPEFACE_GILROY_EXTRABOLD)); // AndroidUtilities.bold()
         titleView.setPadding(0, dp(8), 0, dp(8));
-        titleView.setTextSize(dp(!AndroidUtilities.isTablet() && getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE ? 18 : 20));
+        titleView.setTextSize(dp(x5CenterCollapsedRow ? 17 : !AndroidUtilities.isTablet() && getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE ? 18 : 20));
         titleView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         titleView.setFocusableInTouchMode(true);
         addView(titleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
@@ -452,6 +452,29 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
 
     public void onMiniListClicked() {
 
+    }
+
+    private boolean x5CenterCollapsedRow;
+    private float x5CenterMinLeft, x5CenterEndInset, x5CenterRowWidth;
+
+    public void setX5CenterCollapsedRow(boolean center, float minLeft, float endInset) {
+        if (x5CenterCollapsedRow == center && x5CenterMinLeft == minLeft && x5CenterEndInset == endInset) return;
+        boolean sizeChanged = x5CenterCollapsedRow != center;
+        x5CenterCollapsedRow = center;
+        x5CenterMinLeft = minLeft; x5CenterEndInset = endInset;
+        if (sizeChanged) {
+            ViewGroup.LayoutParams lp = telegramLogoView.getLayoutParams();
+            lp.width = dp(center ? 93.5f : 110); lp.height = dp(center ? 21.25f : 25);
+            telegramLogoView.setLayoutParams(lp);
+            requestLayout();
+        }
+        invalidate();
+    }
+
+    private float x5CollapsedRowLeft() {
+        if (!x5CenterCollapsedRow) return menuItemsOffset;
+        float width = x5CenterRowWidth > 0 ? x5CenterRowWidth : dp(140);
+        return Math.max(x5CenterMinLeft, Math.min((getWidth()-width)/2f, getWidth()-x5CenterEndInset-width));
     }
 
     public void setMenuItemsOffset(float menuItemsOffset) {
@@ -691,7 +714,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
         float bottomY = AndroidUtilities.lerp(0, maxY, collapsedProgress1);
         recyclerListView.setTranslationY(bottomY);
         listViewMini.setTranslationY(bottomY);
-        listViewMini.setTranslationX(menuItemsOffset);
+        listViewMini.setTranslationX(x5CollapsedRowLeft());
 
         for (int i = 0; i < viewsDrawInParent.size(); i++) {
             viewsDrawInParent.get(i).drawInParent = false;
@@ -821,7 +844,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
                 } else {
                     toX = dp(COLLAPSED_DIS) + dp(COLLAPSED_DIS) * cellCollapsedProgress - AndroidUtilities.dpf2(0.5f) + AndroidUtilities.lerp(dp(COLLAPSED_DIS + COLLAPSED_DIS), 0f, collapsedProgress);
                 }
-                toX += menuItemsOffset;
+                toX += x5CollapsedRowLeft();
                 if (!collapsed) {
                     float dstCellX = 0;
                     if (overscrollProgress > 0) {
@@ -921,14 +944,14 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
 
         float progress = Math.min(collapsedProgress, collapsedProgress2);
 
-        final float clipRightPadding = actionBar.menu.getVisibleItemsMeasuredWidthWithAlpha() * progress - dp(6);
+        final float clipRightPadding = (x5CenterCollapsedRow ? x5CenterEndInset : actionBar.menu.getVisibleItemsMeasuredWidthWithAlpha()) * progress - dp(6);
         final boolean needSaveLayer = progress != 0 && clipRightPadding > 0;
         if (needSaveLayer) {
             final float clipWidth = getWidth() - clipRightPadding;
             final float layerWidth = getWidth(); // - clipRightPadding;
             canvas.saveLayer(0, 0, layerWidth, getHeight(), null);
             canvas.save();
-            canvas.clipRect(0, 0, clipWidth, getHeight());
+            canvas.clipRect(x5CenterCollapsedRow ? x5CenterMinLeft * progress : 0, 0, clipWidth, getHeight());
         }
 
         if (progress != 0) {
@@ -943,12 +966,27 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
             int cellWidth = dp(72);
             lastViewRight += -cellWidth + getAvatarRight(cellWidth, collapsedProgress) + dp(12);
             titleView.setTranslationX(lastViewRight);
-            titleView.getDrawable().setRightPadding(lastViewRight - dp(12) + actionBar.menu.getVisibleItemsMeasuredWidthWithAlpha() * progress);
+            titleView.getDrawable().setRightPadding(lastViewRight - dp(12) + (x5CenterCollapsedRow ? x5CenterEndInset : actionBar.menu.getVisibleItemsMeasuredWidthWithAlpha()) * progress);
 
             telegramLogoView.setTranslationX(titleView.getTranslationX() + dp(1));
             telegramLogoView.setTranslationY(bottomY - barOffset + dp(14 + FAKE_TOP_PADDING + 4.333f) + translationOffset /*titleView.getTranslationY() + dpf2(37.33f)*/);
 
-            emojiStatusView.setTranslationX(titleView.getTranslationX() - dpf2(3.33f) + telegramLogoView.getLayoutParams().width);
+            float logoScale = 1f;
+            if (x5CenterCollapsedRow) {
+                float room = getWidth() - x5CenterEndInset - telegramLogoView.getTranslationX()
+                    - (statusDrawable != null && statusDrawable.getDrawable() != null ? dp(24) : 0);
+                logoScale = Math.max(0f, Math.min(1f, room / Math.max(1, telegramLogoView.getLayoutParams().width)));
+            }
+            telegramLogoView.setPivotX(0f);
+            telegramLogoView.setPivotY(telegramLogoView.getHeight()/2f);
+            telegramLogoView.setScaleX(logoScale); telegramLogoView.setScaleY(logoScale);
+            emojiStatusView.setTranslationX(titleView.getTranslationX() - dpf2(3.33f) + telegramLogoView.getLayoutParams().width * logoScale);
+            if (x5CenterCollapsedRow) {
+                float right = telegramLogoView.getX() + telegramLogoView.getLayoutParams().width * logoScale;
+                if (statusDrawable != null && statusDrawable.getDrawable() != null) right = Math.max(right, emojiStatusView.getX() + dp(24));
+                float width = right - listViewMini.getX();
+                if (width > 0 && Math.abs(width - x5CenterRowWidth) > .5f) { x5CenterRowWidth = width; invalidate(); }
+            }
             emojiStatusView.setTranslationY(bottomY - barOffset + dp(14 - 11 + FAKE_TOP_PADDING + 4.333f) + translationOffset);
 
             subtitleOverlayContainer.setTranslationX(titleView.getTranslationX());
@@ -1014,7 +1052,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        titleView.setTextSize(dp(!AndroidUtilities.isTablet() && getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE ? 18 : 20));
+        titleView.setTextSize(dp(x5CenterCollapsedRow ? 17 : !AndroidUtilities.isTablet() && getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE ? 18 : 20));
         currentCellWidth = dp(ITEM_WIDTH);
         AndroidUtilities.rectTmp.set(0, 0, getMeasuredWidth(), getMeasuredHeight());
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(dp(85 + FAKE_TOP_PADDING), MeasureSpec.EXACTLY));
