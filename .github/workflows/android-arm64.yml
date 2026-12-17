@@ -1,23 +1,108 @@
-name: Liquid glass compatibility (experimental branch)
+name: KiraXgram arm64
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 permissions:
   contents: read
+concurrency:
+  group: kirax-arm64-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  compile:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache-native
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_COMPILERCHECK: content
+      CCACHE_MAXSIZE: 2G
+      KIRAX_STORE_PASSWORD: ${{ secrets.KIRAX_STORE_PASSWORD }}
+      KIRAX_KEY_PASSWORD: ${{ secrets.KIRAX_KEY_PASSWORD }}
+      KIRAX_KEY_ALIAS: ${{ secrets.KIRAX_KEY_ALIAS }}
+      KIRAX_TELEGRAM_API_ID: ${{ secrets.KIRAX_TELEGRAM_API_ID }}
+      KIRAX_TELEGRAM_API_HASH: ${{ secrets.KIRAX_TELEGRAM_API_HASH }}
+      KIRAX_SMS_HASH: ${{ secrets.KIRAX_SMS_HASH }}
+      KIRAX_SIGNING_SHA256: ${{ secrets.KIRAX_SIGNING_SHA256 }}
+      KIRAX_INTEGRITY_POLICY: ${{ secrets.KIRAX_INTEGRITY_POLICY }}
     steps:
       - uses: actions/checkout@v4
+      - name: Materialize private build configuration
+        env:
+          FIREBASE: ${{ secrets.KIRAX_GOOGLE_SERVICES_B64 }}
+          KEYSTORE: ${{ secrets.KIRAX_KEYSTORE_B64 }}
+        run: |
+          set -eu
+          export KIRAX_KEYSTORE="$RUNNER_TEMP/kirax-signing.jks"
+          echo "KIRAX_KEYSTORE=$KIRAX_KEYSTORE" >> "$GITHUB_ENV"
+          if [ -n "$FIREBASE" ]; then
+            printf '%s' "$FIREBASE" | base64 -d > TMessagesProj/google-services.json
+            cp TMessagesProj/google-services.json TMessagesProj_AppStandalone/google-services.json
+          fi
+          if [ -n "$KEYSTORE" ]; then printf '%s' "$KEYSTORE" | base64 -d > "$KIRAX_KEYSTORE"; fi
+      - name: Run recovered algorithm tests
+        run: bash tools/test_recovered_algorithms.sh
+      - name: Verify omitted upstream source inputs
+        run: python3 tools/check_source_inputs.py
+      - name: Initialize pinned submodules
+        run: git submodule update --init --recursive --depth 1 --jobs 4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Compile isolated liquid glass module
+        with:
+          # The action defaults to the obsolete "tools" package, no longer published.
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - name: Install Android native toolchain and ccache
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ccache ninja-build
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+      - name: Compute native cache key from tracked Git objects
+        id: native-cache-key
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Includes native source blobs and pinned submodule commit IDs without
+          # traversing enormous checkouts, symlinks or downloaded toolchains.
+          digest=$(git ls-tree -r HEAD -- TMessagesProj/jni buildSrc .gitmodules build.gradle settings.gradle gradle.properties TMessagesProj/build.gradle TMessagesProj_AppStandalone/build.gradle | sha256sum | cut -d ' ' -f 1)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: .ccache-native
+          key: native-${{ runner.os }}-ndk27-arm64-${{ steps.native-cache-key.outputs.digest }}
+          restore-keys: native-${{ runner.os }}-ndk27-arm64-
+      - name: Build standalone arm64 APK only
+        run: |
+          test -s "$KIRAX_KEYSTORE" || { echo 'Missing project signing keystore secrets'; exit 1; }
           chmod +x gradlew
-          ./gradlew -p tools/glass-compat :TMessagesProj_LiquidGlass:assembleDebug --stacktrace
+          ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone --build-cache --parallel --stacktrace
+      - name: Verify APK architecture
+        run: |
+          python3 - <<'PY'
+          import glob, zipfile
+          files=glob.glob('TMessagesProj_AppStandalone/build/outputs/apk/**/*.apk',recursive=True)
+          assert len(files)==1, files
+          with zipfile.ZipFile(files[0]) as z:
+              abis={n.split('/')[1] for n in z.namelist() if n.startswith('lib/') and n.endswith('.so')}
+          assert abis=={'arm64-v8a'}, abis
+          print('Verified one arm64-v8a APK:', files[0])
+          PY
+          ccache --show-stats
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KiraXgram-arm64-v8a
+          path: TMessagesProj_AppStandalone/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+      - name: Remove private build configuration
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/kirax-signing.jks" TMessagesProj/google-services.json TMessagesProj_AppStandalone/google-services.json

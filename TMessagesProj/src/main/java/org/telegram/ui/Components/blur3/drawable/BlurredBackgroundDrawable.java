@@ -28,6 +28,9 @@ import androidx.annotation.RequiresApi;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.math.MathUtils;
 
+import org.telegram.liquidglass.BackdropGlass;
+import org.telegram.liquidglass.GlassLayer;
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.utils.RadiiUtils;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.blur3.Blur3HashImpl;
@@ -49,7 +52,6 @@ import org.telegram.utils.glass.source.GlassSourceWrapped;
 
 import java.lang.ref.WeakReference;
 import java.util.Arrays;
-
 import uz.unnarsx.cherrygram.core.configs.CherrygramAppearanceConfig;
 
 /**
@@ -130,8 +132,8 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     }
 
     public BlurredBackgroundDrawable setRadius(float radius) {
-        Arrays.fill(boundProps.radii, radius);
-        Arrays.fill(boundProps.shaderRadii, radius);
+        Arrays.fill(boundProps.baseRadii, radius);
+        Arrays.fill(boundProps.baseShaderRadii, radius);
         boundProps.build();
 
         onBoundPropsChanged();
@@ -139,10 +141,10 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     }
 
     public BlurredBackgroundDrawable setRadius(float topLeft, float topRight, float bottomRight, float bottomLeft) {
-        boundProps.radii[0] = boundProps.radii[1] = topLeft;
-        boundProps.radii[2] = boundProps.radii[3] = topRight;
-        boundProps.radii[4] = boundProps.radii[5] = bottomRight;
-        boundProps.radii[6] = boundProps.radii[7] = bottomLeft;
+        boundProps.baseRadii[0] = boundProps.baseRadii[1] = topLeft;
+        boundProps.baseRadii[2] = boundProps.baseRadii[3] = topRight;
+        boundProps.baseRadii[4] = boundProps.baseRadii[5] = bottomRight;
+        boundProps.baseRadii[6] = boundProps.baseRadii[7] = bottomLeft;
         boundProps.build();
 
         onBoundPropsChanged();
@@ -150,17 +152,31 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     }
 
     public void setRadius(float topLeft, float topRight, float bottomRight, float bottomLeft, boolean forceBottomZero) {
-        boundProps.radii[0] = boundProps.radii[1] = topLeft;
-        boundProps.radii[2] = boundProps.radii[3] = topRight;
-        boundProps.radii[4] = boundProps.radii[5] = forceBottomZero ? 0 : bottomRight;
-        boundProps.radii[6] = boundProps.radii[7] = forceBottomZero ? 0 : bottomLeft;
-        boundProps.shaderRadii[0] = boundProps.shaderRadii[1] = topLeft;
-        boundProps.shaderRadii[2] = boundProps.shaderRadii[3] = topRight;
-        boundProps.shaderRadii[4] = boundProps.shaderRadii[5] = bottomRight;
-        boundProps.shaderRadii[6] = boundProps.shaderRadii[7] = bottomLeft;
+        boundProps.baseRadii[0] = boundProps.baseRadii[1] = topLeft;
+        boundProps.baseRadii[2] = boundProps.baseRadii[3] = topRight;
+        boundProps.baseRadii[4] = boundProps.baseRadii[5] = forceBottomZero ? 0 : bottomRight;
+        boundProps.baseRadii[6] = boundProps.baseRadii[7] = forceBottomZero ? 0 : bottomLeft;
+        boundProps.baseShaderRadii[0] = boundProps.baseShaderRadii[1] = topLeft;
+        boundProps.baseShaderRadii[2] = boundProps.baseShaderRadii[3] = topRight;
+        boundProps.baseShaderRadii[4] = boundProps.baseShaderRadii[5] = bottomRight;
+        boundProps.baseShaderRadii[6] = boundProps.baseShaderRadii[7] = bottomLeft;
         boundProps.build();
 
         onBoundPropsChanged();
+    }
+
+    /**
+     * Scales the corner radii, for glass that is stretched by changing its bounds (the Liquid
+     * Glass press): a circle or a capsule has to stay one as it grows, which a fixed radius
+     * smaller than its new half size does not do, it turns into a rounded square.
+     */
+    public void setRadiusScale(float scale) {
+        if (boundProps.radiusScale != scale) {
+            boundProps.radiusScale = scale;
+            boundProps.build();
+
+            onBoundPropsChanged();
+        }
     }
 
     public BlurredBackgroundDrawable setThickness(int thickness) {
@@ -293,11 +309,16 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     }
 
     public int getOutsetX() {
-        return outsetX;
+        return isLibraryGlassEnabled() ? Math.max(outsetX, dp(LIBRARY_GLASS_OUTSET_DP)) : outsetX;
     }
 
     public int getOutsetY() {
-        return outsetY;
+        return isLibraryGlassEnabled() ? Math.max(outsetY, dp(LIBRARY_GLASS_OUTSET_DP)) : outsetY;
+    }
+
+    /** The glass's tint over what it blurs. */
+    public int getBackgroundColor() {
+        return backgroundColor;
     }
 
     private int themeGeneration = org.telegram.ui.ActionBar.ThemeBind.generation();
@@ -404,6 +425,17 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         return rimFromColors;
     }
 
+    private boolean drawRim = true;
+
+    /** Lets an overlay draw a single highlight over multiple layers of the same glass shape. */
+    public void setDrawRim(boolean drawRim) {
+        if (this.drawRim != drawRim) {
+            this.drawRim = drawRim;
+            invalidateDisplayList();
+            invalidateSelf();
+        }
+    }
+
     private void drawRim(Canvas canvas, float alpha) {
         final Rect r = boundProps.boundsWithPadding;
         if (boundProps.hasArrow()) {
@@ -421,6 +453,10 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
 
     private static class Props {
         final Rect bounds = new Rect();
+        // glassGram: radii as set, and as drawn: scaled by radiusScale while the glass is stretched
+        final float[] baseRadii = new float[8];
+        final float[] baseShaderRadii = new float[8];
+        float radiusScale = 1f;
         final float[] radii = new float[8];
         final float[] shaderRadii = new float[8];
         int padding;
@@ -456,6 +492,10 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         }
 
         void build() {
+            for (int i = 0; i < 8; i++) {
+                radii[i] = baseRadii[i] * radiusScale;
+                shaderRadii[i] = baseShaderRadii[i] * radiusScale;
+            }
             radiiAreSame = RadiiUtils.radiiAreSame(radii);
 
             boundsWithPadding.set(bounds);
@@ -744,7 +784,37 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     }
 
     private boolean isLiquidGlassEffectEnabled() {
-        return liquidGlassEffectAllowed && getGlassSettings().isLiquidGlassEnabled && Build.VERSION.SDK_INT >= 33;
+        // glassGram: from Android 12, where the library draws the glass
+        return liquidGlassEffectAllowed && getGlassSettings().isLiquidGlassEnabled && BackdropGlass.isSupported();
+    }
+
+    /* glassGram: Liquid Glass by Kyant0/AndroidLiquidGlass (TMessagesProj_LiquidGlass) */
+
+    /*
+     * How far around the glass the source must be captured. Telegram's own liquid shader
+     * reads only inside the shape, so its screens capture with a few dp of outset; the
+     * library's blur and lens read past the edge, and with that outset they ran into the
+     * border of the captured copy and showed it as a thin dotted rectangle. The library's
+     * blur (8dp at most) reaches some 14dp past the glass: 24dp is clear of it. The 48dp of
+     * frosted blur made every screen capture and blur far more than the glass shows, on
+     * every frame of a transition (the chats' screen adds 48dp of its own around it all).
+     */
+    private static final int LIBRARY_GLASS_OUTSET_DP = 24;
+
+    /** Every glass surface, frosted ones included, is drawn by the library while the liquid glass is on. */
+    private boolean isLibraryGlassEnabled() {
+        return BackdropGlass.isSupported() && getGlassSettings().isLiquidGlassEnabled;
+    }
+
+    // the source draws a blurred picture already (the photo viewer's), so the glass only bends it
+    // instead of blurring it a second time on every frame
+    private boolean sourceBlurred;
+
+    public void setSourceBlurred(boolean sourceBlurred) {
+        if (this.sourceBlurred != sourceBlurred) {
+            this.sourceBlurred = sourceBlurred;
+            invalidateDisplayList();
+        }
     }
 
     private GlassSource pickSource() {
@@ -757,6 +827,8 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     @Override
     protected void onGlassSettingsChanged(GlassSettings glassSettings) {
         implInvalidated = true;
+        // glassGram: the library draws frosted glass too while the liquid glass is on: record it again
+        invalidateDisplayList();
         // the tint depends on them too
         updateColors();
         invalidateSelf();
@@ -830,7 +902,10 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
             impl = directImpl(drawn);
         }
         impl.draw(canvas, drawn);
-        drawRim(canvas, getAlpha() / 255f);
+        // glassGram: the library's glass has its own highlight in place of the rim
+        if (drawRim && !impl.isDrawnByLibrary()) {
+            drawRim(canvas, getAlpha() / 255f);
+        }
     }
 
     private static GlassSource softwareSource(GlassSource source) {
@@ -912,6 +987,113 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         return canvasImpl;
     }
 
+    /*
+     * glassGram: glass over a picture source (a screenshot bitmap behind menus, the chat's wallpaper when
+     * the chat blur is off) used to be that picture under a tint: flat, like plastic. It goes through the
+     * library's lens like the render node glass does, refracting the picture at the edges. The picture is
+     * drawn as it is, without another blur: the screenshot is already blurred, and the wallpaper is sharp
+     * because the chat blur is turned off.
+     */
+    private static final int BACKDROP_OUTSET_DP = 48;
+
+    private Object glassLayer;
+    private final Paint glassShadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint backdropBitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final Matrix backdropMatrix = new Matrix();
+    private Bitmap backdropBitmap;
+    private GlassSource backdropSource;
+
+    /** Draws as Liquid Glass with the library's lens where it can (Android 13 and up); false to draw as before. */
+    private boolean drawLibraryGlassLayer(Canvas canvas, GlassSource source) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || !liquidGlassEffectAllowed || !getGlassSettings().isLiquidGlassEnabled || !canvas.isHardwareAccelerated()) {
+            return false;
+        }
+        final Rect r = boundProps.boundsWithPadding;
+        if (r.isEmpty() || !boundProps.radiiAreSame || boundProps.hasArrow() || Color.alpha(backgroundColor) == 255) {
+            return false;
+        }
+        final GlassSource picture = unwrap(source);
+        if (picture == null || picture instanceof GlassSourceColor) {
+            // Nothing to refract
+            return false;
+        }
+        final int alpha = getAlpha();
+        if (alpha <= 0) {
+            return true;
+        }
+        if (glassLayer == null) {
+            glassLayer = new GlassLayer();
+        }
+
+        final int shadow = Theme.multAlpha(shadowColor, shadowAlpha * alpha / 255f);
+        if (Color.alpha(shadow) != 0) {
+            glassShadowPaint.setColor(0);
+            glassShadowPaint.setShadowLayer(shadowLayerRadius, shadowLayerDx, shadowLayerDy, shadow);
+            boundProps.drawShadows(canvas, glassShadowPaint, inAppKeyboardOptimization);
+        }
+
+        final int width = r.width(), height = r.height();
+        final float density = AndroidUtilities.density;
+        final boolean dark = ColorUtils.calculateLuminance(backgroundColor | 0xFF000000) < 0.5f;
+        // The same lens as the render node glass (BackdropGlass.update): sheets and menus get the
+        // wide panel lens with depth, bars and buttons the narrow one with dispersion
+        final boolean panel = Math.min(width, height) >= BackdropGlass.PanelMinSize * density;
+        final int thickness = Math.max(Math.min(
+            boundProps.liquidThickness <= 0 ? dp(12) : boundProps.liquidThickness,
+            Math.min(width, height) / 4), 1);
+        final float lensHeight = panel ? thickness * 2f : thickness;
+        final float lensAmount = dp(24) * boundProps.liquidIntensity / 0.75f;
+        // A tint as light as on the other glass, or a dense one hides what the lens bends; menus
+        // keep it as dense as the glass menus in their own windows (LiquidPanelDrawable) for their text
+        final float maxTint = panel ? (dark ? 0.62f : 0.68f) : BackdropGlass.tintAlpha(dark);
+        final float tintAlpha = Math.min(Color.alpha(backgroundColor) / 255f, maxTint);
+        final int tint = ColorUtils.setAlphaComponent(backgroundColor, (int) (tintAlpha * 255));
+
+        backdropSource = picture;
+        final int saveCount = alpha != 255
+            ? canvas.saveLayerAlpha(r.left, r.top, r.right, r.bottom, alpha)
+            : canvas.save();
+        canvas.translate(r.left, r.top);
+        ((GlassLayer) glassLayer).draw(canvas, width, height, boundProps.radii[0], density,
+            BackdropGlass.COLOR_NONE, 0f, lensHeight, lensAmount, panel, !panel, dark,
+            backdrop, tint, drawRim ? (dark ? 0.7f : 1f) : 0f, 1f);
+        canvas.restoreToCount(saveCount);
+        backdropSource = null;
+        return true;
+    }
+
+    // A method rather than a lambda in the field: the field is set before the constructor sets source
+    private final GlassLayer.Backdrop backdrop = this::drawBackdrop;
+
+    /** What is behind the glass, with (0, 0) at its top-left corner. */
+    private void drawBackdrop(Canvas c) {
+        final Rect r = boundProps.boundsWithPadding;
+        final float e = dp(BACKDROP_OUTSET_DP);
+        final GlassSource picture = backdropSource;
+        if (picture instanceof GlassSourceBitmap) {
+            // Placed as the bitmap implementation places it, in the drawable's coordinates
+            final GlassSourceBitmap bitmapSource = (GlassSourceBitmap) picture;
+            final Bitmap bitmap = bitmapSource.getBitmap();
+            if (bitmap == null || bitmap.isRecycled()) {
+                return;
+            }
+            if (bitmap != backdropBitmap) {
+                backdropBitmap = bitmap;
+                backdropBitmapPaint.setShader(new BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+            }
+            backdropMatrix.set(bitmapSource.getMatrix());
+            backdropMatrix.postTranslate(-getSourceOffsetX() - r.left, -getSourceOffsetY() - r.top);
+            backdropBitmapPaint.getShader().setLocalMatrix(backdropMatrix);
+            c.drawRect(-e, -e, r.width() + e, r.height() + e, backdropBitmapPaint);
+        } else if (picture != null) {
+            // Placed as the canvas implementation places it
+            final float sL = r.left + getSourceOffsetX();
+            final float sT = r.top + getSourceOffsetY();
+            c.translate(-sL, -sT);
+            picture.draw(c, sL - e, sT - e, sL + r.width() + e, sT + r.height() + e);
+        }
+    }
+
     @RequiresApi(api = Build.VERSION_CODES.Q)
     private Impl createRenderNodeImpl() {
         final Impl impl = new ImplRenderNode();
@@ -952,6 +1134,11 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
 
         void setLiquidGlassEnabled(boolean enabled) {
 
+        }
+
+        /** glassGram: the last recording was the library's glass, with its own highlight. */
+        boolean isDrawnByLibrary() {
+            return false;
         }
 
         void onBoundPropsChanged() {
@@ -1052,8 +1239,18 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
             bitmapPaint.setFilterBitmap(true);
         }
 
+        private boolean drawnByLibrary;
+
+        @Override
+        boolean isDrawnByLibrary() {
+            return drawnByLibrary;
+        }
+
         @Override
         void draw(Canvas canvas, GlassSource s) {
+            if (drawnByLibrary = drawLibraryGlassLayer(canvas, s)) {
+                return;
+            }
             final GlassSourceBitmap source = (GlassSourceBitmap) unwrap(s);
             final int alpha = getAlpha();
             final Bitmap newBitmap = source.getBitmap();
@@ -1097,8 +1294,18 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
             shadowPaint.setColor(0);
         }
 
+        private boolean drawnByLibrary;
+
+        @Override
+        boolean isDrawnByLibrary() {
+            return drawnByLibrary;
+        }
+
         @Override
         void draw(Canvas canvas, GlassSource source) {
+            if (drawnByLibrary = drawLibraryGlassLayer(canvas, source)) {
+                return;
+            }
             final int alpha = getAlpha();
             if (alpha == 0) {
                 return;
@@ -1198,18 +1405,128 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
             return renderNode.hasDisplayList();
         }
 
+        // glassGram: wanted by the screen; Telegram's lens is made only where it draws (see useLibraryGlass)
+        private boolean liquidGlassWanted;
+
         @Override
         void setLiquidGlassEnabled(boolean enabled) {
-            if (enabled == (liquidGlassEffect != null) || Build.VERSION.SDK_INT < 33) {
+            if (enabled == liquidGlassWanted || Build.VERSION.SDK_INT < 33) {
                 return;
             }
-            if (enabled) {
-                liquidGlassEffect = new LiquidGlassEffect(renderNodeFill);
-            } else {
+            liquidGlassWanted = enabled;
+            if (!enabled && liquidGlassEffect != null) {
                 liquidGlassEffect = null;
-                renderNodeFill.setRenderEffect(null);
+                if (!libraryEffectSet) {
+                    renderNodeFill.setRenderEffect(null);
+                }
             }
             invalidated = true;
+        }
+
+        /**
+         * Telegram's lens for the glass the library does not draw (a hint's arrow): made on its first use, as it
+         * compiles its shader. Everything else is the library's glass, and made one for every glass piece of a
+         * screen, it was a dozen of shaders compiled as a chat opened.
+         */
+        private void ensureLiquidGlassEffect() {
+            if (liquidGlassWanted && liquidGlassEffect == null && Build.VERSION.SDK_INT >= 33) {
+                liquidGlassEffect = new LiquidGlassEffect(renderNodeFill);
+                libraryEffectSet = false;
+            }
+        }
+
+        /* glassGram: the library's glass */
+
+        /** Liquid Glass rendered by Kyant0/AndroidLiquidGlass; null until the glass is drawn by it. */
+        private BackdropGlass backdropGlass;
+        private boolean libraryEffectSet;
+        private boolean drawnByLibrary;
+        private final float[] glassRadii = new float[4];
+
+        /**
+         * Every glass surface, frosted ones included, is rendered by the library while the liquid glass is on, but for
+         * an arrow (a hint), which only Telegram's shader shapes, and an opaque tint, through which nothing shows.
+         */
+        private boolean useLibraryGlass() {
+            return isLibraryGlassEnabled() && !boundProps.hasArrow() && Color.alpha(backgroundColor) != 255;
+        }
+
+        @Override
+        boolean isDrawnByLibrary() {
+            return drawnByLibrary;
+        }
+
+        /** Back from the library's effect: the node gets Telegram's lens again, or none. */
+        private void dropLibraryEffect() {
+            if (!libraryEffectSet) {
+                return;
+            }
+            libraryEffectSet = false;
+            if (liquidGlassEffect != null && Build.VERSION.SDK_INT >= 33) {
+                // its effect is set as it is made
+                liquidGlassEffect = new LiquidGlassEffect(renderNodeFill);
+            } else {
+                renderNodeFill.setRenderEffect(null);
+            }
+        }
+
+        /**
+         * The content behind is recorded into {@link #renderNodeFill} with the library's color controls, blur and lens
+         * as its RenderEffect, then tinted and outlined with the library's highlight. The fill node is enlarged by the
+         * effect padding so the blur and the lens can sample past the glass edge.
+         */
+        @RequiresApi(api = Build.VERSION_CODES.S)
+        private void recordLibraryGlass() {
+            drawnByLibrary = true;
+            final Rect b = boundProps.boundsWithPadding;
+            final int width = b.width();
+            final int height = b.height();
+            final boolean dark = ColorUtils.calculateLuminance(backgroundColor | 0xFF000000) < 0.5f;
+
+            if (backdropGlass == null) {
+                backdropGlass = new BackdropGlass();
+            }
+            final int thickness = Math.max(Math.min(
+                boundProps.liquidThickness <= 0 ? dp(12) : boundProps.liquidThickness,
+                Math.min(width, height) / 4), 1);
+            glassRadii[0] = boundProps.shaderRadii[0];
+            glassRadii[1] = boundProps.shaderRadii[2];
+            glassRadii[2] = boundProps.shaderRadii[4];
+            glassRadii[3] = boundProps.shaderRadii[6];
+            if (backdropGlass.update(width, height, glassRadii, AndroidUtilities.density,
+                    thickness, dp(24) * boundProps.liquidIntensity / 0.75f, dark, !sourceBlurred) || !libraryEffectSet) {
+                renderNodeFill.setRenderEffect(backdropGlass.getRenderEffect());
+                libraryEffectSet = true;
+            }
+            final int pad = (int) Math.ceil(backdropGlass.getPadding());
+
+            final float sL = b.left + getSourceOffsetX() - pad;
+            final float sT = b.top + getSourceOffsetY() - pad;
+            final float sR = b.right + getSourceOffsetX() + pad;
+            final float sB = b.bottom + getSourceOffsetY() + pad;
+
+            renderNodeFill.setPivotX(0f);
+            renderNodeFill.setPivotY(0f);
+            renderNodeFill.setScaleX(1f);
+            renderNodeFill.setScaleY(1f);
+            renderNodeFill.setTranslationX(0f);
+            renderNodeFill.setTranslationY(0f);
+            renderNodeFill.setPosition(-pad, -pad, width + pad, height + pad);
+            Canvas c = renderNodeFill.beginRecording();
+            c.translate(-sL, -sT);
+            source.draw(c, sL, sT, sR, sB);
+            renderNodeFill.endRecording();
+
+            c = renderNode.beginRecording();
+            c.drawRenderNode(renderNodeFill);
+            final float tintAlpha = Math.min(Color.alpha(backgroundColor) / 255f, BackdropGlass.tintAlpha(dark));
+            if (tintAlpha > 0) {
+                c.drawColor(ColorUtils.setAlphaComponent(backgroundColor, (int) (tintAlpha * 255)));
+            }
+            if (drawRim) {
+                backdropGlass.drawHighlight(c);
+            }
+            renderNode.endRecording();
         }
 
         @Override
@@ -1236,6 +1553,13 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         @Override
         void record() {
             invalidated = false;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && useLibraryGlass()) {
+                recordLibraryGlass();
+                return;
+            }
+            drawnByLibrary = false;
+            dropLibraryEffect();
+            ensureLiquidGlassEffect();
             final Rect b = boundProps.boundsWithPadding;
             final float sL = b.left + getSourceOffsetX();
             final float sT = b.top + getSourceOffsetY();
@@ -1354,8 +1678,6 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
             invalidated = true;
         }
     }
-
-    /** Cherrygram start */
     @Nullable private GlassRim cgRim;
     @Nullable private GlassRim cgRimFrom;
     private int cgRimType = -1;
@@ -1378,5 +1700,6 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         return cgRim;
     }
     /** Cherrygram finish */
+
 
 }
