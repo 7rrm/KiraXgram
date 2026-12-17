@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,8 +31,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
@@ -43,7 +40,6 @@ import androidx.compose.ui.platform.AbstractComposeView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kyant.backdrop.Backdrop
 import com.kyant.shapes.Capsule
@@ -58,9 +54,6 @@ import org.telegram.liquidglass.catalog.LocalLiquidBottomTabScale
  * The tabs themselves stay Telegram's views (animated icons, counters, avatar); they live,
  * laid out but not drawn, in their old container, and are painted here into each slot. The
  * content behind the bar comes from a [Source] in the coordinates of its source view.
- *
- * Tabs that do not fit side by side, each as wide as its title ([setTabWidths]), scroll inside
- * the capsule under the same drop ([LiquidScrollTabs]).
  */
 class LiquidTabBarView(context: Context) : AbstractComposeView(context) {
 
@@ -89,14 +82,10 @@ class LiquidTabBarView(context: Context) : AbstractComposeView(context) {
     private var tabsState by mutableStateOf<List<View>>(emptyList())
     private var selectedIndexState by mutableIntStateOf(0)
     private var accentColorState by mutableIntStateOf(0)
-    private var containerColorState by mutableIntStateOf(0)
     private var lightState by mutableStateOf(true)
     private var insetPx by mutableFloatStateOf(0f)
     private var tabsTick by mutableIntStateOf(0)
     private var backdropTick by mutableIntStateOf(0)
-    private var resetTick by mutableIntStateOf(0)
-    private var textTabsState by mutableStateOf(false)
-    private var tabWidthsState by mutableStateOf<List<Float>?>(null)
 
     private val sourceLocation = IntArray(2)
 
@@ -115,7 +104,7 @@ class LiquidTabBarView(context: Context) : AbstractComposeView(context) {
         return super.dispatchTouchEvent(event)
     }
 
-    // Both tab strips attach a GONE host before knowing whether the titles fit.
+    // Defer composition until the bottom-tab overlay is visible.
     // AbstractComposeView will create its composition on the first measure when shown.
     override val shouldCreateCompositionOnAttachedToWindow: Boolean
         get() = visibility != View.GONE
@@ -139,14 +128,6 @@ class LiquidTabBarView(context: Context) : AbstractComposeView(context) {
         reselectListener = listener
     }
 
-    /**
-     * Puts the drop back on the selected tab, after the screen turned a choice down (a locked
-     * folder): the selection did not change, so nothing else would move it back.
-     */
-    fun resetSelectedIndex() {
-        resetTick++
-    }
-
     fun setTabs(tabs: List<View>) {
         if (tabs != tabsState) {
             tabsState = ArrayList(tabs)
@@ -161,35 +142,8 @@ class LiquidTabBarView(context: Context) : AbstractComposeView(context) {
         accentColorState = color
     }
 
-    /** 0 keeps the catalog's own 40% surface. */
-    fun setContainerColor(color: Int) {
-        containerColorState = color
-    }
-
     fun setLight(light: Boolean) {
         lightState = light
-    }
-
-    /**
-     * Tabs that are words, not icons (the chats list's folders): a wide drop, so it grows by a few
-     * dp instead of the icons' third, the bar grows less, and the drop's lens is gentler and
-     * without the rainbow fringe, which smeared the letters at its edges.
-     */
-    fun setTextTabs(textTabs: Boolean) {
-        textTabsState = textTabs
-    }
-
-    /**
-     * Each tab's width, px, for tabs that do not fit side by side: they scroll inside the capsule;
-     * null puts them back side by side, in slots of one width.
-     */
-    fun setTabWidths(widths: FloatArray?) {
-        val current = tabWidthsState
-        if (widths == null) {
-            if (current != null) tabWidthsState = null
-        } else if (current == null || current.size != widths.size || widths.indices.any { widths[it] != current[it] }) {
-            tabWidthsState = widths.toList()
-        }
     }
 
     /** Space between this view's edges and the capsule, px. */
@@ -263,14 +217,12 @@ class LiquidTabBarView(context: Context) : AbstractComposeView(context) {
         val density = LocalDensity.current
         val inset = with(density) { insetPx.toDp() }
 
-        val widths = tabWidthsState?.takeIf { it.size == tabs.size }
         BoxWithConstraints(Modifier.fillMaxSize().padding(inset), contentAlignment = Alignment.Center) {
             val barHeight = maxHeight
-            key(tabs.size, widths != null) {
+            key(tabs.size) {
                 val external = selectedIndexState.coerceIn(0, tabs.size - 1)
-                val reset = resetTick
                 var shown by remember { mutableIntStateOf(external) }
-                LaunchedEffect(external, reset) { shown = external }
+                LaunchedEffect(external) { shown = external }
                 val shownState = rememberUpdatedState(shown)
                 val selectedTabIndex = remember { { shownState.value } }
                 val externalState = rememberUpdatedState(external)
@@ -285,16 +237,10 @@ class LiquidTabBarView(context: Context) : AbstractComposeView(context) {
                 val stiffness = 320f
                 val blurs = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
                 val refracts = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                val containerColor = if (containerColorState != 0) Color(containerColorState) else Color.Unspecified
-                val barGrowth = if (textTabsState) 8f.dp else 16f.dp
-                val dropGrowth = if (textTabsState) 12f.dp else Dp.Unspecified
-                val dropLensHeight = if (textTabsState) 6f.dp else 10f.dp
-                val dropLensAmount = if (textTabsState) 8f.dp else 14f.dp
                 val tabsContent: @Composable RowScope.() -> Unit = {
                     tabs.forEachIndexed { index, view ->
                         ViewTab(
                             view = view,
-                            widthPx = widths?.get(index),
                             onClick = {
                                 if (shown == index) {
                                     reselectListener?.onTabReselected(index)
@@ -307,57 +253,27 @@ class LiquidTabBarView(context: Context) : AbstractComposeView(context) {
                     }
                 }
 
-                if (widths != null) {
-                    LiquidScrollTabs(
-                        selectedTabIndex = selectedTabIndex,
-                        onTabSelected = onTabSelected,
-                        backdrop = backdrop,
-                        tabWidths = widths,
-                        modifier = Modifier.fillMaxWidth(),
-                        accentColor = accentColor,
-                        stiffness = stiffness,
-                        blurs = blurs,
-                        refracts = refracts,
-                        containerColor = containerColor,
-                        isLightTheme = lightState,
-                        barHeight = barHeight,
-                        barGrowth = barGrowth,
-                        dropGrowth = dropGrowth,
-                        dropLensHeight = dropLensHeight,
-                        dropLensAmount = dropLensAmount,
-                        dropChromaticAberration = !textTabsState,
-                        content = tabsContent
-                    )
-                } else {
-                    LiquidBottomTabs(
-                        selectedTabIndex = selectedTabIndex,
-                        onTabSelected = onTabSelected,
-                        backdrop = backdrop,
-                        tabsCount = tabs.size,
-                        modifier = Modifier.fillMaxWidth(),
-                        accentColor = accentColor,
-                        stiffness = stiffness,
-                        blurs = blurs,
-                        refracts = refracts,
-                        containerColor = containerColor,
-                        isLightTheme = lightState,
-                        barHeight = barHeight,
-                        barGrowth = barGrowth,
-                        dropGrowth = dropGrowth,
-                        dropLensHeight = dropLensHeight,
-                        dropLensAmount = dropLensAmount,
-                        dropChromaticAberration = !textTabsState,
-                        content = tabsContent
-                    )
-                }
+                LiquidBottomTabs(
+                    selectedTabIndex = selectedTabIndex,
+                    onTabSelected = onTabSelected,
+                    backdrop = backdrop,
+                    tabsCount = tabs.size,
+                    modifier = Modifier.fillMaxWidth(),
+                    accentColor = accentColor,
+                    stiffness = stiffness,
+                    blurs = blurs,
+                    refracts = refracts,
+                    isLightTheme = lightState,
+                    barHeight = barHeight,
+                    content = tabsContent
+                )
             }
         }
     }
 
     @Composable
-    private fun RowScope.ViewTab(view: View, widthPx: Float?, onClick: () -> Unit, onLongClick: () -> Unit) {
+    private fun RowScope.ViewTab(view: View, onClick: () -> Unit, onLongClick: () -> Unit) {
         val scale = LocalLiquidBottomTabScale.current
-        val density = LocalDensity.current
         val onClickState = rememberUpdatedState(onClick)
         val onLongClickState = rememberUpdatedState(onLongClick)
         Box(
@@ -370,10 +286,7 @@ class LiquidTabBarView(context: Context) : AbstractComposeView(context) {
                     )
                 }
                 .fillMaxHeight()
-                .then(
-                    // A slot of one width, or as wide as the tab's title when they scroll
-                    if (widthPx != null) Modifier.width(with(density) { widthPx.toDp() }) else Modifier.weight(1f)
-                )
+                .weight(1f)
                 .graphicsLayer {
                     val s = scale()
                     scaleX = s

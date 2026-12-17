@@ -72,8 +72,6 @@ fun LiquidBottomTabs(
     containerColor: Color = Color.Unspecified,
     isLightTheme: Boolean = !isSystemInDarkTheme(),
     barHeight: Dp = 64f.dp,
-    // How much wider the bar gets under the finger
-    barGrowth: Dp = 16f.dp,
     // How much the pressed drop grows on each axis; unspecified is the catalog's 78/56 scale,
     // made for icons: a drop as wide as a word would grow by tens of dp sideways
     dropGrowth: Dp = Dp.Unspecified,

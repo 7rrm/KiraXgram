@@ -1,26 +1,25 @@
-# Aras glass and Glassgram selector integration
+# Aras glass and Glassgram bottom-tab selector
 
 Base: 7rrm/KiraXgram branch الشريط-العلوي at 51c5a8c5345ca8156fe8a7801933d8d20ead03df.
 Aras lens/tint: 7rrm/ArasGramV3 dev at c738ca676f233562d6e2dae5b5894a61f1269f20.
-Magnifying tab selector: shashachkaaa/Glassgram at 748043c90bc446930c50148210eb3df6456b5ff4,
+Magnifying bottom-tab selector: shashachkaaa/Glassgram at 748043c90bc446930c50148210eb3df6456b5ff4,
 using Kyant0/AndroidLiquidGlass backdrop 2.0.2/shapes 1.2.1 (Apache-2.0).
 
 This is a selective integration, not a merge of the prior Glassgram branch.
-Shared native glass retains X5 glare controls and receives Aras lens/tint plus a
-separate 0.6dp perimeter. The bottom bar and fitting folder tabs use the catalog
-magnifying selector, without the catalog outer material (native Aras remains).
-X5 bottom search, hidden default folder, emoticons and unread banner are retained.
-Like the donor, editing, overflow/long labels, unread banners, unsupported devices,
-and disabled liquid-glass power settings retain the original folder list.
+The shared native renderer keeps Aras refraction/tint but removes its shader rim
+lighting. Its thin directional highlight adapts backdrop-android 2.0.2
+DefaultHighlightShaderString (45-degree/falloff formula, clipped half-dp stroke)
+as used by Glassgram Highlight.Default. Source copyright is retained in the raw
+shader. This is a native adaptation, not the entire Compose highlight renderer.
 
-Preserve GPL project licenses and existing author/source comments. The Glassgram
-project license is included in this directory. Physical-device testing remains required.
+Only the bottom navigation uses the magnifying catalog drop. Folder tabs and
+their DialogsActivity integration are restored byte-for-byte to the X5 base.
+Folder proxy views, watchers, scrolling liquid selector and folder-only adapter
+APIs have been removed. X5 folder editing, icons, unread banner, hidden default
+folder and original scrolling are retained. Native folders still benefit from
+the shared Aras material/directional highlight when liquid glass is enabled.
 
-Revision: replaced the uniform added border and Aras shader rim lighting with
-Kyant backdrop-android 2.0.2 DefaultHighlightShaderString (Apache-2.0), as used
-by Glassgram Highlight.Default. Native renderer uses the same 45-degree/falloff
-formula and clipped half-dp outline; native drawing is an adaptation, not the
-Compose renderer itself. Source copyright is retained in the shader resource.
-Overflow folders now use attached native TabView mirrors and LiquidScrollTabs,
-with the bottom bar's full magnification parameters. Only editing/unread banner
-and unsupported/disabled-glass cases retain the original native list.
+Preserve project GPL licenses and existing author/source comments. The Glassgram
+project license accompanies this notice. Compose/backdrop remain required by the
+bottom-tab selector; the legacy fingerprint bridge remains required by SDK 37.
+Physical-device testing remains required before release.
