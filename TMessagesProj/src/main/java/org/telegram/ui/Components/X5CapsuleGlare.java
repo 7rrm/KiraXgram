@@ -19,23 +19,22 @@ import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 
 import uz.unnarsx.cherrygram.core.configs.CherrygramChatsConfig;
 
-/** A periodic glint on the existing glass rim only, never a second uniform outline or face fill. */
-public final class X5HeaderEdgeGlare implements Runnable, View.OnAttachStateChangeListener {
+/** Aras-style diagonal surface shine clipped to existing native capsule geometry. */
+public final class X5CapsuleGlare implements Runnable, View.OnAttachStateChangeListener {
     private static final long SWEEP_MS = 2400L, IDLE_MS = 1800L;
     private final View host;
-    private final Path rim = new Path();
+    private final Path surface = new Path();
     private final Rect drawableBounds = new Rect();
-    private final RectF outer = new RectF(), inner = new RectF(), extent = new RectF();
-    private final float[] outerRadii = new float[8], innerRadii = new float[8];
+    private final RectF outer = new RectF(), extent = new RectF();
+    private final float[] outerRadii = new float[8];
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Matrix shaderMatrix = new Matrix();
     private LinearGradient gradient;
     private boolean hasShape, scheduled, shaderDark;
 
-    public X5HeaderEdgeGlare(View host) {
+    public X5CapsuleGlare(View host) {
         this.host = host;
         host.addOnAttachStateChangeListener(this);
-        rim.setFillType(Path.FillType.EVEN_ODD);
     }
 
     public static boolean isEnabled() {
@@ -44,7 +43,7 @@ public final class X5HeaderEdgeGlare implements Runnable, View.OnAttachStateChan
     }
 
     public void begin() {
-        rim.rewind(); rim.setFillType(Path.FillType.EVEN_ODD);
+        surface.rewind();
         extent.setEmpty(); hasShape = false;
     }
 
@@ -53,7 +52,7 @@ public final class X5HeaderEdgeGlare implements Runnable, View.OnAttachStateChan
         drawable.getBoundsWithPaddingInset(drawableBounds);
         outer.set(drawableBounds);
         drawable.copyCornerRadii(outerRadii);
-        addRim();
+        addSurface();
     }
 
     public void addCapsule(View child) {
@@ -65,20 +64,16 @@ public final class X5HeaderEdgeGlare implements Runnable, View.OnAttachStateChan
         outer.set(left, top, left+child.getWidth()*sx, top+child.getHeight()*sy);
         float radius = Math.min(outer.width(), outer.height())/2f;
         for (int i=0; i<8; i++) outerRadii[i] = radius;
-        addRim();
+        addSurface();
     }
 
-    private void addRim() {
+    private void addSurface() {
         if (outer.width() <= 2 || outer.height() <= 2) return;
-        float thickness = Math.max(1f, AndroidUtilities.dpf2(.5f));
         float maxRadius = Math.min(outer.width(), outer.height())/2f;
         for (int i=0; i<8; i++) {
             outerRadii[i] = Math.max(0f, Math.min(maxRadius, outerRadii[i]));
-            innerRadii[i] = Math.max(0f, outerRadii[i]-thickness);
         }
-        rim.addRoundRect(outer, outerRadii, Path.Direction.CW);
-        inner.set(outer); inner.inset(thickness, thickness);
-        rim.addRoundRect(inner, innerRadii, Path.Direction.CW);
+        surface.addRoundRect(outer, outerRadii, Path.Direction.CW);
         if (hasShape) extent.union(outer); else extent.set(outer);
         hasShape = true;
     }
@@ -93,13 +88,13 @@ public final class X5HeaderEdgeGlare implements Runnable, View.OnAttachStateChan
         boolean dark = provider != null ? provider.isDark() : Theme.isCurrentThemeDark();
         if (gradient == null || shaderDark != dark) {
             shaderDark = dark;
-            int shine = dark ? 0xBFFFFFFF : 0x88636B75;
+            int shine = dark ? 0x2EFFFFFF : 0x42636B75;
             gradient = new LinearGradient(-1f, 0, 1f, 0,
                 new int[]{shine & 0x00FFFFFF, shine, shine & 0x00FFFFFF},
                 new float[]{0f, .5f, 1f}, Shader.TileMode.CLAMP);
             paint.setShader(gradient);
         }
-        float halfBand = Math.max(AndroidUtilities.dp(12), extent.width()*.20f);
+        float halfBand = Math.max(AndroidUtilities.dp(12), extent.width()*.325f);
         float skew = extent.height()*.35f;
         float x = extent.left-halfBand-skew + (phase/(float)SWEEP_MS)*(extent.width()+2*(halfBand+skew));
         shaderMatrix.setScale(halfBand, 1f);
@@ -107,7 +102,7 @@ public final class X5HeaderEdgeGlare implements Runnable, View.OnAttachStateChan
         shaderMatrix.postTranslate(x, extent.centerY());
         gradient.setLocalMatrix(shaderMatrix);
         int save = canvas.save();
-        canvas.clipPath(rim);
+        canvas.clipPath(surface);
         canvas.drawRect(extent, paint);
         canvas.restoreToCount(save);
         schedule(16L);

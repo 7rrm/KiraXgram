@@ -15156,19 +15156,19 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private void x5CreateChatsHeader(Context context) {
         if (!x5ChatsHeader) return;
         x5HeaderButtons = new FrameLayout(context) {
-            private org.telegram.ui.Components.X5HeaderEdgeGlare edgeGlare;
+            private org.telegram.ui.Components.X5CapsuleGlare capsuleGlare;
             @Override protected void dispatchDraw(Canvas canvas) {
                 super.dispatchDraw(canvas);
-                if (!org.telegram.ui.Components.X5HeaderEdgeGlare.isEnabled()) {
-                    if (edgeGlare != null) edgeGlare.stop();
+                if (!org.telegram.ui.Components.X5CapsuleGlare.isEnabled()) {
+                    if (capsuleGlare != null) capsuleGlare.stop();
                     return;
                 }
-                if (edgeGlare == null) edgeGlare = new org.telegram.ui.Components.X5HeaderEdgeGlare(this);
-                edgeGlare.begin();
-                edgeGlare.addCapsule(x5EditButton);
-                edgeGlare.addCapsule(x5ProxyStoryCapsule);
-                edgeGlare.addCapsule(x5ComposeButton);
-                edgeGlare.draw(canvas, resourceProvider);
+                if (capsuleGlare == null) capsuleGlare = new org.telegram.ui.Components.X5CapsuleGlare(this);
+                capsuleGlare.begin();
+                capsuleGlare.addCapsule(x5EditButton);
+                capsuleGlare.addCapsule(x5ProxyStoryCapsule);
+                capsuleGlare.addCapsule(x5ComposeButton);
+                capsuleGlare.draw(canvas, resourceProvider);
             }
         };
         x5HeaderButtons.setClipChildren(false);

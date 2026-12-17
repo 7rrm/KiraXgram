@@ -222,7 +222,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         });
     }
 
-    private org.telegram.ui.Components.X5HeaderEdgeGlare x5EdgeGlare;
+    private org.telegram.ui.Components.X5CapsuleGlare x5CapsuleGlare;
 
     private int x5StoryStackTitleLift;
     public void setX5StoryStackProgress(float progress) {
@@ -2900,17 +2900,17 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         }
 
         super.dispatchDraw(canvas);
-        // Overlay only a moving segment of the real capsule rim, never a filled/duplicate border.
-        if (!org.telegram.ui.Components.X5HeaderEdgeGlare.isEnabled() || !glassMode
+        // Sweep across the capsule surface, clipped to the existing native glass shape.
+        if (!org.telegram.ui.Components.X5CapsuleGlare.isEnabled() || !glassMode
                 || inCrossfade || searchFactor != 0f || actionModeFactor != 0f || glassOnlyBack) {
-            if (x5EdgeGlare != null) x5EdgeGlare.stop();
+            if (x5CapsuleGlare != null) x5CapsuleGlare.stop();
         } else {
-            if (x5EdgeGlare == null) x5EdgeGlare = new org.telegram.ui.Components.X5HeaderEdgeGlare(this);
-            x5EdgeGlare.begin();
-            if (hasBackButton) x5EdgeGlare.addDrawable(glassDrawableBack);
-            if (drawGlassTitle && !doNotDrawCenterGlass) x5EdgeGlare.addDrawable(glassDrawable);
-            if (menuWidth > 0 && !doNotDrawGlassMenu && !isMenuPillInOverlay()) x5EdgeGlare.addDrawable(glassDrawableMenu);
-            x5EdgeGlare.draw(canvas, resourcesProvider);
+            if (x5CapsuleGlare == null) x5CapsuleGlare = new org.telegram.ui.Components.X5CapsuleGlare(this);
+            x5CapsuleGlare.begin();
+            if (hasBackButton) x5CapsuleGlare.addDrawable(glassDrawableBack);
+            if (drawGlassTitle && !doNotDrawCenterGlass) x5CapsuleGlare.addDrawable(glassDrawable);
+            if (menuWidth > 0 && !doNotDrawGlassMenu && !isMenuPillInOverlay()) x5CapsuleGlare.addDrawable(glassDrawableMenu);
+            x5CapsuleGlare.draw(canvas, resourcesProvider);
         }
     }
 
