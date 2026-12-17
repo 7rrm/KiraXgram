@@ -222,6 +222,14 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         });
     }
 
+    private int x5StoryStackTitleLift;
+    public void setX5StoryStackProgress(float progress) {
+        int lift = Math.round(dp(6) * Math.max(0f, Math.min(1f, progress)));
+        if (lift == x5StoryStackTitleLift) return;
+        x5StoryStackTitleLift = lift;
+        requestLayout();
+    }
+
     private int x5ChatsHeaderLeft, x5ChatsHeaderRight;
     public void setX5ChatsHeaderInsets(int left, int right) {
         if (x5ChatsHeaderLeft == left && x5ChatsHeaderRight == right) return;
@@ -1928,7 +1936,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                 int w = Math.min(available, title.getMeasuredWidth());
                 title.setGravity(Gravity.CENTER);
                 int x = Math.max(x5ChatsHeaderLeft, Math.min((getMeasuredWidth()-w)/2, getMeasuredWidth()-x5ChatsHeaderRight-w));
-                int y = additionalTop+(getCurrentActionBarHeight()-title.getTextHeight())/2-title.getPaddingTop();
+                int y = additionalTop+(getCurrentActionBarHeight()-title.getTextHeight())/2-title.getPaddingTop()-x5StoryStackTitleLift;
                 title.layout(x, y, x+w, y+title.getTextHeight()+title.getPaddingTop()+title.getPaddingBottom());
             }
             if (subtitleTextView != null) subtitleTextView.setAlpha(0f);

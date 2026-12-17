@@ -1691,6 +1691,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
             actionBar.setTranslationY(0);
         }
+        if (x5ChatsHeader && getRightSlidingProgress() < .01f) containersAlpha = 1f;
         containersAlpha *= (1f - factorSearch);
         if (containersAlpha != 1f) {
             actionBar.getTitlesContainer().setPivotY(AndroidUtilities.statusBarHeight);
@@ -15211,12 +15212,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         x5HeaderButtons.setVisibility(visible ? View.VISIBLE : View.GONE);
         actionBar.createMenu().setVisibility(visible ? View.INVISIBLE : View.VISIBLE);
         checkUi_itemBackButtonVisibility();
-        x5LayoutHeaderCapsule();
+        final boolean proxyEnabled = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE)
+            .getBoolean("proxy_enabled", false);
+        x5LayoutHeaderCapsule(proxyEnabled);
         actionBar.setX5ChatsHeaderInsets(visible ? dp(24)+x5EditButton.getDesiredWidth() : 0, visible ? x5HeaderRightInset : 0);
         x5LayoutHeaderTitles(visible);
         x5ComposeButton.setVisibility(x5HeaderEditing ? View.INVISIBLE : View.VISIBLE);
         if (x5ProxyDrawable != null) {
-            boolean enabled = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE).getBoolean("proxy_enabled", false);
+            boolean enabled = proxyEnabled;
             boolean connected = currentConnectionState == ConnectionsManager.ConnectionStateConnected
                 || currentConnectionState == ConnectionsManager.ConnectionStateUpdating;
             int state = (enabled ? 1 : 0) | (connected ? 2 : 0);
@@ -15312,31 +15315,30 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
 
-    private void x5LayoutHeaderCapsule() {
-        boolean proxyShown = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE)
-            .getBoolean("proxy_enabled", false) || !SharedConfig.proxyList.isEmpty();
-        View[] controls = {passcodeItem, downloadsItem, x5ProxyView, x5StoryView};
-        boolean[] shown = {!SharedConfig.passcodeHash.isEmpty(), downloadsItemVisible, proxyShown, storiesEnabled};
-        int count = 0;
-        for (int i = 0; i < controls.length; i++) {
-            View control = controls[i];
-            control.setVisibility(shown[i] ? View.VISIBLE : View.GONE);
-            if (!shown[i]) continue;
-            // Native visibility hooks may have animated them to zero while their old menu was hidden.
-            control.setAlpha(1f); control.setScaleX(1f); control.setScaleY(1f);
-            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) control.getLayoutParams();
-            int left = dp(44) * count++;
-            if (lp.width != dp(44) || lp.height != dp(44) || lp.leftMargin != left || lp.gravity != Gravity.LEFT) {
-                lp.width = lp.height = dp(44); lp.leftMargin = left; lp.rightMargin = 0; lp.gravity = Gravity.LEFT;
-                control.setLayoutParams(lp);
-            }
-        }
+    private void x5LayoutHeaderCapsule(boolean proxyEnabled) {
+        // A saved proxy alone must not leave a shield in the capsule when its switch is OFF.
+        int count = x5PlaceHeaderControl(passcodeItem, !SharedConfig.passcodeHash.isEmpty(), 0);
+        count = x5PlaceHeaderControl(downloadsItem, downloadsItemVisible, count);
+        count = x5PlaceHeaderControl(x5ProxyView, proxyEnabled, count);
+        count = x5PlaceHeaderControl(x5StoryView, storiesEnabled, count);
         int width = dp(44) * count;
-        FrameLayout.LayoutParams capsuleLp = (FrameLayout.LayoutParams)x5ProxyStoryCapsule.getLayoutParams();
-        if (capsuleLp.width != width) { capsuleLp.width = width; x5ProxyStoryCapsule.setLayoutParams(capsuleLp); }
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams)x5ProxyStoryCapsule.getLayoutParams();
+        if (lp.width != width) { lp.width = width; x5ProxyStoryCapsule.setLayoutParams(lp); }
         x5ProxyStoryCapsule.setVisibility(count > 0 && !x5HeaderEditing ? View.VISIBLE : View.GONE);
-        // Compose: 16 margin + 44 button; capsule gap 12 and title clearance 8.
         x5HeaderRightInset = x5HeaderEditing ? dp(16) : dp(count > 0 ? 80 + 44 * count : 68);
+    }
+
+    private int x5PlaceHeaderControl(View control, boolean shown, int index) {
+        control.setVisibility(shown ? View.VISIBLE : View.GONE);
+        if (!shown) return index;
+        control.setAlpha(1f); control.setScaleX(1f); control.setScaleY(1f);
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams)control.getLayoutParams();
+        int left = dp(44) * index;
+        if (lp.width != dp(44) || lp.height != dp(44) || lp.leftMargin != left || lp.gravity != Gravity.LEFT) {
+            lp.width = lp.height = dp(44); lp.leftMargin = left; lp.rightMargin = 0; lp.gravity = Gravity.LEFT;
+            control.setLayoutParams(lp);
+        }
+        return index + 1;
     }
 
     private float x5HeaderTitlePivotX() {
@@ -15347,13 +15349,27 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private void x5LayoutHeaderTitles(boolean visible) {
         if (actionBar.getTitlesContainer() != null && visible)
             actionBar.getTitlesContainer().setTranslationX(0f);
+        boolean stackEnabled = visible && dialogStoriesCell != null
+            && dialogStoriesCell.getVisibility() == View.VISIBLE && dialogStoriesCell.getAlpha() > .01f;
+        float stackProgress = stackEnabled ? dialogStoriesCell.getX5StackProgress() : 0f;
+        actionBar.setX5StoryStackProgress(stackProgress);
+        if (visible && actionBar.getTitlesContainer() != null) {
+            // Do not replace the folder/app title with the old horizontally collapsed story label.
+            float titleAlpha = (1f - progressToActionMode) * (1f - Math.min(1f, searchAnimationProgress * 2f));
+            actionBar.getTitlesContainer().setScaleX(1f); actionBar.getTitlesContainer().setScaleY(1f);
+            actionBar.getTitlesContainer().setAlpha(titleAlpha);
+            actionBar.getTitlesContainer().setVisibility(titleAlpha > 0 ? View.VISIBLE : View.INVISIBLE);
+        }
         if (dialogStoriesCell != null) {
-            // Anchor to the actual Edit capsule edge, not a guessed text width or screen center.
-            float editRight = x5EditButton.getWidth() > 0 ? x5EditButton.getRight()
-                : dp(16) + x5EditButton.getDesiredWidth();
-            float minLeft = editRight + dp(4);
-            dialogStoriesCell.setX5CenterCollapsedRow(visible,
-                minLeft - dialogStoriesCell.getX(), dialogStoriesCell.getX() + x5HeaderRightInset);
+            SimpleTextView title = actionBar.getTitleTextView();
+            float left = dp(24) + x5EditButton.getDesiredWidth();
+            float right = actionBar.getWidth() - x5HeaderRightInset;
+            float center = title != null && title.getWidth() > 0
+                ? title.getLeft() + title.getWidth()/2f : (left + right)/2f;
+            float rowCenterY = actionBar.getY() + actionBar.getHeight() - ActionBar.getCurrentActionBarHeight()/2f + dp(12);
+            dialogStoriesCell.setX5StackedHeader(stackEnabled,
+                left - dialogStoriesCell.getX(), right - dialogStoriesCell.getX(),
+                center - dialogStoriesCell.getX(), rowCenterY - dialogStoriesCell.getY());
         }
     }
 
