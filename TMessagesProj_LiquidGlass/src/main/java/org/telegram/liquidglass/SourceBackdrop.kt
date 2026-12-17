@@ -1,0 +1,51 @@
+package org.telegram.liquidglass
+
+import android.graphics.Canvas
+import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.unit.Density
+import com.kyant.backdrop.Backdrop
+
+/**
+ * What is behind a Compose view of the library (a slider's or a toggle's), drawn by its owner
+ * as a [Backdrop], so the glass on it bends what is really under it at its edges, as the
+ * buttons' and the tabs' glass does, instead of bending nothing.
+ */
+class SourceBackdrop : Backdrop {
+
+    /** Draws what is behind the Compose view, with (0, 0) at the view's top-left corner. */
+    fun interface Source {
+        fun draw(canvas: Canvas)
+    }
+
+    var source: Source? = null
+    private val sourceToLocal = Matrix()
+
+    override val isCoordinatesDependent: Boolean = true
+
+    override fun DrawScope.drawBackdrop(
+        density: Density,
+        coordinates: LayoutCoordinates?,
+        layerBlock: (GraphicsLayerScope.() -> Unit)?
+    ) {
+        val source = source ?: return
+        if (coordinates == null || !coordinates.isAttached) return
+
+        // Keep the background aligned to the view while the thumb moves and scales.
+        coordinates.transformFrom(coordinates.findRootCoordinates(), sourceToLocal)
+        drawIntoCanvas { canvas ->
+            canvas.save()
+            try {
+                canvas.concat(sourceToLocal)
+                source.draw(canvas.nativeCanvas)
+            } finally {
+                canvas.restore()
+            }
+        }
+    }
+}
