@@ -56,6 +56,31 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
         this.resourcesProvider = resourcesProvider;
     }
 
+    private Runnable externalRenderer;
+
+    public void setExternalRenderer(Runnable onTabsInvalidated) {
+        externalRenderer = onTabsInvalidated;
+        for (int a = 0, N = getChildCount(); a < N; a++) {
+            final View child = getChildAt(a);
+            if (child instanceof GlassTabView) {
+                ((GlassTabView) child).setLiquidSelector(onTabsInvalidated != null);
+            }
+        }
+        invalidate();
+    }
+
+    public boolean isRenderedExternally() {
+        return externalRenderer != null;
+    }
+
+    @Override
+    public void onDescendantInvalidated(@NonNull View child, @NonNull View target) {
+        super.onDescendantInvalidated(child, target);
+        if (externalRenderer != null) {
+            externalRenderer.run();
+        }
+    }
+
     private static final float[] PASS_TEXT_SIZES_DP = {12f, 12f, 10f};
     private static final int[] PASS_PADDINGS_DP = {16, 8, 4};
 
@@ -326,6 +351,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
     @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
+        if (externalRenderer != null) return;
         if (drawCustomSelector) {
             final float x = animatedLongSelectedViewCenterX + animatedLongSelectedViewOffsetX;
             final float sWidth = getInterpolatedWidthByX(x, this);

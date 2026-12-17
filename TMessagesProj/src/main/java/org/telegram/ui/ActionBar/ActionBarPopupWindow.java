@@ -16,6 +16,7 @@ import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.content.Context;
+import org.telegram.ui.Components.LiquidPanelDrawable;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
@@ -169,7 +170,9 @@ public class ActionBarPopupWindow extends PopupWindow {
             this.rounded_corners = roundy;
             this.cornerRadius = cornerRadius;
             if (resId != 0) {
-                backgroundDrawable = getResources().getDrawable(resId).mutate();
+                backgroundDrawable = LiquidPanelDrawable.wrap(getResources().getDrawable(resId).mutate(), dp(12), dp(12), () -> backgroundColor);
+                ((LiquidPanelDrawable)backgroundDrawable).setHost(this);
+                ((LiquidPanelDrawable)backgroundDrawable).setFollowScale(true);
                 setPadding(dp(8), dp(8), dp(8), dp(8));
             }
             if (backgroundDrawable != null) {
@@ -383,6 +386,10 @@ public class ActionBarPopupWindow extends PopupWindow {
 
         @Override
         public void setBackgroundDrawable(Drawable drawable) {
+            if(drawable instanceof org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable && LiquidPanelDrawable.isSupported()) {
+                LiquidPanelDrawable panel=(LiquidPanelDrawable)LiquidPanelDrawable.wrap(drawable,dp(12),dp(12),()->getThemedColor(Theme.key_actionBarDefaultSubmenuBackground));
+                panel.setHost(this);panel.setFollowScale(true);drawable=panel;
+            }
             backgroundColor = Color.WHITE;
             backgroundDrawable = drawable;
             if (backgroundDrawable != null) {

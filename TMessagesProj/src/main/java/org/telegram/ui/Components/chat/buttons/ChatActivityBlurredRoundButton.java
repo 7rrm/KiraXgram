@@ -59,8 +59,54 @@ public class ChatActivityBlurredRoundButton extends FrameLayout implements Facto
 
     @Override
     public void draw(@NonNull Canvas canvas) {
+        final float m = dp(CLICK_ZONE_MARGIN);
+        final float w = getWidth() - m * 2, h = getHeight() - m * 2;
+        // glassGram: the glass is the library's LiquidButton, and the icon follows its press
+        if (w > 0 && h > 0 && backgroundDrawable != null) {
+            final android.graphics.Rect b = backgroundDrawable.getBounds();
+            if (b.left != 0 || b.top != 0 || b.right != getWidth() || b.bottom != getHeight()) {
+                backgroundDrawable.setBounds(0, 0, getWidth(), getHeight());
+            }
+            if (liquidPress.drawGlass(canvas, m, m, m + w, m + h, Math.min(w, h) / 2f, backgroundDrawable, 255)) {
+                canvas.save();
+                canvas.translate(m, m);
+                liquidPress.transform(canvas, w, h);
+                canvas.translate(-m, -m);
+                super.draw(canvas);
+                canvas.restore();
+                return;
+            }
+        }
+        final boolean pressed = liquidPress.isActive() && w > 0 && h > 0;
+        if (!pressed) {
+            // Back in place after a press (the bounds are left moved until the next frame)
+            final android.graphics.Rect b = backgroundDrawable.getBounds();
+            if (b.left != 0 || b.top != 0 || b.right != getWidth() || b.bottom != getHeight()) {
+                backgroundDrawable.setBounds(0, 0, getWidth(), getHeight());
+            }
+            backgroundDrawable.setRadiusScale(1f);
+            backgroundDrawable.draw(canvas);
+            super.draw(canvas);
+            return;
+        }
+        // The glass goes where the press moved it and blurs what is there now; the icon follows
+        // through the canvas
+        liquidPress.mapRect(m, m, m + w, m + h, movedRect);
+        // Its corners grow with it, or the round button turns square as it stretches
+        backgroundDrawable.setRadiusScale(org.telegram.ui.Components.LiquidPressEffect.radiusScale(w, h, movedRect));
+        backgroundDrawable.setBounds(Math.round(movedRect.left - m), Math.round(movedRect.top - m), Math.round(movedRect.right + m), Math.round(movedRect.bottom + m));
+        // Not put back until the next frame: the glass is a RenderNode drawn later
         backgroundDrawable.draw(canvas);
+        canvas.save();
+        canvas.translate(m, m);
+        liquidPress.transform(canvas, w, h);
+        canvas.translate(-m, -m);
         super.draw(canvas);
+        canvas.restore();
+        canvas.save();
+        canvas.translate(movedRect.left, movedRect.top);
+        liquidPress.drawGlow(canvas, movedRect.width(), movedRect.height(), Math.min(movedRect.width(), movedRect.height()) / 2f);
+        canvas.restore();
     }
 
     @Override
@@ -253,5 +299,23 @@ public class ChatActivityBlurredRoundButton extends FrameLayout implements Facto
                 loadingIndicatorDrawable.reset();
             }
         }
+    }
+    // Swells, stretches towards the finger and lights up under it like the Liquid Glass
+    // catalog's LiquidButton, together with its icon
+    private final org.telegram.ui.Components.LiquidPressEffect liquidPress = new org.telegram.ui.Components.LiquidPressEffect(this);
+    private final android.graphics.RectF movedRect = new android.graphics.RectF();
+    {
+        // Button, its wrapper (page-down), the buttons layout and the screen
+        liquidPress.setUnclipParents(3);
+    }
+
+
+@Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+        liquidPress.onTouchEvent(ev);
+        return super.dispatchTouchEvent(ev);
+    }
+public void onParentTouch(int action, float x, float y) {
+        liquidPress.onTouch(action, x, y);
     }
 }
