@@ -5690,6 +5690,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             info.setCheckable(true);
             info.setChecked(true);
         }
+    
+        if (parentFragment != null && parentFragment.getX5HeaderEditProgress() > 0f) {
+            info.setCheckable(true);
+            info.setChecked(parentFragment.isX5HeaderEditSelected(currentDialogId));
+        }
     }
 
     @Override
@@ -6710,8 +6715,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     /** Cherrygram start */
     private boolean isSearchView = false;
 
-    @Override
-    public void draw(Canvas canvas) {
+        private void drawX5Original(Canvas canvas) {
         if (resourcesProvider == null) {
             super.draw(canvas);
             return;
@@ -6762,5 +6766,68 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         }
     }
     /** Cherrygram finish */
+
+    // Adapted from Glassgram: Edit on the chats list's iOS-like header: the row moves aside for a selection
+    // circle at its start, as on iOS (DialogsActivity.getX5HeaderEditProgress)
+    private static final int X5_HEADER_EDIT_SHIFT_DP = 44;
+    private org.telegram.ui.Components.AnimatedFloat x5HeaderEditCheck;
+    private long x5HeaderEditDialogId;
+    private Paint x5HeaderEditPaint;
+    private Path x5HeaderEditPath;
+
+    @Override
+    public void draw(Canvas canvas) {
+        final float edit = parentFragment != null && currentDialogId != 0 ? parentFragment.getX5HeaderEditProgress() : 0f;
+        if (edit <= 0f) {
+            drawX5Original(canvas);
+            return;
+        }
+        final float shift = dp(X5_HEADER_EDIT_SHIFT_DP) * edit;
+        drawX5HeaderEditCircle(canvas, edit);
+        canvas.save();
+        canvas.translate(LocaleController.isRTL ? -shift : shift, 0);
+        drawX5Original(canvas);
+        canvas.restore();
+    }
+
+    private void drawX5HeaderEditCircle(Canvas canvas, float edit) {
+        if (x5HeaderEditCheck == null) {
+            x5HeaderEditCheck = new org.telegram.ui.Components.AnimatedFloat(this, 0, 260, CubicBezierInterpolator.EASE_OUT_QUINT);
+            x5HeaderEditPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            x5HeaderEditPath = new Path();
+        }
+        final boolean selected = parentFragment.isX5HeaderEditSelected(currentDialogId);
+        // A row given to another chat shows its state at once
+        final float checked = x5HeaderEditCheck.set(selected ? 1f : 0f, x5HeaderEditDialogId != currentDialogId);
+        x5HeaderEditDialogId = currentDialogId;
+        final float r = dp(11);
+        final float start = dp(24) - dp(X5_HEADER_EDIT_SHIFT_DP) * (1f - edit);
+        final float cx = LocaleController.isRTL ? getMeasuredWidth() - start : start;
+        final float cy = getMeasuredHeight() / 2f;
+        final int alpha = (int) (255 * edit);
+        x5HeaderEditPaint.setStyle(Paint.Style.STROKE);
+        x5HeaderEditPaint.setStrokeWidth(AndroidUtilities.dpf2(1.5f));
+        x5HeaderEditPaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, resourcesProvider));
+        x5HeaderEditPaint.setAlpha((int) (alpha * 0.7f * (1f - checked)));
+        canvas.drawCircle(cx, cy, r, x5HeaderEditPaint);
+        if (checked > 0f) {
+            x5HeaderEditPaint.setStyle(Paint.Style.FILL);
+            x5HeaderEditPaint.setColor(Theme.getColor(Theme.key_chats_actionBackground, resourcesProvider));
+            x5HeaderEditPaint.setAlpha((int) (alpha * checked));
+            canvas.drawCircle(cx, cy, r * (0.6f + 0.4f * checked), x5HeaderEditPaint);
+            x5HeaderEditPath.rewind();
+            x5HeaderEditPath.moveTo(cx - r * 0.42f, cy + r * 0.02f);
+            x5HeaderEditPath.lineTo(cx - r * 0.1f, cy + r * 0.34f);
+            x5HeaderEditPath.lineTo(cx + r * 0.45f, cy - r * 0.3f);
+            x5HeaderEditPaint.setStyle(Paint.Style.STROKE);
+            x5HeaderEditPaint.setStrokeWidth(AndroidUtilities.dpf2(2f));
+            x5HeaderEditPaint.setStrokeCap(Paint.Cap.ROUND);
+            x5HeaderEditPaint.setStrokeJoin(Paint.Join.ROUND);
+            x5HeaderEditPaint.setColor(Theme.getColor(Theme.key_chats_actionIcon, resourcesProvider));
+            x5HeaderEditPaint.setAlpha((int) (alpha * checked));
+            canvas.drawPath(x5HeaderEditPath, x5HeaderEditPaint);
+        }
+    }
+
 
 }

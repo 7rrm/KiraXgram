@@ -12184,4 +12184,7 @@
     <string name="AdsInfoCompactLaunchTitle">Easy to Launch</string>
     <string name="AdsInfoCompactLaunchText">Anyone can launch ads — even with minimal budgets.</string>
     <string name="AdsInfoCompactButton">Launch your Ad</string>
+
+    <string name="X5_AlternateChatsHeader">iOS-style chats header</string>
+    <string name="X5_AlternateChatsHeaderInfo">Edit, proxy, story and new-message buttons. Turn off to restore the original header.</string>
 </resources>

@@ -50,6 +50,7 @@ import uz.unnarsx.cherrygram.preferences.helpers.TelegramSettingsHelper;
 
 public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
 
+    private final int alternateChatsHeaderRow = 1603;
     private final int centerTitleRow = 1;
     private final int hideSearchBar = 2;
     private final int snowflakesRow = 3;
@@ -100,6 +101,9 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
                 .setChecked(CherrygramAppearanceConfig.INSTANCE.getCenterTitle())
                 .slug("centerTitle")
         );
+        items.add(SettingsHelper.asSwitchCG(alternateChatsHeaderRow, getString(R.string.X5_AlternateChatsHeader), getString(R.string.X5_AlternateChatsHeaderInfo))
+                .setChecked(CherrygramAppearanceConfig.INSTANCE.getAlternateChatsHeader())
+                .slug("alternateChatsHeader"));
         items.add(SettingsHelper.asSwitchCG(hideSearchBar, getString(R.string.AP_HideSearchBar))
                 .setChecked(CherrygramAppearanceConfig.INSTANCE.getHideSearchFiled())
                 .slug("hideSearchBar")
@@ -280,6 +284,11 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
             SettingsHelper.updateCheckState(view, CherrygramAppearanceConfig.INSTANCE.getCenterTitle());
 
             NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.cgUpdateCenterTitle);
+        } else if (item.id == alternateChatsHeaderRow) {
+            CherrygramAppearanceConfig.INSTANCE.setAlternateChatsHeader(!CherrygramAppearanceConfig.INSTANCE.getAlternateChatsHeader());
+            SettingsHelper.updateCheckState(view, CherrygramAppearanceConfig.INSTANCE.getAlternateChatsHeader());
+            // Recreate both enabled and disabled layouts from their own construction paths.
+            if (getParentLayout() != null) getParentLayout().rebuildAllFragmentViews(false, false);
         } else  if (item.id == hideSearchBar) {
             CherrygramAppearanceConfig.INSTANCE.setHideSearchFiled(!CherrygramAppearanceConfig.INSTANCE.getHideSearchFiled());
             SettingsHelper.updateCheckState(view, CherrygramAppearanceConfig.INSTANCE.getHideSearchFiled());

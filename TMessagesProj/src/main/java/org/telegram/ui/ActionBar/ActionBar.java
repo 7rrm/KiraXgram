@@ -222,6 +222,19 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         });
     }
 
+    private int x5ChatsHeaderLeft, x5ChatsHeaderRight;
+    public void setX5ChatsHeaderInsets(int left, int right) {
+        if (x5ChatsHeaderLeft == left && x5ChatsHeaderRight == right) return;
+        boolean hadInsets = x5ChatsHeaderLeft > 0 || x5ChatsHeaderRight > 0;
+        x5ChatsHeaderLeft = left; x5ChatsHeaderRight = right;
+        if (hadInsets && left == 0 && right == 0) {
+            if (subtitleTextView != null) subtitleTextView.setAlpha(1f);
+            if (additionalSubtitleTextView != null) additionalSubtitleTextView.setAlpha(1f);
+        }
+        requestLayout(); invalidate();
+    }
+    private boolean hasX5ChatsHeaderInsets() { return x5ChatsHeaderLeft > 0 && x5ChatsHeaderRight > 0; }
+
     private boolean glassMode;
     private boolean glassOnlyBack;
     private boolean glassModeIsForum;
@@ -1690,6 +1703,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                 } else {
                     availableWidth = width - menuWidth - dp(16) - textLeft - titleRightMargin;
                 }
+                if (hasX5ChatsHeaderInsets()) availableWidth = width - x5ChatsHeaderLeft - x5ChatsHeaderRight;
                 availableWidth = Math.max(availableWidth, 0);
 
                 if (((fromBottom && i == 0) || (!fromBottom && i == 1)) && overlayTitleAnimation && titleAnimationRunning) {
@@ -1717,6 +1731,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                 }
 
                 if (titleTextView[i] != null && titleTextView[i].getVisibility() != GONE) {
+                    if (hasX5ChatsHeaderInsets()) titleTextView[i].setTextSize(17);
                     titleTextView[i].measure(MeasureSpec.makeMeasureSpec(availableWidth, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(24) + titleTextView[i].getPaddingTop() + titleTextView[i].getPaddingBottom(), MeasureSpec.AT_MOST));
                     if (centerScale) {
                         CharSequence text = titleTextView[i].getText();
@@ -1902,6 +1917,19 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                     childTop = lp.topMargin;
             }
             child.layout(childLeft, childTop, childLeft + width, childTop + height);
+        }
+    
+        if (hasX5ChatsHeaderInsets()) {
+            int available = Math.max(0, getMeasuredWidth()-x5ChatsHeaderLeft-x5ChatsHeaderRight);
+            for (SimpleTextView title : titleTextView) {
+                if (title == null || title.getVisibility() == GONE) continue;
+                int w = Math.min(available, title.getMeasuredWidth());
+                int x = Math.max(x5ChatsHeaderLeft, Math.min((getMeasuredWidth()-w)/2, getMeasuredWidth()-x5ChatsHeaderRight-w));
+                int y = additionalTop+(getCurrentActionBarHeight()-title.getTextHeight())/2-title.getPaddingTop();
+                title.layout(x, y, x+w, y+title.getTextHeight()+title.getPaddingTop()+title.getPaddingBottom());
+            }
+            if (subtitleTextView != null) subtitleTextView.setAlpha(0f);
+            if (additionalSubtitleTextView != null) additionalSubtitleTextView.setAlpha(0f);
         }
     }
 

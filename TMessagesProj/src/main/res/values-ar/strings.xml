@@ -1243,4 +1243,7 @@
     <string name="RemindTodayAt">\'ذكّرني اليوم عند\' HH:mm</string>
     <string name="RemindDayAt">\'ذكّرني بتاريخ\' d MMM \'عند\' HH:mm</string>
     <string name="RemindDayYearAt">\'ذكّرني بتاريخ\' d MMM yyyy \'عند\' HH:mm</string>
+
+    <string name="X5_AlternateChatsHeader">ترتيب شريط المحادثات بنمط iOS</string>
+    <string name="X5_AlternateChatsHeaderInfo">أزرار التعديل والبروكسي والقصة والرسالة الجديدة. عطّله لاستعادة الشريط الأصلي.</string>
 </resources>
