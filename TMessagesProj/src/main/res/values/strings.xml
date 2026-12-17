@@ -12189,4 +12189,6 @@
     <string name="X5_AlternateChatsHeaderInfo">Edit, proxy, story and new-message buttons. Turn off to restore the original header.</string>
     <string name="X5_HeaderEdgeGlare">Capsule shine</string>
     <string name="X5_HeaderEdgeGlareInfo">A soft diagonal shine sweeps across the whole header capsule, clipped to its shape. Keeps the existing glass.</string>
+    <string name="X5_CapsuleRimGlare">Edge shine</string>
+    <string name="X5_CapsuleRimGlareInfo">A moving shine on capsule edges only. Combine with Capsule shine for synchronized edge emphasis.</string>
 </resources>

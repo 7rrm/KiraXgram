@@ -24,6 +24,9 @@ public final class X5CapsuleGlare implements Runnable, View.OnAttachStateChangeL
     private static final long SWEEP_MS = 2400L, IDLE_MS = 1800L;
     private final View host;
     private final Path surface = new Path();
+    private final Path rim = new Path();
+    private final RectF inner = new RectF();
+    private final float[] innerRadii = new float[8];
     private final Rect drawableBounds = new Rect();
     private final RectF outer = new RectF(), extent = new RectF();
     private final float[] outerRadii = new float[8];
@@ -38,12 +41,14 @@ public final class X5CapsuleGlare implements Runnable, View.OnAttachStateChangeL
     }
 
     public static boolean isEnabled() {
-        return CherrygramChatsConfig.INSTANCE.getHeaderEdgeGlare()
+        return (CherrygramChatsConfig.INSTANCE.getHeaderEdgeGlare() || CherrygramChatsConfig.INSTANCE.getCapsuleRimGlare())
             && (Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled());
     }
 
     public void begin() {
         surface.rewind();
+        rim.rewind();
+        rim.setFillType(Path.FillType.EVEN_ODD);
         extent.setEmpty(); hasShape = false;
     }
 
@@ -74,6 +79,12 @@ public final class X5CapsuleGlare implements Runnable, View.OnAttachStateChangeL
             outerRadii[i] = Math.max(0f, Math.min(maxRadius, outerRadii[i]));
         }
         surface.addRoundRect(outer, outerRadii, Path.Direction.CW);
+        float thickness = Math.max(1f, AndroidUtilities.dpf2(.5f));
+        for (int i = 0; i < 8; i++) innerRadii[i] = Math.max(0f, outerRadii[i] - thickness);
+        inner.set(outer);
+        inner.inset(thickness, thickness);
+        rim.addRoundRect(outer, outerRadii, Path.Direction.CW);
+        rim.addRoundRect(inner, innerRadii, Path.Direction.CW);
         if (hasShape) extent.union(outer); else extent.set(outer);
         hasShape = true;
     }
@@ -101,11 +112,18 @@ public final class X5CapsuleGlare implements Runnable, View.OnAttachStateChangeL
         shaderMatrix.postRotate(-16f);
         shaderMatrix.postTranslate(x, extent.centerY());
         gradient.setLocalMatrix(shaderMatrix);
+        // One shared shader, phase and scheduler for both independently selectable effects.
+        if (CherrygramChatsConfig.INSTANCE.getHeaderEdgeGlare()) drawClipped(canvas, surface, 255);
+        if (CherrygramChatsConfig.INSTANCE.getCapsuleRimGlare()) drawClipped(canvas, rim, 255);
+        schedule(16L);
+    }
+
+    private void drawClipped(Canvas canvas, Path clip, int alpha) {
         int save = canvas.save();
-        canvas.clipPath(surface);
+        canvas.clipPath(clip);
+        paint.setAlpha(alpha);
         canvas.drawRect(extent, paint);
         canvas.restoreToCount(save);
-        schedule(16L);
     }
 
     private boolean canRun() {

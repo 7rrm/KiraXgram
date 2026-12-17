@@ -42,6 +42,7 @@ object CherrygramChatsConfig: CoroutineScope by CoroutineScope(
     var unreadBadgeOnBackButton by sharedPreferences.boolean("CP_UnreadBadgeOnBackButton", centerChatTitle)
     var unreadBadgeOnBackButton_iOS by sharedPreferences.boolean("CP_UnreadBadgeOnBackButton_iOS", centerChatTitle)
     var headerEdgeGlare by sharedPreferences.boolean("X5_HeaderEdgeGlare", false)
+    var capsuleRimGlare by sharedPreferences.boolean("X5_CapsuleRimGlare", false)
 
     /** Chat shortcuts start */
     var shortcut_JumpToBegin by sharedPreferences.boolean("CP_Shortcut_JumpToBegin", true)

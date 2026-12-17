@@ -77,11 +77,12 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
     private final int notificationSoundRow = 30, vibrateInChatsRow = 31;
 
     private final int headerEdgeGlareRow = 32;
+    private final int capsuleRimGlareRow = 33;
     private boolean expandedHeaderSettingsSection = false;
     private boolean expandedBottomBarSettingsSection = false;
 
     private static final Set<String> HEADER_SECTION_SLUGS = Set.of(
-            "centerTitle", "adaptiveWidth", "unreadBadge", "unreadBadgeIOS", "headerEdgeGlare"
+            "centerTitle", "adaptiveWidth", "unreadBadge", "unreadBadgeIOS", "headerEdgeGlare", "capsuleRimGlare"
     );
 
     private static final Set<String> BOTTOM_BAR_SECTION_SLUGS = Set.of(
@@ -148,6 +149,10 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
             items.add(SettingsHelper.asSwitchCG(headerEdgeGlareRow, getString(R.string.X5_HeaderEdgeGlare), getString(R.string.X5_HeaderEdgeGlareInfo))
                     .setChecked(CherrygramChatsConfig.INSTANCE.getHeaderEdgeGlare())
                     .slug("headerEdgeGlare")
+            );
+            items.add(SettingsHelper.asSwitchCG(capsuleRimGlareRow, getString(R.string.X5_CapsuleRimGlare), getString(R.string.X5_CapsuleRimGlareInfo))
+                    .setChecked(CherrygramChatsConfig.INSTANCE.getCapsuleRimGlare())
+                    .slug("capsuleRimGlare")
             );
         }
         items.add(UItem.asShadow(null));
@@ -347,6 +352,10 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
             CherrygramChatsConfig.INSTANCE.setUnreadBadgeOnBackButton_iOS(!CherrygramChatsConfig.INSTANCE.getUnreadBadgeOnBackButton_iOS());
             SettingsHelper.updateCheckState(view, CherrygramChatsConfig.INSTANCE.getUnreadBadgeOnBackButton_iOS());
 
+            updateRows(true);
+        } else if (item.id == capsuleRimGlareRow) {
+            CherrygramChatsConfig.INSTANCE.setCapsuleRimGlare(!CherrygramChatsConfig.INSTANCE.getCapsuleRimGlare());
+            SettingsHelper.updateCheckState(view, CherrygramChatsConfig.INSTANCE.getCapsuleRimGlare());
             updateRows(true);
         } else if (item.id == headerEdgeGlareRow) {
             CherrygramChatsConfig.INSTANCE.setHeaderEdgeGlare(!CherrygramChatsConfig.INSTANCE.getHeaderEdgeGlare());

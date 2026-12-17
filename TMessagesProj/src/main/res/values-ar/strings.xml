@@ -1248,4 +1248,6 @@
     <string name="X5_AlternateChatsHeaderInfo">أزرار التعديل والبروكسي والقصة والرسالة الجديدة. عطّله لاستعادة الشريط الأصلي.</string>
     <string name="X5_HeaderEdgeGlare">لمعة الكبسولة</string>
     <string name="X5_HeaderEdgeGlareInfo">لمعة مائلة ناعمة تمرّ على كامل سطح كبسولة الشريط العلوي ضمن حدود شكلها، مع الحفاظ على الزجاج الحالي.</string>
+    <string name="X5_CapsuleRimGlare">لمعة الحواف</string>
+    <string name="X5_CapsuleRimGlareInfo">لمعة متحركة على حواف الكبسولات فقط. فعّلها مع لمعة الكبسولة لإبراز الحواف بنفس الحركة والتوقيت.</string>
 </resources>
