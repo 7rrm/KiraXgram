@@ -5,7 +5,10 @@ import static org.telegram.messenger.LocaleController.getString;
 import android.os.Bundle;
 import android.view.View;
 import java.util.ArrayList;
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.BotWebViewVibrationEffect;
 import org.telegram.messenger.R;
+import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.DialogsActivity;
@@ -59,55 +62,78 @@ public class GhostPreferencesEntry extends BaseCGPreferencesEntry {
 
   @Override
   protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-    if (!X5GhostConfig.hasAccess(currentAccount)) {
-      items.add(
-          UItem.asButton(100, R.drawable.x5_ghost, getString(R.string.X5GhostFullSubscription)));
-      items.add(UItem.asShadow(getString(R.string.X5GhostAccessInfo)));
-      return;
-    }
+    boolean access = X5GhostConfig.hasAccess(currentAccount);
+    boolean active = X5GhostConfig.active(currentAccount);
     if (dialog != 0) {
       items.add(
-          SettingsHelper.asSwitchCG(30, getString(R.string.X5GhostAllowRead), null)
-              .setChecked(X5GhostConfig.dialogException(currentAccount, dialog, true)));
+          SettingsHelper.asSwitchCG(30, getString(R.string.X5GhostAllowRead))
+              .setChecked(X5GhostConfig.dialogException(currentAccount, dialog, true))
+              .setEnabled(active));
       items.add(
-          SettingsHelper.asSwitchCG(31, getString(R.string.X5GhostAllowTyping), null)
-              .setChecked(X5GhostConfig.dialogException(currentAccount, dialog, false)));
+          SettingsHelper.asSwitchCG(31, getString(R.string.X5GhostAllowTyping))
+              .setChecked(X5GhostConfig.dialogException(currentAccount, dialog, false))
+              .setEnabled(active));
       items.add(UItem.asShadow(getString(R.string.X5GhostExceptionInfo)));
       return;
     }
-    for (int i = 0; i < KEYS.length; i++) {
-      items.add(
-          SettingsHelper.asSwitchCG(
-                  i + 1,
-                  getString(LABELS[i]),
-                  i == 6 ? getString(R.string.X5GhostAfterSendInfo) : null)
-              .setChecked(X5GhostConfig.selected(currentAccount, KEYS[i])));
-      if (i == 0) items.add(UItem.asShadow(getString(R.string.X5GhostWarning)));
+    items.add(
+        SettingsHelper.asSwitchCG(
+                1,
+                SettingsHelper.applyProSpan(
+                    getString(R.string.X5GhostMaster), getResourceProvider()))
+            .setChecked(active)
+            .setLocked(!access)
+            .slug("enabled"));
+    items.add(UItem.asShadow(getString(R.string.X5GhostWarning)));
+    for (int i = 1; i < KEYS.length; i++) {
+      UItem row =
+          i == 6
+              ? SettingsHelper.asSwitchCG(
+                  i + 1, getString(LABELS[i]), getString(R.string.X5GhostAfterSendInfo))
+              : SettingsHelper.asSwitchCG(i + 1, getString(LABELS[i]));
+      items.add(row.setChecked(X5GhostConfig.selected(currentAccount, KEYS[i])).setEnabled(active));
     }
     items.add(UItem.asShadow(null));
     items.add(UItem.asHeader(getString(R.string.X5GhostExceptions)));
     items.add(
-        SettingsHelper.asSwitchCG(20, getString(R.string.X5GhostPrivateRead), null)
-            .setChecked(X5GhostConfig.scope(currentAccount, true, true)));
+        SettingsHelper.asSwitchCG(20, getString(R.string.X5GhostPrivateRead))
+            .setChecked(X5GhostConfig.scope(currentAccount, true, true))
+            .setEnabled(active));
     items.add(
-        SettingsHelper.asSwitchCG(21, getString(R.string.X5GhostPrivateTyping), null)
-            .setChecked(X5GhostConfig.scope(currentAccount, true, false)));
+        SettingsHelper.asSwitchCG(21, getString(R.string.X5GhostPrivateTyping))
+            .setChecked(X5GhostConfig.scope(currentAccount, true, false))
+            .setEnabled(active));
     items.add(
-        SettingsHelper.asSwitchCG(22, getString(R.string.X5GhostGroupRead), null)
-            .setChecked(X5GhostConfig.scope(currentAccount, false, true)));
+        SettingsHelper.asSwitchCG(22, getString(R.string.X5GhostGroupRead))
+            .setChecked(X5GhostConfig.scope(currentAccount, false, true))
+            .setEnabled(active));
     items.add(
-        SettingsHelper.asSwitchCG(23, getString(R.string.X5GhostGroupTyping), null)
-            .setChecked(X5GhostConfig.scope(currentAccount, false, false)));
-    items.add(UItem.asButton(24, R.drawable.x5_ghost, getString(R.string.X5GhostChatExceptions)));
+        SettingsHelper.asSwitchCG(23, getString(R.string.X5GhostGroupTyping))
+            .setChecked(X5GhostConfig.scope(currentAccount, false, false))
+            .setEnabled(active));
     items.add(UItem.asShadow(getString(R.string.X5GhostExceptionInfo)));
+    items.add(
+        UItem.asButton(24, R.drawable.x5_ghost, getString(R.string.X5GhostChatExceptions))
+            .setEnabled(active));
+    items.add(UItem.asShadow(null));
   }
 
   @Override
   protected void onClick(UItem item, View view, int position, float x, float y) {
     if (!X5GhostConfig.hasAccess(currentAccount)) {
-      presentFragment(new DonatesPreferencesEntry());
+      if (item.id == 1) {
+        AndroidUtilities.shakeViewSpring(view);
+        BotWebViewVibrationEffect.APP_ERROR.vibrate();
+        showDialog(
+            new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                .setTitle(getString(R.string.X5GhostFullSubscription))
+                .setMessage(getString(R.string.X5GhostAccessInfo))
+                .setPositiveButton(getString(R.string.OK), null)
+                .create());
+      }
       return;
     }
+    if (item.id != 1 && !X5GhostConfig.active(currentAccount)) return;
     if (item.id >= 1 && item.id <= KEYS.length) {
       String key = KEYS[item.id - 1];
       X5GhostConfig.set(currentAccount, key, !X5GhostConfig.selected(currentAccount, key));

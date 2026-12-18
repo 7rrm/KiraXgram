@@ -327,6 +327,12 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
                 AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
                 () -> presentFragment(new MaterialPreferencesEntry())));
 
+        sb.append("\n");
+        sb.append(AndroidUtilities.replaceSingleTag(getString(R.string.X5GhostBenefit),
+                Theme.key_windowBackgroundWhiteLinkText,
+                AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
+                () -> presentFragment(new GhostPreferencesEntry())));
+
         return formatSubscriptionBenefits(sb);
     }
 
@@ -340,9 +346,9 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
             int[] marker = markers.get(i);
             String number = text.subSequence(marker[2], marker[3]).toString();
             // A number alone has no strong RTL character, so Android otherwise aligns it left.
-            // RLM sets the paragraph direction; LRM keeps the number and dot in reading order.
-            String direction = org.telegram.messenger.LocaleController.isRTL ? "\u200F\u200E" : "";
-            String endDirection = org.telegram.messenger.LocaleController.isRTL ? "\u200E" : "";
+            // RLM aligns the paragraph right; LRI/PDI isolate the entire number-dot token.
+            String direction = org.telegram.messenger.LocaleController.isRTL ? "\u200F\u2066" : "\u2066";
+            String endDirection = "\u2069";
             // The existing separator already starts this item on a new line: no extra blank line.
             result.replace(marker[0], marker[1], direction + number + endDirection + "\n");
             int start = marker[0] + direction.length();

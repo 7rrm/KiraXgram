@@ -999,4 +999,5 @@
     <string name="X5GhostAccessInfo">Ghost mode is available only with the full subscription. Protection is also checked when requests are sent.</string>
     <string name="X5GhostWarning">Changes do not undo receipts already sent. Sending messages, calls and other activity may reveal your presence; total invisibility is not guaranteed.</string>
     <string name="X5GhostExceptionInfo">Exceptions allow read or typing requests only, not online presence. Message-content receipts with no identifiable chat remain blocked.</string>
+    <string name="X5GhostBenefit">6. **Ghost mode**.</string>
 </resources>
