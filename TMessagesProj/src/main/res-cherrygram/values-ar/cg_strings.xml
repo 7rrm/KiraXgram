@@ -454,9 +454,9 @@
     <string name="UP_UpdateAvailable">يتوفر تحديث!</string>
     <string name="UP_Version">الإصدار</string>
     <string name="UP_Download">تنزيل</string>
-    <string name="DP_DonatesMoreInfo">تريد المساهمة في تطوير X5Gram؟ تواصل مع **@Lx5x5**.</string>
-    <string name="DP_DonatesThanks">شكراً لدعمك تطوير X5Gram! ❤️</string>
-    <string name="DP_DonateBadge">ادعم المشروع وافتح المزايا</string>
+    <string name="DP_DonatesMoreInfo">لمعرفة تفاصيل الاشتراك، تواصل مع **@Lx5x5**.</string>
+    <string name="DP_DonatesThanks">شكرًا لاشتراكك في X5Gram!</string>
+    <string name="DP_DonateBadge">اختر اشتراكك وافتح المزايا</string>
 
     <string name="DP_Donate_Badge_desc">1. **شارة X5Gram** بجانب اسمك.</string>
     <string name="DP_Donate_MsgMenuCompactView_Desc">2. عرض مختصر لعناصر **قائمة الرسالة**.</string>
@@ -465,20 +465,20 @@
     <string name="DP_Donate_GiftMarket_Desc">2. زر **سوق الهدايا** في القائمة الجانبية.</string>
     <string name="DP_Donate_MessageFilter_Desc">3. ميزة **تصفية الرسائل**.</string>
     <string name="DP_Donate_MessageMenu_Desc">4. قائمة رسائل **بنمط iOS**، غير مدعومة على الأجهزة اللوحية.</string>
-    <string name="DP_Donate_Cheque">أرسل تأكيد الدفع إلى **@Lx5x5** للحصول على المزايا.</string>
-    <string name="DP_Donate_Terms">يرجى قراءة **شروط التبرع** قبل الدفع. التبرعات اختيارية وغير قابلة للاسترداد.</string>
-    <string name="DP_Donate_Counter_one">دعم **%1$d** شخص المشروع وحصل على المزايا</string>
-    <string name="DP_Donate_Counter_few">دعم **%1$d** أشخاص المشروع وحصلوا على المزايا</string>
-    <string name="DP_Donate_Counter_many">دعم **%1$d** شخصاً المشروع وحصلوا على المزايا</string>
-    <string name="DP_Donate_Counter_other">دعم **%1$d** شخص المشروع وحصلوا على المزايا</string>
-    <string name="DP_Donate_Bulletin">دعم **%s** تطوير **X5Gram**!</string>
-    <string name="DP_Support">هل يعجبك X5Gram؟ ادعم تطويره!</string>
-    <string name="DP_SupportOptions">خيارات الدعم</string>
+    <string name="DP_Donate_Cheque">أرسل تأكيد الدفع إلى **@Lx5x5** لتفعيل اشتراكك.</string>
+    <string name="DP_Donate_Terms">يرجى قراءة **شروط الاشتراك** قبل الدفع، بما فيها تفاصيل التفعيل وسياسة الاسترداد.</string>
+    <string name="DP_Donate_Counter_one">انضم **%1$d** شخص إلى اشتراكات X5Gram.</string>
+    <string name="DP_Donate_Counter_few">انضم **%1$d** أشخاص إلى اشتراكات X5Gram.</string>
+    <string name="DP_Donate_Counter_many">انضم **%1$d** شخصًا إلى اشتراكات X5Gram.</string>
+    <string name="DP_Donate_Counter_other">عدد المشتركين في X5Gram: **%1$d**.</string>
+    <string name="DP_Donate_Bulletin">اشترك **%s** في **X5Gram**!</string>
+    <string name="DP_Support">الاشتراكات</string>
+    <string name="DP_SupportOptions">الاشتراكات</string>
     <string name="DP_CameraCutoutHeader">لقطات شاشة تحمل الشعار</string>
     <string name="DP_CameraCutout">عرض شعار X5Gram</string>
     <string name="DP_CameraCutoutDesc">يمكن عرض شعار X5Gram أسفل فتحة الكاميرا ليظهر في لقطات الشاشة.\nإذا ظهر الشعار بشكل صحيح داخل منطقة الكاميرا، يرجى إبقاء الخيار مفعّلاً.\nيساعد ذلك في التعريف بالتطبيق ودعم المشروع. شكراً لك! ❤️</string>
-    <string name="DP_Donate_Exclusive">حصري للداعمين</string>
-    <string name="DP_Donate_ExclusiveDesc">ادعم المشروع وافتح جميع الميزات.</string>
+    <string name="DP_Donate_Exclusive">للمشتركين</string>
+    <string name="DP_Donate_ExclusiveDesc">اشترك للوصول إلى المزايا الإضافية.</string>
     <string name="KX_FixAnimationDuration">تصحيح مدة الحركة</string>
     <string name="AccDescrGIFs">الصور المتحركة</string>
     <string name="AccDescrMoreOptions">المزيد من الخيارات</string>
@@ -564,9 +564,9 @@
     <string name="UnlockPremiumIcons">فتح أيقونات Premium</string>
     <string name="UserColorTabProfile">الملف الشخصي</string>
     <string name="YourStarsBalance">رصيد نجومك</string>
-    <string name="X5_StarsStandardPrice">الاشتراك العادي — 50 نجمة ⭐</string>
-    <string name="X5_StarsFullPrice">الاشتراك الكامل — 100 نجمة ⭐</string>
-    <string name="X5_StarsManualInstructions">أرسل 50 نجمة للاشتراك العادي أو 100 نجمة للاشتراك الكامل إلى **@Lx5x5**، ثم أرسل إثبات الدفع ومعرّف حسابك. يتم التحقق والتفعيل يدويًا من المطوّر، وليس تلقائيًا.</string>
+    <string name="X5_StarsStandardPrice">الاشتراك العادي\n50 نجمة ⭐</string>
+    <string name="X5_StarsFullPrice">الاشتراك الكامل\n100 نجمة ⭐</string>
+    <string name="X5_StarsManualInstructions">لتفعيل اشتراكك، أرسل 50 نجمة للاشتراك العادي أو 100 نجمة للكامل إلى **@Lx5x5**، ثم أرسل إثبات الدفع ومعرّف حسابك. يتحقق المطوّر من الدفع ويفعّل الاشتراك يدويًا، وليس تلقائيًا.</string>
     <string name="X5_ExpMemory">إدارة نفاد الذاكرة</string>
     <string name="X5_ExpHeap">معلومات ذاكرة التطبيق</string>
     <string name="X5_ExpHeapMax">الحد الأقصى للذاكرة</string>
@@ -921,4 +921,6 @@
     <string name="X5_CompactMusic">تصغير مقاسات شريط الموسيقى</string>
     <string name="X5_CompactMusicInfo">تصغير خط اسم الأغنية والفنان فقط في الشريط العادي وشريط ميتريال، بدون تغيير أبعاد الشريط أو أزراره.</string>
     <string name="X5_TypingNamesMore">%1$s و%2$d آخرون</string>
+    <string name="X5_SubscriptionPrice">السعر</string>
+    <string name="X5_SubscriptionBenefits">المزايا</string>
 </resources>

@@ -461,10 +461,10 @@
     <string name="UP_Version">版本</string>
     <string name="UP_Download">下載</string>
     <!--Updates Preferences-->
-    <!--Donations-->
-    <string name="DP_DonatesMoreInfo">想協助 X5Gram 發展嗎？歡迎加入 **X5Gram Support** 聊天室。</string>
-    <string name="DP_DonatesThanks">感謝您的支持！正是您讓 X5Gram 茁壯成長❤️</string>
-    <string name="DP_DonateBadge">捐款並解鎖額外功能</string>
+    <!--Subscriptions-->
+    <string name="DP_DonatesMoreInfo">訂閱詳情請聯絡 **@Lx5x5**。</string>
+    <string name="DP_DonatesThanks">感謝訂閱 X5Gram！</string>
+    <string name="DP_DonateBadge">選擇訂閱並解鎖功能</string>
 
     <string name="DP_Donate_Badge_desc">1. 在使用者名稱旁顯示 **X5Gram 徽章**。</string>
     <string name="DP_Donate_MsgMenuCompactView_Desc">2. **訊息選單** 使用緊湊型風格。</string>
@@ -473,24 +473,26 @@
     <string name="DP_Donate_GiftMarket_Desc">2. 側邊選單中的「**禮物市集**」按鈕。</string>
     <string name="DP_Donate_MessageFilter_Desc">3. 「**訊息過濾器**」功能。</string>
     <string name="DP_Donate_MessageMenu_Desc">4. 「**iOS 風格**」的訊息選單。平板電腦不支援此功能。</string>
-    <string name="DP_Donate_Cheque">將付款確認書傳送至 **@Lx5x5** 以獲取獎勵。</string>
-    <string name="DP_Donate_Terms">在捐贈前，請閱讀 **捐贈條款**。所有捐贈行為均為自願執行且不可退款。</string>
-    <string name="DP_Donate_Counter_one">已有**%1$d**人支持此專案並獲得獎勵</string>
-    <string name="DP_Donate_Counter_few">已有**%1$d**人支持此專案並獲得獎勵</string>
-    <string name="DP_Donate_Counter_many">已有**%1$d**人支持此專案並獲得獎勵</string>
-    <string name="DP_Donate_Counter_other">已有**%1$d**人支持此專案並獲得獎勵</string>
-    <string name="DP_Donate_Bulletin">**%s** 支持了 **X5Gram** 的開發！</string>
-    <string name="DP_Support">喜歡 X5Gram 嗎？支持它！</string>
-    <string name="DP_SupportOptions">支持選項</string>
+    <string name="DP_Donate_Cheque">請將付款證明傳送給 **@Lx5x5** 以啟用訂閱。</string>
+    <string name="DP_Donate_Terms">付款前請閱讀**訂閱條款**，包括啟用和退款說明。</string>
+    <string name="DP_Donate_Counter_one">X5Gram 訂閱人數：**%1$d**。</string>
+    <string name="DP_Donate_Counter_few">X5Gram 訂閱人數：**%1$d**。</string>
+    <string name="DP_Donate_Counter_many">X5Gram 訂閱人數：**%1$d**。</string>
+    <string name="DP_Donate_Counter_other">X5Gram 訂閱人數：**%1$d**。</string>
+    <string name="DP_Donate_Bulletin">**%s** 訂閱了 **X5Gram**！</string>
+    <string name="DP_Support">訂閱</string>
+    <string name="DP_SupportOptions">訂閱</string>
     <string name="DP_CameraCutoutHeader">留水印截圖</string>
     <string name="DP_CameraCutout">顯示 X5Gram 標誌</string>
     <string name="DP_CameraCutoutDesc">您可以在相機下方顯示 X5Gram 水印標誌 — 將會出現在螢幕截圖中。
     \n如果標誌**顯示正確，並保持在您的相機區域內**，請保持啟用此選項。
     \n這有助於推廣本應用程式並支持本專案 — 不勝感激！❤️</string>
-    <string name="DP_Donate_Exclusive">支持者專屬功能</string>
-    <string name="DP_Donate_ExclusiveDesc">支持本專案以解鎖所有功能。</string>
-    <!--Donations-->
+    <string name="DP_Donate_Exclusive">訂閱者專享</string>
+    <string name="DP_Donate_ExclusiveDesc">訂閱以使用更多功能。</string>
+    <!--Subscriptions-->
     <!--Alternative Support-->
     <!--Alternative Support-->
     <!--Cherrygram screens-->
+    <string name="X5_SubscriptionPrice">價格</string>
+    <string name="X5_SubscriptionBenefits">權益</string>
 </resources>

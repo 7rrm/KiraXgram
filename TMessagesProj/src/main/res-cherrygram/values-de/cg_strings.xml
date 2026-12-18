@@ -240,7 +240,19 @@
     <string name="UP_Version">Version</string>
     <string name="UP_Download">Download</string>
     <!--Updates Preferences-->
-    <!--Donations-->
-    <!--Donations-->
+    <!--Subscriptions-->
+    <!--Subscriptions-->
     <!--Cherrygram screens-->
+    <string name="DP_SupportOptions">Abonnements</string>
+    <string name="DP_DonateBadge">Abonnement wählen und Funktionen freischalten</string>
+    <string name="DP_DonatesThanks">Danke für dein X5Gram-Abonnement!</string>
+    <string name="DP_DonatesMoreInfo">Abonnementdetails bei **@Lx5x5**.</string>
+    <string name="DP_Donate_Cheque">Sende die Zahlungsbestätigung an **@Lx5x5**, um dein Abonnement zu aktivieren.</string>
+    <string name="DP_Donate_Terms">Lies vor der Zahlung die **Abonnementbedingungen** mit Angaben zu Aktivierung und Erstattung.</string>
+    <string name="DP_Donate_Exclusive">Für Abonnenten</string>
+    <string name="DP_Donate_ExclusiveDesc">Abonniere zusätzliche Funktionen.</string>
+    <string name="DP_Donate_Bulletin">**%s** hat **X5Gram** abonniert!</string>
+    <string name="DP_Support">Abonnements</string>
+    <string name="X5_SubscriptionPrice">Preis</string>
+    <string name="X5_SubscriptionBenefits">Vorteile</string>
 </resources>

@@ -569,12 +569,12 @@
     <string name="UP_Download">Download</string>
     <!--Updates Preferences-->
 
-    <!--Donations-->
+    <!--Subscriptions-->
 
-    <string name="DP_DonatesMoreInfo">Want to help X5Gram grow? Check out **X5Gram Support** chat.</string>
-    <string name="DP_DonatesThanks">Thanks for your support! You made Cherry happy ❤️</string>
+    <string name="DP_DonatesMoreInfo">For subscription details, contact **@Lx5x5**.</string>
+    <string name="DP_DonatesThanks">Thanks for subscribing to X5Gram!</string>
 
-    <string name="DP_DonateBadge">Donate and unlock bonuses</string>
+    <string name="DP_DonateBadge">Choose your subscription and unlock features</string>
 
 
     <string name="DP_Donate_Badge_desc">1. **X5Gram badge** next to your name.</string>
@@ -584,18 +584,18 @@
     <string name="DP_Donate_GiftMarket_Desc">2. \"**Gift Market**\" button in the side menu.</string>
     <string name="DP_Donate_MessageFilter_Desc">3. \"**Message filter**\" feature.</string>
     <string name="DP_Donate_MessageMenu_Desc">4. \"**iOS-styled**\" message menu. Not supported on tablets.</string>
-    <string name="DP_Donate_Cheque">Send a payment confirmation to **@Lx5x5** to get bonuses.</string>
-    <string name="DP_Donate_Terms">Before making a donation, please read the **Donation Terms**. All donations are voluntary and non-refundable.</string>
+    <string name="DP_Donate_Cheque">Send payment confirmation to **@Lx5x5** to activate your subscription.</string>
+    <string name="DP_Donate_Terms">Read the **Subscription Terms** before paying, including activation and refund details.</string>
 
-    <string name="DP_Donate_Counter_one">**%1$d** person has already supported the project and received bonuses</string>
-    <string name="DP_Donate_Counter_few">**%1$d** people have already supported the project and received bonuses</string>
-    <string name="DP_Donate_Counter_many">**%1$d** people have already supported the project and received bonuses</string>
-    <string name="DP_Donate_Counter_other">**%1$d** people have already supported the project and received bonuses</string>
+    <string name="DP_Donate_Counter_one">X5Gram subscribers: **%1$d**.</string>
+    <string name="DP_Donate_Counter_few">X5Gram subscribers: **%1$d**.</string>
+    <string name="DP_Donate_Counter_many">X5Gram subscribers: **%1$d**.</string>
+    <string name="DP_Donate_Counter_other">X5Gram subscribers: **%1$d**.</string>
 
-    <string name="DP_Donate_Bulletin">**%s** supported **X5Gram\'s** development!</string>
+    <string name="DP_Donate_Bulletin">**%s** subscribed to **X5Gram**!</string>
 
-    <string name="DP_Support">Like X5Gram? Support it!</string>
-    <string name="DP_SupportOptions">Support options</string>
+    <string name="DP_Support">Subscriptions</string>
+    <string name="DP_SupportOptions">Subscriptions</string>
 
     <string name="DP_CameraCutoutHeader">Branded screenshots</string>
     <string name="DP_CameraCutout">Show X5Gram logo</string>
@@ -604,18 +604,18 @@
     \nIt helps promote the app and support the project — I would really appreciate it! ❤️</string>
 
 
-    <string name="DP_Donate_Exclusive">Exclusive for supporters</string>
-    <string name="DP_Donate_ExclusiveDesc">Support the project and unlock all features.</string>
-    <!--Donations-->
+    <string name="DP_Donate_Exclusive">For subscribers</string>
+    <string name="DP_Donate_ExclusiveDesc">Subscribe to access additional features.</string>
+    <!--Subscriptions-->
 
     <!--Alternative Support-->
     <!--Alternative Support-->
     <!--Cherrygram screens-->
 
     <string name="KX_FixAnimationDuration">Fix animation duration</string>
-    <string name="X5_StarsStandardPrice">Standard — 50 Telegram Stars ⭐</string>
-    <string name="X5_StarsFullPrice">Full — 100 Telegram Stars ⭐</string>
-    <string name="X5_StarsManualInstructions">Send 50 Stars for Standard or 100 Stars for Full to **@Lx5x5**, then send proof of payment and your user ID. The developer verifies payment and activates access manually, not automatically.</string>
+    <string name="X5_StarsStandardPrice">Standard subscription\n50 Telegram Stars ⭐</string>
+    <string name="X5_StarsFullPrice">Full subscription\n100 Telegram Stars ⭐</string>
+    <string name="X5_StarsManualInstructions">To activate your subscription, send 50 Stars for Standard or 100 Stars for Full to **@Lx5x5**, then send proof of payment and your user ID. The developer verifies payment and activates the subscription manually, not automatically.</string>
     <string name="X5_ExpMemory">OOM Handler</string>
     <string name="X5_ExpHeap">Heap info</string>
     <string name="X5_ExpHeapMax">Max heap available</string>
@@ -973,4 +973,6 @@
     <string name="X5_CompactMusic">Compact music text</string>
     <string name="X5_CompactMusicInfo">Reduce only the song title and artist text in the standard and Material bars.</string>
     <string name="X5_TypingNamesMore">%1$s and %2$d others</string>
+    <string name="X5_SubscriptionPrice">Price</string>
+    <string name="X5_SubscriptionBenefits">Benefits</string>
 </resources>

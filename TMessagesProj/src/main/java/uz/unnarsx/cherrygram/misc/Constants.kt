@@ -54,7 +54,7 @@ object Constants {
     @JvmField
     var CG_PRIVACY_URL = "https://ksidhdnkddbos.github.io/x5gram-pages/privacy.html"
     @JvmField
-    var CG_DONATIONS_AND_TERMS_URL = "https://ksidhdnkddbos.github.io/x5gram-pages/donation-terms.html"
+    var CG_DONATIONS_AND_TERMS_URL = "https://ksidhdnkddbos.github.io/x5gram-pages/subscription-terms.html"
 
     @JvmField
     var CG_CROWDIN_URL = "https://ksidhdnkddbos.github.io/x5gram-pages/translation.html"

@@ -470,10 +470,10 @@
     <string name="UP_Version">Версія</string>
     <string name="UP_Download">Звантажити</string>
     <!--Updates Preferences-->
-    <!--Donations-->
-    <string name="DP_DonatesMoreInfo">Хочете допомогти X5Gram розвиватися? Перейдіть до **X5Gram Support** чату.</string>
-    <string name="DP_DonatesThanks">Дякую за вашу підтримку! Ви зробили Вишню щасливою ❤️</string>
-    <string name="DP_DonateBadge">Пожертвуйте і розблоковуйте бонуси</string>
+    <!--Subscriptions-->
+    <string name="DP_DonatesMoreInfo">Подробиці підписки: **@Lx5x5**.</string>
+    <string name="DP_DonatesThanks">Дякуємо за підписку на X5Gram!</string>
+    <string name="DP_DonateBadge">Оберіть підписку та відкрийте можливості</string>
 
     <string name="DP_Donate_Badge_desc">**Значок X5Gram** поруч з вашим ім\'ям.</string>
     <string name="DP_Donate_MsgMenuCompactView_Desc">Компактний вигляд елементів **меню повідомлення**.</string>
@@ -482,24 +482,26 @@
     <string name="DP_Donate_GiftMarket_Desc">2. Кнопка \"**Магазин подарунків**\" у боковому меню.</string>
     <string name="DP_Donate_MessageFilter_Desc">3. Функція \"**Фільтр повідомлень**\".</string>
     <string name="DP_Donate_MessageMenu_Desc">Меню повідомлень 4. \"**У стилі iOS**\". Не підтримується на планшетах.</string>
-    <string name="DP_Donate_Cheque">Надішліть підтвердження оплати на **@Lx5x5**, щоб отримати бонуси.</string>
-    <string name="DP_Donate_Terms">Перед здійсненням пожертви, будь ласка, прочитайте Умови здійснення пожертв. Усі пожертви є добровільними та не підлягають поверненню.</string>
-    <string name="DP_Donate_Counter_one">**%1$d** людина вже підтримала проект і отримала бонуси</string>
-    <string name="DP_Donate_Counter_few">**%1$d** людина вже підтримала проект і отримала бонуси</string>
-    <string name="DP_Donate_Counter_many">**%1$d** людина вже підтримала проект і отримала бонуси</string>
-    <string name="DP_Donate_Counter_other">**%1$d** людина вже підтримала проект і отримала бонуси</string>
-    <string name="DP_Donate_Bulletin">%s підтримав(ла) розробку X5Gram!</string>
-    <string name="DP_Support">Подобається X5Gram? Підтримай його!</string>
-    <string name="DP_SupportOptions">Варіанти підтримки</string>
+    <string name="DP_Donate_Cheque">Надішліть підтвердження оплати **@Lx5x5** для активації підписки.</string>
+    <string name="DP_Donate_Terms">Перед оплатою прочитайте **Умови підписки**, включно з активацією та поверненням коштів.</string>
+    <string name="DP_Donate_Counter_one">Підписники X5Gram: **%1$d**.</string>
+    <string name="DP_Donate_Counter_few">Підписники X5Gram: **%1$d**.</string>
+    <string name="DP_Donate_Counter_many">Підписники X5Gram: **%1$d**.</string>
+    <string name="DP_Donate_Counter_other">Підписники X5Gram: **%1$d**.</string>
+    <string name="DP_Donate_Bulletin">**%s** оформив підписку на **X5Gram**!</string>
+    <string name="DP_Support">Підписки</string>
+    <string name="DP_SupportOptions">Підписки</string>
     <string name="DP_CameraCutoutHeader">Брендовані скриншоти</string>
     <string name="DP_CameraCutout">Показувати логотип X5Gram</string>
     <string name="DP_CameraCutoutDesc">Ви можете показати логотип X5Gram під Вашою камерою - він з\'явиться на скриншотах.
     \nЯкщо логотип **відображається правильно і залишається в зоні камери **, будь ласка, збережіть цю опцію.
     \nЦе допомагає додатку і підтримує проект - я буду дуже вдячний: ❤️</string>
-    <string name="DP_Donate_Exclusive">Ексклюзивно для тих, хто підтримує</string>
-    <string name="DP_Donate_ExclusiveDesc">Підтримайте проект і розблокуйте всі функції.</string>
-    <!--Donations-->
+    <string name="DP_Donate_Exclusive">Для підписників</string>
+    <string name="DP_Donate_ExclusiveDesc">Оформте підписку для доступу до додаткових можливостей.</string>
+    <!--Subscriptions-->
     <!--Alternative Support-->
     <!--Alternative Support-->
     <!--Cherrygram screens-->
+    <string name="X5_SubscriptionPrice">Ціна</string>
+    <string name="X5_SubscriptionBenefits">Можливості</string>
 </resources>

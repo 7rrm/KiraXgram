@@ -75,6 +75,36 @@ public class TableView extends TableLayout implements Theme.Colorable {
         setColumnStretchable(1, true);
     }
 
+    // Opt-in: all existing tables keep their native automatic column sizing.
+    private float firstColumnWidthFraction = -1f;
+
+    public void setFirstColumnWidthFraction(float fraction) {
+        if (fraction <= 0f || fraction >= 1f) throw new IllegalArgumentException("Fraction must be between zero and one");
+        firstColumnWidthFraction = fraction;
+        setColumnStretchable(1, false);
+        requestLayout();
+    }
+
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        if (firstColumnWidthFraction > 0f && MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED) {
+            int available = Math.max(0, MeasureSpec.getSize(widthMeasureSpec) - getPaddingLeft() - getPaddingRight());
+            int firstWidth = Math.round(available * firstColumnWidthFraction);
+            for (int i = 0; i < getChildCount(); i++) {
+                View child = getChildAt(i);
+                if (!(child instanceof TableRow)) continue;
+                TableRow row = (TableRow) child;
+                if (row.getChildCount() != 2) continue; // full-width notices retain their two-column span
+                for (int j = 0; j < 2; j++) {
+                    TableRow.LayoutParams lp = (TableRow.LayoutParams) row.getChildAt(j).getLayoutParams();
+                    lp.width = j == 0 ? firstWidth : available - firstWidth;
+                    lp.weight = 0f;
+                }
+            }
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+    }
+
     public void clear() {
         removeAllViews();
     }

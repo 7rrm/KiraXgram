@@ -347,27 +347,30 @@ Si se encuentra una coincidencia dentro del enlace, el mensaje completo se ocult
     <string name="UP_Version">Versión</string>
     <string name="UP_Download">Descargar</string>
     <!--Updates Preferences-->
-    <!--Donations-->
-    <string name="DP_DonatesMoreInfo">¿Quieres ayudar a que X5Gram crezca? Echa un vistazo a **X5Gram Support** chat.</string>
-    <string name="DP_DonatesThanks">¡Gracias por tu apoyo! Hiciste Cherry feliz ❤️</string>
-    <string name="DP_DonateBadge">Donar y desbloquear bonificaciones</string>
+    <!--Subscriptions-->
+    <string name="DP_DonatesMoreInfo">Consulta los detalles con **@Lx5x5**.</string>
+    <string name="DP_DonatesThanks">¡Gracias por suscribirte a X5Gram!</string>
+    <string name="DP_DonateBadge">Elige tu suscripción y desbloquea funciones</string>
 
     <string name="DP_Donate_Badge_desc">**Insignia de X5Gram** junto a tu nombre.</string>
     <string name="DP_Donate_EpicBadge_desc">1. Una **insignia épica de X5Gram** al lado de tu nombre.</string>
     <string name="DP_Donate_GiftMarket_Desc">2. Botón \"**Mercado de regalos**\" en el menú lateral.</string>
     <string name="DP_Donate_MessageFilter_Desc">3. Función \"**Filtro de mensajes**\".</string>
     <string name="DP_Donate_MessageMenu_Desc">4. menú de mensajes con estilo iOS.</string>
-    <string name="DP_Donate_Cheque">Envía una confirmación de pago a **@Lx5x5** para obtener bonos.</string>
-    <string name="DP_Donate_Bulletin">**%s** apoyó el desarrollo de **X5Gram**!</string>
-    <string name="DP_Support">¿Te gusta X5Gram? ¡Ayúdalo!</string>
-    <string name="DP_SupportOptions">Opciones de soporte</string>
+    <string name="DP_Donate_Cheque">Envía el comprobante a **@Lx5x5** para activar tu suscripción.</string>
+    <string name="DP_Donate_Bulletin">¡**%s** se suscribió a **X5Gram**!</string>
+    <string name="DP_Support">Suscripciones</string>
+    <string name="DP_SupportOptions">Suscripciones</string>
     <string name="DP_CameraCutoutHeader">Capturas de pantalla con marca</string>
     <string name="DP_CameraCutout">Mostrar logotipo de X5Gram</string>
     <string name="DP_CameraCutoutDesc">Puedes mostrar el logo de X5Gram debajo de tu cámara; aparecerá en las capturas de pantalla.
 \nSi el logo **se muestra correctamente y permanece dentro del área de tu cámara**, mantén esta opción activada.
 \nEsto ayuda a promocionar la app y a apoyar el proyecto. ¡Te lo agradecería mucho! ❤️</string>
-    <string name="DP_Donate_Exclusive">Exclusivo para los seguidores</string>
-    <string name="DP_Donate_ExclusiveDesc">Apoya el proyecto y desbloquea todas las funciones.</string>
-    <!--Donations-->
+    <string name="DP_Donate_Exclusive">Para suscriptores</string>
+    <string name="DP_Donate_ExclusiveDesc">Suscríbete para acceder a funciones adicionales.</string>
+    <!--Subscriptions-->
     <!--Cherrygram screens-->
+    <string name="DP_Donate_Terms">Lee las **Condiciones de suscripción** antes de pagar, incluidos la activación y los reembolsos.</string>
+    <string name="X5_SubscriptionPrice">Precio</string>
+    <string name="X5_SubscriptionBenefits">Ventajas</string>
 </resources>

@@ -351,27 +351,30 @@
     <string name="UP_Version">バージョン</string>
     <string name="UP_Download">ダウンロード</string>
     <!--Updates Preferences-->
-    <!--Donations-->
-    <string name="DP_DonatesMoreInfo">Want to help X5Gram grow? Check out **X5Gram Support** chat.</string>
-    <string name="DP_DonatesThanks">Thanks for your support! You made Cherry happy ❤️</string>
-    <string name="DP_DonateBadge">寄付をしてボーナスを獲得</string>
+    <!--Subscriptions-->
+    <string name="DP_DonatesMoreInfo">詳細は **@Lx5x5** へ。</string>
+    <string name="DP_DonatesThanks">X5Gramのご登録ありがとうございます！</string>
+    <string name="DP_DonateBadge">プランを選んで機能を利用</string>
 
     <string name="DP_Donate_Badge_desc">**X5Gram badge** next to your name.</string>
     <string name="DP_Donate_EpicBadge_desc">1. An **epic X5Gram badge** next to your name.</string>
     <string name="DP_Donate_GiftMarket_Desc">2. \"**Gift Market**\" button in the side menu.</string>
     <string name="DP_Donate_MessageFilter_Desc">3. \"**Message filter**\" feature.</string>
     <string name="DP_Donate_MessageMenu_Desc">4. \"**iOS-styled**\" message menu.</string>
-    <string name="DP_Donate_Cheque">Send a payment confirmation to **@Lx5x5** to get bonuses.</string>
-    <string name="DP_Donate_Bulletin">**%s**が**X5Gram**の開発をサポートしました!</string>
-    <string name="DP_Support">X5Gramを気に入ってますか? ならばご支援を!</string>
-    <string name="DP_SupportOptions">サポートオプション</string>
+    <string name="DP_Donate_Cheque">有効化のため支払い証明を **@Lx5x5** に送信してください。</string>
+    <string name="DP_Donate_Bulletin">**%s** が **X5Gram** に登録しました！</string>
+    <string name="DP_Support">サブスクリプション</string>
+    <string name="DP_SupportOptions">サブスクリプション</string>
     <string name="DP_CameraCutoutHeader">ブランドスクリーンショット</string>
     <string name="DP_CameraCutout">X5Gramロゴを表示</string>
     <string name="DP_CameraCutoutDesc">カメラの下にX5Gramのロゴを表示できます — スクリーンショットに表示されます。
      \nロゴが**正しく表示とカメラ領域内に収まっている**場合は、このオプションを有効のままにしてください。
      \nアプリの宣伝やプロジェクトのサポートに役立ちます — ありがとうごさいます! ❤️</string>
-    <string name="DP_Donate_Exclusive">サポーター限定</string>
-    <string name="DP_Donate_ExclusiveDesc">プロジェクトをサポートしてすべての機能をアンロックしましょう。</string>
-    <!--Donations-->
+    <string name="DP_Donate_Exclusive">登録者向け</string>
+    <string name="DP_Donate_ExclusiveDesc">登録して追加機能をご利用ください。</string>
+    <!--Subscriptions-->
     <!--Cherrygram screens-->
+    <string name="DP_Donate_Terms">支払い前に有効化と返金を含む**サブスクリプション規約**をお読みください。</string>
+    <string name="X5_SubscriptionPrice">価格</string>
+    <string name="X5_SubscriptionBenefits">特典</string>
 </resources>

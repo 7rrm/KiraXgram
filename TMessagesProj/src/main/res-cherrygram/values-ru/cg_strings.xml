@@ -559,12 +559,12 @@
     <string name="UP_Download">Загрузить</string>
     <!--Updates Preferences-->
 
-    <!--Donations-->
+    <!--Subscriptions-->
 
-    <string name="DP_DonatesMoreInfo">Хотите помочь развитию X5Gram? Загляните в чат **X5Gram Support**.</string>
-    <string name="DP_DonatesThanks">Спасибо за поддержку! Вишенка счастлива благодаря вам ❤️️</string>
+    <string name="DP_DonatesMoreInfo">Подробности подписки: **@Lx5x5**.</string>
+    <string name="DP_DonatesThanks">Спасибо за подписку на X5Gram!</string>
 
-    <string name="DP_DonateBadge">Поддержите проект и получите бонусы</string>
+    <string name="DP_DonateBadge">Выберите подписку и откройте возможности</string>
 
 
     <string name="DP_Donate_Badge_desc">1. **Значок X5Gram** рядом с вашим ником.</string>
@@ -574,18 +574,18 @@
     <string name="DP_Donate_GiftMarket_Desc">2. Кнопку \"**Маркетплейс подарков**\" в боковом меню.</string>
     <string name="DP_Donate_MessageFilter_Desc">3. Функцию \"**Фильтр сообщений**\"</string>
     <string name="DP_Donate_MessageMenu_Desc">4. Меню сообщения \"**в стиле Telegram iOS**\". Не поддерживается на планшетах.</string>
-    <string name="DP_Donate_Cheque">Отправьте подтверждение платежа **@Lx5x5** для получения бонусов.</string>
-    <string name="DP_Donate_Terms">Перед донатом, пожалуйста, ознакомьтесь с **Условиями донатов**. Все донаты являются добровольными и безвозвратными.</string>
+    <string name="DP_Donate_Cheque">Отправьте подтверждение оплаты **@Lx5x5** для активации подписки.</string>
+    <string name="DP_Donate_Terms">Перед оплатой прочитайте **Условия подписки**, включая активацию и возврат средств.</string>
 
-    <string name="DP_Donate_Counter_one">**%1$d** человек уже поддержал проект и получил бонусы</string>
-    <string name="DP_Donate_Counter_few">**%1$d** человек уже поддержали проект и получили бонусы</string>
-    <string name="DP_Donate_Counter_many">**%1$d** человек уже поддержали проект и получили бонусы</string>
-    <string name="DP_Donate_Counter_other">**%1$d** человек уже поддержали проект и получили бонусы</string>
+    <string name="DP_Donate_Counter_one">Подписчики X5Gram: **%1$d**.</string>
+    <string name="DP_Donate_Counter_few">Подписчики X5Gram: **%1$d**.</string>
+    <string name="DP_Donate_Counter_many">Подписчики X5Gram: **%1$d**.</string>
+    <string name="DP_Donate_Counter_other">Подписчики X5Gram: **%1$d**.</string>
 
-    <string name="DP_Donate_Bulletin">**%s** поддержал(а) разработку **X5Gram**!</string>
+    <string name="DP_Donate_Bulletin">**%s** оформил подписку на **X5Gram**!</string>
 
-    <string name="DP_Support">Нравится X5Gram? Поддержите!</string>
-    <string name="DP_SupportOptions">Варианты поддержки</string>
+    <string name="DP_Support">Подписки</string>
+    <string name="DP_SupportOptions">Подписки</string>
 
     <string name="DP_CameraCutoutHeader">Фирменные скриншоты</string>
     <string name="DP_CameraCutout">Показывать логотип X5Gram</string>
@@ -594,12 +594,14 @@
     \nЭто поможет продвигать приложение и поддержать проект — мне будет очень приятно! ❤️</string>
 
 
-    <string name="DP_Donate_Exclusive">Эксклюзив для поддержавших</string>
-    <string name="DP_Donate_ExclusiveDesc">Поддержите проект и откройте доступ ко всем возможностям.</string>
-    <!--Donations-->
+    <string name="DP_Donate_Exclusive">Для подписчиков</string>
+    <string name="DP_Donate_ExclusiveDesc">Оформите подписку для доступа к дополнительным возможностям.</string>
+    <!--Subscriptions-->
 
     <!--Alternative Support-->
     <!--Alternative Support-->
     <!--Cherrygram screens-->
 
+    <string name="X5_SubscriptionPrice">Цена</string>
+    <string name="X5_SubscriptionBenefits">Возможности</string>
 </resources>

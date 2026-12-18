@@ -245,7 +245,19 @@
     <string name="UP_Version">Версія</string>
     <string name="UP_Download">Спампаваць</string>
     <!--Updates Preferences-->
-    <!--Donations-->
-    <!--Donations-->
+    <!--Subscriptions-->
+    <!--Subscriptions-->
     <!--Cherrygram screens-->
+    <string name="DP_SupportOptions">Падпіскі</string>
+    <string name="DP_DonateBadge">Выберыце падпіску і адкрыйце магчымасці</string>
+    <string name="DP_DonatesThanks">Дзякуй за падпіску на X5Gram!</string>
+    <string name="DP_DonatesMoreInfo">Падрабязнасці падпіскі: **@Lx5x5**.</string>
+    <string name="DP_Donate_Cheque">Дашліце пацвярджэнне аплаты **@Lx5x5** для актывацыі падпіскі.</string>
+    <string name="DP_Donate_Terms">Перад аплатай прачытайце **Умовы падпіскі**, у тым ліку актывацыю і вяртанне сродкаў.</string>
+    <string name="DP_Donate_Exclusive">Для падпісчыкаў</string>
+    <string name="DP_Donate_ExclusiveDesc">Аформіце падпіску для доступу да дадатковых магчымасцей.</string>
+    <string name="DP_Donate_Bulletin">**%s** аформіў падпіску на **X5Gram**!</string>
+    <string name="DP_Support">Падпіскі</string>
+    <string name="X5_SubscriptionPrice">Кошт</string>
+    <string name="X5_SubscriptionBenefits">Магчымасці</string>
 </resources>

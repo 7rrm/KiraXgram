@@ -558,12 +558,12 @@
     <string name="UP_Download">Yuklab olish</string>
     <!--Updates Preferences-->
 
-    <!--Donations-->
+    <!--Subscriptions-->
 
-    <string name="DP_DonatesMoreInfo">X5Gram rivojiga yordam bermoqchimisiz? **X5Gram Support** chatiga koʻz tashlang.</string>
-    <string name="DP_DonatesThanks">Qoʻllab-quvvatlaganingiz uchun rahmat! Gilos siz tufayli baxtli ❤️️</string>
+    <string name="DP_DonatesMoreInfo">Obuna tafsilotlari: **@Lx5x5**.</string>
+    <string name="DP_DonatesThanks">X5Gram obunasi uchun rahmat!</string>
 
-    <string name="DP_DonateBadge">Loyihani qoʻllab-quvvatlang va bonuslarga ega boʻling</string>
+    <string name="DP_DonateBadge">Obunani tanlang va imkoniyatlarni oching</string>
 
 
     <string name="DP_Donate_Badge_desc">1. Ismingiz yonida **X5Gram belgisi**.</string>
@@ -573,18 +573,18 @@
     <string name="DP_Donate_GiftMarket_Desc">2. Yon menyuda \"**Sovgʻalar marketpleysi**\" tugmasi.</string>
     <string name="DP_Donate_MessageFilter_Desc">3. \"**Xabarlar filtri**\" funksiyasi</string>
     <string name="DP_Donate_MessageMenu_Desc">4. \"**Telegram iOS uslubidagi**\" xabar menyusi. Planshetlarda qoʻllab-quvvatlanmaydi.</string>
-    <string name="DP_Donate_Cheque">Bonuslarni olish uchun toʻlov tasdigʻini **@Lx5x5** ga yuboring.</string>
-    <string name="DP_Donate_Terms">Xayriya qilishdan oldin, iltimos, **Xayriya shartlari** bilan tanishib chiqing. Barcha xayriyalar ixtiyoriy va qaytarilmaydi.</string>
+    <string name="DP_Donate_Cheque">Obunani faollashtirish uchun to‘lov tasdig‘ini **@Lx5x5** ga yuboring.</string>
+    <string name="DP_Donate_Terms">To‘lovdan oldin faollashtirish va qaytarish haqidagi **Obuna shartlari**ni o‘qing.</string>
 
-    <string name="DP_Donate_Counter_one">**%1$d** kishi allaqachon loyihani qoʻllab-quvvatladi va bonuslar oldi</string>
-    <string name="DP_Donate_Counter_few">**%1$d** kishi allaqachon loyihani qoʻllab-quvvatladi va bonuslar oldi</string>
-    <string name="DP_Donate_Counter_many">**%1$d** kishi allaqachon loyihani qoʻllab-quvvatladi va bonuslar oldi</string>
-    <string name="DP_Donate_Counter_other">**%1$d** kishi allaqachon loyihani qoʻllab-quvvatladi va bonuslar oldi</string>
+    <string name="DP_Donate_Counter_one">X5Gram obunachilari: **%1$d**.</string>
+    <string name="DP_Donate_Counter_few">X5Gram obunachilari: **%1$d**.</string>
+    <string name="DP_Donate_Counter_many">X5Gram obunachilari: **%1$d**.</string>
+    <string name="DP_Donate_Counter_other">X5Gram obunachilari: **%1$d**.</string>
 
-    <string name="DP_Donate_Bulletin">**%s** **X5Gram** rivojini qoʻllab-quvvatladi!</string>
+    <string name="DP_Donate_Bulletin">**%s** **X5Gram**ga obuna bo‘ldi!</string>
 
-    <string name="DP_Support">X5Gram yoqdimi? Qoʻllab-quvvatlang!</string>
-    <string name="DP_SupportOptions">Qoʻllab-quvvatlash usullari</string>
+    <string name="DP_Support">Obunalar</string>
+    <string name="DP_SupportOptions">Obunalar</string>
 
     <string name="DP_CameraCutoutHeader">Brendli skrinshotlar</string>
     <string name="DP_CameraCutout">X5Gram logotipini koʻrsatish</string>
@@ -593,12 +593,14 @@
     \nBu ilovani targʻib qilishga va loyihani qoʻllab-quvvatlashga yordam beradi — men juda xursand boʻlaman! ❤️</string>
 
 
-    <string name="DP_Donate_Exclusive">Qoʻllab-quvvatlaganlar uchun eksklyuziv</string>
-    <string name="DP_Donate_ExclusiveDesc">Loyihani qoʻllab-quvvatlang va barcha imkoniyatlarga kirish huquqini oching.</string>
-    <!--Donations-->
+    <string name="DP_Donate_Exclusive">Obunachilar uchun</string>
+    <string name="DP_Donate_ExclusiveDesc">Qo‘shimcha imkoniyatlar uchun obuna bo‘ling.</string>
+    <!--Subscriptions-->
 
     <!--Alternative Support-->
     <!--Alternative Support-->
     <!--Cherrygram screens-->
 
+    <string name="X5_SubscriptionPrice">Narx</string>
+    <string name="X5_SubscriptionBenefits">Imkoniyatlar</string>
 </resources>

@@ -410,10 +410,10 @@
     <string name="UP_Version">Versione</string>
     <string name="UP_Download">Scarica</string>
     <!--Updates Preferences-->
-    <!--Donations-->
-    <string name="DP_DonatesMoreInfo">Vuoi aiutare X5Gram a migliorare? Partecipa alla chat **X5Gram Support** e contribuisci con le tue segnalazioni.</string>
-    <string name="DP_DonatesThanks">Grazie per il tuo supporto! Hai reso Cherry felice ❤️</string>
-    <string name="DP_DonateBadge">Fai una donazione per sbloccare le funzionalità extra</string>
+    <!--Subscriptions-->
+    <string name="DP_DonatesMoreInfo">Per i dettagli contatta **@Lx5x5**.</string>
+    <string name="DP_DonatesThanks">Grazie per il tuo abbonamento a X5Gram!</string>
+    <string name="DP_DonateBadge">Scegli un abbonamento e sblocca le funzioni</string>
 
     <string name="DP_Donate_Badge_desc">1. **Badge X5Gram** accanto al tuo nome.</string>
     <string name="DP_Donate_MsgMenuCompactView_Desc">2. Vista compatta degli elementi del **menu messaggio**.</string>
@@ -422,22 +422,24 @@
     <string name="DP_Donate_GiftMarket_Desc">2. Pulsante \"**Store regali**\" nel menu laterale.</string>
     <string name="DP_Donate_MessageFilter_Desc">3. Funzione \"**Filtro messaggi**\".</string>
     <string name="DP_Donate_MessageMenu_Desc">4. Menu messaggi \"**stile iOS**\".</string>
-    <string name="DP_Donate_Cheque">Invia una conferma di pagamento a **@Lx5x5** per attivare le funzionalità extra.</string>
-    <string name="DP_Donate_Terms">Prima di donare, leggi attentamente le **Condizioni**. Tutte le donazioni sono volontarie e non rimborsabili.</string>
-    <string name="DP_Donate_Counter_one">**%1$d** persona supporta già il progetto e riceve i relativi bonus</string>
-    <string name="DP_Donate_Counter_few">**%1$d** persone supportano già il progetto e ricevono i relativi bonus</string>
-    <string name="DP_Donate_Counter_many">**%1$d** persone supportano già il progetto e ricevono i relativi bonus</string>
-    <string name="DP_Donate_Counter_other">**%1$d** persone supportano già il progetto e ricevono i relativi bonus</string>
-    <string name="DP_Donate_Bulletin">**%s** supporta lo sviluppo di **X5Gram**!</string>
-    <string name="DP_Support">Ti piace X5Gram? Supporta il progetto!</string>
-    <string name="DP_SupportOptions">Opzioni di supporto</string>
+    <string name="DP_Donate_Cheque">Invia la conferma di pagamento a **@Lx5x5** per attivare il tuo abbonamento.</string>
+    <string name="DP_Donate_Terms">Prima di pagare leggi le **Condizioni di abbonamento**, inclusi attivazione e rimborsi.</string>
+    <string name="DP_Donate_Counter_one">Abbonati X5Gram: **%1$d**.</string>
+    <string name="DP_Donate_Counter_few">Abbonati X5Gram: **%1$d**.</string>
+    <string name="DP_Donate_Counter_many">Abbonati X5Gram: **%1$d**.</string>
+    <string name="DP_Donate_Counter_other">Abbonati X5Gram: **%1$d**.</string>
+    <string name="DP_Donate_Bulletin">**%s** ha sottoscritto un abbonamento a **X5Gram**!</string>
+    <string name="DP_Support">Abbonamenti</string>
+    <string name="DP_SupportOptions">Abbonamenti</string>
     <string name="DP_CameraCutoutHeader">Screenshot brandizzati</string>
     <string name="DP_CameraCutout">Mostra il logo di X5Gram</string>
     <string name="DP_CameraCutoutDesc">Puoi mostrare il logo X5Gram sotto la tua fotocamera: apparirà nelle foto scattate dall\'app.
     \nSe il logo **è visualizzato correttamente e rimane nell\'area della fotocamera**, puoi lasciare l\'opzione attiva.
     \nAiuta a promuovere l\'app e a supportare il progetto: lo apprezziamo tantissimo! ❤️</string>
-    <string name="DP_Donate_Exclusive">In esclusiva per i sostenitori</string>
-    <string name="DP_Donate_ExclusiveDesc">Supporta il progetto per sbloccare tutte le funzionalità.</string>
-    <!--Donations-->
+    <string name="DP_Donate_Exclusive">Per gli abbonati</string>
+    <string name="DP_Donate_ExclusiveDesc">Abbonati per accedere alle funzioni aggiuntive.</string>
+    <!--Subscriptions-->
     <!--Cherrygram screens-->
+    <string name="X5_SubscriptionPrice">Prezzo</string>
+    <string name="X5_SubscriptionBenefits">Vantaggi</string>
 </resources>

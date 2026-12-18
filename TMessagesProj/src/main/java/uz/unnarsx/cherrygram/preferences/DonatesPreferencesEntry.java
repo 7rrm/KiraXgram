@@ -185,7 +185,8 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
         items.add(UItem.asHeader(getString(R.string.DP_DonateBadge)));
         TableView bonusesPriceTable = new TableView(getContext(), getResourceProvider());
         bonusesPriceTable.setPadding(dp(15), 0, dp(15), dp(10));
-        bonusesPriceTable.addRow(getString(R.string.GiftValue2), getString(R.string.Gift2UniqueTitle2), null);
+        bonusesPriceTable.setFirstColumnWidthFraction(.35f);
+        bonusesPriceTable.addRow(getString(R.string.X5_SubscriptionPrice), getString(R.string.X5_SubscriptionBenefits), null);
         bonusesPriceTable.addRow(getString(R.string.X5_StarsStandardPrice), generateDescForDonates(bonusesPriceTable));
         bonusesPriceTable.addRow(getString(R.string.X5_StarsFullPrice), generateDescForMarketplace(bonusesPriceTable));
 
@@ -196,7 +197,7 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
         ));
         int counter = DonatesManager.INSTANCE.donatesCounter(2);
         if (counter > 1) {
-            CharSequence countText = AndroidUtilities.replaceSingleTag(formatPluralString("DP_Donate_Counter", counter) + " 🍒",
+            CharSequence countText = AndroidUtilities.replaceSingleTag(formatPluralString("DP_Donate_Counter", counter),
                     Theme.key_windowBackgroundWhiteLinkText,
                     AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
                     null
@@ -274,7 +275,7 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
         sb.append("\n");
         sb.append(android.text.TextUtils.expandTemplate(getString(R.string.X5_GlareBenefit), edgeLink, capsuleLink));
 
-        return sb;
+        return formatSubscriptionBenefits(sb);
     }
 
     private SpannableStringBuilder generateDescForMarketplace(TableView tableView) {
@@ -326,7 +327,28 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
                 AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
                 () -> presentFragment(new MaterialPreferencesEntry())));
 
-        return sb;
+        return formatSubscriptionBenefits(sb);
+    }
+
+    /** Preserve clickable spans while putting each number on its own themed line. */
+    private SpannableStringBuilder formatSubscriptionBenefits(CharSequence text) {
+        SpannableStringBuilder result = new SpannableStringBuilder(text);
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("(?m)^[\\t ]*([0-9٠-٩]+\\.)[\\t ]*").matcher(text);
+        ArrayList<int[]> markers = new ArrayList<>();
+        while (matcher.find()) markers.add(new int[]{matcher.start(), matcher.end(), matcher.start(1), matcher.end(1)});
+        for (int i = markers.size() - 1; i >= 0; i--) {
+            int[] marker = markers.get(i);
+            String number = text.subSequence(marker[2], marker[3]).toString();
+            String gap = marker[0] == 0 ? "" : "\n";
+            result.replace(marker[0], marker[1], gap + number + "\n");
+            int start = marker[0] + gap.length();
+            result.setSpan(new android.text.style.CharacterStyle() {
+                @Override public void updateDrawState(android.text.TextPaint paint) {
+                    paint.setColor(Theme.getColor(Theme.key_windowBackgroundWhiteLinkText, getResourceProvider()));
+                }
+            }, start, start + number.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        return result;
     }
 
 
