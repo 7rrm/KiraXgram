@@ -169,13 +169,31 @@ public final class SavedArchive {
         });
   }
 
-  private File[] mediaRoots() {
+  private File[] storageAnchors() {
     return new File[] {
-      new File(
-          Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-          "X5Gram/Saved Attachments/" + owner),
-      new File(ApplicationLoader.applicationContext.getFilesDir(), "saved_media/" + owner)
+      Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+      ApplicationLoader.applicationContext.getFilesDir()
     };
+  }
+
+  private File[] mediaRoots() throws IOException {
+    File[] bases = storageAnchors();
+    // Android itself may alias /data/user/0 to /data/data. Resolve only the trusted base;
+    // custom archive subdirectories and files must still pass the no-symlink checks.
+    return new File[] {
+      new File(bases[0].getCanonicalFile(), "X5Gram/Saved Attachments/" + owner),
+      new File(bases[1].getCanonicalFile(), "saved_media/" + owner)
+    };
+  }
+
+  private File normalizedArchiveFile(String path) throws IOException {
+    File file = new File(path).getAbsoluteFile();
+    for (File base : storageAnchors()) {
+      String prefix = base.getAbsolutePath() + File.separator;
+      if (file.getPath().startsWith(prefix))
+        return new File(base.getCanonicalFile(), file.getPath().substring(prefix.length()));
+    }
+    return file;
   }
 
   private long walk(File file, File root, boolean delete) throws IOException {
@@ -196,12 +214,14 @@ public final class SavedArchive {
 
   private boolean deleteOwned(String path) throws IOException {
     if (TextUtils.isEmpty(path)) return true;
-    File file = new File(path);
-    for (File root : mediaRoots())
-      if (file.getCanonicalPath().startsWith(root.getCanonicalPath() + File.separator)) {
+    File file = normalizedArchiveFile(path);
+    for (File root : mediaRoots()) {
+      if (!root.getAbsolutePath().equals(root.getCanonicalPath())) continue;
+      if (file.getCanonicalPath().startsWith(root.getAbsolutePath() + File.separator)) {
         if (!file.getAbsolutePath().equals(file.getCanonicalPath())) return false;
         return !file.exists() || file.delete();
       }
+    }
     return false;
   }
 
@@ -444,16 +464,12 @@ public final class SavedArchive {
           || !SavedConfig.active(a)
           || !SavedConfig.media(a, s.did, decode(s.data, owner))) break;
       try {
-        File root =
-            new File(
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                "X5Gram/Saved Attachments/" + owner + "/" + s.did);
-        if (!root.isDirectory() && !root.mkdirs())
-          root =
-              new File(
-                  ApplicationLoader.applicationContext.getFilesDir(),
-                  "saved_media/" + owner + "/" + s.did);
+        File[] roots = mediaRoots();
+        File root = new File(roots[0], "" + s.did);
+        if (!root.isDirectory() && !root.mkdirs()) root = new File(roots[1], "" + s.did);
         if (!root.isDirectory() && !root.mkdirs()) continue;
+        if (!root.getAbsolutePath().equals(root.getCanonicalPath()))
+          throw new IOException("Archive directory is a symbolic link");
         String original = s.source.getName();
         File target = new File(root, s.mid + "_" + original),
             temp = new File(root, s.mid + "_" + original + ".part");
@@ -587,22 +603,7 @@ public final class SavedArchive {
                         null,
                         null,
                         null)) {
-                  if (c.moveToFirst() && !c.isNull(0)) {
-                    File file = new File(c.getString(0));
-                    File downloads =
-                        new File(
-                            Environment.getExternalStoragePublicDirectory(
-                                Environment.DIRECTORY_DOWNLOADS),
-                            "X5Gram/Saved Attachments/" + archive.owner);
-                    File internal =
-                        new File(
-                            ApplicationLoader.applicationContext.getFilesDir(),
-                            "saved_media/" + archive.owner);
-                    String canonical = file.getCanonicalPath();
-                    if (canonical.startsWith(downloads.getCanonicalPath() + File.separator)
-                        || canonical.startsWith(internal.getCanonicalPath() + File.separator))
-                      file.delete();
-                  }
+                  if (c.moveToFirst() && !c.isNull(0)) archive.deleteOwned(c.getString(0));
                 }
                 db.delete("deleted", "did=? AND mid=?", args);
               }
