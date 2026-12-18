@@ -213,7 +213,7 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
     items.add(toggle(42, R.string.X5SavedIcon, SavedConfig.ICON, active));
     if (!SavedConfig.selected(currentAccount, SavedConfig.ICON))
       items.add(UItem.asButton(43, 0, getString(R.string.X5SavedMarkText)).setEnabled(active));
-    items.add(
+    UItem colorRow =
         expandable(
                 44,
                 R.drawable.x5_deleted_mark,
@@ -222,7 +222,9 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
                 active,
                 () -> colorExpanded = !colorExpanded)
             .slug("color")
-            .onBind(this::tintMark));
+            .onBind(this::tintMark);
+    colorRow.longValue = SavedConfig.color(currentAccount);
+    items.add(colorRow);
     if (colorExpanded) {
       if (colors == null)
         colors =
