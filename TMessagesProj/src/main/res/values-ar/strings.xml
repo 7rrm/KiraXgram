@@ -1251,5 +1251,5 @@
     <string name="X5_CapsuleRimGlare">لمعة الحواف</string>
     <string name="X5_CapsuleRimGlareInfo">لمعة على حواف الكبسولات فقط. تفعيلها يطفئ لمعة الكبسولة تلقائيًا.</string>
     <string name="X5_MD3Loading">مؤشرات التحميل Material 3</string>
-    <string name="X5_MD3LoadingInfo">مؤشرات انتظار وتقدّم بنمط Material 3 مثل exteraGram. تتطلب الاشتراك وتفعيل أنماط Material.</string>
+    <string name="X5_MD3LoadingInfo">استخدام مؤشرات انتظار وتقدّم بنمط Material 3.</string>
 </resources>

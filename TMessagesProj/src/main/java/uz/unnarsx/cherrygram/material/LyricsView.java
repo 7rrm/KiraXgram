@@ -148,6 +148,7 @@ public class LyricsView extends FrameLayout {
         tile.setBackground(tileBg);
         empty.addView(tile, LayoutHelper.createLinear(64, 64, Gravity.CENTER_HORIZONTAL));
         progress = new RadialProgressView(context);
+        progress.setStyle(RadialProgressView.STYLE_MATERIAL3_LOADING);
         progress.setSize(dp(36));
         empty.addView(progress, LayoutHelper.createLinear(48, 48, Gravity.CENTER_HORIZONTAL));
         emptyTitle = new TextView(context);

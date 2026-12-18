@@ -27,7 +27,7 @@ public class MaterialPreferencesEntry extends BaseCGPreferencesEntry {
         items.add(UItem.asShadow(null));
         items.add(UItem.asButton(CUSTOMIZE,R.drawable.msg_customize,getString(R.string.OEPlayerCustomize)).slug("playerStyle"));
         items.add(UItem.asShadow(null));
-        items.add(SettingsHelper.asSwitchCG(LOADING,SettingsHelper.applyProSpan(getString(R.string.X5_MD3Loading),getResourceProvider()),getString(R.string.X5_MD3LoadingInfo))
+        items.add(SettingsHelper.asSwitchCG(LOADING,getString(R.string.X5_MD3Loading),getString(R.string.X5_MD3LoadingInfo))
                 .setChecked(MaterialConfig.loadingSelected()).setLocked(!access).setEnabled(!access || active).slug("md3Loading"));
         items.add(UItem.asShadow(null));
     }

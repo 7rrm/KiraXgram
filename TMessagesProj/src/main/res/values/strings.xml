@@ -12192,5 +12192,5 @@
     <string name="X5_CapsuleRimGlare">Edge shine</string>
     <string name="X5_CapsuleRimGlareInfo">Shine on capsule edges only. Enabling this turns off Capsule shine.</string>
     <string name="X5_MD3Loading">Material 3 loading indicators</string>
-    <string name="X5_MD3LoadingInfo">Use exteraGram-style Material 3 loading and progress indicators. Requires a subscription and Material styles to be enabled.</string>
+    <string name="X5_MD3LoadingInfo">Use Material 3 loading and progress indicators.</string>
 </resources>
