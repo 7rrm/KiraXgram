@@ -50,7 +50,7 @@ public class MediaActionDrawable extends Drawable {
 
     private boolean isMini;
 
-    private float transitionAnimationTime = drawProgressCircle ? 400.0f : 250.0f;
+    private float transitionAnimationTime = 400.0f;
 
     private int lastPercent = -1;
     private String percentString;
@@ -167,7 +167,7 @@ public class MediaActionDrawable extends Drawable {
             if (currentIcon == ICON_PLAY && icon == ICON_PAUSE || currentIcon == ICON_PAUSE && icon == ICON_PLAY) {
                 transitionAnimationTime = 300.0f;
             } else if (currentIcon == ICON_DOWNLOAD && (icon == ICON_CANCEL || icon == ICON_CANCEL_FILL)) {
-                transitionAnimationTime = 400.0f;
+                transitionAnimationTime = drawProgressCircle ? 400.0f : 250.0f;
             } else if (currentIcon != ICON_NONE && icon == ICON_CHECK) {
                 transitionAnimationTime = 360.0f;
             } else if (currentIcon == ICON_NONE && icon == ICON_CANCEL_FILL || currentIcon == ICON_CANCEL_FILL && icon == ICON_NONE) {

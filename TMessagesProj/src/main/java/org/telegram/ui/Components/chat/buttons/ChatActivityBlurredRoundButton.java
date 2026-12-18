@@ -137,7 +137,7 @@ public class ChatActivityBlurredRoundButton extends FrameLayout implements Facto
             }
 
             if (uz.unnarsx.cherrygram.material.MaterialConfig.md3Loading()) {
-                loadingIndicatorDrawable = new CircularProgressDrawable(AndroidUtilities.dp(20), AndroidUtilities.dp(2), 0xFF757575, iconColor);
+                loadingIndicatorDrawable = new CircularProgressDrawable(AndroidUtilities.dp(20), AndroidUtilities.dp(2), 0xFF757575, Theme.getColor(Theme.key_glass_defaultIcon, resourcesProvider));
                 loadingIndicatorDrawable.setStyle(CircularProgressDrawable.STYLE_MATERIAL3_PROGRESS_WAVY, getContext());
                 loadingIndicatorDrawable.setWavyValues(.9f, 9, 6);
             } else {
