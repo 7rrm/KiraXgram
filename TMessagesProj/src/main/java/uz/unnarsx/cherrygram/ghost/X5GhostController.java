@@ -85,7 +85,7 @@ public final class X5GhostController {
             false,
             null,
             (response, error) -> {
-              if (original != null) original.run(response, error);
+              original.run(response, error);
               if (error == null && UserConfig.getInstance(account).getClientUserId() == userId) {
                 if (read) readAfterSend(account, did);
                 if (offline)

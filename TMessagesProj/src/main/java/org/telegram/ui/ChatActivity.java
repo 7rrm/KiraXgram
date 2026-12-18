@@ -24357,7 +24357,7 @@ public class ChatActivity extends BaseFragment implements
                         .show(true);
                 }
             }
-            if (deletedThreadMessage && isThreadChat() && !isTopic) {
+            if (deletedThreadMessage && isThreadChat() && !isTopic && !uz.unnarsx.cherrygram.saved.SavedConfig.active(currentAccount)) {
                 if (parentLayout != null && parentLayout.getLastFragment() == this) {
                     finishFragment();
                 } else {
@@ -28468,7 +28468,30 @@ public class ChatActivity extends BaseFragment implements
     private void processDeletedMessages(ArrayList<Integer> markAsDeletedMessages, long channelId, boolean sent) {
         processDeletedMessages(markAsDeletedMessages, channelId, sent, true);
     }
+    private boolean x5SavedDeletionResuming;
     private void processDeletedMessages(ArrayList<Integer> markAsDeletedMessages, long channelId, boolean sent, boolean thanos) {
+        if (!x5SavedDeletionResuming && !sent && chatMode == 0 && uz.unnarsx.cherrygram.saved.SavedConfig.active(currentAccount)
+                && ((!ChatObject.isChannel(currentChat) && channelId == 0) || channelId == -dialog_id)) {
+            ArrayList<Integer> copy = new ArrayList<>(markAsDeletedMessages);
+            ArrayList<MessageObject> loaded = new ArrayList<>();
+            for (int mid : copy) { MessageObject m = messagesDict[0].get(mid); if (m != null) loaded.add(m); }
+            uz.unnarsx.cherrygram.saved.SavedArchive.saveLive(currentAccount, dialog_id, loaded, () -> {
+                if (isFinished || fragmentView == null) return;
+                ArrayList<Integer> remove = new ArrayList<>();
+                for (int mid : copy) {
+                    MessageObject m = messagesDict[0].get(mid);
+                    if (uz.unnarsx.cherrygram.saved.SavedArchive.isDeleted(currentAccount, dialog_id, mid)) {
+                        if (m != null) { m.deleted = false; m.forceUpdate = true; }
+                    } else remove.add(mid);
+                }
+                x5SavedDeletionResuming = true;
+                try { if (!remove.isEmpty()) processDeletedMessages(remove, channelId, sent, thanos); }
+                finally { x5SavedDeletionResuming = false; }
+                if (chatAdapter != null) chatAdapter.notifyDataSetChanged();
+                if (remove.contains((int) threadMessageId) && isThreadChat() && !isTopic) finishFragment();
+            });
+            return;
+        }
         ArrayList<Integer> removedIndexes = new ArrayList<>();
         ArrayList<Integer> thanosMessagesIndexes = new ArrayList<>();
         final int currentTime = getConnectionsManager().getCurrentTime();

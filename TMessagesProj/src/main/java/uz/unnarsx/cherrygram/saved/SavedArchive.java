@@ -1,0 +1,598 @@
+package uz.unnarsx.cherrygram.saved;
+
+import android.content.ContentValues;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+import android.os.Environment;
+import android.text.TextUtils;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
+import org.telegram.SQLite.SQLiteCursor;
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.DialogObject;
+import org.telegram.messenger.DispatchQueue;
+import org.telegram.messenger.FileLoader;
+import org.telegram.messenger.FileLog;
+import org.telegram.messenger.MessageObject;
+import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.Utilities;
+import org.telegram.tgnet.NativeByteBuffer;
+import org.telegram.tgnet.SerializedData;
+import org.telegram.tgnet.TLObject;
+import org.telegram.tgnet.TLRPC;
+
+/**
+ * Ayu/exteraless-style independent archive, batched on a dedicated IO queue. Integration adapted
+ * for this Telegram fork: lossless TL snapshots replace donor Room entities, so no donor plugins,
+ * unrelated settings or lossy per-field media mapping are imported.
+ */
+public final class SavedArchive {
+  private static final DispatchQueue IO = new DispatchQueue("x5SavedMessagesIO");
+  private static final ConcurrentHashMap<Long, SavedArchive> instances = new ConcurrentHashMap<>();
+  private static final ThreadLocal<Boolean> merged = ThreadLocal.withInitial(() -> false);
+  private static final Map<TLRPC.messages_Messages, Boolean> moreHistory =
+      Collections.synchronizedMap(new WeakHashMap<>());
+  private final long owner;
+  private final Set<String> known = ConcurrentHashMap.newKeySet();
+  private final Set<String> discarded = ConcurrentHashMap.newKeySet();
+  private final SQLiteOpenHelper helper;
+
+  private static String key(long did, int mid) {
+    return did + ":" + mid;
+  }
+
+  private SavedArchive(long uid) {
+    owner = uid;
+    helper =
+        new SQLiteOpenHelper(
+            ApplicationLoader.applicationContext, "x5_saved_" + uid + ".db", null, 1) {
+          @Override
+          public void onCreate(SQLiteDatabase db) {
+            db.execSQL(
+                "CREATE TABLE deleted(did INTEGER NOT NULL,mid INTEGER NOT NULL,date INTEGER NOT"
+                    + " NULL,topic INTEGER NOT NULL,data BLOB NOT NULL,path"
+                    + " TEXT,sender BLOB,PRIMARY KEY(did,mid))");
+            db.execSQL("CREATE INDEX deleted_history ON deleted(did,date,mid)");
+            db.execSQL("CREATE INDEX deleted_topic ON deleted(did,topic,mid)");
+          }
+
+          @Override
+          public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+            throw new IllegalStateException("Unsupported archive schema");
+          }
+        };
+    IO.postRunnable(
+        () -> {
+          try (Cursor c =
+              helper.getReadableDatabase().rawQuery("SELECT did,mid FROM deleted", null)) {
+            while (c.moveToNext()) known.add(key(c.getLong(0), c.getInt(1)));
+          } catch (Exception e) {
+            FileLog.e(e);
+          }
+        });
+  }
+
+  private static SavedArchive get(int a) {
+    long uid = SavedConfig.owner(a);
+    return instances.computeIfAbsent(uid, SavedArchive::new);
+  }
+
+  public static void preload(int a) {
+    if (SavedConfig.access(a)) get(a);
+  }
+
+  public static boolean isDeleted(int a, long did, int mid) {
+    return SavedConfig.access(a) && get(a).known.contains(key(did, mid));
+  }
+
+  public static boolean isDeleted(MessageObject m) {
+    return m != null
+        && (m.x5SavedPreview || isDeleted(m.currentAccount, m.getDialogId(), m.getId()));
+  }
+
+  public static boolean show(MessageObject m) {
+    return m != null && (m.x5SavedPreview || SavedConfig.active(m.currentAccount) && isDeleted(m));
+  }
+
+  private static byte[] encode(TLRPC.Message m) {
+    SerializedData out = new SerializedData();
+    m.serializeToStream(out);
+    byte[] b = out.toByteArray();
+    out.cleanup();
+    return b;
+  }
+
+  private static TLRPC.Message decode(byte[] b, long uid) {
+    SerializedData in = new SerializedData(b);
+    try {
+      TLRPC.Message m = TLRPC.Message.TLdeserialize(in, in.readInt32(false), false);
+      if (m != null) m.readAttachPath(in, uid);
+      return m;
+    } finally {
+      in.cleanup();
+    }
+  }
+
+  private record Snapshot(
+      long did,
+      int mid,
+      int date,
+      long topic,
+      byte[] data,
+      byte[] sender,
+      File source,
+      boolean media) {}
+
+  private static Snapshot snapshot(int a, long did, TLRPC.Message m) {
+    m.dialog_id = did;
+    byte[] sender = null;
+    if (m.from_id != null) {
+      long id = DialogObject.getPeerDialogId(m.from_id);
+      TLObject peer =
+          id > 0
+              ? MessagesController.getInstance(a).getUser(id)
+              : MessagesController.getInstance(a).getChat(-id);
+      if (peer != null) {
+        SerializedData out = new SerializedData();
+        peer.serializeToStream(out);
+        sender = out.toByteArray();
+        out.cleanup();
+      }
+    }
+    boolean media = SavedConfig.media(a, did, m);
+    File file = null;
+    if (media) {
+      if (!TextUtils.isEmpty(m.attachPath)) file = new File(m.attachPath);
+      if (file == null || !file.isFile())
+        file = FileLoader.getInstance(a).getPathToMessage(m, false);
+    }
+    return new Snapshot(
+        did, m.id, m.date, MessageObject.getTopicId(a, m, false), encode(m), sender, file, media);
+  }
+
+  private void insert(int a, List<Snapshot> messages) {
+    if (SavedConfig.owner(a) != owner || !SavedConfig.active(a)) return;
+    SQLiteDatabase db = helper.getWritableDatabase();
+    ArrayList<String> committed = new ArrayList<>();
+    db.beginTransaction();
+    try {
+      for (Snapshot s : messages) {
+        if (discarded.contains(key(s.did, s.mid))) continue;
+        TLRPC.Message message = decode(s.data, owner);
+        if (!SavedConfig.accepts(a, s.did, message)) continue;
+        ContentValues v = new ContentValues();
+        v.put("did", s.did);
+        v.put("mid", s.mid);
+        v.put("date", s.date);
+        v.put("topic", s.topic);
+        v.put("data", s.data);
+        v.put("sender", s.sender);
+        long result = db.insertWithOnConflict("deleted", null, v, SQLiteDatabase.CONFLICT_IGNORE);
+        if (result == -1) {
+          try (Cursor check =
+              db.query(
+                  "deleted",
+                  new String[] {"mid"},
+                  "did=? AND mid=?",
+                  new String[] {"" + s.did, "" + s.mid},
+                  null,
+                  null,
+                  null)) {
+            if (!check.moveToFirst()) continue;
+          }
+        }
+        committed.add(key(s.did, s.mid));
+      }
+      db.setTransactionSuccessful();
+    } finally {
+      db.endTransaction();
+    }
+    known.addAll(committed);
+    IO.postRunnable(() -> copyMedia(a, messages));
+  }
+
+  private void copyMedia(int a, List<Snapshot> messages) {
+    SQLiteDatabase db = helper.getWritableDatabase();
+    // Large copies are outside the transaction and live-deletion completion path.
+    for (Snapshot s : messages) {
+      if (!s.media
+          || s.source == null
+          || !s.source.isFile()
+          || !known.contains(key(s.did, s.mid))
+          || discarded.contains(key(s.did, s.mid))) continue;
+      if (SavedConfig.owner(a) != owner
+          || !SavedConfig.active(a)
+          || !SavedConfig.media(a, s.did, decode(s.data, owner))) break;
+      try {
+        File root =
+            new File(
+                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+                "X5Gram/Saved Attachments/" + owner + "/" + s.did);
+        if (!root.isDirectory() && !root.mkdirs())
+          root =
+              new File(
+                  ApplicationLoader.applicationContext.getFilesDir(),
+                  "saved_media/" + owner + "/" + s.did);
+        if (!root.isDirectory() && !root.mkdirs()) continue;
+        String original = s.source.getName();
+        File target = new File(root, s.mid + "_" + original),
+            temp = new File(root, s.mid + "_" + original + ".part");
+        if (!target.isFile()) {
+          try (InputStream in = new FileInputStream(s.source);
+              OutputStream out = new FileOutputStream(temp)) {
+            byte[] b = new byte[65536];
+            int n;
+            while ((n = in.read(b)) != -1) out.write(b, 0, n);
+          }
+          if (!temp.renameTo(target)) {
+            temp.delete();
+            continue;
+          }
+        }
+        if (discarded.contains(key(s.did, s.mid))) {
+          target.delete();
+          continue;
+        }
+        ContentValues v = new ContentValues();
+        v.put("path", target.getAbsolutePath());
+        db.update("deleted", v, "did=? AND mid=?", new String[] {"" + s.did, "" + s.mid});
+      } catch (Exception e) {
+        FileLog.e(e);
+      }
+    }
+  }
+
+  /** Called on Telegram's storage queue BEFORE it deletes original message rows. */
+  public static void beforeDelete(
+      int a, long dialog, List<Integer> ids, org.telegram.SQLite.SQLiteDatabase database) {
+    if (!SavedConfig.active(a) || ids == null || ids.isEmpty()) return;
+    SavedArchive archive = get(a);
+    ArrayList<Snapshot> batch = new ArrayList<>();
+    for (int start = 0; start < ids.size(); start += 100) {
+      List<Integer> chunk = ids.subList(start, Math.min(start + 100, ids.size()));
+      String sql =
+          "SELECT uid,data FROM messages_v2 WHERE "
+              + (dialog == 0 ? "is_channel=0" : "uid=" + dialog)
+              + " AND mid IN("
+              + TextUtils.join(",", chunk)
+              + ")";
+      SQLiteCursor c = null;
+      try {
+        c = database.queryFinalized(sql);
+        while (c.next()) {
+          long did = c.longValue(0);
+          NativeByteBuffer buffer = c.byteBufferValue(1);
+          if (buffer == null) continue;
+          try {
+            TLRPC.Message m = TLRPC.Message.TLdeserialize(buffer, buffer.readInt32(false), false);
+            if (m != null) {
+              m.readAttachPath(buffer, archive.owner);
+              m.dialog_id = did;
+              if (!archive.discarded.contains(key(did, m.id)) && SavedConfig.accepts(a, did, m))
+                batch.add(snapshot(a, did, m));
+            }
+          } finally {
+            buffer.reuse();
+          }
+        }
+      } catch (Exception e) {
+        FileLog.e(e);
+      } finally {
+        if (c != null) c.dispose();
+      }
+    }
+    if (!batch.isEmpty())
+      IO.postRunnable(
+          () -> {
+            try {
+              archive.insert(a, batch);
+            } catch (Exception e) {
+              FileLog.e(e);
+            }
+          });
+  }
+
+  public static void beforeRange(
+      int a, long channel, int max, org.telegram.SQLite.SQLiteDatabase db) {
+    if (!SavedConfig.active(a)) return;
+    ArrayList<Integer> ids = new ArrayList<>();
+    SQLiteCursor c = null;
+    try {
+      c =
+          db.queryFinalized(
+              "SELECT mid FROM messages_v2 WHERE uid=" + (-channel) + " AND mid<=" + max);
+      while (c.next()) ids.add(c.intValue(0));
+    } catch (Exception e) {
+      FileLog.e(e);
+    } finally {
+      if (c != null) c.dispose();
+    }
+    beforeDelete(a, -channel, ids, db);
+  }
+
+  public static boolean preserveFile(int a, long did, TLRPC.Message m) {
+    return SavedConfig.active(a)
+        && !get(a).discarded.contains(key(did, m.id))
+        && SavedConfig.media(a, did, m);
+  }
+
+  /** Explicit user deletion wins over racing update/archive writes. */
+  public static void userDelete(int a, long did, List<Integer> ids) {
+    if (ids == null || SavedConfig.owner(a) == 0) return;
+    SavedArchive archive = get(a);
+    for (int mid : ids) {
+      String k = key(did, mid);
+      archive.discarded.add(k);
+      archive.known.remove(k);
+    }
+    IO.postRunnable(
+        () -> {
+          try {
+            SQLiteDatabase db = archive.helper.getWritableDatabase();
+            db.beginTransaction();
+            try {
+              for (int mid : ids) {
+                String[] args = {"" + did, "" + mid};
+                try (Cursor c =
+                    db.query(
+                        "deleted",
+                        new String[] {"path"},
+                        "did=? AND mid=?",
+                        args,
+                        null,
+                        null,
+                        null)) {
+                  if (c.moveToFirst() && !c.isNull(0)) {
+                    File file = new File(c.getString(0));
+                    File downloads =
+                        new File(
+                            Environment.getExternalStoragePublicDirectory(
+                                Environment.DIRECTORY_DOWNLOADS),
+                            "X5Gram/Saved Attachments/" + archive.owner);
+                    File internal =
+                        new File(
+                            ApplicationLoader.applicationContext.getFilesDir(),
+                            "saved_media/" + archive.owner);
+                    String canonical = file.getCanonicalPath();
+                    if (canonical.startsWith(downloads.getCanonicalPath() + File.separator)
+                        || canonical.startsWith(internal.getCanonicalPath() + File.separator))
+                      file.delete();
+                  }
+                }
+                db.delete("deleted", "did=? AND mid=?", args);
+              }
+              db.setTransactionSuccessful();
+            } finally {
+              db.endTransaction();
+            }
+          } catch (Exception e) {
+            FileLog.e(e);
+          }
+        });
+  }
+
+  /** Defer live UI deletion until this batch is archived; never block the main/storage queues. */
+  public static void saveLive(int a, long did, List<MessageObject> messages, Runnable complete) {
+    SavedArchive archive = get(a);
+    long uid = archive.owner;
+    ArrayList<Snapshot> batch = new ArrayList<>();
+    for (MessageObject m : messages)
+      if (m != null
+          && !archive.discarded.contains(key(did, m.getId()))
+          && SavedConfig.accepts(a, did, m.messageOwner))
+        try {
+          batch.add(snapshot(a, did, m.messageOwner));
+        } catch (Exception e) {
+          FileLog.e(e);
+        }
+    IO.postRunnable(
+        () -> {
+          try {
+            archive.insert(a, batch);
+          } catch (Exception e) {
+            FileLog.e(e);
+          } finally {
+            AndroidUtilities.runOnUIThread(
+                () -> {
+                  if (SavedConfig.owner(a) == uid) complete.run();
+                });
+          }
+        });
+  }
+
+  public static boolean history(
+      int a,
+      TLRPC.messages_Messages res,
+      long did,
+      int count,
+      int max,
+      int type,
+      long topic,
+      boolean isTopic,
+      boolean serverEnd,
+      Runnable resume) {
+    if (merged.get() || !SavedConfig.active(a)) return false;
+    SavedArchive archive = get(a);
+    long uid = archive.owner;
+    IO.postRunnable(
+        () -> {
+          try {
+            if (SavedConfig.owner(a) == uid && SavedConfig.active(a))
+              archive.merge(a, res, did, count, max, type, topic, isTopic, serverEnd);
+          } catch (Exception e) {
+            FileLog.e(e);
+          }
+          Utilities.stageQueue.postRunnable(
+              () -> {
+                if (SavedConfig.owner(a) != uid) return;
+                merged.set(true);
+                try {
+                  resume.run();
+                } finally {
+                  merged.set(false);
+                }
+              });
+        });
+    return true;
+  }
+
+  private void merge(
+      int a,
+      TLRPC.messages_Messages res,
+      long did,
+      int count,
+      int max,
+      int type,
+      long topic,
+      boolean isTopic,
+      boolean serverEnd) {
+    int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
+    Set<Integer> ids = new HashSet<>();
+    int earliest = Integer.MAX_VALUE;
+    for (TLRPC.Message m : res.messages) {
+      ids.add(m.id);
+      low = Math.min(low, m.id);
+      high = Math.max(high, m.id);
+      earliest = Math.min(earliest, m.date);
+    }
+    String where = "did=?";
+    ArrayList<String> args = new ArrayList<>();
+    args.add("" + did);
+    if (topic != 0) {
+      where += isTopic ? " AND topic=?" : " AND (topic=? OR mid=?)";
+      args.add("" + topic);
+      if (!isTopic) args.add("" + topic);
+    }
+    boolean encrypted = DialogObject.isEncryptedDialog(did);
+    if (serverEnd && type == 0 && max != 0) {
+      where += encrypted ? " AND mid>?" : " AND mid<?";
+      args.add("" + max);
+    } else if (!ids.isEmpty()) {
+      if (max == 0) {
+        if (!serverEnd) {
+          where += " AND date>=?";
+          args.add("" + earliest);
+        }
+      } else {
+        where += " AND mid>=? AND mid<=?";
+        args.add("" + Math.min(low, max));
+        args.add("" + Math.max(high, max));
+      }
+    } else if (max != 0) {
+      boolean newer = type == 1;
+      where += newer != encrypted ? " AND mid>?" : " AND mid<?";
+      args.add("" + max);
+    }
+    int limit = Math.max(50, Math.min(500, count * 2));
+    try (Cursor c =
+        helper
+            .getReadableDatabase()
+            .query(
+                "deleted",
+                new String[] {"data", "path", "sender", "mid"},
+                where,
+                args.toArray(new String[0]),
+                null,
+                null,
+                "date DESC,mid DESC",
+                "" + limit)) {
+      while (c.moveToNext()) {
+        int mid = c.getInt(3);
+        if (ids.contains(mid) || discarded.contains(key(did, mid))) continue;
+        TLRPC.Message m = decode(c.getBlob(0), owner);
+        if (m == null) continue;
+        m.dialog_id = did;
+        m.unread = false;
+        m.media_unread = false;
+        if (!c.isNull(1)) m.attachPath = c.getString(1);
+        known.add(key(did, mid));
+        res.messages.add(m);
+        ids.add(mid);
+        if (!c.isNull(2) && m.from_id != null) {
+          SerializedData in = new SerializedData(c.getBlob(2));
+          try {
+            int magic = in.readInt32(false);
+            if (m.from_id.user_id != 0) {
+              TLRPC.User u = TLRPC.User.TLdeserialize(in, magic, false);
+              if (u != null && res.users.stream().noneMatch(v -> v.id == u.id)) res.users.add(u);
+            } else {
+              TLRPC.Chat chat = TLRPC.Chat.TLdeserialize(in, magic, false);
+              if (chat != null && res.chats.stream().noneMatch(v -> v.id == chat.id))
+                res.chats.add(chat);
+            }
+          } finally {
+            in.cleanup();
+          }
+        }
+      }
+    }
+    res.messages.sort(
+        (x, y) -> x.date == y.date ? Integer.compare(y.id, x.id) : Integer.compare(y.date, x.date));
+    if (serverEnd && !res.messages.isEmpty()) {
+      TLRPC.Message oldest = res.messages.get(res.messages.size() - 1);
+      String tail = "did=? AND (date<? OR (date=? AND mid<?))";
+      ArrayList<String> tailArgs =
+          new ArrayList<>(
+              Arrays.asList("" + did, "" + oldest.date, "" + oldest.date, "" + oldest.id));
+      if (topic != 0) {
+        tail += " AND topic=?";
+        tailArgs.add("" + topic);
+      }
+      try (Cursor c =
+          helper
+              .getReadableDatabase()
+              .query(
+                  "deleted",
+                  new String[] {"mid"},
+                  tail,
+                  tailArgs.toArray(new String[0]),
+                  null,
+                  null,
+                  null,
+                  "1")) {
+        moreHistory.put(res, c.moveToNext());
+      }
+    }
+  }
+
+  public static boolean historyEnd(TLRPC.messages_Messages res, boolean serverEnd) {
+    Boolean more = moreHistory.remove(res);
+    return serverEnd && !Boolean.TRUE.equals(more);
+  }
+
+  /** Do not write injected archive rows back into Telegram's cache or history hashes. */
+  public static TLRPC.messages_Messages networkOnly(int a, long did, TLRPC.messages_Messages res) {
+    if (!SavedConfig.access(a)) return res;
+    TLRPC.messages_Messages copy =
+        res instanceof TLRPC.TL_messages_channelMessages
+            ? new TLRPC.TL_messages_channelMessages()
+            : res instanceof TLRPC.TL_messages_messagesSlice
+                ? new TLRPC.TL_messages_messagesSlice()
+                : new TLRPC.TL_messages_messages();
+    copy.users = res.users;
+    copy.chats = res.chats;
+    copy.topics = res.topics;
+    copy.pts = res.pts;
+    copy.count = res.count;
+    copy.flags = res.flags;
+    copy.inexact = res.inexact;
+    copy.next_rate = res.next_rate;
+    copy.offset_id_offset = res.offset_id_offset;
+    for (TLRPC.Message m : res.messages) if (!isDeleted(a, did, m.id)) copy.messages.add(m);
+    return copy;
+  }
+}

@@ -1,6 +1,7 @@
 package uz.unnarsx.cherrygram.ghost;
 
 import android.content.SharedPreferences;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import org.telegram.messenger.ApplicationLoader;
@@ -74,7 +75,7 @@ public final class X5GhostConfig {
   public static Set<String> dialogs(int account, boolean read) {
     return new HashSet<>(
         prefs(account)
-            .getStringSet(read ? "read_exceptions" : "typing_exceptions", new HashSet<>()));
+            .getStringSet(read ? "read_exceptions" : "typing_exceptions", Collections.emptySet()));
   }
 
   public static boolean dialogException(int account, long dialog, boolean read) {

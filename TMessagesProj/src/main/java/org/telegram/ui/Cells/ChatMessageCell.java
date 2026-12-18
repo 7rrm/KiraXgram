@@ -15888,7 +15888,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 currentTimeString.insert(0, prefix);
             }
         }
+        int x5SavedSpanWidth = uz.unnarsx.cherrygram.saved.SavedAppearance.append(currentTimeString, messageObject, currentMessagesGroup);
         timeTextWidth = timeWidth = (int) Math.ceil(Theme.chat_timePaint.measureText(currentTimeString, 0, currentTimeString == null ? 0 : currentTimeString.length()));
+        timeTextWidth += x5SavedSpanWidth;
+        timeWidth += x5SavedSpanWidth;
         if (timeString instanceof SpannableStringBuilder) {
             if (!messageObject.isMusic() && messageObject.messageOwner.forwards > 0 && ChatsHelper.forwardsDrawable != null) {
                 timeTextWidth = timeWidth += ChatsHelper.forwardsDrawable.getIntrinsicWidth();
@@ -17946,6 +17949,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (shouldMakeMessageTransparent()) {
             canvas.restore();
         }
+        if (photoImage.getImageWidth() >= dp(40))
+            uz.unnarsx.cherrygram.saved.SavedAppearance.drawAlbumBadge(canvas, currentMessageObject, currentMessagesGroup,
+                    photoImage.getImageX() + dp(6), photoImage.getImageY() + dp(6), resourcesProvider);
     }
 
     public void drawBackgroundInternal(Canvas canvas, boolean fromParent) {
@@ -24908,7 +24914,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     private boolean shouldMakeMessageTransparent() {
-        return CherrygramMessagesConfig.INSTANCE.getMsgFilterTransparentMsg() && getMessageObject().shouldBlockMessage();
+        return uz.unnarsx.cherrygram.saved.SavedAppearance.dim(currentMessageObject, currentMessagesGroup) || (CherrygramMessagesConfig.INSTANCE.getMsgFilterTransparentMsg() && getMessageObject().shouldBlockMessage());
     }
 
     public void setCurrentMessagesGroup(MessageObject.GroupedMessages group) {

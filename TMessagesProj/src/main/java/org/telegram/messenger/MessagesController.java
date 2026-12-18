@@ -7448,6 +7448,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void deleteMessages(ArrayList<Integer> messages, ArrayList<Long> randoms, TLRPC.EncryptedChat encryptedChat, long dialogId, boolean forAll, int mode, boolean cacheOnly, long taskId, TLObject taskRequest, int topicId, boolean movedToScheduled, int movedToScheduledMessageId) {
+        if (mode == 0 && taskId == 0 && !cacheOnly && !movedToScheduled && messages != null) {
+            uz.unnarsx.cherrygram.saved.SavedArchive.userDelete(currentAccount, dialogId, new ArrayList<>(messages));
+        }
         final boolean scheduled = mode == ChatActivity.MODE_SCHEDULED;
         final boolean quickReplies = mode == ChatActivity.MODE_QUICK_REPLIES;
         final boolean welcomeMessages = mode == ChatActivity.MODE_WELCOME_MESSAGES;
@@ -10069,6 +10072,8 @@ public class MessagesController extends BaseController implements NotificationCe
 
     public void processLoadedMessages(TLRPC.messages_Messages messagesRes, int resCount, long dialogId, long mergeDialogId, int count, int max_id, int offset_date, boolean isCache, int classGuid,
                                       int first_unread, int last_message_id, int unread_count, int last_date, int load_type, boolean isEnd, int mode, long threadMessageId, int loadIndex, boolean queryFromServer, int mentionsCount, boolean needProcess, boolean isTopic, Timer loaderLogger) {
+        final int x5SavedCount = count;
+        if (mode == 0 && uz.unnarsx.cherrygram.saved.SavedArchive.history(currentAccount, messagesRes, dialogId, count, max_id, load_type, threadMessageId, isTopic, isEnd, () -> processLoadedMessages(messagesRes, resCount, dialogId, mergeDialogId, x5SavedCount, max_id, offset_date, isCache, classGuid, first_unread, last_message_id, unread_count, last_date, load_type, uz.unnarsx.cherrygram.saved.SavedArchive.historyEnd(messagesRes, isEnd), mode, threadMessageId, loadIndex, queryFromServer, mentionsCount, needProcess, isTopic, loaderLogger))) return;
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("processLoadedMessages size " + messagesRes.messages.size() + " in chat " + dialogId + " topic_id " + threadMessageId + " count " + count + " max_id " + max_id + " cache " + isCache + " guid " + classGuid + " load_type " + load_type + " last_message_id " + last_message_id + " index " + loadIndex + " firstUnread " + first_unread + " unread_count " + unread_count + " last_date " + last_date + " queryFromServer " + queryFromServer + " isTopic " + isTopic + " mode " + mode);
         }
@@ -10225,7 +10230,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
             }
             if (threadMessageId == 0 || isTopic || mode == ChatActivity.MODE_SUGGESTIONS || mode == ChatActivity.MODE_SAVED || mode == ChatActivity.MODE_QUICK_REPLIES || mode == ChatActivity.MODE_WELCOME_MESSAGES) {
-                getMessagesStorage().putMessages(messagesRes, dialogId, load_type, max_id, createDialog, mode, threadMessageId);
+                getMessagesStorage().putMessages(mode == 0 ? uz.unnarsx.cherrygram.saved.SavedArchive.networkOnly(currentAccount, dialogId, messagesRes) : messagesRes, dialogId, load_type, max_id, createDialog, mode, threadMessageId);
             }
             if (mode == ChatActivity.MODE_SAVED) {
                 getSavedMessagesController().update(threadMessageId, messagesRes);
@@ -10246,8 +10251,10 @@ public class MessagesController extends BaseController implements NotificationCe
             message.dialog_id = dialogId;
             final MessageObject messageObject = new MessageObject(currentAccount, message, usersDict, chatsDict, true, false, mode == ChatActivity.MODE_SAVED);
             messageObject.scheduled = mode == 1;
+            boolean x5Deleted = mode == 0 && uz.unnarsx.cherrygram.saved.SavedArchive.isDeleted(currentAccount, dialogId, message.id);
+            if (x5Deleted) { message.unread = false; message.media_unread = false; }
             objects.add(messageObject);
-            if (isCache) {
+            if (isCache && !x5Deleted) {
                 if (message.legacy && message.layer < TLRPC.LAYER) {
                     messagesToReload.add(message.id);
                 } else if (MessageObject.getMedia(message) instanceof TLRPC.TL_messageMediaUnsupported) {

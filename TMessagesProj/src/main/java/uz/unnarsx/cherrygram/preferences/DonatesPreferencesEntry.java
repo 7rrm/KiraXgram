@@ -333,6 +333,12 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
                 AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
                 () -> presentFragment(new GhostPreferencesEntry())));
 
+        sb.append("\n");
+        sb.append(AndroidUtilities.replaceSingleTag(getString(R.string.X5SavedBenefit),
+                Theme.key_windowBackgroundWhiteLinkText,
+                AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
+                () -> presentFragment(new SavedMessagesPreferencesEntry())));
+
         return formatSubscriptionBenefits(sb);
     }
 

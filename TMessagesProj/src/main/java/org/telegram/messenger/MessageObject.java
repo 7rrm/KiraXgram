@@ -239,6 +239,8 @@ public class MessageObject {
     public int dateKeyInt;
     public String monthKey;
     public boolean deleted;
+    /** Local-only synthetic preview; never serialized or sent. */
+    public boolean x5SavedPreview;
     public boolean deletedByThanos;
     public float audioProgress;
     public float forceSeekTo = -1;
