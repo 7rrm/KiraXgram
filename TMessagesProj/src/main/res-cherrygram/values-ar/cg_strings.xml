@@ -955,7 +955,7 @@
     <string name="X5SavedEnable">تفعيل حفظ الرسائل المحذوفة</string>
     <string name="X5SavedWarning">يحتفظ بالمحتوى المتاح على هذا الجهاز، ولا يسترجع رسائل لم تصلك. لا يؤرشف وسائط العرض الواحد أو الوسائط المؤقتة.</string>
     <string name="X5SavedScope">نطاق الحفظ</string>
-    <string name="X5SavedWhere">أماكن الحفظ • عرض التفاصيل أو إخفاؤها</string>
+    <string name="X5SavedWhere">أماكن الحفظ</string>
     <string name="X5SavedPrivate">المحادثات الخاصة</string>
     <string name="X5SavedGroups">المجموعات</string>
     <string name="X5SavedChannels">القنوات</string>
@@ -969,7 +969,6 @@
     <string name="X5SavedPublicChannels">القنوات العامة</string>
     <string name="X5SavedPrivateChannels">القنوات الخاصة</string>
     <string name="X5SavedMediaInfo">معطّل افتراضيًا. ينسخ الملفات المحمّلة المتاحة إلى Download/X5Gram/Saved Attachments مع فصل الحسابات والمحادثات، ويستخدم تخزين التطبيق الخاص عند تقييد الوصول. لا يسترجع الملفات غير المتاحة، وقد يستهلك مساحة كبيرة.</string>
-    <string name="X5SavedAppearance">شكل المحذوفات • معاينة حية</string>
     <string name="X5SavedQuote">الرد على المحذوف كاقتباس</string>
     <string name="X5SavedDim">تعتيم الرسائل المحذوفة</string>
     <string name="X5SavedIcon">استخدام أيقونة حذف</string>
@@ -982,18 +981,21 @@
     <string name="X5SavedOnlyInfo">مطفّي: تُستثنى العناصر المحددة. مفعّل: يُحفظ للمحدد فقط. تُفصل معرّفات المحادثات عن معرّفات المرسلين.</string>
     <string name="X5SavedAddChat">اختيار محادثة</string>
     <string name="X5SavedAddSender">اختيار مرسل</string>
-    <string name="X5SavedSender">مرسل</string>
-    <string name="X5SavedChat">محادثة</string>
-    <string name="X5SavedRemoveHint">اضغط على عنصر لإزالته من القائمة.</string>
-    <string name="X5SavedRemove">إزالة هذا العنصر؟</string>
-    <string name="X5SavedChooseUser">اختر محادثة مستخدم خاصة لتحديد المرسل.</string>
-    <string name="X5SavedPalette">لون الثيم|أزرق|أحمر|أخضر|أصفر|وردي|أبيض|رمز لون مخصص</string>
-    <string name="X5SavedInvalidColor">أدخل رمز لون صالحًا مثل ‎#58B5E8.</string>
     <string name="X5SavedFull">يتطلب الاشتراك الكامل</string>
     <string name="X5SavedAccessInfo">حفظ الرسائل المحذوفة يتطلب الاشتراك الكامل. مفتاح التفعيل مقفل وخياراته غير متاحة دون الاستحقاق الكامل.</string>
     <string name="X5SavedDeleted">محذوفة</string>
     <string name="X5SavedPreviewMessage">رسالة محذوفة للمعاينة</string>
-    <string name="X5SavedPreviewQuote">نص الرسالة المحذوفة</string>
     <string name="X5SavedPreviewReply">هذا رد للمعاينة</string>
     <string name="X5SavedBenefit">7. ميزة **حفظ الرسائل المحذوفة**.</string>
+    <string name="X5SavedMediaHeader">حفظ الوسائط</string>
+    <string name="X5SavedSelectionHint">حدد العناصر المطلوبة، وتظهر المحددة بالأعلى. احفظ بعلامة الصح. القائمة منفصلة لكل حساب.</string>
+    <string name="X5SavedStorage">إدارة مساحة المحفوظات</string>
+    <string name="X5SavedUsage">حجم الأرشيف والوسائط</string>
+    <string name="X5SavedLimit">الحد التلقائي للمساحة</string>
+    <string name="X5SavedUnlimited">معطّل — دون حذف تلقائي</string>
+    <string name="X5SavedLimitInfo">عند تجاوز أرشيف الحساب ونسخ وسائطه هذا الحجم، تُحذف أقدم الرسائل المحفوظة ونسخ وسائطها أولًا. الحذف نهائي. معطّل افتراضيًا، ولا يمس ذاكرة Telegram المؤقتة أو صور المعرض.</string>
+    <string name="X5SavedClearMedia">مسح الصور والوسائط المحفوظة</string>
+    <string name="X5SavedClearAll">مسح أرشيف الرسائل والوسائط</string>
+    <string name="X5SavedClearInfo">التنظيف يخص نسخ أرشيف هذه الميزة لهذا الحساب فقط. يشمل تنظيف الوسائط مجلدات صورها المنسوخة، ولا يمس تنزيلات Telegram الأصلية أو ملفات المعرض.</string>
+    <string name="X5SavedClearConfirm">هل تريد مسح نسخ الأرشيف المحلية نهائيًا؟ لا يمكن التراجع، ولا يُحذف أي شيء من رسائل الخادم.</string>
 </resources>

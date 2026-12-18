@@ -98,6 +98,38 @@ public final class SavedConfig {
     prefs(a).edit().putStringSet("exceptions", ids).apply();
   }
 
+  public static java.util.ArrayList<Long> exceptionIds(int account, boolean sender) {
+    java.util.ArrayList<Long> result = new java.util.ArrayList<>();
+    String prefix = sender ? "u:" : "c:";
+    for (String key : exceptions(account))
+      if (key.startsWith(prefix))
+        try {
+          result.add(Long.parseLong(key.substring(2)));
+        } catch (NumberFormatException ignored) {
+        }
+    java.util.Collections.sort(result);
+    return result;
+  }
+
+  public static void replaceExceptions(int account, boolean sender, java.util.List<Long> selected) {
+    if (!active(account)) return;
+    Set<String> result = exceptions(account);
+    String prefix = sender ? "u:" : "c:";
+    result.removeIf(key -> key.startsWith(prefix));
+    for (long id : selected)
+      if (id != 0 && (!sender || (id > 0 && !DialogObject.isEncryptedDialog(id))))
+        result.add(prefix + id);
+    prefs(account).edit().putStringSet("exceptions", result).apply();
+  }
+
+  public static long sizeLimit(int account) {
+    return prefs(account).getLong("size_limit", 0);
+  }
+
+  public static void sizeLimit(int account, long bytes) {
+    if (access(account)) prefs(account).edit().putLong("size_limit", Math.max(0, bytes)).apply();
+  }
+
   public static boolean accepts(int a, long did, TLRPC.Message m) {
     if (!active(a)
         || did == 0

@@ -39,7 +39,7 @@ public final class SavedAppearance {
     int width = 0;
     if (SavedConfig.selected(a, SavedConfig.ICON)) {
       prefix.append("d ");
-      ColoredImageSpan span = new ColoredImageSpan(R.drawable.msg_delete);
+      ColoredImageSpan span = new ColoredImageSpan(R.drawable.x5_deleted_mark);
       span.setSize(AndroidUtilities.dp(12));
       if (color != 0) span.setOverrideColor(color);
       prefix.setSpan(span, 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -71,7 +71,7 @@ public final class SavedAppearance {
     p.setColor(Theme.getColor(Theme.key_chat_mediaTimeBackground, rp));
     canvas.drawCircle(x + size / 2f, y + size / 2f, size / 2f, p);
     Drawable d =
-        ContextCompat.getDrawable(ApplicationLoader.applicationContext, R.drawable.msg_delete);
+        ContextCompat.getDrawable(ApplicationLoader.applicationContext, R.drawable.x5_deleted_mark);
     if (d == null) return;
     d = d.mutate();
     int c = SavedConfig.color(m.currentAccount);

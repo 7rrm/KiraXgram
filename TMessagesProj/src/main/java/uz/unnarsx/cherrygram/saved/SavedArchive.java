@@ -9,6 +9,7 @@ import android.text.TextUtils;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
@@ -47,6 +48,7 @@ public final class SavedArchive {
   private static final Map<TLRPC.messages_Messages, Boolean> moreHistory =
       Collections.synchronizedMap(new WeakHashMap<>());
   private final long owner;
+  private volatile long mediaGeneration;
   private final Set<String> known = ConcurrentHashMap.newKeySet();
   private final Set<String> discarded = ConcurrentHashMap.newKeySet();
   private final SQLiteOpenHelper helper;
@@ -92,7 +94,204 @@ public final class SavedArchive {
   }
 
   public static void preload(int a) {
-    if (SavedConfig.access(a)) get(a);
+    if (SavedConfig.access(a)) {
+      get(a);
+      maintain(a, null);
+    }
+  }
+
+  /** These operations are serialized with archive writes, never on the main/storage queue. */
+  public static void storageUsage(int account, java.util.function.LongConsumer callback) {
+    SavedArchive archive = get(account);
+    long owner = archive.owner;
+    IO.postRunnable(
+        () -> {
+          long bytes = 0;
+          try {
+            bytes = archive.diskUsage();
+          } catch (Exception e) {
+            FileLog.e(e);
+          }
+          long result = bytes;
+          AndroidUtilities.runOnUIThread(
+              () -> {
+                if (SavedConfig.owner(account) == owner) callback.accept(result);
+              });
+        });
+  }
+
+  public static void maintain(int account, Runnable complete) {
+    if (!SavedConfig.access(account)) return;
+    SavedArchive archive = get(account);
+    IO.postRunnable(
+        () -> {
+          try {
+            archive.enforceLimit(account);
+          } catch (Exception e) {
+            FileLog.e(e);
+          } finally {
+            AndroidUtilities.runOnUIThread(
+                () -> {
+                  if (SavedConfig.owner(account) == archive.owner && complete != null)
+                    complete.run();
+                });
+          }
+        });
+  }
+
+  public static void clear(int account, boolean mediaOnly, Runnable complete) {
+    if (!SavedConfig.access(account)) return;
+    SavedArchive archive = get(account);
+    IO.postRunnable(
+        () -> {
+          try {
+            if (SavedConfig.owner(account) != archive.owner || !SavedConfig.access(account)) return;
+            archive.mediaGeneration++;
+            SQLiteDatabase db = archive.helper.getWritableDatabase();
+            if (!mediaOnly) while (archive.removeOldest(account, 100) > 0) {}
+            for (File root : archive.mediaRoots()) archive.walk(root, root, true);
+            db.execSQL("UPDATE deleted SET path='' ");
+            if (!mediaOnly) db.execSQL("VACUUM");
+          } catch (Exception e) {
+            FileLog.e(e);
+          } finally {
+            AndroidUtilities.runOnUIThread(
+                () -> {
+                  if (SavedConfig.owner(account) == archive.owner && complete != null)
+                    complete.run();
+                });
+          }
+        });
+  }
+
+  private File[] mediaRoots() {
+    return new File[] {
+      new File(
+          Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+          "X5Gram/Saved Attachments/" + owner),
+      new File(ApplicationLoader.applicationContext.getFilesDir(), "saved_media/" + owner)
+    };
+  }
+
+  private long walk(File file, File root, boolean delete) throws IOException {
+    String path = file.getCanonicalPath(), base = root.getCanonicalPath();
+    if (!path.equals(base) && !path.startsWith(base + File.separator)) return 0;
+    // Do not follow directory symlinks, including an account-root symlink.
+    if (!file.getAbsolutePath().equals(file.getCanonicalPath())) return 0;
+    if (!file.exists()) return 0;
+    long bytes = 0;
+    if (file.isDirectory()) {
+      File[] children = file.listFiles();
+      if (children != null) for (File child : children) bytes += walk(child, root, delete);
+    } else bytes = file.length();
+    if (delete && !file.delete() && file.exists())
+      FileLog.e(new IOException("Unable to remove an archive-owned file"));
+    return bytes;
+  }
+
+  private boolean deleteOwned(String path) throws IOException {
+    if (TextUtils.isEmpty(path)) return true;
+    File file = new File(path);
+    for (File root : mediaRoots())
+      if (file.getCanonicalPath().startsWith(root.getCanonicalPath() + File.separator)) {
+        if (!file.getAbsolutePath().equals(file.getCanonicalPath())) return false;
+        return !file.exists() || file.delete();
+      }
+    return false;
+  }
+
+  private long diskUsage() throws IOException {
+    File db = new File(helper.getReadableDatabase().getPath());
+    long bytes = db.length() + new File(db.getPath() + "-wal").length();
+    for (File root : mediaRoots()) bytes += walk(root, root, false);
+    return bytes;
+  }
+
+  private long lastRemovedBytes;
+
+  private int removeOldest(int account, int limit) throws IOException {
+    lastRemovedBytes = 0;
+    SQLiteDatabase db = helper.getWritableDatabase();
+    ArrayList<long[]> rows = new ArrayList<>();
+    ArrayList<String> paths = new ArrayList<>();
+    try (Cursor c =
+        db.query(
+            "deleted",
+            new String[] {"did", "mid", "path", "length(data)+coalesce(length(sender),0)+128"},
+            null,
+            null,
+            null,
+            null,
+            "date ASC,mid ASC",
+            "" + limit)) {
+      while (c.moveToNext()) {
+        rows.add(new long[] {c.getLong(0), c.getInt(1)});
+        String path = c.isNull(2) ? null : c.getString(2);
+        paths.add(path);
+        lastRemovedBytes += c.getLong(3) + (TextUtils.isEmpty(path) ? 0 : new File(path).length());
+      }
+    }
+    if (rows.isEmpty()) return 0;
+    for (int i = 0; i < rows.size(); i++) deleteOwned(paths.get(i));
+    db.beginTransaction();
+    try {
+      for (long[] row : rows) {
+        db.delete("deleted", "did=? AND mid=?", new String[] {"" + row[0], "" + row[1]});
+      }
+      db.setTransactionSuccessful();
+    } finally {
+      db.endTransaction();
+    }
+    for (long[] row : rows) {
+      String key = key(row[0], (int) row[1]);
+      discarded.add(key);
+      known.remove(key);
+    }
+    AndroidUtilities.runOnUIThread(
+        () -> {
+          if (SavedConfig.owner(account) != owner) return;
+          java.util.HashMap<Long, ArrayList<Integer>> dialogs = new java.util.HashMap<>();
+          for (long[] row : rows)
+            dialogs.computeIfAbsent(row[0], key -> new ArrayList<>()).add((int) row[1]);
+          for (java.util.Map.Entry<Long, ArrayList<Integer>> entry : dialogs.entrySet()) {
+            long did = entry.getKey();
+            TLRPC.Chat chat =
+                did < 0 ? MessagesController.getInstance(account).getChat(-did) : null;
+            long channel = org.telegram.messenger.ChatObject.isChannel(chat) ? -did : 0;
+            org.telegram.messenger.NotificationCenter.getInstance(account)
+                .postNotificationName(
+                    org.telegram.messenger.NotificationCenter.messagesDeleted,
+                    entry.getValue(),
+                    channel,
+                    false,
+                    false,
+                    false,
+                    0);
+          }
+        });
+    return rows.size();
+  }
+
+  private void enforceLimit(int account) throws IOException {
+    if (SavedConfig.owner(account) != owner || !SavedConfig.access(account)) return;
+    long limit = SavedConfig.sizeLimit(account);
+    if (limit <= 0) return;
+    SQLiteDatabase db = helper.getWritableDatabase();
+    long used = diskUsage();
+    while (used > limit) {
+      long estimate = used;
+      boolean removed = false;
+      while (estimate > limit) {
+        if (removeOldest(account, 1) == 0) break;
+        removed = true;
+        estimate -= Math.max(1, lastRemovedBytes);
+      }
+      if (!removed) break;
+      db.execSQL("VACUUM");
+      long remaining = diskUsage();
+      if (remaining >= used) break;
+      used = remaining;
+    }
   }
 
   public static boolean isDeleted(int a, long did, int mid) {
@@ -135,7 +334,8 @@ public final class SavedArchive {
       byte[] data,
       byte[] sender,
       File source,
-      boolean media) {}
+      boolean media,
+      long generation) {}
 
   private static Snapshot snapshot(int a, long did, TLRPC.Message m) {
     m.dialog_id = did;
@@ -161,7 +361,15 @@ public final class SavedArchive {
         file = FileLoader.getInstance(a).getPathToMessage(m, false);
     }
     return new Snapshot(
-        did, m.id, m.date, MessageObject.getTopicId(a, m, false), encode(m), sender, file, media);
+        did,
+        m.id,
+        m.date,
+        MessageObject.getTopicId(a, m, false),
+        encode(m),
+        sender,
+        file,
+        media,
+        get(a).mediaGeneration);
   }
 
   private void insert(int a, List<Snapshot> messages) {
@@ -209,7 +417,8 @@ public final class SavedArchive {
     SQLiteDatabase db = helper.getWritableDatabase();
     // Large copies are outside the transaction and live-deletion completion path.
     for (Snapshot s : messages) {
-      if (!s.media
+      if (s.generation != mediaGeneration
+          || !s.media
           || s.source == null
           || !s.source.isFile()
           || !known.contains(key(s.did, s.mid))
@@ -253,6 +462,11 @@ public final class SavedArchive {
       } catch (Exception e) {
         FileLog.e(e);
       }
+    }
+    try {
+      enforceLimit(a);
+    } catch (Exception e) {
+      FileLog.e(e);
     }
   }
 

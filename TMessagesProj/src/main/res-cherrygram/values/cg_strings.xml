@@ -1007,7 +1007,7 @@
     <string name="X5SavedEnable">Enable saving deleted messages</string>
     <string name="X5SavedWarning">Keeps content already available on this device. Cannot recover messages that never arrived. View-once and expiring media are not archived.</string>
     <string name="X5SavedScope">Saving scope</string>
-    <string name="X5SavedWhere">Where to save • Expand or collapse</string>
+    <string name="X5SavedWhere">Saving locations</string>
     <string name="X5SavedPrivate">Private chats</string>
     <string name="X5SavedGroups">Groups</string>
     <string name="X5SavedChannels">Channels</string>
@@ -1021,7 +1021,6 @@
     <string name="X5SavedPublicChannels">Public channels</string>
     <string name="X5SavedPrivateChannels">Private channels</string>
     <string name="X5SavedMediaInfo">Off by default. Copies available downloaded files into Download/X5Gram/Saved Attachments, separated by account and chat; uses private app storage if system access is restricted. Missing or unavailable files cannot be recovered. Saving may use substantial storage.</string>
-    <string name="X5SavedAppearance">Deleted message appearance • Live preview</string>
     <string name="X5SavedQuote">Reply to deleted messages as a quote</string>
     <string name="X5SavedDim">Dim deleted messages</string>
     <string name="X5SavedIcon">Use a deletion icon</string>
@@ -1034,18 +1033,21 @@
     <string name="X5SavedOnlyInfo">Off: selected entries are excluded. On: only selected entries are saved. Chat and sender identifiers are kept separate.</string>
     <string name="X5SavedAddChat">Select a chat</string>
     <string name="X5SavedAddSender">Select a sender</string>
-    <string name="X5SavedSender">Sender</string>
-    <string name="X5SavedChat">Chat</string>
-    <string name="X5SavedRemoveHint">Tap an entry to remove it from the list.</string>
-    <string name="X5SavedRemove">Remove this entry?</string>
-    <string name="X5SavedChooseUser">Select a private user conversation to choose its sender.</string>
-    <string name="X5SavedPalette">Theme default|Blue|Red|Green|Yellow|Pink|White|Custom HEX</string>
-    <string name="X5SavedInvalidColor">Enter a valid HEX color such as #58B5E8.</string>
     <string name="X5SavedFull">Full subscription required</string>
     <string name="X5SavedAccessInfo">Saving deleted messages requires the full subscription. The master is locked and its options are unavailable without full access.</string>
     <string name="X5SavedDeleted">deleted</string>
     <string name="X5SavedPreviewMessage">Deleted message preview</string>
-    <string name="X5SavedPreviewQuote">Text of the deleted message</string>
     <string name="X5SavedPreviewReply">This is a sample reply</string>
     <string name="X5SavedBenefit">7. **Saving deleted messages**.</string>
+    <string name="X5SavedMediaHeader">Save media</string>
+    <string name="X5SavedSelectionHint">Select multiple entries. Selected entries appear above. Confirm with the checkmark. Each account has its own list.</string>
+    <string name="X5SavedStorage">Saved archive storage</string>
+    <string name="X5SavedUsage">Archive and media size</string>
+    <string name="X5SavedLimit">Automatic size limit</string>
+    <string name="X5SavedUnlimited">Off — no automatic removal</string>
+    <string name="X5SavedLimitInfo">When the account archive and its copied media exceed this limit, the oldest saved messages and their copied media are removed first. This is irreversible. Disabled by default. Telegram cache and gallery files are never removed.</string>
+    <string name="X5SavedClearMedia">Clear saved photos and media</string>
+    <string name="X5SavedClearAll">Clear messages and media archive</string>
+    <string name="X5SavedClearInfo">Only this account’s feature-owned archive copies are affected. Media cleanup removes its copied photo folders too; original Telegram downloads and gallery files are untouched.</string>
+    <string name="X5SavedClearConfirm">Permanently remove these local archive copies? This cannot be undone and does not delete any server messages.</string>
 </resources>

@@ -105,6 +105,8 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
     private int selectedCount;
 
     private int type;
+    private boolean savedMessagesSelection;
+    private boolean savedMessagesSender;
     private int containerHeight;
 
     AnimatedAvatarContainer animatedAvatarContainer;
@@ -369,6 +371,14 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
         initialIds = arrayList;
         type = TYPE_FILTER;
         allowSelf = type != TYPE_AUTO_DELETE_EXISTING_CHATS;
+    }
+
+    public UsersSelectActivity asSavedMessages(boolean sender) {
+        savedMessagesSelection=true;savedMessagesSender=sender;
+        noChatTypes=true;allowBots=true;
+        if(sender)asPrivateChats();else asLockedChats();
+        allowSelf=true;
+        return this;
     }
 
     public UsersSelectActivity asPrivateChats() {
@@ -1104,6 +1114,14 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
                 animatedAvatarContainer.getTitle().setText(LocaleController.formatPluralString("Chats", selectedCount, selectedCount));
                 animatedAvatarContainer.getSubtitleTextView().setText(getString(R.string.CG_IgnoreMentions_Destination_Sure), true);
             }
+        }
+        if(savedMessagesSelection) {
+            String title=getString(savedMessagesSender?R.string.X5SavedAddSender:R.string.X5SavedAddChat);
+            String subtitle=getString(R.string.X5SavedSelectionHint);
+            if(animatedAvatarContainer!=null) {
+                animatedAvatarContainer.getTitle().setText(title,true);
+                animatedAvatarContainer.getSubtitleTextView().setText(subtitle,true);
+            }else{actionBar.setTitle(title);actionBar.setSubtitle(subtitle);}
         }
     }
 
