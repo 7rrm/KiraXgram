@@ -146,12 +146,14 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
                         .slug("unreadBadgeIOS")
                 );
             }
-            items.add(SettingsHelper.asSwitchCG(headerEdgeGlareRow, getString(R.string.X5_HeaderEdgeGlare), getString(R.string.X5_HeaderEdgeGlareInfo))
+            items.add(SettingsHelper.asSwitchCG(headerEdgeGlareRow, SettingsHelper.applyProSpan(getString(R.string.X5_HeaderEdgeGlare), getResourceProvider()), getString(R.string.X5_HeaderEdgeGlareInfo))
                     .setChecked(CherrygramChatsConfig.INSTANCE.getHeaderEdgeGlare())
+                    .setLocked(!CherrygramChatsConfig.INSTANCE.hasHeaderGlareAccess())
                     .slug("headerEdgeGlare")
             );
-            items.add(SettingsHelper.asSwitchCG(capsuleRimGlareRow, getString(R.string.X5_CapsuleRimGlare), getString(R.string.X5_CapsuleRimGlareInfo))
+            items.add(SettingsHelper.asSwitchCG(capsuleRimGlareRow, SettingsHelper.applyProSpan(getString(R.string.X5_CapsuleRimGlare), getResourceProvider()), getString(R.string.X5_CapsuleRimGlareInfo))
                     .setChecked(CherrygramChatsConfig.INSTANCE.getCapsuleRimGlare())
+                    .setLocked(!CherrygramChatsConfig.INSTANCE.hasHeaderGlareAccess())
                     .slug("capsuleRimGlare")
             );
         }
@@ -328,6 +330,12 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
+        if ((item.id == headerEdgeGlareRow || item.id == capsuleRimGlareRow)
+                && !CherrygramChatsConfig.INSTANCE.hasHeaderGlareAccess()) {
+            AndroidUtilities.shakeViewSpring(view);
+            showDonateBulletin();
+            return;
+        }
         if (item.id == headerSettingsRow) {
             expandedHeaderSettingsSection = !expandedHeaderSettingsSection;
             item.collapsed = !item.collapsed;

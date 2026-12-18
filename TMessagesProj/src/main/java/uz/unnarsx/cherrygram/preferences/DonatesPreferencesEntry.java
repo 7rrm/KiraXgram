@@ -261,6 +261,18 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
         sb.append(compactMessageMenuText);
         sb.append("\n");
         sb.append(foldersAtTheBottomText);
+        CharSequence edgeLink = AndroidUtilities.replaceSingleTag(getString(R.string.X5_GlareBenefitEdges),
+                Theme.key_windowBackgroundWhiteLinkText,
+                AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
+                () -> Browser.openUrl(getContext(), "https://t.me/cgSettings/chats?r=capsuleRimGlare")
+        );
+        CharSequence capsuleLink = AndroidUtilities.replaceSingleTag(getString(R.string.X5_GlareBenefitCapsules),
+                Theme.key_windowBackgroundWhiteLinkText,
+                AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
+                () -> Browser.openUrl(getContext(), "https://t.me/cgSettings/chats?r=headerEdgeGlare")
+        );
+        sb.append("\n");
+        sb.append(android.text.TextUtils.expandTemplate(getString(R.string.X5_GlareBenefit), edgeLink, capsuleLink));
 
         return sb;
     }
