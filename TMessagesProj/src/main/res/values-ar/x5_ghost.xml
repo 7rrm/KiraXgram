@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="X5GhostTitle">وضع الشبح</string>
+    <string name="X5GhostDescription">للاشتراك الكامل • التحكم بالقراءة والكتابة والظهور</string>
+    <string name="X5GhostMaster">تفعيل وضع الشبح</string>
+    <string name="X5GhostRead">إخفاء قراءة الرسائل</string>
+    <string name="X5GhostStories">إخفاء مشاهدة القصص</string>
+    <string name="X5GhostTyping">إخفاء الكتابة ونشاط الرفع</string>
+    <string name="X5GhostOnline">البقاء غير متصل</string>
+    <string name="X5GhostOffline">عدم الاتصال بعد الإرسال</string>
+    <string name="X5GhostAfterSend">القراءة بعد الإرسال</string>
+    <string name="X5GhostAfterSendInfo">يرسل إشعار قراءة بعد نجاح الإرسال. معطّل افتراضيًا؛ تفعيله يكشف القراءة.</string>
+    <string name="X5GhostExceptions">الاستثناءات</string>
+    <string name="X5GhostPrivateRead">السماح بقراءة المحادثات الخاصة</string>
+    <string name="X5GhostPrivateTyping">السماح بالكتابة في المحادثات الخاصة</string>
+    <string name="X5GhostGroupRead">السماح بقراءة المجموعات</string>
+    <string name="X5GhostGroupTyping">السماح بالكتابة في المجموعات</string>
+    <string name="X5GhostChatExceptions">استثناءات كل محادثة</string>
+    <string name="X5GhostAllowRead">السماح بالقراءة في هذه المحادثة</string>
+    <string name="X5GhostAllowTyping">السماح بالكتابة في هذه المحادثة</string>
+    <string name="X5GhostFullSubscription">يتطلب الاشتراك الكامل</string>
+    <string name="X5GhostAccessInfo">وضع الشبح متاح للاشتراك الكامل فقط. يتم التحقق من الاستحقاق عند إرسال الطلبات أيضًا.</string>
+    <string name="X5GhostWarning">لا يمكن التراجع عن إشعارات القراءة المرسلة سابقًا. قد تكشف الرسائل والمكالمات وأنشطة أخرى وجودك؛ لا يوجد ضمان للاختفاء الكامل.</string>
+    <string name="X5GhostExceptionInfo">تسمح الاستثناءات بطلبات القراءة أو الكتابة فقط، ولا تكشف حالة الاتصال. تبقى إشعارات قراءة المحتوى غير المعروفة محجوبة عندما لا يمكن تحديد محادثتها.</string>
+</resources>

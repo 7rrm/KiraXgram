@@ -78,6 +78,7 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
 
     private final int headerEdgeGlareRow = 32;
     private final int capsuleRimGlareRow = 33;
+    private final int ghostRow = 34;
     private boolean expandedHeaderSettingsSection = false;
     private boolean expandedBottomBarSettingsSection = false;
 
@@ -224,6 +225,12 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
                 )
                 .slug(DeeplinkHelper.DeepLinksRepo.CG_Messages)
         );
+        items.add(UItem.asShadow(null));
+
+        items.add(SettingsActivity.SettingCell.Factory.of(ghostRow,
+                IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom,
+                R.drawable.x5_ghost, getString(R.string.X5GhostTitle),
+                getString(R.string.X5GhostDescription), true).slug("ghost"));
         items.add(UItem.asShadow(null));
 
         items.add(SettingsHelper.asSwitchCG(customChatRow, getString(R.string.EP_CustomChat), getString(R.string.EP_CustomChat_Desc))
@@ -405,6 +412,8 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
             AlertDialogSwitchers.showRecentEmojisAndStickers(this);
         } else if (item.id == messagesPreferencesRow) {
             CherrygramPreferencesNavigator.INSTANCE.createMessages(this);
+        } else if (item.id == ghostRow) {
+            presentFragment(new GhostPreferencesEntry());
         } else if (item.id == customChatRow) {
             CherrygramChatsConfig.INSTANCE.setCustomChatForSavedMessages(!CherrygramChatsConfig.INSTANCE.getCustomChatForSavedMessages());
             SettingsHelper.updateCheckState(view, CherrygramChatsConfig.INSTANCE.getCustomChatForSavedMessages());

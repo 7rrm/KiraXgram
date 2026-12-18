@@ -163,6 +163,7 @@ public class SecretChatHelper extends BaseController {
     }
 
     public void sendMessagesReadMessage(TLRPC.EncryptedChat encryptedChat, ArrayList<Long> random_ids, TLRPC.Message resendMessage) {
+        if (uz.unnarsx.cherrygram.ghost.X5GhostController.blockSecretReceipt(currentAccount, encryptedChat)) return;
         if (!(encryptedChat instanceof TLRPC.TL_encryptedChat)) {
             return;
         }
@@ -591,6 +592,9 @@ public class SecretChatHelper extends BaseController {
     }
 
     protected void performSendEncryptedRequest(TLRPC.DecryptedMessage req, TLRPC.Message newMsgObj, TLRPC.EncryptedChat chat, TLRPC.InputEncryptedFile encryptedFile, String originalPath, MessageObject newMsg) {
+        if (req instanceof TLRPC.TL_decryptedMessageService service
+                && service.action instanceof TLRPC.TL_decryptedMessageActionReadMessages
+                && uz.unnarsx.cherrygram.ghost.X5GhostController.blockSecretReceipt(currentAccount, chat)) return;
         if (req == null || chat.auth_key == null || chat instanceof TLRPC.TL_encryptedChatRequested || chat instanceof TLRPC.TL_encryptedChatWaiting) {
             return;
         }

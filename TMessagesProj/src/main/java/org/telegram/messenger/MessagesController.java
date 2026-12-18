@@ -12582,6 +12582,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 });
             } else {
                 TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
+            uz.unnarsx.cherrygram.ghost.X5GhostController.bindDialog(currentAccount, req, dialogId);
                 req.id.add(messageObject.getId());
                 getConnectionsManager().sendRequest(req, (response, error) -> {
                     if (error == null) {
@@ -12607,6 +12608,7 @@ public class MessagesController extends BaseController implements NotificationCe
             });
         } else {
             TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
+            uz.unnarsx.cherrygram.ghost.X5GhostController.bindDialog(currentAccount, req, did);
             req.id.add(mid);
             getConnectionsManager().sendRequest(req, (response, error) -> {
                 if (error == null) {
@@ -12685,6 +12687,7 @@ public class MessagesController extends BaseController implements NotificationCe
             });
         } else {
             TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
+            uz.unnarsx.cherrygram.ghost.X5GhostController.bindDialog(currentAccount, req, dialogId);
             req.id.add(mid);
             getConnectionsManager().sendRequest(req, (response, error) -> {
                 if (error == null) {
