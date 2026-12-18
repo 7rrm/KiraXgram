@@ -32,7 +32,7 @@ public final class X5CapsuleGlare implements Runnable, View.OnAttachStateChangeL
     private final float[] outerRadii = new float[8];
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Matrix shaderMatrix = new Matrix();
-    private LinearGradient gradient;
+    private LinearGradient gradient, rimGradient;
     private boolean hasShape, scheduled, shaderDark;
 
     public X5CapsuleGlare(View host) {
@@ -103,19 +103,33 @@ public final class X5CapsuleGlare implements Runnable, View.OnAttachStateChangeL
             gradient = new LinearGradient(-1f, 0, 1f, 0,
                 new int[]{shine & 0x00FFFFFF, shine, shine & 0x00FFFFFF},
                 new float[]{0f, .5f, 1f}, Shader.TileMode.CLAMP);
-            paint.setShader(gradient);
+            int rimShine = dark ? 0xBFFFFFFF : 0x88636B75;
+            rimGradient = new LinearGradient(-1f, 0, 1f, 0,
+                new int[]{rimShine & 0x00FFFFFF, rimShine, rimShine & 0x00FFFFFF},
+                new float[]{0f, .5f, 1f}, Shader.TileMode.CLAMP);
         }
-        float halfBand = Math.max(AndroidUtilities.dp(12), extent.width()*.325f);
+        // Both styles share the original phase/timer, but retain their own exact band and intensity.
+        if (CherrygramChatsConfig.INSTANCE.getHeaderEdgeGlare()) {
+            positionGradient(gradient, .325f, phase);
+            paint.setShader(gradient);
+            drawClipped(canvas, surface, 255);
+        }
+        if (CherrygramChatsConfig.INSTANCE.getCapsuleRimGlare()) {
+            positionGradient(rimGradient, .20f, phase);
+            paint.setShader(rimGradient);
+            drawClipped(canvas, rim, 255);
+        }
+        schedule(16L);
+    }
+
+    private void positionGradient(LinearGradient shader, float widthFraction, long phase) {
+        float halfBand = Math.max(AndroidUtilities.dp(12), extent.width()*widthFraction);
         float skew = extent.height()*.35f;
         float x = extent.left-halfBand-skew + (phase/(float)SWEEP_MS)*(extent.width()+2*(halfBand+skew));
         shaderMatrix.setScale(halfBand, 1f);
         shaderMatrix.postRotate(-16f);
         shaderMatrix.postTranslate(x, extent.centerY());
-        gradient.setLocalMatrix(shaderMatrix);
-        // One shared shader, phase and scheduler for both independently selectable effects.
-        if (CherrygramChatsConfig.INSTANCE.getHeaderEdgeGlare()) drawClipped(canvas, surface, 255);
-        if (CherrygramChatsConfig.INSTANCE.getCapsuleRimGlare()) drawClipped(canvas, rim, 255);
-        schedule(16L);
+        shader.setLocalMatrix(shaderMatrix);
     }
 
     private void drawClipped(Canvas canvas, Path clip, int alpha) {
