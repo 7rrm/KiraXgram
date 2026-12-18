@@ -59,7 +59,7 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
   private boolean scopeExpanded, mediaExpanded, colorExpanded;
   private SavedPreview preview;
   private SavedColors colors;
-  private long usage;
+  private SavedArchive.Usage usage;
 
   public SavedMessagesPreferencesEntry() {
     this(MAIN);
@@ -142,8 +142,15 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
           UItem.asButton(
                   70,
                   R.drawable.msg_archive,
-                  getString(R.string.X5SavedUsage),
-                  AndroidUtilities.formatFileSize(usage))
+                  getString(R.string.X5SavedMessagesUsage),
+                  usage == null ? "…" : AndroidUtilities.formatFileSize(usage.messages()))
+              .setEnabled(false));
+      items.add(
+          UItem.asButton(
+                  74,
+                  R.drawable.msg_photo_settings_solar,
+                  getString(R.string.X5SavedMediaUsage),
+                  usage == null ? "…" : AndroidUtilities.formatFileSize(usage.media()))
               .setEnabled(false));
       long limit = SavedConfig.sizeLimit(currentAccount);
       items.add(
@@ -162,7 +169,9 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
       items.add(
           UItem.asButton(73, R.drawable.x5_deleted_mark, getString(R.string.X5SavedClearAll))
               .setEnabled(access));
-      items.add(UItem.asShadow(getString(R.string.X5SavedClearInfo)));
+      items.add(
+          UItem.asShadow(
+              getString(R.string.X5SavedClearInfo) + "\n" + getString(R.string.X5SavedSizeInfo)));
       return;
     }
     items.add(

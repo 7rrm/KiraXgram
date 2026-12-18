@@ -990,7 +990,6 @@
     <string name="X5SavedMediaHeader">حفظ الوسائط</string>
     <string name="X5SavedSelectionHint">حدد العناصر المطلوبة، وتظهر المحددة بالأعلى. احفظ بعلامة الصح. القائمة منفصلة لكل حساب.</string>
     <string name="X5SavedStorage">إدارة مساحة المحفوظات</string>
-    <string name="X5SavedUsage">حجم الأرشيف والوسائط</string>
     <string name="X5SavedLimit">الحد التلقائي للمساحة</string>
     <string name="X5SavedUnlimited">معطّل — دون حذف تلقائي</string>
     <string name="X5SavedLimitInfo">عند تجاوز أرشيف الحساب ونسخ وسائطه هذا الحجم، تُحذف أقدم الرسائل المحفوظة ونسخ وسائطها أولًا. الحذف نهائي. معطّل افتراضيًا، ولا يمس ذاكرة Telegram المؤقتة أو صور المعرض.</string>
@@ -998,4 +997,7 @@
     <string name="X5SavedClearAll">مسح أرشيف الرسائل والوسائط</string>
     <string name="X5SavedClearInfo">التنظيف يخص نسخ أرشيف هذه الميزة لهذا الحساب فقط. يشمل تنظيف الوسائط مجلدات صورها المنسوخة، ولا يمس تنزيلات Telegram الأصلية أو ملفات المعرض.</string>
     <string name="X5SavedClearConfirm">هل تريد مسح نسخ الأرشيف المحلية نهائيًا؟ لا يمكن التراجع، ولا يُحذف أي شيء من رسائل الخادم.</string>
+    <string name="X5SavedMessagesUsage">حجم الرسائل المحفوظة</string>
+    <string name="X5SavedMediaUsage">حجم الصور والوسائط المحفوظة</string>
+    <string name="X5SavedSizeInfo">حجم الرسائل يحسب محتواها المخزّن، وليس بنية ملف قاعدة البيانات الفارغة. حجم الوسائط يحسب ملفات هذا الحساب المنسوخة فقط. يظهر الأرشيف الفارغ بحجم صفر.</string>
 </resources>

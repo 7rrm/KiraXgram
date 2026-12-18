@@ -101,22 +101,27 @@ public final class SavedArchive {
   }
 
   /** These operations are serialized with archive writes, never on the main/storage queue. */
-  public static void storageUsage(int account, java.util.function.LongConsumer callback) {
+  /** Logical persisted message payload and copied media, excluding empty SQLite structure. */
+  public record Usage(long messages, long media) {
+    public long total() {
+      return messages + media;
+    }
+  }
+
+  public static void storageUsage(int account, java.util.function.Consumer<Usage> callback) {
     SavedArchive archive = get(account);
     long owner = archive.owner;
     IO.postRunnable(
         () -> {
-          long bytes = 0;
           try {
-            bytes = archive.diskUsage();
+            Usage result = archive.contentUsage();
+            AndroidUtilities.runOnUIThread(
+                () -> {
+                  if (SavedConfig.owner(account) == owner) callback.accept(result);
+                });
           } catch (Exception e) {
             FileLog.e(e);
           }
-          long result = bytes;
-          AndroidUtilities.runOnUIThread(
-              () -> {
-                if (SavedConfig.owner(account) == owner) callback.accept(result);
-              });
         });
   }
 
@@ -200,11 +205,23 @@ public final class SavedArchive {
     return false;
   }
 
+  private Usage contentUsage() throws IOException {
+    long messages = 0, media = 0;
+    try (Cursor cursor =
+        helper
+            .getReadableDatabase()
+            .rawQuery(
+                "SELECT COALESCE(SUM(length(data)+COALESCE(length(sender),0)),0) FROM deleted",
+                null)) {
+      if (cursor.moveToFirst()) messages = cursor.getLong(0);
+    }
+    for (File root : mediaRoots()) media += walk(root, root, false);
+    return new Usage(messages, media);
+  }
+
   private long diskUsage() throws IOException {
-    File db = new File(helper.getReadableDatabase().getPath());
-    long bytes = db.length() + new File(db.getPath() + "-wal").length();
-    for (File root : mediaRoots()) bytes += walk(root, root, false);
-    return bytes;
+    // The quota uses the same content total as the two displayed size rows.
+    return contentUsage().total();
   }
 
   private long lastRemovedBytes;
@@ -217,7 +234,7 @@ public final class SavedArchive {
     try (Cursor c =
         db.query(
             "deleted",
-            new String[] {"did", "mid", "path", "length(data)+coalesce(length(sender),0)+128"},
+            new String[] {"did", "mid", "path", "length(data)+coalesce(length(sender),0)"},
             null,
             null,
             null,

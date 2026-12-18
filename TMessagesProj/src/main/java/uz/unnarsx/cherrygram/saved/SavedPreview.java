@@ -17,6 +17,8 @@ import org.telegram.ui.Cells.ChatMessageCell;
 
 /** Two independent native bubbles: the deleted original never becomes the optional quoted reply. */
 public final class SavedPreview extends LinearLayout {
+  // Local synthetic peer only. Never added to global user caches or used for network requests.
+  private static final long PREVIEW_PEER = (1L << 50) - 1;
   private final int account;
   private final ChatMessageCell originalCell, replyCell;
   private final Theme.ResourcesProvider resources;
@@ -47,13 +49,13 @@ public final class SavedPreview extends LinearLayout {
     TLRPC.TL_message m = new TLRPC.TL_message();
     m.id = id;
     m.date = 1700000000 + id;
-    m.out = true;
-    m.dialog_id = SavedConfig.owner(account);
+    m.out = false;
+    m.dialog_id = PREVIEW_PEER;
     m.message = text;
     m.peer_id = new TLRPC.TL_peerUser();
-    m.peer_id.user_id = SavedConfig.owner(account);
+    m.peer_id.user_id = PREVIEW_PEER;
     m.from_id = new TLRPC.TL_peerUser();
-    m.from_id.user_id = SavedConfig.owner(account);
+    m.from_id.user_id = PREVIEW_PEER;
     m.flags |= TLRPC.MESSAGE_FLAG_HAS_FROM_ID;
     m.media = new TLRPC.TL_messageMediaEmpty();
     return m;
@@ -104,9 +106,23 @@ public final class SavedPreview extends LinearLayout {
     Drawable wallpaper = Theme.getCachedWallpaperNonBlocking();
     if (wallpaper != null) {
       android.graphics.Rect previousBounds = new android.graphics.Rect(wallpaper.getBounds());
-      wallpaper.setBounds(0, 0, getWidth(), getHeight());
-      wallpaper.draw(canvas);
-      wallpaper.setBounds(previousBounds);
+      // Cover with one uniform scale, then crop. Never stretch a portrait wallpaper into a strip.
+      int sourceWidth = wallpaper.getIntrinsicWidth(),
+          sourceHeight = wallpaper.getIntrinsicHeight();
+      if (sourceWidth <= 0 || sourceHeight <= 0) {
+        sourceWidth = Math.max(1, AndroidUtilities.displaySize.x);
+        sourceHeight = Math.max(1, AndroidUtilities.displaySize.y);
+      }
+      float scale = Math.max(getWidth() / (float) sourceWidth, getHeight() / (float) sourceHeight);
+      int width = (int) Math.ceil(sourceWidth * scale),
+          height = (int) Math.ceil(sourceHeight * scale);
+      int left = (getWidth() - width) / 2, top = (getHeight() - height) / 2;
+      try {
+        wallpaper.setBounds(left, top, left + width, top + height);
+        wallpaper.draw(canvas);
+      } finally {
+        wallpaper.setBounds(previousBounds);
+      }
     } else canvas.drawColor(Theme.getColor(Theme.key_windowBackgroundGray, resources));
     super.dispatchDraw(canvas);
     canvas.restoreToCount(save);
