@@ -50,7 +50,7 @@ public class MediaActionDrawable extends Drawable {
 
     private boolean isMini;
 
-    private float transitionAnimationTime = 400.0f;
+    private float transitionAnimationTime = drawProgressCircle ? 400.0f : 250.0f;
 
     private int lastPercent = -1;
     private String percentString;
@@ -86,6 +86,8 @@ public class MediaActionDrawable extends Drawable {
     private LinearGradient gradientDrawable;
     private Matrix gradientMatrix;
     private boolean hasOverlayImage;
+
+    public boolean drawProgressCircle = true;
 
     public interface MediaActionDrawableDelegate {
         void invalidate();
@@ -331,123 +333,203 @@ public class MediaActionDrawable extends Drawable {
         int width = AndroidUtilities.dp(3);
         if (currentIcon == ICON_DOWNLOAD || nextIcon == ICON_DOWNLOAD) {
             applyShaderMatrix(false);
-            float yStart = cy - AndroidUtilities.dp(9) * scale;
-            float yEnd = cy + AndroidUtilities.dp(9) * scale;
-            float yStart2;
-            float yEnd2 = cy + AndroidUtilities.dp(12) * scale;
 
-            float transition;
-            if ((currentIcon == ICON_CANCEL || currentIcon == ICON_CANCEL_FILL) && nextIcon == ICON_DOWNLOAD) {
-                paint.setAlpha((int) (255 * Math.min(1.0f, transitionProgress / 0.5f)));
-                transition = transitionProgress;
-                yStart2 = cy + AndroidUtilities.dp(12) * scale;
-            } else {
-                if (nextIcon != ICON_CANCEL && nextIcon != ICON_CANCEL_FILL && nextIcon != ICON_DOWNLOAD) {
-                    paint.setAlpha((int) (255 * Math.min(1.0f, savedTransitionProgress / 0.5f) * (1.0f - transitionProgress)));
-                    transition = savedTransitionProgress;
-                } else {
-                    paint.setAlpha(255);
+            if (drawProgressCircle) {
+                float yStart = cy - AndroidUtilities.dp(9) * scale;
+                float yEnd = cy + AndroidUtilities.dp(9) * scale;
+                float yStart2;
+                float yEnd2 = cy + AndroidUtilities.dp(12) * scale;
+
+                float transition;
+                if ((currentIcon == ICON_CANCEL || currentIcon == ICON_CANCEL_FILL) && nextIcon == ICON_DOWNLOAD) {
+                    paint.setAlpha((int) (255 * Math.min(1.0f, transitionProgress / 0.5f)));
                     transition = transitionProgress;
-                }
-                yStart2 = cy + AndroidUtilities.dp(1) * scale;
-            }
-
-            float y1, y2, x1, x2, y3;
-            if (animatingTransition) {
-                float progress = transition;
-                if (nextIcon == ICON_DOWNLOAD || progress <= DOWNLOAD_TO_CANCEL_STAGE1) {
-                    float currentProgress;
-                    float currentBackProgress;
-                    if (nextIcon == ICON_DOWNLOAD) {
-                        currentBackProgress = transition;
-                        currentProgress = 1.0f - currentBackProgress;
-                    } else {
-                        currentProgress = transition / DOWNLOAD_TO_CANCEL_STAGE1;
-                        currentBackProgress = 1.0f - currentProgress;
-                    }
-                    y1 = yStart + (yStart2 - yStart) * currentProgress;
-                    y2 = yEnd + (yEnd2 - yEnd) * currentProgress;
-                    x1 = cx - AndroidUtilities.dp(8) * currentBackProgress * scale;
-                    x2 = cx + AndroidUtilities.dp(8) * currentBackProgress * scale;
-                    y3 = y2 - AndroidUtilities.dp(8) * currentBackProgress * scale;
+                    yStart2 = cy + AndroidUtilities.dp(12) * scale;
                 } else {
-                    float currentProgress;
-                    float currentProgress2;
-                    float currentProgress3;
-                    float d = AndroidUtilities.dp(13) * scale * scale + (isMini ? AndroidUtilities.dp(2) : 0);
-
-                    progress -= DOWNLOAD_TO_CANCEL_STAGE1;
-                    currentProgress3 = progress / (DOWNLOAD_TO_CANCEL_STAGE2 + DOWNLOAD_TO_CANCEL_STAGE3);
-                    if (progress > DOWNLOAD_TO_CANCEL_STAGE2) {
-                        progress -= DOWNLOAD_TO_CANCEL_STAGE2;
-                        currentProgress = 1.0f;
-                        currentProgress2 = progress / DOWNLOAD_TO_CANCEL_STAGE3;
+                    if (nextIcon != ICON_CANCEL && nextIcon != ICON_CANCEL_FILL && nextIcon != ICON_DOWNLOAD) {
+                        paint.setAlpha((int) (255 * Math.min(1.0f, savedTransitionProgress / 0.5f) * (1.0f - transitionProgress)));
+                        transition = savedTransitionProgress;
                     } else {
-                        currentProgress = progress / DOWNLOAD_TO_CANCEL_STAGE2;
-                        currentProgress2 = 0.0f;
+                        paint.setAlpha(255);
+                        transition = transitionProgress;
                     }
-                    rect.set(cx - d, yEnd2 - d / 2, cx, yEnd2 + d / 2);
-                    float start = 100 * currentProgress2;
-                    canvas.drawArc(rect, start, 104 * currentProgress3 - start, false, paint);
+                    yStart2 = cy + AndroidUtilities.dp(1) * scale;
+                }
 
-                    y1 = yStart2 + (yEnd2 - yStart2) * currentProgress;
-                    y2 = y3 = yEnd2;
-                    x1 = x2 = cx;
-
-                    if (currentProgress2 > 0) {
-                        float rotation;
-                        if (nextIcon == ICON_CANCEL_FILL) {
-                            rotation = 0;
+                float y1, y2, x1, x2, y3;
+                if (animatingTransition) {
+                    float progress = transition;
+                    if (nextIcon == ICON_DOWNLOAD || progress <= DOWNLOAD_TO_CANCEL_STAGE1) {
+                        float currentProgress;
+                        float currentBackProgress;
+                        if (nextIcon == ICON_DOWNLOAD) {
+                            currentBackProgress = transition;
+                            currentProgress = 1.0f - currentBackProgress;
                         } else {
-                            rotation = -45 * (1.0f - currentProgress2);
+                            currentProgress = transition / DOWNLOAD_TO_CANCEL_STAGE1;
+                            currentBackProgress = 1.0f - currentProgress;
                         }
-                        d = AndroidUtilities.dp(7) * currentProgress2 * scale;
-                        int alpha = (int) (255 * currentProgress2);
-                        if (nextIcon != ICON_CANCEL && nextIcon != ICON_CANCEL_FILL && nextIcon != ICON_DOWNLOAD) {
-                            float backProgress = (1.0f - Math.min(1.0f, transitionProgress / 0.5f));
-                            //d *= backProgress;
-                            alpha *= backProgress;
-                        }
+                        y1 = yStart + (yStart2 - yStart) * currentProgress;
+                        y2 = yEnd + (yEnd2 - yEnd) * currentProgress;
+                        x1 = cx - AndroidUtilities.dp(8) * currentBackProgress * scale;
+                        x2 = cx + AndroidUtilities.dp(8) * currentBackProgress * scale;
+                        y3 = y2 - AndroidUtilities.dp(8) * currentBackProgress * scale;
+                    } else {
+                        float currentProgress;
+                        float currentProgress2;
+                        float currentProgress3;
+                        float d = AndroidUtilities.dp(13) * scale * scale + (isMini ? AndroidUtilities.dp(2) : 0);
 
-                        if (rotation != 0) {
-                            canvas.save();
-                            canvas.rotate(rotation, cx, cy);
+                        progress -= DOWNLOAD_TO_CANCEL_STAGE1;
+                        currentProgress3 = progress / (DOWNLOAD_TO_CANCEL_STAGE2 + DOWNLOAD_TO_CANCEL_STAGE3);
+                        if (progress > DOWNLOAD_TO_CANCEL_STAGE2) {
+                            progress -= DOWNLOAD_TO_CANCEL_STAGE2;
+                            currentProgress = 1.0f;
+                            currentProgress2 = progress / DOWNLOAD_TO_CANCEL_STAGE3;
+                        } else {
+                            currentProgress = progress / DOWNLOAD_TO_CANCEL_STAGE2;
+                            currentProgress2 = 0.0f;
                         }
-                        if (alpha != 0) {
-                            paint.setAlpha(alpha);
+                        rect.set(cx - d, yEnd2 - d / 2, cx, yEnd2 + d / 2);
+                        float start = 100 * currentProgress2;
+                        canvas.drawArc(rect, start, 104 * currentProgress3 - start, false, paint);
+
+                        y1 = yStart2 + (yEnd2 - yStart2) * currentProgress;
+                        y2 = y3 = yEnd2;
+                        x1 = x2 = cx;
+
+                        if (currentProgress2 > 0) {
+                            float rotation;
                             if (nextIcon == ICON_CANCEL_FILL) {
-                                paint3.setAlpha(alpha);
-                                rect.set(cx - AndroidUtilities.dp(3.5f), cy - AndroidUtilities.dp(3.5f), cx + AndroidUtilities.dp(3.5f), cy + AndroidUtilities.dp(3.5f));
-                                canvas.drawRoundRect(rect, AndroidUtilities.dp(2), AndroidUtilities.dp(2), paint3);
-
-                                paint.setAlpha((int) (alpha * 0.15f));
-                                int diff = AndroidUtilities.dp(isMini ? 2 : 4);
-                                rect.set(bounds.left + diff, bounds.top + diff, bounds.right - diff, bounds.bottom - diff);
-                                canvas.drawArc(rect, 0, 360, false, paint);
-                                paint.setAlpha(alpha);
+                                rotation = 0;
                             } else {
-                                canvas.drawLine(cx - d, cy - d, cx + d, cy + d, paint);
-                                canvas.drawLine(cx + d, cy - d, cx - d, cy + d, paint);
+                                rotation = -45 * (1.0f - currentProgress2);
+                            }
+                            d = AndroidUtilities.dp(7) * currentProgress2 * scale;
+                            int alpha = (int) (255 * currentProgress2);
+                            if (nextIcon != ICON_CANCEL && nextIcon != ICON_CANCEL_FILL && nextIcon != ICON_DOWNLOAD) {
+                                float backProgress = (1.0f - Math.min(1.0f, transitionProgress / 0.5f));
+                                //d *= backProgress;
+                                alpha *= backProgress;
+                            }
+
+                            if (rotation != 0) {
+                                canvas.save();
+                                canvas.rotate(rotation, cx, cy);
+                            }
+                            if (alpha != 0) {
+                                paint.setAlpha(alpha);
+                                if (nextIcon == ICON_CANCEL_FILL) {
+                                    paint3.setAlpha(alpha);
+                                    rect.set(cx - AndroidUtilities.dp(3.5f), cy - AndroidUtilities.dp(3.5f), cx + AndroidUtilities.dp(3.5f), cy + AndroidUtilities.dp(3.5f));
+                                    canvas.drawRoundRect(rect, AndroidUtilities.dp(2), AndroidUtilities.dp(2), paint3);
+
+                                    paint.setAlpha((int) (alpha * 0.15f));
+                                    int diff = AndroidUtilities.dp(isMini ? 2 : 4);
+                                    rect.set(bounds.left + diff, bounds.top + diff, bounds.right - diff, bounds.bottom - diff);
+                                    canvas.drawArc(rect, 0, 360, false, paint);
+                                    paint.setAlpha(alpha);
+                                } else {
+                                    canvas.drawLine(cx - d, cy - d, cx + d, cy + d, paint);
+                                    canvas.drawLine(cx + d, cy - d, cx - d, cy + d, paint);
+                                }
+                            }
+                            if (rotation != 0) {
+                                canvas.restore();
                             }
                         }
-                        if (rotation != 0) {
+                    }
+                } else {
+                    y1 = yStart;
+                    y2 = yEnd;
+                    x1 = cx - AndroidUtilities.dp(8) * scale;
+                    x2 = cx + AndroidUtilities.dp(8) * scale;
+                    y3 = y2 - AndroidUtilities.dp(8) * scale;
+                }
+                if (y1 != y2) {
+                    canvas.drawLine(cx, y1, cx, y2, paint);
+                }
+                if (x1 != cx) {
+                    canvas.drawLine(x1, y3, cx, y2, paint);
+                    canvas.drawLine(x2, y3, cx, y2, paint);
+                }
+            } else {
+                boolean isFillTransition = (currentIcon == ICON_CANCEL_FILL || nextIcon == ICON_CANCEL_FILL);
+                float p = nextIcon == ICON_DOWNLOAD ? (1.0f - transitionProgress) : transitionProgress;
+                float customScale = scale;
+
+                float t1 = AndroidUtilities.dp(8) * customScale, t2 = AndroidUtilities.dp(1) * customScale;
+                float t3 = AndroidUtilities.dp(7) * customScale, t4 = AndroidUtilities.dp(9) * customScale;
+                float t5 = AndroidUtilities.dp(2) * customScale, t6 = AndroidUtilities.dp(3.5f);
+
+                if (!isFillTransition) {
+                    boolean isCancelTransition = currentIcon == ICON_CANCEL || nextIcon == ICON_CANCEL;
+
+                    if (isCancelTransition && animatingTransition) {
+                        canvas.save();
+                        canvas.rotate(90 * p, cx, cy);
+
+                        float stemAlpha = 1.0f - p;
+                        if (stemAlpha > 0) {
+                            paint.setAlpha((int) (255 * stemAlpha));
+                            float stemY1 = cy - t4 * stemAlpha;
+                            float stemY2 = cy + t4 * stemAlpha;
+                            canvas.drawLine(cx, stemY1, cx, stemY2, paint);
+                        }
+
+                        paint.setAlpha(255);
+
+                        float y1_l = cy + t2 - t1 * p, y2_l = cy + t4 - t5 * p;
+                        canvas.drawLine(cx - t1 + t2 * p, y1_l, cx + t3 * p, y2_l, paint);
+                        canvas.drawLine(cx + t1 - t2 * p, y1_l, cx - t3 * p, y2_l, paint);
+
+                        canvas.restore();
+                    } else {
+                        float fadeProgress = animatingTransition ? p : (currentIcon == ICON_DOWNLOAD ? 0f : 1f);
+                        float scaleIcon = 1.0f - fadeProgress;
+                        int alpha = (int) (255 * scaleIcon);
+
+                        if (alpha > 0) {
+                            canvas.save();
+                            canvas.scale(scaleIcon, scaleIcon, cx, cy);
+                            paint.setAlpha(alpha);
+
+                            float yEnd = cy + t4;
+                            float y3 = yEnd - t1;
+
+                            canvas.drawLine(cx, cy - t4, cx, yEnd, paint);
+                            canvas.drawLine(cx - t1, y3, cx, yEnd, paint);
+                            canvas.drawLine(cx + t1, y3, cx, yEnd, paint);
+
                             canvas.restore();
                         }
                     }
+                } else {
+                    float arrowScale = 1.0f - p;
+                    if (arrowScale > 0) {
+                        canvas.save();
+                        canvas.scale(arrowScale, arrowScale, cx, cy);
+                        paint.setAlpha((int) (255 * arrowScale * overrideAlpha));
+
+                        float yEnd = cy + t4;
+                        float y3 = yEnd - t1;
+
+                        canvas.drawLine(cx, cy - t4, cx, yEnd, paint);
+                        canvas.drawLine(cx - t1, y3, cx, yEnd, paint);
+                        canvas.drawLine(cx + t1, y3, cx, yEnd, paint);
+                        canvas.restore();
+                    }
+
+                    if (p > 0) {
+                        canvas.save();
+                        canvas.scale(p, p, cx, cy);
+                        paint3.setAlpha((int) (255 * p * overrideAlpha));
+                        rect.set(cx - t6, cy - t6, cx + t6, cy + t6);
+                        canvas.drawRoundRect(rect, AndroidUtilities.dp(2), AndroidUtilities.dp(2), paint3);
+
+                        canvas.restore();
+                    }
                 }
-            } else {
-                y1 = yStart;
-                y2 = yEnd;
-                x1 = cx - AndroidUtilities.dp(8) * scale;
-                x2 = cx + AndroidUtilities.dp(8) * scale;
-                y3 = y2 - AndroidUtilities.dp(8) * scale;
-            }
-            if (y1 != y2) {
-                canvas.drawLine(cx, y1, cx, y2, paint);
-            }
-            if (x1 != cx) {
-                canvas.drawLine(x1, y3, cx, y2, paint);
-                canvas.drawLine(x2, y3, cx, y2, paint);
             }
         }
 
@@ -460,11 +542,16 @@ public class MediaActionDrawable extends Drawable {
             float iconScaleY = 0, progressScaleY = 0;
             int alpha;
             if (nextIcon == ICON_DOWNLOAD) {
-                if (transitionProgress <= DOWNLOAD_TO_CANCEL_STAGE3 + DOWNLOAD_TO_CANCEL_STAGE2) {
-                    float progress = transitionProgress / (DOWNLOAD_TO_CANCEL_STAGE3 + DOWNLOAD_TO_CANCEL_STAGE2);
-                    float backProgress = 1.0f - progress;
-                    d = AndroidUtilities.dp(7) * backProgress * scale;
-                    alpha = (int) (255 * backProgress);
+                if (drawProgressCircle) {
+                    if (transitionProgress <= DOWNLOAD_TO_CANCEL_STAGE3 + DOWNLOAD_TO_CANCEL_STAGE2) {
+                        float progress = transitionProgress / (DOWNLOAD_TO_CANCEL_STAGE3 + DOWNLOAD_TO_CANCEL_STAGE2);
+                        float backProgress = 1.0f - progress;
+                        d = AndroidUtilities.dp(7) * backProgress * scale;
+                        alpha = (int) (255 * backProgress);
+                    } else {
+                        d = 0;
+                        alpha = 0;
+                    }
                 } else {
                     d = 0;
                     alpha = 0;
@@ -556,16 +643,18 @@ public class MediaActionDrawable extends Drawable {
                 canvas.scale(progressScale, progressScale, progressScaleX, progressScaleY);
             }
             if ((currentIcon == ICON_CANCEL || currentIcon == ICON_CANCEL_FILL || currentIcon == ICON_NONE && (nextIcon == ICON_CANCEL_FILL || nextIcon == ICON_CANCEL)) && alpha != 0) {
-                float rad = Math.max(4, 360 * animatedDownloadProgress);
-                int diff = AndroidUtilities.dp(isMini ? 2 : 4);
-                rect.set(bounds.left + diff, bounds.top + diff, bounds.right - diff, bounds.bottom - diff);
+                if (drawProgressCircle) {
+                    float rad = Math.max(4, 360 * animatedDownloadProgress);
+                    int diff = AndroidUtilities.dp(isMini ? 2 : 4);
+                    rect.set(bounds.left + diff, bounds.top + diff, bounds.right - diff, bounds.bottom - diff);
 
-                if (currentIcon == ICON_CANCEL_FILL || currentIcon == ICON_NONE && nextIcon == ICON_CANCEL_FILL) {
-                    paint.setAlpha((int) (alpha * 0.15f * overrideAlpha));
-                    canvas.drawArc(rect, 0, 360, false, paint);
-                    paint.setAlpha(alpha);
+                    if (currentIcon == ICON_CANCEL_FILL || currentIcon == ICON_NONE && nextIcon == ICON_CANCEL_FILL) {
+                        paint.setAlpha((int) (alpha * 0.15f * overrideAlpha));
+                        canvas.drawArc(rect, 0, 360, false, paint);
+                        paint.setAlpha(alpha);
+                    }
+                    canvas.drawArc(rect, downloadRadOffset, rad, false, paint);
                 }
-                canvas.drawArc(rect, downloadRadOffset, rad, false, paint);
             }
             if (progressScale != 1.0f) {
                 canvas.restore();
@@ -583,10 +672,13 @@ public class MediaActionDrawable extends Drawable {
             if (alpha != 0) {
                 applyShaderMatrix(false);
                 paint.setAlpha((int) (alpha * overrideAlpha));
-                float rad = Math.max(4, 360 * animatedDownloadProgress);
-                int diff = AndroidUtilities.dp(isMini ? 2 : 4);
-                rect.set(bounds.left + diff, bounds.top + diff, bounds.right - diff, bounds.bottom - diff);
-                canvas.drawArc(rect, downloadRadOffset, rad, false, paint);
+
+                if (drawProgressCircle) {
+                    float rad = Math.max(4, 360 * animatedDownloadProgress);
+                    int diff = AndroidUtilities.dp(isMini ? 2 : 4);
+                    rect.set(bounds.left + diff, bounds.top + diff, bounds.right - diff, bounds.bottom - diff);
+                    canvas.drawArc(rect, downloadRadOffset, rad, false, paint);
+                }
             }
         }
 

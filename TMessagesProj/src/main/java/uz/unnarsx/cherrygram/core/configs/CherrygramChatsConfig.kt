@@ -41,8 +41,20 @@ object CherrygramChatsConfig: CoroutineScope by CoroutineScope(
     var centerChatTitle_AdaptiveWidth by sharedPreferences.boolean("AP_CenterChatTitle_AdaptiveWidth_v2", true)
     var unreadBadgeOnBackButton by sharedPreferences.boolean("CP_UnreadBadgeOnBackButton", centerChatTitle)
     var unreadBadgeOnBackButton_iOS by sharedPreferences.boolean("CP_UnreadBadgeOnBackButton_iOS", centerChatTitle)
-    var headerEdgeGlare by sharedPreferences.boolean("X5_HeaderEdgeGlare", false)
-    var capsuleRimGlare by sharedPreferences.boolean("X5_CapsuleRimGlare", false)
+    var headerEdgeGlare: Boolean
+        get() = sharedPreferences.getBoolean("X5_HeaderEdgeGlare", false)
+        set(value) {
+            sharedPreferences.edit().putBoolean("X5_HeaderEdgeGlare", value).apply {
+                if (value) putBoolean("X5_CapsuleRimGlare", false)
+            }.apply()
+        }
+    var capsuleRimGlare: Boolean
+        get() = sharedPreferences.getBoolean("X5_CapsuleRimGlare", false) && !headerEdgeGlare
+        set(value) {
+            sharedPreferences.edit().putBoolean("X5_CapsuleRimGlare", value).apply {
+                if (value) putBoolean("X5_HeaderEdgeGlare", false)
+            }.apply()
+        }
 
     /** Chat shortcuts start */
     var shortcut_JumpToBegin by sharedPreferences.boolean("CP_Shortcut_JumpToBegin", true)

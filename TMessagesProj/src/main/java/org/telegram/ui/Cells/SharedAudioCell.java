@@ -140,6 +140,8 @@ public class SharedAudioCell extends FrameLayout implements DownloadController.F
         setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
 
         radialProgress = new RadialProgress2(this, resourcesProvider);
+
+        radialProgress.setStyle(RadialProgress2.STYLE_MATERIAL3_FLAT);
         radialProgress.setColorKeys(Theme.key_chat_inLoader, Theme.key_chat_inLoaderSelected, Theme.key_chat_inMediaIcon, Theme.key_chat_inMediaIconSelected);
 
         TAG = DownloadController.getInstance(currentAccount).generateObserverTag();

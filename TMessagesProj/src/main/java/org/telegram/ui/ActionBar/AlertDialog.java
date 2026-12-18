@@ -1028,18 +1028,23 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
         if (progressViewStyle == ALERT_TYPE_LOADING) {
             containerView.addView(messageTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, 24, title == null ? 19 : 0, 24, 20));
 
+            boolean wavy = uz.unnarsx.cherrygram.material.MaterialConfig.md3Loading();
             lineProgressView = new LineProgressView(getContext());
+            lineProgressView.setTrackThickness(dp(4));
+            lineProgressView.setTrackStopIndicatorSize(dp(4));
+            lineProgressView.setIndicatorTrackGapSize(dp(4));
+            lineProgressView.setProgressType(LineProgressView.TYPE_WAVE);
             lineProgressView.setProgress(currentProgress / 100.0f, false);
             lineProgressView.setProgressColor(getThemedColor(Theme.key_dialogLineProgress));
             lineProgressView.setBackColor(getThemedColor(Theme.key_dialogLineProgressBackground));
-            containerView.addView(lineProgressView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 4, Gravity.LEFT | Gravity.CENTER_VERTICAL, 24, 0, 24, 0));
+            containerView.addView(lineProgressView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, wavy ? 12 : 4, Gravity.LEFT | Gravity.CENTER_VERTICAL, 24, wavy ? -4 : 0, 24, 0));
 
             lineProgressViewPercent = new TextView(getContext());
             lineProgressViewPercent.setTypeface(AndroidUtilities.bold());
             lineProgressViewPercent.setGravity((LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP);
             ThemeBind.textColor(lineProgressViewPercent, Theme.key_dialogTextGray2, themedColors);
             lineProgressViewPercent.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-            containerView.addView(lineProgressViewPercent, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, 23, 4, 23, 24));
+            containerView.addView(lineProgressViewPercent, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, 23, wavy ? 0 : 4, 23, 24));
             updateLineProgressTextView();
         } else if (progressViewStyle == ALERT_TYPE_SPINNER) {
             setCanceledOnTouchOutside(false);
@@ -1053,6 +1058,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
             containerView.addView(progressViewContainer, LayoutHelper.createLinear(86, 86, Gravity.CENTER));
 
             RadialProgressView progressView = new RadialProgressView(getContext(), resourcesProvider);
+            progressView.setStyle(RadialProgressView.STYLE_MATERIAL3_LOADING);
             progressView.setSize(dp(32));
             progressView.setProgressColor(getThemedColor(Theme.key_dialog_inlineProgress));
             progressViewContainer.addView(progressView, LayoutHelper.createFrame(86, 86, Gravity.CENTER));

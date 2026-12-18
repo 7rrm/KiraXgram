@@ -12795,6 +12795,7 @@ public class ChatActivity extends BaseFragment implements
         closePinned.setContentDescription(LocaleController.getString(R.string.Close));
 
         pinnedProgress = new RadialProgressView(getContext(), themeDelegate);
+        pinnedProgress.setStyle(RadialProgressView.STYLE_MATERIAL3_PROGRESS_INDETERMINATE_FLAT);
         pinnedProgress.setVisibility(View.GONE);
         pinnedProgress.setSize(AndroidUtilities.dp(16));
         pinnedProgress.setStrokeWidth(2f);

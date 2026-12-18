@@ -124,7 +124,7 @@ dependencies {
 
     // Cherrygram
     implementation 'com.squareup.okhttp3:okhttp:5.4.0'
-    implementation 'com.google.android.material:material:1.13.0' // Material player color utilities
+    implementation 'com.google.android.material:material:1.14.0' // Material player and exteraGram MD3 loading drawables
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.22.4'

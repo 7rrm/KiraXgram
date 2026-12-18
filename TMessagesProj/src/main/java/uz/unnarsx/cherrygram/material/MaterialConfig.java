@@ -13,6 +13,14 @@ public final class MaterialConfig {
     public static boolean md3Player(){return masterEnabled() && selected(false);}
     public static boolean md3MiniPlayer(){return masterEnabled() && selected(true);}
     public static void setEnabled(boolean enabled,boolean mini){preferences().edit().putBoolean(mini?"mini_enabled":"enabled",enabled && fullAccess()).apply();X5GramMusicBubble.styleChanged();}
+    // Independent choice under the existing licensed Material master switch.
+    public static boolean loadingSelected(){return preferences().getBoolean("md3_loading",false);}
+    public static boolean md3Loading(){return masterEnabled() && loadingSelected();}
+    public static void setLoadingEnabled(boolean enabled){preferences().edit().putBoolean("md3_loading",enabled && fullAccess()).apply();}
+    public static android.content.Context loadingContext(android.content.Context context){
+        if(context==null) context=ApplicationLoader.applicationContext;
+        return new android.view.ContextThemeWrapper(context,com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar);
+    }
     public static void ensureLoaded(){}
     public static final PlayerConfigItem playerShowSeekFive=new PlayerConfigItem("playerShowSeekFive",PlayerConfigItem.configTypeBool,true);
     public static final PlayerConfigItem playerMiniSeekFive=new PlayerConfigItem("playerMiniSeekFive",PlayerConfigItem.configTypeBool,true);

@@ -1911,7 +1911,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         blurredPhotoImage.setAllowLoadingOnAttachedOnly(true);
         blurredPhotoImage.setUseRoundForThumbDrawable(true);
         radialProgress = new RadialProgress2(this, resourcesProvider);
+        radialProgress.setStyle(RadialProgress2.STYLE_MATERIAL3_FLAT);
         videoRadialProgress = new RadialProgress2(this, resourcesProvider);
+        videoRadialProgress.setStyle(RadialProgress2.STYLE_MATERIAL3_FLAT);
         videoRadialProgress.setDrawBackground(false);
         videoRadialProgress.setCircleRadius(dp(15));
         seekBar = new SeekBar(this) {
