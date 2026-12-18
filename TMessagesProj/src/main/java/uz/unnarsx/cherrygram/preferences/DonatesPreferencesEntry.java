@@ -339,9 +339,13 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
         for (int i = markers.size() - 1; i >= 0; i--) {
             int[] marker = markers.get(i);
             String number = text.subSequence(marker[2], marker[3]).toString();
-            String gap = marker[0] == 0 ? "" : "\n";
-            result.replace(marker[0], marker[1], gap + number + "\n");
-            int start = marker[0] + gap.length();
+            // A number alone has no strong RTL character, so Android otherwise aligns it left.
+            // RLM sets the paragraph direction; LRM keeps the number and dot in reading order.
+            String direction = org.telegram.messenger.LocaleController.isRTL ? "\u200F\u200E" : "";
+            String endDirection = org.telegram.messenger.LocaleController.isRTL ? "\u200E" : "";
+            // The existing separator already starts this item on a new line: no extra blank line.
+            result.replace(marker[0], marker[1], direction + number + endDirection + "\n");
+            int start = marker[0] + direction.length();
             result.setSpan(new android.text.style.CharacterStyle() {
                 @Override public void updateDrawState(android.text.TextPaint paint) {
                     paint.setColor(Theme.getColor(Theme.key_windowBackgroundWhiteLinkText, getResourceProvider()));
