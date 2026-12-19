@@ -1011,11 +1011,7 @@
     <string name="X5SavedSizeInfo">حجم الرسائل يحسب محتواها المخزّن، وليس بنية ملف قاعدة البيانات الفارغة. حجم الوسائط يحسب ملفات هذا الحساب المنسوخة فقط. يظهر الأرشيف الفارغ بحجم صفر.</string>
     <string name="X5PillsTitle">كبسولات الشريط</string>
     <string name="X5PillsHint">كبسولة واحدة تظهر في حقل البحث. اسحب لأعلى أو لأسفل للتنقل.</string>
-    <string name="X5PillsEnabled">ظاهرة</string>
-    <string name="X5PillsDisabled">مخفية</string>
     <string name="X5PillsOrderHint">اضغط مطولًا على الكبسولة لتغيير ترتيبها.</string>
-    <string name="X5PillsShow">إظهار</string>
-    <string name="X5PillsHide">إخفاء</string>
     <string name="X5PillsMoveUp">نقل للأعلى</string>
     <string name="X5PillsMoveDown">نقل للأسفل</string>
     <string name="X5PillsSpeed">سرعة الشبكة</string>
