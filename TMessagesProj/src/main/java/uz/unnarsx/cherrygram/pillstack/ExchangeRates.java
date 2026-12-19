@@ -18,13 +18,14 @@ package uz.unnarsx.cherrygram.pillstack;
 
 import androidx.annotation.NonNull;
 
-import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import org.telegram.PhoneFormat.CallingCodeInfo;
 import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.messenger.UserConfig;
 import java.util.Currency;
-
-import com.google.gson.annotations.SerializedName;
 
 import org.telegram.messenger.CacheFetcher;
 import org.telegram.messenger.AndroidUtilities;
@@ -32,6 +33,7 @@ import org.telegram.messenger.FileLog;
 import org.telegram.messenger.Utilities;
 
 import java.io.IOException;
+import java.io.Reader;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
@@ -53,7 +55,6 @@ import okhttp3.Response;
 import okhttp3.ResponseBody;
 
 public class ExchangeRates {
-    private static final Gson GSON = new Gson();
     private static final okhttp3.OkHttpClient HTTP = new okhttp3.OkHttpClient();
 
     public static final String USD = "USD";
@@ -106,19 +107,12 @@ public class ExchangeRates {
     private static final ArrayList<Utilities.Callback4<Boolean, State, Long, Boolean>> pendingRemote = new ArrayList<>();
     private static boolean remoteInFlight;
 
-    private static class CoinbaseResponse {
-        @SerializedName("data")
-        Data data;
-    }
-
-    private static class Data {
-        @SerializedName("currency")
-        String currency;
-        @SerializedName("rates")
-        Map<String, String> rates;
-    }
-
     public record State(Map<String, BigDecimal> usdRates, long time) {
+        // Gson on older minified builds could populate this erased map with Double.
+        // Rebuild it using only explicit BigDecimal values, including raw-map callers.
+        public State {
+            usdRates = ExchangeRateValues.normalize(usdRates);
+        }
         public static final DecimalFormat formatter = new DecimalFormat("#.##");
 
         static {
@@ -155,7 +149,7 @@ public class ExchangeRates {
             }
             cacheValue = data;
             try {
-                X5PillStore.prefs().edit().putString(CACHE_KEY, GSON.toJson(data)).apply();
+                X5PillStore.prefs().edit().putString(CACHE_KEY, encodeCachedState(data)).apply();
             } catch (Exception e) {
                 FileLog.e(e);
             }
@@ -190,7 +184,7 @@ public class ExchangeRates {
                         return;
                     }
                     try (ResponseBody body = response.body()) {
-                        State state = parseState(GSON.fromJson(body.charStream(), CoinbaseResponse.class));
+                        State state = parseCoinbaseResponse(body.charStream());
                         AndroidUtilities.runOnUIThread(() -> completeRemote(state));
                     } catch (Exception e) {
                         FileLog.e(e);
@@ -237,7 +231,7 @@ public class ExchangeRates {
             try {
                 String json = X5PillStore.prefs().getString(CACHE_KEY, null);
                 if (json != null) {
-                    cacheValue = GSON.fromJson(json, State.class);
+                    cacheValue = decodeCachedState(json);
                 }
             } catch (Exception e) {
                 FileLog.e(e);
@@ -288,40 +282,103 @@ public class ExchangeRates {
         fetcher.fetch(0, 0, callback);
     }
 
-    private static State parseState(CoinbaseResponse response) {
-        if (response == null || response.data == null || response.data.rates == null) {
-            return null;
-        }
+    /** Reads wire values explicitly: no Gson reflection over a generic Map or record. */
+    static State parseCoinbaseResponse(Reader reader) {
+        JsonElement root = JsonParser.parseReader(reader);
+        if (!root.isJsonObject()) return null;
+        JsonElement data = root.getAsJsonObject().get("data");
+        if (data == null || !data.isJsonObject()) return null;
+        JsonElement rates = data.getAsJsonObject().get("rates");
+        if (rates == null || !rates.isJsonObject()) return null;
+
         Map<String, BigDecimal> usdRates = new HashMap<>();
+        usdRates.put(USD, BigDecimal.ONE);
+        JsonObject quotes = rates.getAsJsonObject();
         for (String code : CURRENCIES) {
-            BigDecimal usdRate = parseUsdRate(code, response.data.rates);
-            if (usdRate != null) {
-                usdRates.put(code, usdRate);
+            if (USD.equals(code)) continue;
+            BigDecimal quote = decimalFromJson(quotes.get(code));
+            if (quote != null && quote.signum() > 0) {
+                try {
+                    usdRates.put(code, BigDecimal.ONE.divide(quote, 16, RoundingMode.HALF_UP));
+                } catch (ArithmeticException invalidQuote) {
+                    FileLog.e(invalidQuote);
+                }
             }
-        }
-        if (usdRates.isEmpty()) {
-            return null;
         }
         return new State(usdRates, System.currentTimeMillis());
     }
 
-    private static BigDecimal parseUsdRate(String currency, Map<String, String> rates) {
-        if (USD.equals(currency)) {
-            return BigDecimal.ONE;
+    private static BigDecimal decimalFromJson(JsonElement element) {
+        if (element == null || !element.isJsonPrimitive()) return null;
+        JsonPrimitive primitive = element.getAsJsonPrimitive();
+        if (!primitive.isNumber() && !primitive.isString()) return null;
+        // getAsString preserves the JSON numeric lexeme rather than first rounding via Double.
+        return ExchangeRateValues.decimal(primitive.getAsString());
+    }
+
+    /** Stable schema avoids field-name obfuscation and generic type erasure on Android. */
+    static String encodeCachedState(State state) {
+        JsonObject root = new JsonObject();
+        JsonObject rates = new JsonObject();
+        for (Map.Entry<String, BigDecimal> entry : state.usdRates().entrySet()) {
+            rates.addProperty(entry.getKey(), entry.getValue());
         }
-        String value = rates.get(currency);
-        if (value == null) {
-            return null;
+        root.add("usdRates", rates);
+        root.addProperty("time", state.time());
+        return root.toString();
+    }
+
+    /**
+     * Old release builds obfuscated the record fields differently per build. Recognize
+     * their map by its shape and USD=1 anchor, not by an obfuscated field name. Nothing
+     * is removed or rewritten in preferences when a cache is read or cannot be parsed.
+     */
+    static State decodeCachedState(String json) {
+        JsonElement parsed = JsonParser.parseString(json);
+        if (!parsed.isJsonObject()) return null;
+        JsonObject root = parsed.getAsJsonObject();
+        JsonObject rates = null;
+        for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
+            JsonElement element = entry.getValue();
+            if (element == null || !element.isJsonObject()) continue;
+            JsonObject candidate = element.getAsJsonObject();
+            BigDecimal usd = decimalFromJson(candidate.get(USD));
+            if (usd == null || usd.compareTo(BigDecimal.ONE) != 0) continue;
+            if (rates != null) return null; // Ambiguous; leave the original cache untouched.
+            rates = candidate;
         }
-        try {
-            BigDecimal rate = new BigDecimal(value);
-            if (rate.signum() == 0) {
-                return null;
+        if (rates == null) return null;
+        Map<String, Object> rawRates = new HashMap<>();
+        for (Map.Entry<String, JsonElement> entry : rates.entrySet()) {
+            BigDecimal value = decimalFromJson(entry.getValue());
+            if (value != null) rawRates.put(entry.getKey(), value);
+        }
+        long time = 0;
+        JsonElement namedTime = root.get("time");
+        if (namedTime != null) {
+            time = timestampFromJson(namedTime);
+        } else {
+            // Legacy State had exactly one non-map field: its update timestamp.
+            int timestamps = 0;
+            for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
+                JsonElement value = entry.getValue();
+                if (value != null && value.isJsonPrimitive() && decimalFromJson(value) != null) {
+                    timestamps++;
+                    time = timestampFromJson(value);
+                }
             }
-            return BigDecimal.ONE.divide(rate, 16, RoundingMode.HALF_UP);
-        } catch (Exception e) {
-            FileLog.e(e);
-            return null;
+            if (timestamps != 1) time = 0;
+        }
+        return new State(ExchangeRateValues.normalize(rawRates), time);
+    }
+
+    private static long timestampFromJson(JsonElement element) {
+        BigDecimal value = decimalFromJson(element);
+        if (value == null || value.signum() < 0) return 0;
+        try {
+            return value.longValueExact();
+        } catch (ArithmeticException invalidTimestamp) {
+            return 0;
         }
     }
 
