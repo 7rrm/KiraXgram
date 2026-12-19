@@ -70,7 +70,7 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
     private final int brandedScreenshotsRow = 14;
     private final int logoEditorRow = 15;
     private boolean expandedGlareEffectsSectionRow = false;
-    private static final int materialRow=1601, compactSizesRow=1602;
+    private static final int materialRow=1601, compactSizesRow=1602, pillStackRow=1604;
 
 
     private static final Set<String> GLARE_EFFECTS_SECTION_SLUG = Set.of(
@@ -112,6 +112,7 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
                 .setChecked(CherrygramAppearanceConfig.INSTANCE.getDrawSnowInActionBar())
                 .slug("snowflakes")
         );
+        items.add(UItem.asButton(pillStackRow, getString(R.string.X5PillsTitle)).slug("pillStack"));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.AP_Header_Appearance)));
@@ -238,6 +239,7 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
+        if (item.id == pillStackRow) { presentFragment(new PillStackPreferencesEntry()); return; }
         if (item.id == compactSizesRow) { presentFragment(new CompactSizesPreferencesEntry()); return; }
         if (item.id == materialRow) { presentFragment(new MaterialPreferencesEntry()); return; }
         if (item.id == logoEditorRow) {
