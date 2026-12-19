@@ -1065,7 +1065,7 @@
     <string name="X5PillsHint">One pill appears in the search field. Swipe up or down to switch.</string>
     <string name="X5PillsEnabled">Shown</string>
     <string name="X5PillsDisabled">Hidden</string>
-    <string name="X5PillsOrderHint">Tap a pill to show, hide, or change its order.</string>
+    <string name="X5PillsOrderHint">Touch and hold a pill to change its order.</string>
     <string name="X5PillsShow">Show</string>
     <string name="X5PillsHide">Hide</string>
     <string name="X5PillsMoveUp">Move up</string>
@@ -1085,4 +1085,7 @@
     <string name="X5PillsGhostAccess">Ghost mode requires a full subscription.</string>
     <string name="X5PillsWeatherDisclosure">Weather sends the selected coordinates to Telegram’s configured weather bot. Continue?</string>
     <string name="X5PillsLastUpdated">Last updated</string>
+    <string name="X5PillsInfinite">Infinite scrolling</string>
+    <string name="X5PillsLocationNotSet">Not set</string>
+    <string name="X5PillsWeatherInterval">Shows weather at the selected location. Updates at most once every 15 minutes.</string>
 </resources>

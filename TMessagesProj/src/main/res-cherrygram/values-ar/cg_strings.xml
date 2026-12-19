@@ -1013,7 +1013,7 @@
     <string name="X5PillsHint">كبسولة واحدة تظهر في حقل البحث. اسحب لأعلى أو لأسفل للتنقل.</string>
     <string name="X5PillsEnabled">ظاهرة</string>
     <string name="X5PillsDisabled">مخفية</string>
-    <string name="X5PillsOrderHint">اضغط الكبسولة لإظهارها أو إخفائها أو تغيير ترتيبها.</string>
+    <string name="X5PillsOrderHint">اضغط مطولًا على الكبسولة لتغيير ترتيبها.</string>
     <string name="X5PillsShow">إظهار</string>
     <string name="X5PillsHide">إخفاء</string>
     <string name="X5PillsMoveUp">نقل للأعلى</string>
@@ -1033,4 +1033,7 @@
     <string name="X5PillsGhostAccess">وضع الشبح يتطلب الاشتراك الكامل.</string>
     <string name="X5PillsWeatherDisclosure">ترسل ميزة الطقس إحداثيات الموقع المحدد إلى بوت الطقس المُعدّ في تيليجرام. هل تريد المتابعة؟</string>
     <string name="X5PillsLastUpdated">آخر تحديث</string>
+    <string name="X5PillsInfinite">تمرير لا نهائي</string>
+    <string name="X5PillsLocationNotSet">غير محدد</string>
+    <string name="X5PillsWeatherInterval">تعرض الكبسولة الطقس في النقطة المحددة. يتم تحديث البيانات مرة واحدة كل 15 دقيقة على الأكثر.</string>
 </resources>

@@ -112,7 +112,6 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
                 .setChecked(CherrygramAppearanceConfig.INSTANCE.getDrawSnowInActionBar())
                 .slug("snowflakes")
         );
-        items.add(UItem.asButton(pillStackRow, getString(R.string.X5PillsTitle)).slug("pillStack"));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.AP_Header_Appearance)));
@@ -137,6 +136,9 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
                 R.drawable.x5_material_styles,
                 SettingsHelper.applyProSpan(getString(R.string.X5_MaterialStyles), getResourceProvider()),
                 null, true).slug("material"));
+        items.add(UItem.asShadow(null));
+
+        items.add(UItem.asButton(pillStackRow,R.drawable.msg_customize,getString(R.string.X5PillsTitle)).slug("pillStack"));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asButton(compactSizesRow,R.drawable.msg_customize,getString(R.string.X5_CompactSizes)).slug("compactSizes"));
