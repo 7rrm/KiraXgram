@@ -2,6 +2,7 @@ package uz.unnarsx.cherrygram.ghost;
 
 import android.content.SharedPreferences;
 import java.util.Collections;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 import org.telegram.messenger.ApplicationLoader;
@@ -78,16 +79,36 @@ public final class X5GhostConfig {
             .getStringSet(read ? "read_exceptions" : "typing_exceptions", Collections.emptySet()));
   }
 
-  public static boolean dialogException(int account, long dialog, boolean read) {
-    return dialogs(account, read).contains(Long.toString(dialog));
+  public static ArrayList<Long> dialogIds(int account, boolean read) {
+    ArrayList<Long> result = new ArrayList<>();
+    for (String id : dialogs(account, read)) {
+      try {
+        result.add(Long.parseLong(id));
+      } catch (NumberFormatException ignored) {
+        // Ignore malformed legacy entries.
+      }
+    }
+    return result;
   }
 
-  public static void setException(int account, long dialog, boolean read, boolean value) {
-    if (!hasAccess(account) || dialog == 0) return;
-    Set<String> ids = dialogs(account, read);
-    if (value) ids.add(Long.toString(dialog));
-    else ids.remove(Long.toString(dialog));
-    prefs(account).edit().putStringSet(read ? "read_exceptions" : "typing_exceptions", ids).apply();
+  public static void replaceExceptions(
+      int account, boolean read, ArrayList<Long> ids, Set<String> unavailable) {
+    if (!hasAccess(account)) return;
+    Set<String> values = new HashSet<>(unavailable);
+    values.retainAll(dialogs(account, read));
+    for (long id : ids) if (id != 0) values.add(Long.toString(id));
+    prefs(account).edit().putStringSet(read ? "read_exceptions" : "typing_exceptions", values).apply();
+  }
+
+  public static void removeStoredException(int account, boolean read, String id) {
+    if (!hasAccess(account)) return;
+    Set<String> values = dialogs(account, read);
+    values.remove(id);
+    prefs(account).edit().putStringSet(read ? "read_exceptions" : "typing_exceptions", values).apply();
+  }
+
+  public static boolean dialogException(int account, long dialog, boolean read) {
+    return dialogs(account, read).contains(Long.toString(dialog));
   }
 
   public static boolean excluded(int account, long dialog, boolean read) {

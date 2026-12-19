@@ -2,16 +2,21 @@ package uz.unnarsx.cherrygram.preferences;
 
 import static org.telegram.messenger.LocaleController.getString;
 
-import android.os.Bundle;
 import android.view.View;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Set;
+import java.util.HashSet;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BotWebViewVibrationEffect;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
-import org.telegram.ui.DialogsActivity;
+import org.telegram.ui.UsersSelectActivity;
+import org.telegram.messenger.UserConfig;
+import org.telegram.messenger.DialogObject;
+import org.telegram.tgnet.TLRPC;
 import uz.unnarsx.cherrygram.ghost.X5GhostConfig;
 import uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper;
 
@@ -34,19 +39,9 @@ public class GhostPreferencesEntry extends BaseCGPreferencesEntry {
     R.string.X5GhostOffline,
     R.string.X5GhostAfterSend
   };
-  private final long dialog;
-
-  public GhostPreferencesEntry() {
-    this(0);
-  }
-
-  public GhostPreferencesEntry(long dialog) {
-    this.dialog = dialog;
-  }
-
   @Override
   protected CharSequence getTitle() {
-    return getString(dialog == 0 ? R.string.X5GhostTitle : R.string.X5GhostChatExceptions);
+    return getString(R.string.X5GhostTitle);
   }
 
   @Override
@@ -64,18 +59,6 @@ public class GhostPreferencesEntry extends BaseCGPreferencesEntry {
   protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
     boolean access = X5GhostConfig.hasAccess(currentAccount);
     boolean active = X5GhostConfig.active(currentAccount);
-    if (dialog != 0) {
-      items.add(
-          SettingsHelper.asSwitchCG(30, getString(R.string.X5GhostAllowRead))
-              .setChecked(X5GhostConfig.dialogException(currentAccount, dialog, true))
-              .setEnabled(active));
-      items.add(
-          SettingsHelper.asSwitchCG(31, getString(R.string.X5GhostAllowTyping))
-              .setChecked(X5GhostConfig.dialogException(currentAccount, dialog, false))
-              .setEnabled(active));
-      items.add(UItem.asShadow(getString(R.string.X5GhostExceptionInfo)));
-      return;
-    }
     items.add(
         SettingsHelper.asSwitchCG(
                 1,
@@ -112,10 +95,15 @@ public class GhostPreferencesEntry extends BaseCGPreferencesEntry {
             .setChecked(X5GhostConfig.scope(currentAccount, false, false))
             .setEnabled(active));
     items.add(UItem.asShadow(getString(R.string.X5GhostExceptionInfo)));
-    items.add(
-        UItem.asButton(24, R.drawable.x5_ghost, getString(R.string.X5GhostChatExceptions))
-            .setEnabled(active));
-    items.add(UItem.asShadow(null));
+    items.add(UItem.asHeader(getString(R.string.X5GhostChatExceptions)));
+    items.add(UItem.asButton(24, R.drawable.settings_chat,
+        getString(R.string.X5GhostReadExceptions),
+        "" + X5GhostConfig.dialogs(currentAccount, true).size()).setEnabled(active));
+    items.add(UItem.asShadow(getString(R.string.X5GhostSelectionInfo)));
+    items.add(UItem.asButton(25, R.drawable.settings_chat,
+        getString(R.string.X5GhostTypingExceptions),
+        "" + X5GhostConfig.dialogs(currentAccount, false).size()).setEnabled(active));
+    items.add(UItem.asShadow(getString(R.string.X5GhostSelectionInfo)));
   }
 
   @Override
@@ -141,32 +129,102 @@ public class GhostPreferencesEntry extends BaseCGPreferencesEntry {
       boolean priv = item.id < 22, read = item.id % 2 == 0;
       X5GhostConfig.setScope(
           currentAccount, priv, read, !X5GhostConfig.scope(currentAccount, priv, read));
-    } else if (item.id == 30 || item.id == 31) {
-      boolean read = item.id == 30;
-      X5GhostConfig.setException(
-          currentAccount,
-          dialog,
-          read,
-          !X5GhostConfig.dialogException(currentAccount, dialog, read));
-    } else if (item.id == 24) {
-      Bundle args = new Bundle();
-      args.putBoolean("onlySelect", true);
-      args.putBoolean("cgPrefs", true);
-      args.putBoolean("allowGlobalSearch", false);
-      args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD);
-      args.putBoolean("resetDelegate", false);
-      args.putBoolean("closeFragment", true);
-      DialogsActivity picker = new DialogsActivity(args);
-      picker.setDelegate(
-          (fragment, dids, message, param, notify, date, repeat, topics) -> {
-            if (dids.isEmpty()) return false;
-            long did = dids.get(0).dialogId;
-            fragment.finishFragment();
-            presentFragment(new GhostPreferencesEntry(did));
-            return true;
-          });
-      presentFragment(picker);
+    } else if (item.id == 24 || item.id == 25) {
+      selectExceptions(item.id == 24);
     }
     updateRows(true);
   }
+  private void selectExceptions(boolean read) {
+    final int account = currentAccount;
+    final long owner = UserConfig.getInstance(account).getClientUserId();
+    final org.telegram.messenger.MessagesStorage storage = org.telegram.messenger.MessagesStorage.getInstance(account);
+    final Set<String> stored = X5GhostConfig.dialogs(account, read);
+    final ArrayList<Long> saved = X5GhostConfig.dialogIds(account, read);
+    final ArrayList<Long> users = new ArrayList<>(), chats = new ArrayList<>();
+    for (long id : saved) {
+      if (DialogObject.isEncryptedDialog(id) || id <= Long.MIN_VALUE + 9) continue;
+      if (id > 0) users.add(id);
+      else if (id < 0) chats.add(-id);
+    }
+    // Resolve saved peers from storage before building the selector: it only displays cached peers.
+    storage.getStorageQueue().postRunnable(() -> {
+      ArrayList<TLRPC.User> loadedUsers = new ArrayList<>();
+      ArrayList<TLRPC.Chat> loadedChats = new ArrayList<>();
+      try {
+        if (!users.isEmpty()) storage.getUsersInternal(users, loadedUsers);
+        if (!chats.isEmpty()) storage.getChatsInternal(android.text.TextUtils.join(",", chats), loadedChats);
+      } catch (Exception e) {
+        org.telegram.messenger.FileLog.e(e);
+      }
+      AndroidUtilities.runOnUIThread(() -> {
+        if (getParentActivity() == null || currentAccount != account
+            || UserConfig.getInstance(account).getClientUserId() != owner
+            || !X5GhostConfig.active(account)) return;
+        getMessagesController().putUsers(loadedUsers, true);
+        getMessagesController().putChats(loadedChats, true);
+        Set<String> unavailable = new HashSet<>(stored);
+        ArrayList<Long> visible = new ArrayList<>();
+        for (long id : saved) {
+          boolean available = id > Long.MIN_VALUE + 9 && !DialogObject.isEncryptedDialog(id) && (id > 0
+              ? getMessagesController().getUser(id) != null
+              : id < 0 && getMessagesController().getChat(-id) != null);
+          if (available && stored.contains(Long.toString(id)) && !visible.contains(id)) {
+            visible.add(id);
+            unavailable.remove(Long.toString(id));
+          }
+        }
+        Runnable openPicker = () -> {
+          UsersSelectActivity picker = new UsersSelectActivity(true, visible, 0).asSavedMessages(false);
+          picker.setDelegate((ids, flags) -> {
+            if (currentAccount == account && UserConfig.getInstance(account).getClientUserId() == owner
+                && X5GhostConfig.active(account)) {
+              // Preserve unavailable entries unless the user explicitly removes them.
+              X5GhostConfig.replaceExceptions(account, read, ids, unavailable);
+              updateRows(true);
+            }
+          });
+          presentFragment(picker);
+        };
+        if (unavailable.isEmpty()) {
+          openPicker.run();
+        } else {
+          showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+              .setTitle(getString(R.string.X5GhostUnavailableTitle))
+              .setMessage(getString(R.string.X5GhostUnavailableInfo))
+              .setPositiveButton(getString(R.string.X5GhostOpenPicker), (d, w) -> openPicker.run())
+              .setNeutralButton(getString(R.string.X5GhostManageUnavailable),
+                  (d, w) -> manageUnavailable(read, account, owner, unavailable))
+              .setNegativeButton(getString(R.string.Cancel), null)
+              .create());
+        }
+      });
+    });
+  }
+  private void manageUnavailable(boolean read, int account, long owner, Set<String> unavailable) {
+    ArrayList<String> entries = new ArrayList<>(unavailable);
+    Collections.sort(entries);
+    CharSequence[] labels = entries.toArray(new CharSequence[0]);
+    showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+        .setTitle(getString(R.string.X5GhostManageUnavailable))
+        .setMessage(getString(R.string.X5GhostUnavailableIdsInfo))
+        .setItems(labels, (d, which) -> {
+          String id = entries.get(which);
+          showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+              .setTitle(getString(R.string.X5GhostRemoveUnavailable))
+              .setMessage(getString(R.string.X5GhostRemoveUnavailableInfo) + "\n\n" + id)
+              .setPositiveButton(getString(R.string.X5GhostRemoveUnavailable), (dialog, button) -> {
+                if (currentAccount == account && UserConfig.getInstance(account).getClientUserId() == owner
+                    && X5GhostConfig.active(account)) {
+                  X5GhostConfig.removeStoredException(account, read, id);
+                  updateRows(true);
+                  selectExceptions(read);
+                }
+              })
+              .setNegativeButton(getString(R.string.Cancel), null)
+              .create());
+        })
+        .setNegativeButton(getString(R.string.Cancel), null)
+        .create());
+  }
+
 }

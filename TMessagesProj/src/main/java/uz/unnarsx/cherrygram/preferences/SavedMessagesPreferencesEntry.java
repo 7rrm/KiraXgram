@@ -165,10 +165,10 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
       items.add(UItem.asShadow(getString(R.string.X5SavedLimitInfo)));
       items.add(
           UItem.asButton(72, R.drawable.x5_deleted_mark, getString(R.string.X5SavedClearMedia))
-              .setEnabled(access));
+              .red().setEnabled(access));
       items.add(
           UItem.asButton(73, R.drawable.x5_deleted_mark, getString(R.string.X5SavedClearAll))
-              .setEnabled(access));
+              .red().setEnabled(access));
       items.add(
           UItem.asShadow(
               getString(R.string.X5SavedClearInfo) + "\n" + getString(R.string.X5SavedSizeInfo)));
@@ -413,7 +413,7 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
     showDialog(
         new AlertDialog.Builder(getParentActivity(), getResourceProvider())
             .setTitle(getString(mediaOnly ? R.string.X5SavedClearMedia : R.string.X5SavedClearAll))
-            .setMessage(getString(R.string.X5SavedClearConfirm))
+            .setMessage(getString(mediaOnly ? R.string.X5SavedClearConfirm : R.string.X5SavedClearAllConfirm))
             .setPositiveButton(
                 getString(R.string.OK),
                 (d, w) -> {

@@ -229,13 +229,13 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
         items.add(UItem.asShadow(null));
 
         items.add(SettingsActivity.SettingCell.Factory.of(ghostRow,
-                IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom,
+                IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom,
                 R.drawable.x5_ghost, SettingsHelper.applyProSpan(getString(R.string.X5GhostTitle), getResourceProvider()),
                 getString(R.string.X5GhostDescription), true).slug("ghost"));
         items.add(UItem.asShadow(null));
 
         items.add(SettingsActivity.SettingCell.Factory.of(savedMessagesRow,
-                IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom,
+                IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom,
                 R.drawable.x5_saved_messages,
                 SettingsHelper.applyProSpan(getString(R.string.X5SavedTitle), getResourceProvider()),
                 getString(R.string.X5SavedDescription), true).slug("saved_messages"));
