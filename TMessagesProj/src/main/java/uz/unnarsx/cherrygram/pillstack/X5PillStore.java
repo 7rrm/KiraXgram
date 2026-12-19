@@ -8,8 +8,8 @@ import java.util.Set;
 
 /** Isolated UI configuration. Never rewrites ghost or other account settings. */
 public final class X5PillStore {
-    public static final int GHOST=7, SPEED=10, WEATHER=1, RAM=8, CPU=9, GRAM=2, USD=4;
-    public static final int[] ALL={GHOST,SPEED,WEATHER,RAM,CPU,GRAM,USD};
+    public static final int GHOST=7, SPEED=10, WEATHER=1, RAM=8, GRAM=2, USD=4;
+    public static final int[] ALL={GHOST,SPEED,WEATHER,RAM,GRAM,USD};
     private X5PillStore() {}
     public static SharedPreferences prefs() {
         return ApplicationLoader.applicationContext.getSharedPreferences("x5_pill_stack", 0);
@@ -36,13 +36,39 @@ public final class X5PillStore {
         return result;
     }
     public static boolean enabled(int id) { return prefs().getBoolean("enabled_"+id,false); }
-    public static void setEnabled(int id,boolean value) { if (known(id)) prefs().edit().putBoolean("enabled_"+id,value).apply(); }
-    public static void move(int id,int direction) {
-        ArrayList<Integer> ids=order(); int from=ids.indexOf(id), to=from+direction;
-        if (from<0 || to<0 || to>=ids.size()) return;
-        java.util.Collections.swap(ids,from,to);
-        StringBuilder s=new StringBuilder(); for (int item:ids) { if (s.length()>0) s.append(','); s.append(item); }
-        prefs().edit().putString("order",s.toString()).apply();
+    public static ArrayList<Integer> section(boolean enabled) {
+        ArrayList<Integer> result=new ArrayList<>();
+        for (int id:order()) if (enabled(id)==enabled) result.add(id);
+        return result;
+    }
+    private static String serialize(ArrayList<Integer> ids) {
+        StringBuilder out=new StringBuilder();
+        for (int id:ids) { if(out.length()>0)out.append(','); out.append(id); }
+        return out.toString();
+    }
+    /** Move to the end of active or the beginning of hidden, preserving all other choices. */
+    public static void setShown(int id, boolean shown) {
+        if(!known(id) || enabled(id)==shown) return;
+        ArrayList<Integer> active=section(true), hidden=section(false);
+        active.remove(Integer.valueOf(id)); hidden.remove(Integer.valueOf(id));
+        if(shown) active.add(id); else hidden.add(0,id);
+        active.addAll(hidden);
+        prefs().edit().putBoolean("enabled_"+id,shown).putString("order",serialize(active)).apply();
+    }
+    public static void reorderSection(boolean shown, ArrayList<Integer> ids) {
+        ArrayList<Integer> existing=section(shown);
+        if(ids.size()!=existing.size() || !new HashSet<>(ids).equals(new HashSet<>(existing))) return;
+        ArrayList<Integer> all=new ArrayList<>();
+        if(shown){all.addAll(ids);all.addAll(section(false));}
+        else {all.addAll(section(true));all.addAll(ids);}
+        prefs().edit().putString("order",serialize(all)).apply();
+    }
+    /** Reset only active/hidden lists, not other feature preferences or cached data. */
+    public static void resetLists() {
+        ArrayList<Integer> ids=new ArrayList<>();
+        SharedPreferences.Editor editor=prefs().edit();
+        for(int id:ALL){ids.add(id);editor.putBoolean("enabled_"+id,false);}
+        editor.putString("order",serialize(ids)).apply();
     }
     public static String currency(int id) { return prefs().getString("currency_"+id,"AUTO"); }
     public static void setCurrency(int id,String value) { prefs().edit().putString("currency_"+id,value).apply(); }

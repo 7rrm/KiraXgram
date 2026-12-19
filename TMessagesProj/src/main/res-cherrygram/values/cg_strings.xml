@@ -1063,13 +1063,9 @@
     <string name="X5SavedSizeInfo">Message size counts stored message payload, not the empty SQLite file structure. Media size counts only this account’s copied files. An empty archive shows zero.</string>
     <string name="X5PillsTitle">Pill stack</string>
     <string name="X5PillsHint">One pill appears in the search field. Swipe up or down to switch.</string>
-    <string name="X5PillsOrderHint">Touch and hold a pill to change its order.</string>
-    <string name="X5PillsMoveUp">Move up</string>
-    <string name="X5PillsMoveDown">Move down</string>
     <string name="X5PillsSpeed">Network speed</string>
     <string name="X5PillsWeather">Weather</string>
     <string name="X5PillsRam">RAM usage</string>
-    <string name="X5PillsCpu">CPU usage</string>
     <string name="X5PillsWeatherLocation">Weather location</string>
     <string name="X5PillsCurrentLocation">Current location</string>
     <string name="X5PillsChooseLocation">Choose location on map</string>
@@ -1081,6 +1077,13 @@
     <string name="X5PillsGhostAccess">Ghost mode requires a full subscription.</string>
     <string name="X5PillsWeatherDisclosure">Weather sends the selected coordinates to Telegram’s configured weather bot. Continue?</string>
     <string name="X5PillsLastUpdated">Last updated</string>
+    <string name="X5PillsReorder">Reorder</string>
+    <string name="X5PillsActive">Active pills</string>
+    <string name="X5PillsHidden">Hidden pills</string>
+    <string name="X5PillsShow">Show</string>
+    <string name="X5PillsHide">Hide</string>
+    <string name="X5PillsResetInfo">This hides all pills and restores their default order. Other settings and cached data are not changed.</string>
+    <string name="X5PillsReset">Reset pill lists</string>
     <string name="X5PillsInfinite">Infinite scrolling</string>
     <string name="X5PillsLocationNotSet">Not set</string>
     <string name="X5PillsWeatherInterval">Shows weather at the selected location. Updates at most once every 15 minutes.</string>

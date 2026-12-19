@@ -3306,8 +3306,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (initialDialogsType == DIALOGS_TYPE_DEFAULT) {
             uz.unnarsx.cherrygram.pillstack.X5PillStackView x5Pills =
                 new uz.unnarsx.cherrygram.pillstack.X5PillStackView(context, this, () -> currentAccount, fragmentSearchField.editText);
-            fragmentSearchField.addView(x5Pills, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT,
-                (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL, 6, 0, 6, 0));
+            fragmentSearchField.setSearchPill(x5Pills);
         }
         if (initialDialogsType == DIALOGS_TYPE_DEFAULT) {
             speedItem = menu.addItem(-47, R.drawable.avd_speed);

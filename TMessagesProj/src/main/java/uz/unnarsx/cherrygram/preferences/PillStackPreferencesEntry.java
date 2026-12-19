@@ -3,6 +3,8 @@ package uz.unnarsx.cherrygram.preferences;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.view.View;
+import android.content.Context;
+import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.messenger.R;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
@@ -17,16 +19,42 @@ import uz.unnarsx.cherrygram.pillstack.X5PillStore;
 public class PillStackPreferencesEntry extends BaseCGPreferencesEntry {
     @Override protected CharSequence getTitle() { return getString(R.string.X5PillsTitle); }
     @Override protected String getKey() { return "pillstack"; }
+    @Override public View createView(Context context) {
+        View result=super.createView(context);
+        listView.listenReorder((section,rows)->{
+            if(rows.isEmpty())return;
+            boolean shown=X5PillStore.enabled(rows.get(0).id);
+            ArrayList<Integer> ids=new ArrayList<>();
+            for(UItem row:rows)ids.add(row.id);
+            X5PillStore.reorderSection(shown,ids);
+        });
+        listView.setReorderLongPressEnabled(false);
+        listView.allowReorder(true);
+        if(simpleActionBar!=null) {
+            View reset=simpleActionBar.createMenu().addItem(501,R.drawable.msg_retry);
+            reset.setContentDescription(getString(R.string.X5PillsReset));
+            reset.setOnClickListener(v->showDialog(new AlertDialog.Builder(getParentActivity(),getResourceProvider())
+                .setTitle(getString(R.string.X5PillsReset))
+                .setMessage(getString(R.string.X5PillsResetInfo))
+                .setPositiveButton(getString(R.string.Reset),(dialog,which)->{X5PillStore.resetLists();updateRows(true);})
+                .setNegativeButton(getString(R.string.Cancel),null).create()));
+        }
+        return result;
+    }
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asShadow(getString(R.string.X5PillsHint)));
-        for (int id:X5PillStore.order()) {
-            items.add(SettingsHelper.asSwitchCG(id, label(id)).setChecked(X5PillStore.enabled(id)));
-        }
-        items.add(UItem.asShadow(getString(R.string.X5PillsOrderHint)));
-        items.add(SettingsHelper.asSwitchCG(101, getString(R.string.X5PillsInfinite)).setChecked(X5PillStore.prefs().getBoolean("infinite",true)));
+        items.add(SettingsHelper.asSwitchCG(101,getString(R.string.X5PillsInfinite)).setChecked(X5PillStore.prefs().getBoolean("infinite",true)));
+        addSection(items,adapter,true);
+        addSection(items,adapter,false);
         items.add(UItem.asShadow(null));
-        items.add(UItem.asButton(100, R.drawable.x5_pill_weather_cloudy, getString(R.string.X5PillsWeather), weatherValue()));
-        items.add(UItem.asShadow(null));
+    }
+    private void addSection(ArrayList<UItem> items,UniversalAdapter adapter,boolean shown) {
+        ArrayList<Integer> ids=X5PillStore.section(shown);
+        if(ids.isEmpty())return;
+        items.add(UItem.asHeader(getString(shown?R.string.X5PillsActive:R.string.X5PillsHidden)));
+        adapter.reorderSectionStart();
+        for(int id:ids)items.add(PillStackCell.Factory.of(id));
+        adapter.reorderSectionEnd();
     }
     private static String weatherValue() {
         if(X5PillStore.prefs().getBoolean("weather_current",true)) return getString(R.string.X5PillsCurrentLocation);
@@ -42,7 +70,6 @@ public class PillStackPreferencesEntry extends BaseCGPreferencesEntry {
             case X5PillStore.SPEED: res=R.string.X5PillsSpeed; break;
             case X5PillStore.WEATHER: res=R.string.X5PillsWeather; break;
             case X5PillStore.RAM: res=R.string.X5PillsRam; break;
-            case X5PillStore.CPU: res=R.string.X5PillsCpu; break;
             case X5PillStore.GRAM: return "GRAM / TON";
             case X5PillStore.USD: return "USD";
             default: return "";
@@ -51,20 +78,15 @@ public class PillStackPreferencesEntry extends BaseCGPreferencesEntry {
     }
     @Override protected void onClick(UItem item, View view, int position,float x,float y) {
         int id=item.id;
-        if(id==100){presentFragment(new WeatherLocationPreferences());return;}
         if(id==101){X5PillStore.prefs().edit().putBoolean("infinite",!X5PillStore.prefs().getBoolean("infinite",true)).apply();updateRows(true);return;}
-        for(int known:X5PillStore.ALL) if(known==id){X5PillStore.setEnabled(id,!X5PillStore.enabled(id));updateRows(true);return;}
-    }
-    @Override protected boolean onLongClick(UItem item,View view,int position,float x,float y) {
-        final int id=item.id;
         for(int known:X5PillStore.ALL) if(known==id){
-            ItemOptions.makeOptions(this,view)
-                .add(R.drawable.msg_customize,getString(R.string.X5PillsMoveUp),()->{X5PillStore.move(id,-1);updateRows(true);})
-                .add(R.drawable.msg_customize,getString(R.string.X5PillsMoveDown),()->{X5PillStore.move(id,1);updateRows(true);})
-                .setDrawScrim(false).setDimAlpha(0).show();
-            return true;
+            boolean shown=X5PillStore.enabled(id);
+            ItemOptions options=ItemOptions.makeOptions(this,view)
+                .add(shown?getString(R.string.X5PillsHide):getString(R.string.X5PillsShow),()->{X5PillStore.setShown(id,!shown);updateRows(true);});
+            if(id==X5PillStore.WEATHER) options.add(R.drawable.msg_settings,getString(R.string.X5PillsWeatherLocation),()->presentFragment(new WeatherLocationPreferences()));
+            options.setDrawScrim(false).setDimAlpha(0).show();
+            return;
         }
-        return false;
     }
     @Override public void onResume(){super.onResume();updateRows(false);}
 

@@ -1011,13 +1011,9 @@
     <string name="X5SavedSizeInfo">حجم الرسائل يحسب محتواها المخزّن، وليس بنية ملف قاعدة البيانات الفارغة. حجم الوسائط يحسب ملفات هذا الحساب المنسوخة فقط. يظهر الأرشيف الفارغ بحجم صفر.</string>
     <string name="X5PillsTitle">كبسولات الشريط</string>
     <string name="X5PillsHint">كبسولة واحدة تظهر في حقل البحث. اسحب لأعلى أو لأسفل للتنقل.</string>
-    <string name="X5PillsOrderHint">اضغط مطولًا على الكبسولة لتغيير ترتيبها.</string>
-    <string name="X5PillsMoveUp">نقل للأعلى</string>
-    <string name="X5PillsMoveDown">نقل للأسفل</string>
     <string name="X5PillsSpeed">سرعة الشبكة</string>
     <string name="X5PillsWeather">الطقس</string>
     <string name="X5PillsRam">استهلاك RAM</string>
-    <string name="X5PillsCpu">استهلاك CPU</string>
     <string name="X5PillsWeatherLocation">موقع الطقس</string>
     <string name="X5PillsCurrentLocation">الموقع الحالي</string>
     <string name="X5PillsChooseLocation">اختيار موقع من الخريطة</string>
@@ -1029,7 +1025,14 @@
     <string name="X5PillsGhostAccess">وضع الشبح يتطلب الاشتراك الكامل.</string>
     <string name="X5PillsWeatherDisclosure">ترسل ميزة الطقس إحداثيات الموقع المحدد إلى بوت الطقس المُعدّ في تيليجرام. هل تريد المتابعة؟</string>
     <string name="X5PillsLastUpdated">آخر تحديث</string>
-    <string name="X5PillsInfinite">تمرير لا نهائي</string>
+    <string name="X5PillsReorder">تغيير الترتيب</string>
+    <string name="X5PillsActive">الكبسولات النشطة</string>
+    <string name="X5PillsHidden">الكبسولات المخفية</string>
+    <string name="X5PillsShow">إظهار</string>
+    <string name="X5PillsHide">إخفاء</string>
+    <string name="X5PillsResetInfo">سيتم إخفاء جميع الكبسولات وإعادة ترتيبها الافتراضي. لن تتغير الإعدادات الأخرى أو البيانات المخزنة.</string>
+    <string name="X5PillsReset">إعادة تعيين قوائم الكبسولات</string>
+    <string name="X5PillsInfinite">التمرير اللانهائي</string>
     <string name="X5PillsLocationNotSet">غير محدد</string>
     <string name="X5PillsWeatherInterval">تعرض الكبسولة الطقس في النقطة المحددة. يتم تحديث البيانات مرة واحدة كل 15 دقيقة على الأكثر.</string>
 </resources>

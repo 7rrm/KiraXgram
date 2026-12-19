@@ -332,6 +332,12 @@ public class Weather {
 
     private static String cacheKey;
     private static State cacheValue;
+    private static long cacheUpdatedAt;
+
+    /** Timestamp of the successful response that produced this exact cached state, or zero. */
+    public static long getCachedUpdatedAt(State state) {
+        return state != null && state == cacheValue ? cacheUpdatedAt : 0L;
+    }
 
     public static State getCached() {
         return cacheValue;
@@ -435,6 +441,7 @@ public class Weather {
 
                         cacheKey = key;
                         cacheValue = state;
+                        cacheUpdatedAt = System.currentTimeMillis();
 
                         whenFetched.run(state);
                         return;
