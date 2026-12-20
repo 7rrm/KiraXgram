@@ -2,6 +2,7 @@ package uz.unnarsx.cherrygram.preferences;
 import static org.telegram.messenger.LocaleController.getString;
 import android.content.Context;
 import android.view.View;
+import android.view.HapticFeedbackConstants;
 import java.util.ArrayList;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BotWebViewVibrationEffect;
@@ -50,7 +51,10 @@ public class MaterialPreferencesEntry extends BaseCGPreferencesEntry {
         if(item.id==ENABLE){MaterialConfig.setMasterEnabled(!MaterialConfig.masterEnabled());}
         else {
             if(!MaterialConfig.masterEnabled())return;
-            if(item.id==LOADING){MaterialConfig.setLoadingEnabled(!MaterialConfig.loadingSelected());}
+            if(item.id==LOADING){
+                MaterialConfig.setLoadingEnabled(!MaterialConfig.loadingSelected());
+                if(view!=null)view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK);
+            }
             else if(item.id==PLAYER || item.id==MINI){boolean mini=item.id==MINI;MaterialConfig.setEnabled(!MaterialConfig.selected(mini),mini);}
         }
         updateRows(true);

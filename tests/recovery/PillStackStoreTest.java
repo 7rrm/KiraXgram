@@ -22,19 +22,23 @@ public final class PillStackStoreTest {
         prefs.putString("order","1,9,10,7,8,2,4").putBoolean("enabled_9",true)
           .putBoolean("enabled_1",true).putBoolean("enabled_7",true)
           .putString("currency_2","IQD").putBoolean("infinite",false).putString("weather_lat","32.6");
-        check(X5PillStore.order().equals(list(1,10,7,8,2,4)));
+        check(X5PillStore.order().equals(list(1,10,7,8,2,4,11)));
         check(X5PillStore.active().equals(list(1,7)));
         X5PillStore.setShown(1,false);
-        check(X5PillStore.section(false).equals(list(1,10,8,2,4)));
+        check(X5PillStore.section(false).equals(list(1,10,8,2,4,11)));
         X5PillStore.setShown(10,true);
         check(X5PillStore.active().equals(list(7,10)));
         X5PillStore.reorderSection(true,list(10,7));
         check(X5PillStore.active().equals(list(10,7)));
         X5PillStore.reorderSection(true,list(10,10));
         check(X5PillStore.active().equals(list(10,7)));
+        X5PillStore.setShown(X5PillStore.STORAGE,true);
+        check(X5PillStore.active().equals(list(10,7,11)));
+        X5PillStore.setShown(X5PillStore.STORAGE,false);
+        check(X5PillStore.active().equals(list(10,7)));
         X5PillStore.resetLists();
         check(X5PillStore.active().isEmpty());
-        check(X5PillStore.order().equals(list(7,10,1,8,2,4)));
+        check(X5PillStore.order().equals(list(7,10,1,8,2,4,11)));
         check(!prefs.getBoolean("infinite",true));
         check(prefs.getString("currency_2","").equals("IQD"));
         check(prefs.getString("weather_lat","").equals("32.6"));

@@ -1062,6 +1062,7 @@
     <string name="X5PillsSpeed">Network speed</string>
     <string name="X5PillsWeather">Weather</string>
     <string name="X5PillsRam">RAM usage</string>
+    <string name="X5PillsStorage">Storage usage</string>
     <string name="X5PillsWeatherToStack">Pill bar</string>
     <string name="X5PillsWeatherLocation">Weather location</string>
     <string name="X5PillsCurrentLocation">Current location</string>

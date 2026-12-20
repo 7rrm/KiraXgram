@@ -73,6 +73,7 @@ public class PillStackPreferencesEntry extends BaseCGPreferencesEntry {
             case X5PillStore.RAM: res=R.string.X5PillsRam; break;
             case X5PillStore.GRAM: return "GRAM / TON";
             case X5PillStore.USD: return "USD";
+            case X5PillStore.STORAGE: res=R.string.X5PillsStorage; break;
             default: return "";
         }
         return getString(res);

@@ -11,6 +11,9 @@ import android.content.pm.PackageManager;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.transition.ChangeBounds;
@@ -41,6 +44,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.CacheControlActivity;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Components.AnimatedTextView;
@@ -103,6 +107,9 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
     private long weatherUpdatedAt;
     private int waitingId=-1;
     private static final SparseArray<Long> successfulMeasurements = new SparseArray<>();
+    private static long lastKnownCacheSize=-1,lastStorageUpdatedAt;
+    private static float lastStorageProgress;
+    private static boolean calculatingStorage;
     private boolean rateNeedsRetry, loading;
     private LoadingDrawable loadingDrawable;
     private final RectF loadingRect=new RectF();
@@ -196,7 +203,7 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
     }
     private int current() { return active.isEmpty()?0:active.get(Math.min(selected,active.size()-1)); }
     private long interval(int id) {
-        switch(id) { case X5PillStore.GHOST:case X5PillStore.SPEED:return 2000;case X5PillStore.RAM:return 3000;case X5PillStore.WEATHER:return 1200000;case X5PillStore.GRAM:case X5PillStore.USD:return 300000;default:return 0; }
+        switch(id) { case X5PillStore.GHOST:case X5PillStore.SPEED:return 2000;case X5PillStore.RAM:return 3000;case X5PillStore.WEATHER:return 1200000;case X5PillStore.GRAM:case X5PillStore.USD:return 300000;case X5PillStore.STORAGE:return 180000;default:return 0; }
     }
     private void reload() {
         cancelSwipeAnimation();resetSwipe();
@@ -268,6 +275,7 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
     /** Use only data already known for this account/selection; never invent a measurement. */
     private String availableText(int id) {
         if(id==X5PillStore.GHOST) return LocaleController.getString(R.string.X5GhostTitle)+(X5GhostConfig.active(account.getAsInt())?" ✓":"");
+        if(id==X5PillStore.STORAGE && lastKnownCacheSize>=0) return AndroidUtilities.formatFileSize(lastKnownCacheSize);
         if(id==X5PillStore.GRAM||id==X5PillStore.USD){
             String target=PillStackCurrencies.resolveTargetCurrency(account.getAsInt(),X5PillStore.currency(id));
             String price=formattedRate(id,target,ExchangeRates.getCached());
@@ -288,7 +296,8 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
         String previewValue=availableText(previewId);
         previewText.setTextColor(color);previewText.setText(previewValue==null?"":previewValue,false);
         previewText.setVisibility(previewValue==null?GONE:VISIBLE);
-        previewIcon.setImageResource(lastIcons.containsKey(previewId)?lastIcons.get(previewId):iconFor(previewId));
+        if(previewId==X5PillStore.STORAGE) previewIcon.setImageDrawable(new StorageProgressDrawable(color,lastStorageProgress));
+        else previewIcon.setImageResource(lastIcons.containsKey(previewId)?lastIcons.get(previewId):iconFor(previewId));
         previewIcon.setVisibility(previewValue==null?GONE:VISIBLE);
         previewIcon.setColorFilter(color);previewContent.setVisibility(VISIBLE);
     }
@@ -350,6 +359,7 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
     }
     private void click() {
         int id=current();
+        if(id==X5PillStore.STORAGE) { openCacheControl(); return; }
         if(id==X5PillStore.GHOST) {
             int a=account.getAsInt();
             if(!X5GhostConfig.hasAccess(a)) {
@@ -384,6 +394,8 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
             options.add(R.drawable.msg_language,LocaleController.getString(R.string.X5PillsCurrency),()->chooseCurrency(id));
         if(id==X5PillStore.GHOST)
             options.add(R.drawable.x5_ghost,LocaleController.getString(R.string.X5GhostTitle),()->fragment.presentFragment(new GhostPreferencesEntry()));
+        if(id==X5PillStore.STORAGE)
+            options.add(R.drawable.msg2_data,LocaleController.getString(R.string.StorageUsage),this::openCacheControl);
         if(id==X5PillStore.WEATHER)
             options.add(R.drawable.msg_settings,LocaleController.getString(R.string.X5PillsSettings),()->fragment.presentFragment(new PillStackPreferencesEntry.WeatherLocationPreferences()));
         else options.add(R.drawable.msg_settings,LocaleController.getString(R.string.X5PillsSettings),()->fragment.presentFragment(new PillStackPreferencesEntry()));
@@ -396,6 +408,8 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
             updatedAt=weatherUpdatedAt;
         } else if(id==X5PillStore.SPEED||id==X5PillStore.RAM) {
             updatedAt=successfulMeasurements.get(id,0L);
+        } else if(id==X5PillStore.STORAGE) {
+            updatedAt=lastStorageUpdatedAt;
         }
         if(updatedAt>0){
             TextView updated=new TextView(options.getContext());
@@ -404,10 +418,13 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
             updated.setGravity(LocaleController.isRTL?Gravity.RIGHT:Gravity.LEFT);
             updated.setPadding(AndroidUtilities.dp(18),AndroidUtilities.dp(9),AndroidUtilities.dp(18),AndroidUtilities.dp(9));
             updated.setTag(R.id.fit_width_tag,1);
-            updated.setText(LocaleController.getString(R.string.X5PillsLastUpdated)+": "+DateFormat.getDateTimeInstance(DateFormat.SHORT,DateFormat.SHORT).format(new Date(updatedAt)));
+            updated.setText(LocaleController.getString(R.string.X5PillsLastUpdated)+": "+DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date(updatedAt)));
             options.addGap().addView(updated,LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT,LayoutHelper.WRAP_CONTENT));
         }
         options.setDrawScrim(false).setDimAlpha(0).show();
+    }
+    private void openCacheControl() {
+        if(fragment.getParentActivity()!=null) fragment.presentFragment(new CacheControlActivity());
     }
     private void chooseCurrency(int id) {
         if(fragment.getParentActivity()==null)return;
@@ -430,12 +447,30 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
         if(waitingId==id||loading)return;
         final int g=++generation;
         if(id==X5PillStore.GHOST){setText(id,LocaleController.getString(R.string.X5GhostTitle)+(X5GhostConfig.active(a)?" ✓":""));return;}
+        if(id==X5PillStore.STORAGE){refreshStorage(force,g);return;}
         if(id==X5PillStore.WEATHER){
             if(!loading && waitingId!=id && android.text.TextUtils.isEmpty(text.getText()))setIcon(R.drawable.x5_extera_weather_cloudy);
             // Weather.fetch uses Telegram’s selected account internally. Never send from a different one.
             if(a!=UserConfig.selectedAccount){setText(id,"—");return;}
             if(!X5PillStore.prefs().getBoolean("weather_disclosed",false)){setText(id,LocaleController.getString(R.string.X5PillsWeather));return;}
             if(usesCurrentLocation()&&!locationAllowed()){setText(id,LocaleController.getString(R.string.X5PillsNoLocation));return;}
+            String cachedWeather=lastTexts.get(id);
+            if(!force && cachedWeather==null){
+                Weather.State cachedState=Weather.getCached();
+                long cachedAt=Weather.getCachedUpdatedAt(cachedState);
+                boolean sameLocation=usesCurrentLocation();
+                if(!sameLocation && cachedState!=null){
+                    try{
+                        sameLocation=Math.round(Double.parseDouble(X5PillStore.prefs().getString("weather_lat",""))*1000)==Math.round(cachedState.lat*1000)
+                                && Math.round(Double.parseDouble(X5PillStore.prefs().getString("weather_lon",""))*1000)==Math.round(cachedState.lng*1000);
+                    }catch(Exception ignored){}
+                }
+                if(sameLocation && cachedState!=null && cachedAt>0 && System.currentTimeMillis()-cachedAt<interval(id)){
+                    weatherUpdatedAt=cachedAt;setWeatherIcon(cachedState.getEmoji());
+                    cachedWeather=(weatherIcon(cachedState.getEmoji())==0&&cachedState.getEmoji()!=null?cachedState.getEmoji()+" ":"")+cachedState.getTemperature();
+                }
+            }
+            if(!force && cachedWeather!=null && weatherUpdatedAt>0 && System.currentTimeMillis()-weatherUpdatedAt<interval(id)){setText(id,cachedWeather);return;}
             waitingId=id;startLoading();
             Utilities.Callback<Weather.State> callback=state->postDelayed(()->{if(g!=generation)return;waitingId=-1;stopLoading();if(current()!=id||a!=account.getAsInt()||!visibleForUpdates())return;
                 if(state==null)setText(id,LocaleController.getString(R.string.Retry));
@@ -453,8 +488,12 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
         if(id==X5PillStore.GRAM||id==X5PillStore.USD){
             waitingId=id;
             String selection=X5PillStore.currency(id);String target=PillStackCurrencies.resolveTargetCurrency(a,selection);
-            String cached=formattedRate(id,target,ExchangeRates.getCached());
-            if(cached!=null){rateNeedsRetry=false;setText(id,cached);}
+            ExchangeRates.State cachedState=ExchangeRates.getCached();
+            String cached=formattedRate(id,target,cachedState);
+            if(cached!=null){
+                rateNeedsRetry=false;setText(id,cached);
+                if(!force && cachedState.time()>0 && System.currentTimeMillis()-cachedState.time()<interval(id))return;
+            }
             startLoading();
             if(force)ExchangeRates.clearCache();
             ExchangeRates.fetch(state->{if(g!=generation)return;waitingId=-1;stopLoading();if(current()!=id||a!=account.getAsInt()||!visibleForUpdates())return;
@@ -470,6 +509,62 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
             AndroidUtilities.runOnUIThread(()->{if(g==generation&&current()==id&&visibleForUpdates()){stopLoading();if(value!=null){successfulMeasurements.put(id,System.currentTimeMillis());setText(id,value);}else if(id==X5PillStore.SPEED&&prevRx>=0&&android.text.TextUtils.isEmpty(text.getText())){removeCallbacks(tick);postDelayed(tick,1000);}else if(android.text.TextUtils.isEmpty(text.getText())){setText(id,LocaleController.getString(R.string.Retry));}}});
         });
     }
+    private void refreshStorage(boolean force,int g){
+        long now=System.currentTimeMillis();
+        if(!force && lastKnownCacheSize>=0 && lastStorageUpdatedAt>0 && now-lastStorageUpdatedAt<interval(X5PillStore.STORAGE)){
+            setText(X5PillStore.STORAGE,AndroidUtilities.formatFileSize(lastKnownCacheSize));
+            return;
+        }
+        if(calculatingStorage){
+            if(lastKnownCacheSize>=0)setText(X5PillStore.STORAGE,AndroidUtilities.formatFileSize(lastKnownCacheSize));
+            else startLoading();
+            return;
+        }
+        calculatingStorage=true;
+        if(force)CacheControlActivity.resetCalculatedTotalSIze();
+        startLoading();
+        try{
+            CacheControlActivity.calculateTotalSize(cacheSize->CacheControlActivity.getDeviceTotalSize((totalSize,freeSize)->AndroidUtilities.runOnUIThread(()->{
+                lastKnownCacheSize=Math.max(0,cacheSize);
+                lastStorageProgress=totalSize>0?Math.max(.05f,Math.min(1f,(float)(totalSize-freeSize)/totalSize)):0f;
+                lastStorageUpdatedAt=System.currentTimeMillis();
+                calculatingStorage=false;
+                if(g!=generation||current()!=X5PillStore.STORAGE||!visibleForUpdates())return;
+                stopLoading();
+                setText(X5PillStore.STORAGE,AndroidUtilities.formatFileSize(lastKnownCacheSize));
+            })));
+        }catch(Exception error){
+            calculatingStorage=false;
+            if(g==generation&&current()==X5PillStore.STORAGE&&visibleForUpdates()){
+                stopLoading();setText(X5PillStore.STORAGE,LocaleController.getString(R.string.Retry));
+            }
+        }
+    }
+    private void setStorageProgressIcon(float progress){
+        if(icon==null)return;
+        Drawable currentDrawable=icon.getDrawable();
+        StorageProgressDrawable drawable=currentDrawable instanceof StorageProgressDrawable?(StorageProgressDrawable)currentDrawable:null;
+        int color=isRate(current())?0xFFFFFFFF:Theme.getColor(Theme.key_windowBackgroundWhiteBlackText);
+        if(drawable==null){drawable=new StorageProgressDrawable(color,progress);icon.setImageDrawable(drawable);}
+        else drawable.setProgress(progress,color);
+    }
+    private static class StorageProgressDrawable extends Drawable{
+        private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF arc=new RectF();
+        private float progress;
+        StorageProgressDrawable(int color,float progress){paint.setStyle(Paint.Style.STROKE);paint.setStrokeCap(Paint.Cap.ROUND);setProgress(progress,color);}
+        void setProgress(float value,int color){progress=Math.max(.05f,Math.min(1f,value));paint.setColor(color);invalidateSelf();}
+        @Override public void draw(Canvas canvas){
+            float size=Math.min(getBounds().width(),getBounds().height())-AndroidUtilities.dp(2);
+            float left=(getBounds().width()-size)/2f,top=(getBounds().height()-size)/2f;
+            arc.set(left,top,left+size,top+size);paint.setStrokeWidth(AndroidUtilities.dp(2));paint.setAlpha(55);
+            canvas.drawCircle(getBounds().width()/2f,getBounds().height()/2f,size/2f,paint);paint.setAlpha(255);
+            canvas.drawArc(arc,-90,360*progress,false,paint);
+        }
+        @Override public void setAlpha(int alpha){paint.setAlpha(alpha);invalidateSelf();}
+        @Override public void setColorFilter(ColorFilter filter){paint.setColorFilter(filter);invalidateSelf();}
+        @SuppressWarnings("deprecation") @Override public int getOpacity(){return PixelFormat.TRANSPARENT;}
+    }
     private String formattedRate(int id,String target,ExchangeRates.State state) {
         if(state==null)return null;
         BigDecimal rate=state.getRate(id==X5PillStore.GRAM?ExchangeRates.GRAM:ExchangeRates.USD,target);
@@ -482,7 +577,8 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
         applyPillStyle(id);
         boolean hasText=!android.text.TextUtils.isEmpty(value);
         text.setVisibility(hasText?VISIBLE:GONE);icon.setVisibility(hasText?VISIBLE:GONE);
-        if(id!=X5PillStore.WEATHER) setIcon(iconFor(id));
+        if(id==X5PillStore.STORAGE) setStorageProgressIcon(lastStorageProgress);
+        else if(id!=X5PillStore.WEATHER) setIcon(iconFor(id));
         else if(icon.getDrawable()==null) setIcon(R.drawable.x5_extera_weather_cloudy);
         if(hasText){lastTexts.put(id,value);if(currentIcon!=0)lastIcons.put(id,currentIcon);}
         if(!android.text.TextUtils.equals(text.getText(),value)){
@@ -492,8 +588,9 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
             text.setText(value,true);
         }
     }
-    private int iconFor(int id){switch(id){case X5PillStore.GHOST:return R.drawable.x5_ghost;case X5PillStore.SPEED:return R.drawable.x5_pill_netspeed;case X5PillStore.RAM:return R.drawable.x5_pill_ram;case X5PillStore.USD:return R.drawable.x5_extera_pillstack_usd;case X5PillStore.GRAM:return R.drawable.x5_extera_mini_gram_14;default:return R.drawable.x5_extera_weather_cloudy;}}
+    private int iconFor(int id){switch(id){case X5PillStore.STORAGE:return R.drawable.msg2_data;case X5PillStore.GHOST:return R.drawable.x5_ghost;case X5PillStore.SPEED:return R.drawable.x5_pill_netspeed;case X5PillStore.RAM:return R.drawable.x5_pill_ram;case X5PillStore.USD:return R.drawable.x5_extera_pillstack_usd;case X5PillStore.GRAM:return R.drawable.x5_extera_mini_gram_14;default:return R.drawable.x5_extera_weather_cloudy;}}
     private void setIcon(int resource){
+        if(current()==X5PillStore.STORAGE){setStorageProgressIcon(lastStorageProgress);return;}
         currentIcon=resource;
         Drawable d=getContext().getDrawable(resource);if(d==null)return;d=d.mutate();d.setTint(isRate(current())?0xFFFFFFFF:Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));icon.setImageDrawable(d);
     }

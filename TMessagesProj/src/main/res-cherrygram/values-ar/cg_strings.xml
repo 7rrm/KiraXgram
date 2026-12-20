@@ -1010,6 +1010,7 @@
     <string name="X5PillsSpeed">سرعة الشبكة</string>
     <string name="X5PillsWeather">الطقس</string>
     <string name="X5PillsRam">استهلاك RAM</string>
+    <string name="X5PillsStorage">استخدام التخزين</string>
     <string name="X5PillsWeatherToStack">شريط الكبسولات</string>
     <string name="X5PillsWeatherLocation">موقع الطقس</string>
     <string name="X5PillsCurrentLocation">الموقع الحالي</string>

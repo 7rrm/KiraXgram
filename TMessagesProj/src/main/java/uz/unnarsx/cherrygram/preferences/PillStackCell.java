@@ -57,6 +57,7 @@ public class PillStackCell extends FrameLayout {
             case X5PillStore.WEATHER:res=R.drawable.x5_extera_weather_cloudy;break;
             case X5PillStore.RAM:res=R.drawable.x5_pill_ram;break;
             case X5PillStore.GRAM:res=R.drawable.x5_extera_settings_gram_24;break;
+            case X5PillStore.STORAGE:res=R.drawable.msg2_data;break;
             default:res=R.drawable.x5_extera_pillstack_usd_settings;break;
         }
         icon.setImageResource(res);
@@ -67,6 +68,7 @@ public class PillStackCell extends FrameLayout {
             case X5PillStore.USD: top=0xFF1D8B5D;bottom=0xFF187B59;break;
             case X5PillStore.GHOST: top=0xFF9F77DF;bottom=0xFF8055BD;break;
             case X5PillStore.SPEED: top=0xFF32C0CE;bottom=0xFF1D9CC6;break;
+            case X5PillStore.STORAGE: top=0xFF7D8B99;bottom=0xFF5D6B79;break;
             default: top=0xFFF09F1B;bottom=0xFFE18A11;break;
         }
         GradientDrawable badge=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{top,bottom});

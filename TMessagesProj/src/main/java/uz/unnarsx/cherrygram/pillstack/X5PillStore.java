@@ -8,8 +8,8 @@ import java.util.Set;
 
 /** Isolated UI configuration. Never rewrites ghost or other account settings. */
 public final class X5PillStore {
-    public static final int GHOST=7, SPEED=10, WEATHER=1, RAM=8, GRAM=2, USD=4;
-    public static final int[] ALL={GHOST,SPEED,WEATHER,RAM,GRAM,USD};
+    public static final int GHOST=7, SPEED=10, WEATHER=1, RAM=8, GRAM=2, USD=4, STORAGE=11;
+    public static final int[] ALL={GHOST,SPEED,WEATHER,RAM,GRAM,USD,STORAGE};
     private X5PillStore() {}
     public static SharedPreferences prefs() {
         return ApplicationLoader.applicationContext.getSharedPreferences("x5_pill_stack", 0);

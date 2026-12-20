@@ -88,7 +88,7 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
     SavedArchive.preload(currentAccount);
     if (preview != null) preview.refresh();
     if (page == STORAGE) refreshUsage();
-    updateRows(true);
+    updateRows(false);
   }
 
   private UItem toggle(int id, int label, String key, boolean enabled) {
@@ -110,6 +110,11 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
                 action.run();
                 changed();
               }
+            })
+        .onBind(
+            view -> {
+              view.setEnabled(enabled);
+              view.setAlpha(enabled ? 1f : 0.5f);
             });
   }
 
@@ -231,14 +236,22 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
                 active,
                 () -> colorExpanded = !colorExpanded)
             .slug("color")
-            .onBind(this::tintMark);
+            .onBind(
+                view -> {
+                  view.setEnabled(active);
+                  view.setAlpha(active ? 1f : 0.5f);
+                  tintMark(view);
+                });
     colorRow.longValue = SavedConfig.color(currentAccount);
     items.add(colorRow);
     if (colorExpanded) {
       if (colors == null)
         colors =
             new SavedColors(getContext(), currentAccount, getResourceProvider(), this::changed);
-      items.add(UItem.asCustom(91, colors).setEnabled(active));
+      items.add(
+          UItem.asCustom(91, colors)
+              .setEnabled(active)
+              .onBind(view -> view.setAlpha(active ? 1f : 0.5f)));
     }
     items.add(UItem.asShadow(getString(R.string.X5SavedQuoteInfo)));
     items.add(
@@ -247,7 +260,7 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
     items.add(UItem.asShadow(getString(R.string.X5SavedAccountScope)));
     items.add(
         UItem.asButton(51, R.drawable.msg_archive, getString(R.string.X5SavedStorage))
-            .setEnabled(access)
+            .setEnabled(access && active)
             .slug("storage"));
     items.add(UItem.asShadow(null));
   }
@@ -296,7 +309,8 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
     else if (id == 61 || id == 62) select(id == 62);
     else if (id == 71) chooseLimit();
     else if (id == 72 || id == 73) confirmClear(id == 72);
-    changed();
+    if (id == 1) changed(false);
+    else changed();
   }
 
   private void flip(String key) {
@@ -304,9 +318,13 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
   }
 
   private void changed() {
+    changed(true);
+  }
+
+  private void changed(boolean animated) {
     if (preview != null) preview.refresh();
     if (colors != null) colors.invalidate();
-    updateRows(true);
+    updateRows(animated);
   }
 
   private void select(boolean sender) {
