@@ -58,6 +58,7 @@ import java.util.List;
 import java.util.HashMap;
 import java.util.function.IntSupplier;
 
+import uz.unnarsx.cherrygram.core.ui.CGBulletinCreator;
 import uz.unnarsx.cherrygram.ghost.X5GhostConfig;
 import uz.unnarsx.cherrygram.preferences.GhostPreferencesEntry;
 import uz.unnarsx.cherrygram.preferences.PillStackPreferencesEntry;
@@ -352,7 +353,7 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
         if(id==X5PillStore.GHOST) {
             int a=account.getAsInt();
             if(!X5GhostConfig.hasAccess(a)) {
-                fragment.showDialog(new AlertDialog.Builder(fragment.getParentActivity(),fragment.getResourceProvider()).setTitle(LocaleController.getString(R.string.X5GhostFullSubscription)).setMessage(LocaleController.getString(R.string.X5PillsGhostAccess)).setPositiveButton(LocaleController.getString(R.string.OK),null).create());return;
+                CGBulletinCreator.INSTANCE.createRequireDonateBulletin(fragment);return;
             }
             X5GhostConfig.set(a,X5GhostConfig.MASTER,!X5GhostConfig.selected(a,X5GhostConfig.MASTER));refresh(true);return;
         }

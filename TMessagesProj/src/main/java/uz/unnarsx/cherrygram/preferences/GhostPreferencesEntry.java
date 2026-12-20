@@ -112,12 +112,7 @@ public class GhostPreferencesEntry extends BaseCGPreferencesEntry {
       if (item.id == 1) {
         AndroidUtilities.shakeViewSpring(view);
         BotWebViewVibrationEffect.APP_ERROR.vibrate();
-        showDialog(
-            new AlertDialog.Builder(getParentActivity(), getResourceProvider())
-                .setTitle(getString(R.string.X5GhostFullSubscription))
-                .setMessage(getString(R.string.X5GhostAccessInfo))
-                .setPositiveButton(getString(R.string.OK), null)
-                .create());
+        showDonateBulletin();
       }
       return;
     }

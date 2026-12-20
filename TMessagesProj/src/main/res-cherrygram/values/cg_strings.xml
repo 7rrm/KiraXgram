@@ -1004,8 +1004,6 @@
     <string name="X5GhostRemoveUnavailable">Remove exception</string>
     <string name="X5GhostRemoveUnavailableInfo">Remove this exception from its associated ghost mode option?</string>
     <string name="X5SavedClearAllConfirm">This permanently removes this account’s entire local feature archive, including copies of deleted messages and their data, and archive-owned photo and media copies. Server messages, original Telegram downloads, and gallery files are not deleted.</string>
-    <string name="X5GhostFullSubscription">Full subscription required</string>
-    <string name="X5GhostAccessInfo">Ghost mode is available only with the full subscription. Protection is also checked when requests are sent.</string>
     <string name="X5GhostWarning">Changes do not undo receipts already sent. Sending messages, calls and other activity may reveal your presence; total invisibility is not guaranteed.</string>
     <string name="X5GhostExceptionInfo">Exceptions allow read or typing requests only, not online presence. Message-content receipts with no identifiable chat remain blocked.</string>
     <string name="X5GhostBenefit">6. **Ghost mode**.</string>
@@ -1042,8 +1040,6 @@
     <string name="X5SavedOnlyInfo">Off: selected entries are excluded. On: only selected entries are saved. Chat and sender identifiers are kept separate.</string>
     <string name="X5SavedAddChat">Select a chat</string>
     <string name="X5SavedAddSender">Select a sender</string>
-    <string name="X5SavedFull">Full subscription required</string>
-    <string name="X5SavedAccessInfo">Saving deleted messages requires the full subscription. The master is locked and its options are unavailable without full access.</string>
     <string name="X5SavedDeleted">deleted</string>
     <string name="X5SavedPreviewMessage">Deleted message preview</string>
     <string name="X5SavedPreviewReply">This is a sample reply</string>
@@ -1075,7 +1071,6 @@
     <string name="X5PillsCurrency">Target currency</string>
     <string name="X5PillsRefresh">Refresh</string>
     <string name="X5PillsSettings">Pill settings</string>
-    <string name="X5PillsGhostAccess">Ghost mode requires a full subscription.</string>
     <string name="X5PillsWeatherDisclosure">Weather sends the selected coordinates to Telegram’s configured weather bot. Continue?</string>
     <string name="X5PillsLastUpdated">Last updated</string>
     <string name="X5PillsReorder">Reorder</string>
