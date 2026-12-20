@@ -349,7 +349,6 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
         if(updatedAt>0){
             TextView updated=new TextView(options.getContext());
             updated.setTextSize(TypedValue.COMPLEX_UNIT_DIP,13);
-            updated.setTypeface(AndroidUtilities.regular());
             updated.setTextColor(Theme.getColor(Theme.key_groupcreate_sectionText,fragment.getResourceProvider()));
             updated.setGravity(LocaleController.isRTL?Gravity.RIGHT:Gravity.LEFT);
             updated.setPadding(AndroidUtilities.dp(18),AndroidUtilities.dp(9),AndroidUtilities.dp(18),AndroidUtilities.dp(9));
