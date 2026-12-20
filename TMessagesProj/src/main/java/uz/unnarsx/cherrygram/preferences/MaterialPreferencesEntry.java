@@ -1,5 +1,6 @@
 package uz.unnarsx.cherrygram.preferences;
 import static org.telegram.messenger.LocaleController.getString;
+import android.content.Context;
 import android.view.View;
 import java.util.ArrayList;
 import org.telegram.messenger.AndroidUtilities;
@@ -11,6 +12,11 @@ import uz.unnarsx.cherrygram.material.MaterialConfig;
 import uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper;
 public class MaterialPreferencesEntry extends BaseCGPreferencesEntry {
     private static final int ENABLE=1, PLAYER=2, MINI=3, CUSTOMIZE=4, LOADING=5;
+    @Override public View createView(Context context){
+        View view=super.createView(context);
+        listView.setIgnoreDisabledItemInteractions(true);
+        return view;
+    }
     @Override protected CharSequence getTitle(){return getString(R.string.X5_MaterialStyles);}
     @Override protected String getKey(){return "material";}
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter){
@@ -33,8 +39,12 @@ public class MaterialPreferencesEntry extends BaseCGPreferencesEntry {
     }
     @Override protected void onClick(UItem item,View view,int position,float x,float y){
         if(item.id==CUSTOMIZE){uz.unnarsx.cherrygram.material.PlayerSheet.openStyleEditor(this);return;}
-        if(!MaterialConfig.fullAccess()){
-            if(item.id==ENABLE || item.id==LOADING){AndroidUtilities.shakeViewSpring(view);BotWebViewVibrationEffect.APP_ERROR.vibrate();showDonateBulletin();}
+        boolean access=MaterialConfig.fullAccess();
+        boolean active=MaterialConfig.masterEnabled();
+        // Keep this subordinate setting inert even if a stale adapter row reaches the callback.
+        if(item.id==LOADING && (!access || !active))return;
+        if(!access){
+            if(item.id==ENABLE){AndroidUtilities.shakeViewSpring(view);BotWebViewVibrationEffect.APP_ERROR.vibrate();showDonateBulletin();}
             return;
         }
         if(item.id==ENABLE){MaterialConfig.setMasterEnabled(!MaterialConfig.masterEnabled());}
