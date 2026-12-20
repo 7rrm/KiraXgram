@@ -71,6 +71,7 @@ public class FragmentSearchField extends FrameLayout implements FactorAnimator.T
     private final ImageView menuIconImageView;
     private final LinearLayout additionalIconsLayout;
     private View searchPill;
+    private CharSequence measuredPillHint;
     private boolean closeButtonForcedVisible;
     public final EditTextBoldCursor editText;
     private BlurredBackgroundDrawable blurredBackgroundDrawable;
@@ -89,6 +90,15 @@ public class FragmentSearchField extends FrameLayout implements FactorAnimator.T
                 super.onMeasure(widthMeasureSpec, heightMeasureSpec);
                 setPivotX(getPaddingLeft());
                 setPivotY(getMeasuredHeight() / 2.0f);
+            }
+
+            @Override
+            protected void onDraw(Canvas canvas) {
+                super.onDraw(canvas);
+                if (searchPill != null && searchPill.getVisibility() != GONE &&
+                        !android.text.TextUtils.equals(measuredPillHint, getHint())) {
+                    FragmentSearchField.this.requestLayout();
+                }
             }
 
             @Override
@@ -273,6 +283,7 @@ public class FragmentSearchField extends FrameLayout implements FactorAnimator.T
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
         if (searchPill != null && searchPill.getVisibility() != View.GONE && searchPill.getParent() == this) {
             CharSequence hint = editText.getHint();
+            measuredPillHint = hint;
             int hintWidth = android.text.TextUtils.isEmpty(hint) ? 0 : (int) Math.ceil(editText.getPaint().measureText(hint.toString()));
             int reserved = Math.max((int) animatorSearchFiltersWidth.getFactor() + dp(6), dp(48)) + hintWidth + dp(8);
             int iconsWidth = additionalIconsLayout.getMeasuredWidth();

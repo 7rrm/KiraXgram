@@ -72,9 +72,9 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
     private final BaseFragment fragment;
     private final IntSupplier account;
     private final EditText search;
-    private final AnimatedTextView text;
-    private final LinearLayout pillContent;
-    private final ImageView icon;
+    private AnimatedTextView text;
+    private LinearLayout pillContent;
+    private ImageView icon;
     private final ArrayList<Integer> active=new ArrayList<>();
     private boolean attached, aggregated=true, lastVisible;
     private int selected, generation, observedAccount = -1;
@@ -84,10 +84,19 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
     private int swipeDirection;
     private ValueAnimator swipeAnimator;
     private LinearLayout previewContent;
-    private TextView previewText;
+    private AnimatedTextView previewText;
     private ImageView previewIcon;
     private final HashMap<Integer,String> lastTexts=new HashMap<>();
     private final HashMap<Integer,Integer> lastIcons=new HashMap<>();
+    private static class PillViews {
+        final LinearLayout content;
+        final ImageView icon;
+        final AnimatedTextView text;
+        PillViews(LinearLayout content, ImageView icon, AnimatedTextView text) {
+            this.content=content; this.icon=icon; this.text=text;
+        }
+    }
+    private final HashMap<Integer,PillViews> pillViews = new HashMap<>();
     private int currentIcon;
     private long prevRx=-1,prevTx,prevNetworkTime;
     private long weatherUpdatedAt;
@@ -104,7 +113,7 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
             String target=PillStackCurrencies.resolveTargetCurrency(account.getAsInt(),X5PillStore.currency(current()));
             String cached=formattedRate(current(),target,ExchangeRates.getCached());
             rateNeedsRetry=cached==null;
-            setText(current(),cached==null?LocaleController.getString(R.string.Retry):(current()==X5PillStore.GRAM?"TON ":"USD ")+cached);
+            setText(current(),cached==null?LocaleController.getString(R.string.Retry):cached);
         } else if(current()==X5PillStore.WEATHER) setText(current(),LocaleController.getString(R.string.Retry));
     }
     private final Rect visibleRect=new Rect();
@@ -115,7 +124,15 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
         int currentAccount=account.getAsInt();
         boolean changedAccount=observedAccount!=currentAccount;
         if (now!=lastVisible || changedAccount) {
-            if(changedAccount){rateNeedsRetry=false;weatherUpdatedAt=0;lastTexts.clear();lastIcons.clear();}
+            if(changedAccount){
+                rateNeedsRetry=false;weatherUpdatedAt=0;lastTexts.clear();lastIcons.clear();
+                // Do not retain account-specific display state in the per-pill views.
+                cancelSwipeAnimation();resetSwipe();
+                for(PillViews views:pillViews.values()){
+                    views.text.setText("",false);views.text.setVisibility(GONE);
+                    views.icon.setVisibility(GONE);
+                }
+            }
             lastVisible=now; observedAccount=currentAccount;
             generation++; waitingId=-1; stopLoading(); removeCallbacks(tick);
             if(now) refresh(false);
@@ -131,16 +148,33 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
     public X5PillStackView(Context context,BaseFragment fragment,IntSupplier account,EditText search) {
         super(context);this.fragment=fragment;this.account=account;this.search=search;
         setClipChildren(false); setClickable(true);
-        pillContent=new LinearLayout(context);pillContent.setOrientation(LinearLayout.HORIZONTAL);pillContent.setGravity(Gravity.CENTER);
-        pillContent.setMinimumWidth(AndroidUtilities.dp(48));pillContent.setPadding(AndroidUtilities.dp(8),0,AndroidUtilities.dp(8),0);
-        addView(pillContent,LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT,28,Gravity.CENTER));
-        icon=new ImageView(context);icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        pillContent.addView(icon,LayoutHelper.createLinear(16,16,Gravity.CENTER_VERTICAL,0,0,4,0));
-        text=new AnimatedTextView(context,true,true,true);text.setTextSize(AndroidUtilities.dp(13));
-        text.setTypeface(AndroidUtilities.bold());text.setIncludeFontPadding(false);text.adaptWidth=true;
-        pillContent.addView(text,LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT,LayoutHelper.WRAP_CONTENT,Gravity.CENTER_VERTICAL));
-        ScaleStateListAnimator.apply(pillContent);
+        bindPill(0);
         updateColors();reload();
+    }
+    private PillViews viewsFor(int id) {
+        PillViews views=pillViews.get(id);
+        if(views!=null)return views;
+        LinearLayout content=new LinearLayout(getContext());
+        content.setOrientation(LinearLayout.HORIZONTAL);content.setGravity(Gravity.CENTER);
+        content.setMinimumWidth(AndroidUtilities.dp(48));content.setPadding(AndroidUtilities.dp(8),0,AndroidUtilities.dp(8),0);
+        ImageView image=new ImageView(getContext());image.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        content.addView(image,LayoutHelper.createLinear(16,16,Gravity.CENTER_VERTICAL,0,0,4,0));
+        AnimatedTextView label=new AnimatedTextView(getContext(),true,true,true);
+        label.setTextSize(AndroidUtilities.dp(13));label.setTypeface(AndroidUtilities.bold());
+        label.setIncludeFontPadding(false);label.adaptWidth=true;
+        content.addView(label,LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT,LayoutHelper.WRAP_CONTENT,Gravity.CENTER_VERTICAL));
+        addView(content,LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT,28,Gravity.CENTER_VERTICAL | (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT)));
+        content.setVisibility(GONE);ScaleStateListAnimator.apply(content);
+        views=new PillViews(content,image,label);pillViews.put(id,views);return views;
+    }
+    private void bindPill(int id) {
+        if(pillContent!=null)pillContent.setVisibility(GONE);
+        PillViews views=viewsFor(id);
+        pillContent=views.content;icon=views.icon;text=views.text;
+        pillContent.setTranslationY(0);pillContent.setAlpha(1f);
+        pillContent.setScaleX(1f);pillContent.setScaleY(1f);
+        pillContent.setVisibility(VISIBLE);
+        currentIcon=lastIcons.containsKey(id)?lastIcons.get(id):0;
     }
     public void updateColors() { applyPillStyle(current()); }
     private boolean isRate(int id){return id==X5PillStore.GRAM||id==X5PillStore.USD;}
@@ -161,13 +195,13 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
     }
     private int current() { return active.isEmpty()?0:active.get(Math.min(selected,active.size()-1)); }
     private long interval(int id) {
-        switch(id) { case X5PillStore.GHOST:case X5PillStore.SPEED:return 2000;case X5PillStore.RAM:return 3000;case X5PillStore.WEATHER:return 900000;case X5PillStore.GRAM:case X5PillStore.USD:return 300000;default:return 0; }
+        switch(id) { case X5PillStore.GHOST:case X5PillStore.SPEED:return 2000;case X5PillStore.RAM:return 3000;case X5PillStore.WEATHER:return 1200000;case X5PillStore.GRAM:case X5PillStore.USD:return 300000;default:return 0; }
     }
     private void reload() {
         cancelSwipeAnimation();resetSwipe();
         int prev=current();active.clear();active.addAll(X5PillStore.active());
         int i=active.indexOf(prev);if(i<0)i=active.indexOf(X5PillStore.prefs().getInt("last",0));
-        selected=Math.max(0,i); generation++; waitingId=-1; stopLoading(); rateNeedsRetry=false; resetMeasurements();updateVisibility();
+        selected=Math.max(0,i); if(prev!=current())bindPill(current()); generation++; waitingId=-1; stopLoading(); rateNeedsRetry=false; resetMeasurements();updateVisibility();
     }
     private void updateVisibility() {
         boolean show=!active.isEmpty() && (search.getText()==null || search.getText().length()==0);
@@ -225,6 +259,9 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
         return true;
     }
     private int nextIndex(int direction){
+        // With one visible pill, wrapping would animate the same View as both the
+        // outgoing and incoming capsule. Treat it as an edge instead.
+        if(active.size()<2)return -1;
         return PillSwipeMath.next(selected,active.size(),direction,X5PillStore.prefs().getBoolean("infinite",true));
     }
     /** Use only data already known for this account/selection; never invent a measurement. */
@@ -233,7 +270,7 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
         if(id==X5PillStore.GRAM||id==X5PillStore.USD){
             String target=PillStackCurrencies.resolveTargetCurrency(account.getAsInt(),X5PillStore.currency(id));
             String price=formattedRate(id,target,ExchangeRates.getCached());
-            if(price!=null)return (id==X5PillStore.GRAM?"TON ":"USD ")+price;
+            if(price!=null)return price;
         }
         return lastTexts.get(id);
     }
@@ -241,21 +278,14 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
         swipeDirection=direction;
         int next=nextIndex(direction);
         if(next<0){if(previewContent!=null)previewContent.setVisibility(GONE);return;}
-        if(previewContent==null){
-            previewContent=new LinearLayout(getContext());
-            previewContent.setOrientation(LinearLayout.HORIZONTAL);previewContent.setGravity(Gravity.CENTER);
-            previewContent.setMinimumWidth(AndroidUtilities.dp(48));previewContent.setPadding(AndroidUtilities.dp(8),0,AndroidUtilities.dp(8),0);
-            previewIcon=new ImageView(getContext());previewIcon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-            previewContent.addView(previewIcon,LayoutHelper.createLinear(16,16,Gravity.CENTER_VERTICAL,0,0,4,0));
-            previewText=new TextView(getContext());previewText.setTextSize(TypedValue.COMPLEX_UNIT_DIP,13);previewText.setTypeface(AndroidUtilities.bold());previewText.setIncludeFontPadding(false);
-            previewContent.addView(previewText,LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT,LayoutHelper.WRAP_CONTENT,Gravity.CENTER_VERTICAL));
-            addView(previewContent,LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT,28,Gravity.CENTER));
-        }
+        if(previewContent!=null && previewContent!=pillContent)previewContent.setVisibility(GONE);
+        PillViews preview=viewsFor(active.get(next));
+        previewContent=preview.content;previewIcon=preview.icon;previewText=preview.text;
         int previewId=active.get(next);
         int color=isRate(previewId)?0xFFFFFFFF:Theme.getColor(Theme.key_windowBackgroundWhiteBlackText);
         previewContent.setBackground(pillBackground(previewId,color));
         String previewValue=availableText(previewId);
-        previewText.setTextColor(color);previewText.setText(previewValue==null?"":previewValue);
+        previewText.setTextColor(color);previewText.setText(previewValue==null?"":previewValue,false);
         previewText.setVisibility(previewValue==null?GONE:VISIBLE);
         previewIcon.setImageResource(lastIcons.containsKey(previewId)?lastIcons.get(previewId):iconFor(previewId));
         previewIcon.setVisibility(previewValue==null?GONE:VISIBLE);
@@ -294,10 +324,12 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
                     if(next>=0){
                         stopLoading();generation++;waitingId=-1;rateNeedsRetry=false;removeCallbacks(tick);
                         selected=next;X5PillStore.prefs().edit().putInt("last",current()).apply();
-                        int id=current();setIcon(lastIcons.containsKey(id)?lastIcons.get(id):iconFor(id));
-                        String value=availableText(id);
-                        setText(id,value==null?"":value);
-                        icon.setVisibility(value==null?GONE:VISIBLE);text.setVisibility(value==null?GONE:VISIBLE);
+                        int id=current();
+                        // Keep the incoming view itself, rather than copying its text into
+                        // the outgoing AnimatedTextView after the swipe finishes.
+                        bindPill(id);
+                        previewContent=null;previewIcon=null;previewText=null;
+                        applyPillStyle(id);
                         refresh(false);
                     }
                 }
@@ -310,7 +342,10 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
     private void resetSwipe(){
         swipeProgress=0;swipeDirection=0;
         pillContent.setTranslationY(0);pillContent.setAlpha(1f);pillContent.setScaleX(1f);pillContent.setScaleY(1f);
-        if(previewContent!=null)previewContent.setVisibility(GONE);
+        if(previewContent!=null){
+            previewContent.setVisibility(GONE);previewContent.setTranslationY(0);
+            previewContent.setAlpha(1f);previewContent.setScaleX(1f);previewContent.setScaleY(1f);
+        }
     }
     private void click() {
         int id=current();
@@ -400,27 +435,32 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
             if(a!=UserConfig.selectedAccount){setText(id,"—");return;}
             if(!X5PillStore.prefs().getBoolean("weather_disclosed",false)){setText(id,LocaleController.getString(R.string.X5PillsWeather));return;}
             if(usesCurrentLocation()&&!locationAllowed()){setText(id,LocaleController.getString(R.string.X5PillsNoLocation));return;}
-            waitingId=id;if(force||android.text.TextUtils.isEmpty(text.getText()))startLoading();
+            waitingId=id;startLoading();
             Utilities.Callback<Weather.State> callback=state->postDelayed(()->{if(g!=generation)return;waitingId=-1;stopLoading();if(current()!=id||a!=account.getAsInt()||!visibleForUpdates())return;
                 if(state==null)setText(id,LocaleController.getString(R.string.Retry));
                 else {weatherUpdatedAt=Weather.getCachedUpdatedAt(state);setWeatherIcon(state.getEmoji());setText(id,(weatherIcon(state.getEmoji())==0&&state.getEmoji()!=null?state.getEmoji()+" ":"")+state.getTemperature());}
             },300);
-            if(usesCurrentLocation())Weather.fetch(false,force,callback);
-            else try {Weather.fetch(Double.parseDouble(X5PillStore.prefs().getString("weather_lat","")),Double.parseDouble(X5PillStore.prefs().getString("weather_lon","")),force,callback);}catch(Exception ex){waitingId=-1;stopLoading();setText(id,"—");}
+            // Weather's underlying cache is hourly, while the pill refresh cadence is
+            // twenty minutes. Force a new request once the last successful result ages
+            // past that cadence; a failed refresh keeps the prior success timestamp.
+            boolean forceWeather=force || weatherUpdatedAt>0 &&
+                    System.currentTimeMillis()-weatherUpdatedAt>=interval(id);
+            if(usesCurrentLocation())Weather.fetch(false,forceWeather,callback);
+            else try {Weather.fetch(Double.parseDouble(X5PillStore.prefs().getString("weather_lat","")),Double.parseDouble(X5PillStore.prefs().getString("weather_lon","")),forceWeather,callback);}catch(Exception ex){waitingId=-1;stopLoading();setText(id,"—");}
             return;
         }
         if(id==X5PillStore.GRAM||id==X5PillStore.USD){
             waitingId=id;
             String selection=X5PillStore.currency(id);String target=PillStackCurrencies.resolveTargetCurrency(a,selection);
             String cached=formattedRate(id,target,ExchangeRates.getCached());
-            if(cached!=null){rateNeedsRetry=false;setText(id,(id==X5PillStore.GRAM?"TON ":"USD ")+cached);}
-            if(force||android.text.TextUtils.isEmpty(text.getText()))startLoading();
+            if(cached!=null){rateNeedsRetry=false;setText(id,cached);}
+            startLoading();
             if(force)ExchangeRates.clearCache();
             ExchangeRates.fetch(state->{if(g!=generation)return;waitingId=-1;stopLoading();if(current()!=id||a!=account.getAsInt()||!visibleForUpdates())return;
                 String formatted=formattedRate(id,target,state);
                 if(formatted==null)formatted=formattedRate(id,target,ExchangeRates.getCached());
                 rateNeedsRetry=formatted==null;
-                setText(id,rateNeedsRetry ? LocaleController.getString(R.string.Retry) : (id==X5PillStore.GRAM?"TON ":"USD ")+formatted);
+                setText(id,rateNeedsRetry ? LocaleController.getString(R.string.Retry) : formatted);
             });return;
         }
         if(force||android.text.TextUtils.isEmpty(text.getText()))startLoading();
