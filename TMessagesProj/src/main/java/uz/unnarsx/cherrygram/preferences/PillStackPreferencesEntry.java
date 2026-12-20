@@ -45,6 +45,7 @@ public class PillStackPreferencesEntry extends BaseCGPreferencesEntry {
         items.add(UItem.asShadow(getString(R.string.X5PillsHint)));
         items.add(SettingsHelper.asSwitchCG(101,getString(R.string.X5PillsInfinite)).setChecked(X5PillStore.prefs().getBoolean("infinite",true)));
         addSection(items,adapter,true);
+        if(!X5PillStore.section(false).isEmpty()) items.add(UItem.asShadow(null));
         addSection(items,adapter,false);
         items.add(UItem.asShadow(null));
     }
@@ -82,9 +83,9 @@ public class PillStackPreferencesEntry extends BaseCGPreferencesEntry {
         for(int known:X5PillStore.ALL) if(known==id){
             boolean shown=X5PillStore.enabled(id);
             ItemOptions options=ItemOptions.makeOptions(this,view)
-                .add(shown?getString(R.string.X5PillsHide):getString(R.string.X5PillsShow),()->{X5PillStore.setShown(id,!shown);updateRows(true);});
+                .add(shown?R.drawable.menu_hide_gift:R.drawable.msg_view_file,shown?getString(R.string.X5PillsHide):getString(R.string.X5PillsShow),()->{X5PillStore.setShown(id,!shown);updateRows(true);});
             if(id==X5PillStore.WEATHER) options.add(R.drawable.msg_settings,getString(R.string.X5PillsWeatherLocation),()->presentFragment(new WeatherLocationPreferences()));
-            options.setDrawScrim(false).setDimAlpha(0).show();
+            options.setScrimViewBackground(listView.getClipBackground(view)).show();
             return;
         }
     }
@@ -95,12 +96,15 @@ public class PillStackPreferencesEntry extends BaseCGPreferencesEntry {
         @Override protected String getKey(){return "pill_weather";}
         @Override protected void fillItems(ArrayList<UItem> items,UniversalAdapter adapter){
             boolean current=X5PillStore.prefs().getBoolean("weather_current",true);
+            items.add(UItem.asButton(3,R.drawable.msg_settings,getString(R.string.X5PillsWeatherToStack)));
+            items.add(UItem.asShadow(null));
             items.add(UItem.asHeader(getString(R.string.X5PillsWeatherLocation)));
             items.add(UItem.asRadio(1,getString(R.string.X5PillsCurrentLocation)).setChecked(current));
-            items.add(UItem.asRadio(2,getString(R.string.X5PillsChooseLocation),current?getString(R.string.X5PillsLocationNotSet):weatherValue()).setChecked(!current));
+            items.add(UItem.asRadio2(2,getString(R.string.X5PillsChooseLocation),current?getString(R.string.X5PillsLocationNotSet):weatherValue()).setChecked(!current));
             items.add(UItem.asShadow(getString(R.string.X5PillsWeatherInterval)));
         }
         @Override protected void onClick(UItem item,View view,int position,float x,float y){
+            if(item.id==3){presentFragment(new PillStackPreferencesEntry());return;}
             if(item.id==1){X5PillStore.prefs().edit().putBoolean("weather_current",true).apply();updateRows(true);}
             else if(item.id==2){
                 LocationActivity picker=new LocationActivity(LocationActivity.LOCATION_TYPE_SEND);

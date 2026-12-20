@@ -2,6 +2,7 @@ package uz.unnarsx.cherrygram.preferences;
 
 import android.content.Context;
 import android.graphics.PorterDuff;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -53,13 +54,26 @@ public class PillStackCell extends FrameLayout {
         switch(id){
             case X5PillStore.GHOST:res=R.drawable.x5_ghost;break;
             case X5PillStore.SPEED:res=R.drawable.x5_pill_netspeed;break;
-            case X5PillStore.WEATHER:res=R.drawable.x5_pill_weather_cloudy;break;
+            case X5PillStore.WEATHER:res=R.drawable.x5_extera_weather_cloudy;break;
             case X5PillStore.RAM:res=R.drawable.x5_pill_ram;break;
-            case X5PillStore.GRAM:res=R.drawable.mini_gram_14;break;
-            default:res=R.drawable.x5_pill_usd;break;
+            case X5PillStore.GRAM:res=R.drawable.x5_extera_settings_gram_24;break;
+            default:res=R.drawable.x5_extera_pillstack_usd_settings;break;
         }
         icon.setImageResource(res);
-        icon.setColorFilter(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText,resources),PorterDuff.Mode.MULTIPLY);
+        int top,bottom;
+        switch(id){
+            case X5PillStore.WEATHER: top=0xFF1CA5ED;bottom=0xFF1387E1;break;
+            case X5PillStore.GRAM: top=0xFF1BA4ED;bottom=0xFF1488E1;break;
+            case X5PillStore.USD: top=0xFF1D8B5D;bottom=0xFF187B59;break;
+            case X5PillStore.GHOST: top=0xFF9F77DF;bottom=0xFF8055BD;break;
+            case X5PillStore.SPEED: top=0xFF32C0CE;bottom=0xFF1D9CC6;break;
+            default: top=0xFFF09F1B;bottom=0xFFE18A11;break;
+        }
+        GradientDrawable badge=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{top,bottom});
+        badge.setCornerRadius(AndroidUtilities.dp(9));
+        icon.setBackground(badge);
+        int padding=AndroidUtilities.dp(4);icon.setPadding(padding,padding,padding,padding);
+        icon.setColorFilter(0xFFFFFFFF,PorterDuff.Mode.MULTIPLY);
     }
     public static class Factory extends UItem.UItemFactory<PillStackCell> {
         static { setup(new Factory()); }

@@ -115,7 +115,7 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
         int currentAccount=account.getAsInt();
         boolean changedAccount=observedAccount!=currentAccount;
         if (now!=lastVisible || changedAccount) {
-            if(changedAccount){rateNeedsRetry=false;weatherUpdatedAt=0;}
+            if(changedAccount){rateNeedsRetry=false;weatherUpdatedAt=0;lastTexts.clear();lastIcons.clear();}
             lastVisible=now; observedAccount=currentAccount;
             generation++; waitingId=-1; stopLoading(); removeCallbacks(tick);
             if(now) refresh(false);
@@ -185,7 +185,7 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
     @Override protected void onWindowVisibilityChanged(int visibility) { super.onWindowVisibilityChanged(visibility);removeCallbacks(tick);if(visibility==VISIBLE&&visibleForUpdates())refresh(false); }
     @Override public void onSharedPreferenceChanged(SharedPreferences p,String key) {
         if (key!=null && (key.startsWith("enabled_")||key.equals("order"))) reload();
-        else if (key!=null && (key.startsWith("currency_")||key.startsWith("weather_"))) { if(key.startsWith("weather_"))weatherUpdatedAt=0; generation++;waitingId=-1;stopLoading();rateNeedsRetry=false;if(visibleForUpdates()) refresh(false); }
+        else if (key!=null && (key.startsWith("currency_")||key.startsWith("weather_"))) { if(key.startsWith("weather_")){weatherUpdatedAt=0;lastTexts.remove(X5PillStore.WEATHER);lastIcons.remove(X5PillStore.WEATHER);} else {lastTexts.remove(X5PillStore.GRAM);lastTexts.remove(X5PillStore.USD);} generation++;waitingId=-1;stopLoading();rateNeedsRetry=false;if(visibleForUpdates()) refresh(false); }
     }
     private boolean visibleForUpdates() {
         if(!attached||!aggregated||getWindowVisibility()!=VISIBLE||!isShown()||getAlpha()<=0||active.isEmpty())return false;
@@ -227,6 +227,16 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
     private int nextIndex(int direction){
         return PillSwipeMath.next(selected,active.size(),direction,X5PillStore.prefs().getBoolean("infinite",true));
     }
+    /** Use only data already known for this account/selection; never invent a measurement. */
+    private String availableText(int id) {
+        if(id==X5PillStore.GHOST) return LocaleController.getString(R.string.X5GhostTitle)+(X5GhostConfig.active(account.getAsInt())?" ✓":"");
+        if(id==X5PillStore.GRAM||id==X5PillStore.USD){
+            String target=PillStackCurrencies.resolveTargetCurrency(account.getAsInt(),X5PillStore.currency(id));
+            String price=formattedRate(id,target,ExchangeRates.getCached());
+            if(price!=null)return (id==X5PillStore.GRAM?"TON ":"USD ")+price;
+        }
+        return lastTexts.get(id);
+    }
     private void preparePreview(int direction){
         swipeDirection=direction;
         int next=nextIndex(direction);
@@ -244,8 +254,11 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
         int previewId=active.get(next);
         int color=isRate(previewId)?0xFFFFFFFF:Theme.getColor(Theme.key_windowBackgroundWhiteBlackText);
         previewContent.setBackground(pillBackground(previewId,color));
-        previewText.setTextColor(color);previewText.setText(lastTexts.containsKey(previewId)?lastTexts.get(previewId):"—");
+        String previewValue=availableText(previewId);
+        previewText.setTextColor(color);previewText.setText(previewValue==null?"":previewValue);
+        previewText.setVisibility(previewValue==null?GONE:VISIBLE);
         previewIcon.setImageResource(lastIcons.containsKey(previewId)?lastIcons.get(previewId):iconFor(previewId));
+        previewIcon.setVisibility(previewValue==null?GONE:VISIBLE);
         previewIcon.setColorFilter(color);previewContent.setVisibility(VISIBLE);
     }
     private void applySwipe(float progress,int direction){
@@ -282,7 +295,9 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
                         stopLoading();generation++;waitingId=-1;rateNeedsRetry=false;removeCallbacks(tick);
                         selected=next;X5PillStore.prefs().edit().putInt("last",current()).apply();
                         int id=current();setIcon(lastIcons.containsKey(id)?lastIcons.get(id):iconFor(id));
-                        setText(id,lastTexts.containsKey(id)?lastTexts.get(id):"—");
+                        String value=availableText(id);
+                        setText(id,value==null?"":value);
+                        icon.setVisibility(value==null?GONE:VISIBLE);text.setVisibility(value==null?GONE:VISIBLE);
                         refresh(false);
                     }
                 }
@@ -380,18 +395,18 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
         final int g=++generation;
         if(id==X5PillStore.GHOST){setText(id,LocaleController.getString(R.string.X5GhostTitle)+(X5GhostConfig.active(a)?" ✓":""));return;}
         if(id==X5PillStore.WEATHER){
-            if(!loading && waitingId!=id && android.text.TextUtils.isEmpty(text.getText()))setIcon(R.drawable.x5_pill_weather_cloudy);
+            if(!loading && waitingId!=id && android.text.TextUtils.isEmpty(text.getText()))setIcon(R.drawable.x5_extera_weather_cloudy);
             // Weather.fetch uses Telegram’s selected account internally. Never send from a different one.
             if(a!=UserConfig.selectedAccount){setText(id,"—");return;}
             if(!X5PillStore.prefs().getBoolean("weather_disclosed",false)){setText(id,LocaleController.getString(R.string.X5PillsWeather));return;}
             if(usesCurrentLocation()&&!locationAllowed()){setText(id,LocaleController.getString(R.string.X5PillsNoLocation));return;}
-            waitingId=id;if(force)startLoading();
-            Utilities.Callback<Weather.State> callback=state->{if(g!=generation)return;waitingId=-1;stopLoading();if(current()!=id||a!=account.getAsInt()||!visibleForUpdates())return;
+            waitingId=id;if(force||android.text.TextUtils.isEmpty(text.getText()))startLoading();
+            Utilities.Callback<Weather.State> callback=state->postDelayed(()->{if(g!=generation)return;waitingId=-1;stopLoading();if(current()!=id||a!=account.getAsInt()||!visibleForUpdates())return;
                 if(state==null)setText(id,LocaleController.getString(R.string.Retry));
                 else {weatherUpdatedAt=Weather.getCachedUpdatedAt(state);setWeatherIcon(state.getEmoji());setText(id,(weatherIcon(state.getEmoji())==0&&state.getEmoji()!=null?state.getEmoji()+" ":"")+state.getTemperature());}
-            };
-            if(usesCurrentLocation())Weather.fetch(false,callback);
-            else try {Weather.fetch(Double.parseDouble(X5PillStore.prefs().getString("weather_lat","")),Double.parseDouble(X5PillStore.prefs().getString("weather_lon","")),callback);}catch(Exception ex){waitingId=-1;stopLoading();setText(id,"—");}
+            },300);
+            if(usesCurrentLocation())Weather.fetch(false,force,callback);
+            else try {Weather.fetch(Double.parseDouble(X5PillStore.prefs().getString("weather_lat","")),Double.parseDouble(X5PillStore.prefs().getString("weather_lon","")),force,callback);}catch(Exception ex){waitingId=-1;stopLoading();setText(id,"—");}
             return;
         }
         if(id==X5PillStore.GRAM||id==X5PillStore.USD){
@@ -399,7 +414,8 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
             String selection=X5PillStore.currency(id);String target=PillStackCurrencies.resolveTargetCurrency(a,selection);
             String cached=formattedRate(id,target,ExchangeRates.getCached());
             if(cached!=null){rateNeedsRetry=false;setText(id,(id==X5PillStore.GRAM?"TON ":"USD ")+cached);}
-            if(force){startLoading();ExchangeRates.clearCache();}
+            if(force||android.text.TextUtils.isEmpty(text.getText()))startLoading();
+            if(force)ExchangeRates.clearCache();
             ExchangeRates.fetch(state->{if(g!=generation)return;waitingId=-1;stopLoading();if(current()!=id||a!=account.getAsInt()||!visibleForUpdates())return;
                 String formatted=formattedRate(id,target,state);
                 if(formatted==null)formatted=formattedRate(id,target,ExchangeRates.getCached());
@@ -407,10 +423,10 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
                 setText(id,rateNeedsRetry ? LocaleController.getString(R.string.Retry) : (id==X5PillStore.GRAM?"TON ":"USD ")+formatted);
             });return;
         }
-        if(force)startLoading();
+        if(force||android.text.TextUtils.isEmpty(text.getText()))startLoading();
         Utilities.globalQueue.postRunnable(()->{
             String value=id==X5PillStore.SPEED?measureNetwork():id==X5PillStore.RAM?measureRam():null;
-            AndroidUtilities.runOnUIThread(()->{if(g==generation&&current()==id&&visibleForUpdates()){stopLoading();if(value!=null)successfulMeasurements.put(id,System.currentTimeMillis());setText(id,value==null?"—":value);}});
+            AndroidUtilities.runOnUIThread(()->{if(g==generation&&current()==id&&visibleForUpdates()){stopLoading();if(value!=null){successfulMeasurements.put(id,System.currentTimeMillis());setText(id,value);}else if(id==X5PillStore.SPEED&&prevRx>=0&&android.text.TextUtils.isEmpty(text.getText())){removeCallbacks(tick);postDelayed(tick,1000);}else if(android.text.TextUtils.isEmpty(text.getText())){setText(id,LocaleController.getString(R.string.Retry));}}});
         });
     }
     private String formattedRate(int id,String target,ExchangeRates.State state) {
@@ -423,9 +439,11 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
     private void setText(int id,String value) {
         if(current()!=id)return;
         applyPillStyle(id);
+        boolean hasText=!android.text.TextUtils.isEmpty(value);
+        text.setVisibility(hasText?VISIBLE:GONE);icon.setVisibility(hasText?VISIBLE:GONE);
         if(id!=X5PillStore.WEATHER) setIcon(iconFor(id));
-        else if(icon.getDrawable()==null) setIcon(R.drawable.x5_pill_weather_cloudy);
-        lastTexts.put(id,value);if(currentIcon!=0)lastIcons.put(id,currentIcon);
+        else if(icon.getDrawable()==null) setIcon(R.drawable.x5_extera_weather_cloudy);
+        if(hasText){lastTexts.put(id,value);if(currentIcon!=0)lastIcons.put(id,currentIcon);}
         if(!android.text.TextUtils.equals(text.getText(),value)){
             if(isLaidOut()&&getParent() instanceof ViewGroup){
                 TransitionManager.beginDelayedTransition((ViewGroup)getParent(),new TransitionSet().addTransition(new ChangeBounds()).setDuration(300).setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT));
@@ -433,23 +451,26 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
             text.setText(value,true);
         }
     }
-    private int iconFor(int id){switch(id){case X5PillStore.GHOST:return R.drawable.x5_ghost;case X5PillStore.SPEED:return R.drawable.x5_pill_netspeed;case X5PillStore.RAM:return R.drawable.x5_pill_ram;case X5PillStore.USD:return R.drawable.x5_pill_usd;case X5PillStore.GRAM:return R.drawable.mini_gram_14;default:return R.drawable.x5_pill_weather_cloudy;}}
+    private int iconFor(int id){switch(id){case X5PillStore.GHOST:return R.drawable.x5_ghost;case X5PillStore.SPEED:return R.drawable.x5_pill_netspeed;case X5PillStore.RAM:return R.drawable.x5_pill_ram;case X5PillStore.USD:return R.drawable.x5_extera_pillstack_usd;case X5PillStore.GRAM:return R.drawable.x5_extera_mini_gram_14;default:return R.drawable.x5_extera_weather_cloudy;}}
     private void setIcon(int resource){
         currentIcon=resource;
         Drawable d=getContext().getDrawable(resource);if(d==null)return;d=d.mutate();d.setTint(isRate(current())?0xFFFFFFFF:Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));icon.setImageDrawable(d);
     }
-    private void setWeatherIcon(String emoji){int icon=weatherIcon(emoji);setIcon(icon==0?R.drawable.x5_pill_weather_cloudy:icon);}
+    private void setWeatherIcon(String emoji){int icon=weatherIcon(emoji);setIcon(icon==0?R.drawable.x5_extera_weather_cloudy:icon);}
     private int weatherIcon(String e){if(e==null)return 0;switch(e.replace("\uFE0F","")){
-        case "☀":return R.drawable.x5_pill_weather_sunny;case "☁":return R.drawable.x5_pill_weather_cloudy;
-        case "⚡":case "⛈":return R.drawable.x5_pill_weather_thunderstorm;case "⛅":case "🌤":return R.drawable.x5_pill_weather_partly_cloudy;
-        case "❄":case "🌨":return R.drawable.x5_pill_weather_snowy;case "🌦":case "🌧":return R.drawable.x5_pill_weather_rainy;
-        case "😶‍🌫":return R.drawable.x5_pill_weather_foggy;case "🌓":case "🌔":case "🌖":case "🌗":case "🌚":case "🌛":case "🌜":case "🌝":return R.drawable.x5_pill_weather_night;default:return 0;}}
+        case "☀":return R.drawable.x5_extera_weather_sunny;case "☁":return R.drawable.x5_extera_weather_cloudy;
+        case "⚡":case "⛈":return R.drawable.x5_extera_weather_thunderstorm;case "⛅":case "🌤":return R.drawable.x5_extera_weather_partly_cloudy;
+        case "❄":case "🌨":return R.drawable.x5_extera_weather_snowy;case "🌦":case "🌧":return R.drawable.x5_extera_weather_rainy;
+        case "😶‍🌫":return R.drawable.x5_extera_weather_foggy;case "🌓":case "🌔":case "🌖":case "🌗":case "🌚":case "🌛":case "🌜":case "🌝":return R.drawable.x5_extera_weather_night;default:return 0;}}
     private void startLoading(){
-        if(loadingDrawable==null){loadingDrawable=new LoadingDrawable(fragment.getResourceProvider());loadingDrawable.setCallback(this);loadingDrawable.setGradientScale(2f);loadingDrawable.setRadiiDp(14);int c=Theme.getColor(Theme.key_windowBackgroundWhiteBlackText);loadingDrawable.setColors(Theme.multAlpha(c,0.05f),Theme.multAlpha(c,0.15f));}
+        if(loadingDrawable==null){loadingDrawable=new LoadingDrawable(fragment.getResourceProvider());loadingDrawable.setCallback(this);loadingDrawable.setGradientScale(2f);loadingDrawable.setRadiiDp(14);}
+        int c=isRate(current())?0xFFFFFFFF:Theme.getColor(Theme.key_windowBackgroundWhiteBlackText);
+        if(isRate(current()))loadingDrawable.setColors(Theme.multAlpha(c,.10f),Theme.multAlpha(c,.30f),Theme.multAlpha(c,.20f),Theme.multAlpha(c,.45f));
+        else loadingDrawable.setColors(Theme.multAlpha(c,.05f),Theme.multAlpha(c,.15f),Theme.multAlpha(c,.10f),Theme.multAlpha(c,.25f));
         loading=true;loadingDrawable.reset();loadingDrawable.resetDisappear();loadingDrawable.setAlpha(255);removeCallbacks(loadingTimeout);postDelayed(loadingTimeout,20000);invalidate();
     }
     private void stopLoading(){removeCallbacks(loadingTimeout);loading=false;if(loadingDrawable!=null)loadingDrawable.disappear();}
-    @Override protected void dispatchDraw(Canvas canvas){super.dispatchDraw(canvas);if(loadingDrawable!=null&&(loading||loadingDrawable.isDisappearing())){loadingRect.set(pillContent.getLeft(),pillContent.getTop(),pillContent.getRight(),pillContent.getBottom());loadingDrawable.setBounds(loadingRect);loadingDrawable.draw(canvas);invalidate();}}
+    @Override protected void dispatchDraw(Canvas canvas){super.dispatchDraw(canvas);if(loadingDrawable!=null&&(loading||loadingDrawable.isDisappearing())){loadingRect.set(pillContent.getLeft(),pillContent.getTop(),pillContent.getRight(),pillContent.getBottom());if(loadingDrawable.stroke){float half=loadingDrawable.strokePaint.getStrokeWidth()/2f;loadingRect.inset(half,half);}loadingDrawable.setBounds(loadingRect);loadingDrawable.draw(canvas);invalidate();}}
     @Override protected boolean verifyDrawable(Drawable who){return who==loadingDrawable||super.verifyDrawable(who);}
 
     private String measureRam(){try{ActivityManager.MemoryInfo info=new ActivityManager.MemoryInfo();((ActivityManager)getContext().getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(info);return info.totalMem<=0?null:"RAM "+((info.totalMem-info.availMem)*100/info.totalMem)+"%";}catch(Exception e){return null;}}

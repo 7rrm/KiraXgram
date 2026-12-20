@@ -271,6 +271,16 @@ public class FragmentSearchField extends FrameLayout implements FactorAnimator.T
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+        if (searchPill != null && searchPill.getVisibility() != View.GONE && searchPill.getParent() == this) {
+            CharSequence hint = editText.getHint();
+            int hintWidth = android.text.TextUtils.isEmpty(hint) ? 0 : (int) Math.ceil(editText.getPaint().measureText(hint.toString()));
+            int reserved = Math.max((int) animatorSearchFiltersWidth.getFactor() + dp(6), dp(48)) + hintWidth + dp(8);
+            int iconsWidth = additionalIconsLayout.getMeasuredWidth();
+            if (iconsWidth > 0) reserved += iconsWidth + dp(26);
+            MarginLayoutParams lp = (MarginLayoutParams) searchPill.getLayoutParams();
+            int available = Math.max(0, getMeasuredWidth() - getPaddingLeft() - getPaddingRight() - lp.leftMargin - lp.rightMargin - reserved);
+            searchPill.measure(MeasureSpec.makeMeasureSpec(available, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(searchPill.getMeasuredHeight(), MeasureSpec.EXACTLY));
+        }
         checkUi_editTextPaddings();
     }
 
@@ -283,7 +293,7 @@ public class FragmentSearchField extends FrameLayout implements FactorAnimator.T
             float displacement = pillVisible && extraWidth > 0 ? extraWidth + dp(26) : 0;
             searchPill.setTranslationX(LocaleController.isRTL ? displacement : -displacement);
         }
-        final int pEnd = dp(48) + extraWidth + (pillVisible ? searchPill.getMeasuredWidth() + dp(6) : 0);
+        final int pEnd = dp(48) + extraWidth;
 
         final int width = editText.getMeasuredWidth();
         final int safeStart = Math.min(pStart, width);

@@ -302,6 +302,11 @@ public class Weather {
     }
 
     public static void fetch(boolean withProgress, Utilities.Callback<State> whenFetched) {
+        fetch(withProgress, false, whenFetched);
+    }
+
+    /** Force a fresh response without deleting a previously cached weather value. */
+    public static void fetch(boolean withProgress, boolean force, Utilities.Callback<State> whenFetched) {
         if (whenFetched == null) return;
         getUserLocation(withProgress, location -> {
             if (location == null) {
@@ -318,7 +323,7 @@ public class Weather {
 
             final AlertDialog progressDialog = withProgress ? new AlertDialog(activity, AlertDialog.ALERT_TYPE_SPINNER, new DarkThemeResourceProvider()) : null;
             if (withProgress) progressDialog.showDelayed(200);
-            Runnable cancel = fetch(location.getLatitude(), location.getLongitude(), weather -> {
+            Runnable cancel = fetch(location.getLatitude(), location.getLongitude(), force, weather -> {
                 if (withProgress) {
                     progressDialog.dismissUnless(350);
                 }
@@ -389,6 +394,10 @@ public class Weather {
 //    }
 
     public static Runnable fetch(double lat, double lng, Utilities.Callback<State> whenFetched) {
+        return fetch(lat, lng, false, whenFetched);
+    }
+
+    public static Runnable fetch(double lat, double lng, boolean force, Utilities.Callback<State> whenFetched) {
         if (whenFetched == null) return null;
 
         final Date date = new Date();
@@ -396,7 +405,7 @@ public class Weather {
         calendar.setTime(date);
         final long hours = calendar.getTimeInMillis() / 1_000L / 60L / 60L;
         final String key = Math.round(lat * 1000) + ":" + Math.round(lng * 1000) + "at" + hours;
-        if (cacheValue != null && TextUtils.equals(cacheKey, key)) {
+        if (!force && cacheValue != null && TextUtils.equals(cacheKey, key)) {
             whenFetched.run(cacheValue);
             return null;
         }
