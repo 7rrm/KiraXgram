@@ -2,11 +2,11 @@ package uz.unnarsx.cherrygram.preferences;
 import static org.telegram.messenger.LocaleController.getString;
 import android.content.Context;
 import android.view.View;
-import android.view.HapticFeedbackConstants;
 import java.util.ArrayList;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BotWebViewVibrationEffect;
 import org.telegram.messenger.R;
+import org.telegram.ui.Cells.NotificationsCheckCell;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import uz.unnarsx.cherrygram.material.MaterialConfig;
@@ -43,7 +43,7 @@ public class MaterialPreferencesEntry extends BaseCGPreferencesEntry {
         boolean access=MaterialConfig.fullAccess();
         boolean active=MaterialConfig.masterEnabled();
         // Keep this subordinate setting inert even if a stale adapter row reaches the callback.
-        if(item.id==LOADING && (!access || !active))return;
+        if(item.id==LOADING && (!item.enabled || !access || !active))return;
         if(!access){
             if(item.id==ENABLE){AndroidUtilities.shakeViewSpring(view);BotWebViewVibrationEffect.APP_ERROR.vibrate();showDonateBulletin();}
             return;
@@ -52,8 +52,10 @@ public class MaterialPreferencesEntry extends BaseCGPreferencesEntry {
         else {
             if(!MaterialConfig.masterEnabled())return;
             if(item.id==LOADING){
-                MaterialConfig.setLoadingEnabled(!MaterialConfig.loadingSelected());
-                if(view!=null)view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK);
+                boolean enabled=!MaterialConfig.loadingSelected();
+                MaterialConfig.setLoadingEnabled(enabled);
+                // Animate the same Switch as miniPlayer; it handles vibration preferences itself.
+                if(view instanceof NotificationsCheckCell)((NotificationsCheckCell)view).setChecked(enabled);
             }
             else if(item.id==PLAYER || item.id==MINI){boolean mini=item.id==MINI;MaterialConfig.setEnabled(!MaterialConfig.selected(mini),mini);}
         }

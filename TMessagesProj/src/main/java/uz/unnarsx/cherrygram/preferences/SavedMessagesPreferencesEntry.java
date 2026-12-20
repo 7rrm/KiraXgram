@@ -111,11 +111,7 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
                 changed();
               }
             })
-        .onBind(
-            view -> {
-              view.setEnabled(enabled);
-              view.setAlpha(enabled ? 1f : 0.5f);
-            });
+        .onBind(view -> view.setEnabled(enabled));
   }
 
   @Override
@@ -239,7 +235,6 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
             .onBind(
                 view -> {
                   view.setEnabled(active);
-                  view.setAlpha(active ? 1f : 0.5f);
                   tintMark(view);
                 });
     colorRow.longValue = SavedConfig.color(currentAccount);
