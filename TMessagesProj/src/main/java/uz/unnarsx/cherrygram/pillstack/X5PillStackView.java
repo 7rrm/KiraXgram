@@ -588,9 +588,8 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
             text.setText(value,true);
         }
     }
-    private int iconFor(int id){switch(id){case X5PillStore.STORAGE:return R.drawable.msg2_data;case X5PillStore.GHOST:return R.drawable.x5_ghost;case X5PillStore.SPEED:return R.drawable.x5_pill_netspeed;case X5PillStore.RAM:return R.drawable.x5_pill_ram;case X5PillStore.USD:return R.drawable.x5_extera_pillstack_usd;case X5PillStore.GRAM:return R.drawable.x5_extera_mini_gram_14;default:return R.drawable.x5_extera_weather_cloudy;}}
+    private int iconFor(int id){switch(id){case X5PillStore.GHOST:return R.drawable.x5_ghost;case X5PillStore.SPEED:return R.drawable.x5_pill_netspeed;case X5PillStore.RAM:return R.drawable.x5_pill_ram;case X5PillStore.USD:return R.drawable.x5_extera_pillstack_usd;case X5PillStore.GRAM:return R.drawable.x5_extera_mini_gram_14;default:return R.drawable.x5_extera_weather_cloudy;}}
     private void setIcon(int resource){
-        if(current()==X5PillStore.STORAGE){setStorageProgressIcon(lastStorageProgress);return;}
         currentIcon=resource;
         Drawable d=getContext().getDrawable(resource);if(d==null)return;d=d.mutate();d.setTint(isRate(current())?0xFFFFFFFF:Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));icon.setImageDrawable(d);
     }
