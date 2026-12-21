@@ -38,6 +38,14 @@ public class DownloadProgressIcon extends View implements NotificationCenter.Not
     boolean hasUnviewedDownloads;
     int currentColor;
     private boolean wasDrawn;
+    private float contentSizeFactor = 1f;
+
+    /** Sizes the progress graphics by their measured coordinates, without changing the parent touch cell. */
+    public void setContentSizeFactor(float factor) {
+        contentSizeFactor = Math.max(.5f, Math.min(3f, factor));
+        requestLayout();
+        invalidate();
+    }
 
     public DownloadProgressIcon(int currentAccount, Context context) {
         super(context);
@@ -76,9 +84,15 @@ public class DownloadProgressIcon extends View implements NotificationCenter.Not
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(heightMeasureSpec), MeasureSpec.EXACTLY));
-        int padding = AndroidUtilities.dp(15);
-        downloadImageReceiver.setImageCoords(padding, padding, getMeasuredWidth() - padding * 2, getMeasuredHeight() - padding * 2);
-        downloadCompleteImageReceiver.setImageCoords(padding, padding, getMeasuredWidth() - padding * 2, getMeasuredHeight() - padding * 2);
+        float centerX = getMeasuredWidth() / 2f;
+        float centerY = getMeasuredHeight() / 2f;
+        float padding = AndroidUtilities.dp(15);
+        float left = centerX + (padding - centerX) * contentSizeFactor;
+        float top = centerY + (padding - centerY) * contentSizeFactor;
+        float right = centerX + (getMeasuredWidth() - padding - centerX) * contentSizeFactor;
+        float bottom = centerY + (getMeasuredHeight() - padding - centerY) * contentSizeFactor;
+        downloadImageReceiver.setImageCoords(left, top, right - left, bottom - top);
+        downloadCompleteImageReceiver.setImageCoords(left, top, right - left, bottom - top);
     }
 
     @Override
@@ -108,12 +122,16 @@ public class DownloadProgressIcon extends View implements NotificationCenter.Not
             }
         }
 
-        int cy = getMeasuredHeight() / 2 + AndroidUtilities.dp(8);
-        float r = AndroidUtilities.dp(1f);
+        float centerX = getMeasuredWidth() / 2f;
+        float barFactor = 1f + (contentSizeFactor - 1f) / 3f;
+        float cy = getMeasuredHeight() / 2 + AndroidUtilities.dp(8);
+        float r = AndroidUtilities.dp(1f) * barFactor;
 
-        float startPadding = AndroidUtilities.dp(16);
-        float width = getMeasuredWidth() - startPadding * 2;
-        AndroidUtilities.rectTmp.set(startPadding, cy - r, getMeasuredWidth() - startPadding, cy + r);
+        float basePadding = AndroidUtilities.dp(16);
+        float startPadding = centerX + (basePadding - centerX) * barFactor;
+        float endPadding = centerX + (getMeasuredWidth() - basePadding - centerX) * barFactor;
+        float width = endPadding - startPadding;
+        AndroidUtilities.rectTmp.set(startPadding, cy - r, endPadding, cy + r);
         canvas.drawRoundRect(AndroidUtilities.rectTmp, r, r, paint2);
 
         AndroidUtilities.rectTmp.set(startPadding, cy - r, startPadding + width * currentProgress, cy + r);

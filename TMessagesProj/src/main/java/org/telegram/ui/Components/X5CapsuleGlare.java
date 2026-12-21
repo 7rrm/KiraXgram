@@ -63,10 +63,27 @@ public final class X5CapsuleGlare implements Runnable, View.OnAttachStateChangeL
     public void addCapsule(View child) {
         if (child == null || child.getVisibility() != View.VISIBLE || child.getAlpha() < .5f
                 || child.getWidth() == 0 || child.getHeight() == 0) return;
-        float sx = child.getScaleX(), sy = child.getScaleY();
-        float left = child.getX() + child.getPivotX() * (1f-sx);
-        float top = child.getY() + child.getPivotY() * (1f-sy);
-        outer.set(left, top, left+child.getWidth()*sx, top+child.getHeight()*sy);
+        if (child instanceof X5ChatsHeaderButton) {
+            X5ChatsHeaderButton button = (X5ChatsHeaderButton) child;
+            button.getVisualBounds(outer);
+            float radius = button.getVisualRadius();
+            for (int i=0; i<8; i++) outerRadii[i] = radius;
+            addSurface();
+            return;
+        }
+        float left = 0f, top = 0f, right = child.getWidth(), bottom = child.getHeight();
+        View current = child;
+        while (current != host) {
+            if (!(current.getParent() instanceof View)) return;
+            float sx = current.getScaleX(), sy = current.getScaleY();
+            float pivotX = current.getPivotX(), pivotY = current.getPivotY();
+            left = current.getLeft() + current.getTranslationX() + pivotX + (left - pivotX) * sx;
+            right = current.getLeft() + current.getTranslationX() + pivotX + (right - pivotX) * sx;
+            top = current.getTop() + current.getTranslationY() + pivotY + (top - pivotY) * sy;
+            bottom = current.getTop() + current.getTranslationY() + pivotY + (bottom - pivotY) * sy;
+            current = (View) current.getParent();
+        }
+        outer.set(Math.min(left, right), Math.min(top, bottom), Math.max(left, right), Math.max(top, bottom));
         float radius = Math.min(outer.width(), outer.height())/2f;
         for (int i=0; i<8; i++) outerRadii[i] = radius;
         addSurface();
