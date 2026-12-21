@@ -27,6 +27,7 @@ public class ProxyDrawable extends Drawable {
     private long lastUpdateTime;
 
     private float connectedAnimationProgress;
+    private float contentSizeFactor = 1f;
 
     private boolean connected;
     private boolean isEnabled;
@@ -41,6 +42,12 @@ public class ProxyDrawable extends Drawable {
         outerPaint.setStrokeWidth(AndroidUtilities.dp(1.66f));
         outerPaint.setStrokeCap(Paint.Cap.ROUND);
         lastUpdateTime = SystemClock.elapsedRealtime();
+    }
+
+    public void setContentSizeFactor(float factor) {
+        contentSizeFactor = Math.max(.5f, Math.min(1f, factor));
+        outerPaint.setStrokeWidth(AndroidUtilities.dp(1.66f) * contentSizeFactor);
+        invalidateSelf();
     }
 
     public void setConnected(boolean enabled, boolean value, boolean animated) {
@@ -72,7 +79,7 @@ public class ProxyDrawable extends Drawable {
             int width = getBounds().width();
             int height = getBounds().height();
 
-            int r = AndroidUtilities.dp(4);
+            int r = Math.round(AndroidUtilities.dp(4) * contentSizeFactor);
             int x = width / 2 - r;
             int y = height / 2 - r;
             circleRect.set(x, y, x + r + r, y + r + r);
@@ -104,10 +111,10 @@ public class ProxyDrawable extends Drawable {
     private void setBounds(Drawable drawable) {
         Rect bounds = getBounds();
         drawable.setBounds(
-            bounds.centerX() - drawable.getIntrinsicWidth() / 2,
-            bounds.centerY() - drawable.getIntrinsicHeight() / 2,
-            bounds.centerX() + drawable.getIntrinsicWidth() / 2,
-            bounds.centerY() + drawable.getIntrinsicHeight() / 2
+            bounds.centerX() - Math.round(drawable.getIntrinsicWidth() * contentSizeFactor) / 2,
+            bounds.centerY() - Math.round(drawable.getIntrinsicHeight() * contentSizeFactor) / 2,
+            bounds.centerX() + Math.round(drawable.getIntrinsicWidth() * contentSizeFactor) / 2,
+            bounds.centerY() + Math.round(drawable.getIntrinsicHeight() * contentSizeFactor) / 2
         );
     }
 

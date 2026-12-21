@@ -483,6 +483,12 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
         return count == 0 ? 0 : dp(COLLAPSED_SIZE) + dp(COLLAPSED_DIS) * (count-1);
     }
 
+    /** Width of the thumbnail row at its current transition scale. */
+    public float getX5StackedHeaderWidth() {
+        float progress = getX5StackProgress();
+        return progress > 0f ? x5MiniRowWidth() * lerp(1f, X5_MINI_SCALE, progress) : 0f;
+    }
+
     private void x5UpdateMiniTransform(float bottomY) {
         float p = x5StackedHeader ? getX5StackProgress() : 0f;
         x5MiniScale = lerp(1f, X5_MINI_SCALE, p);
