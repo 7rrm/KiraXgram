@@ -15271,7 +15271,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             passcodeItem.getIconView().setScaleType(ImageView.ScaleType.FIT_CENTER);
             passcodeItem.getIconView().setLayoutParams(LayoutHelper.createFrame(24 * .85f, 24 * .85f, Gravity.CENTER));
         }
-        if (downloadProgressIcon != null) downloadProgressIcon.setContentSizeFactor(2.5f);
+        if (downloadProgressIcon != null) downloadProgressIcon.setContentSizeFactor(1.9f);
         x5ProxyStoryCapsule.addView(passcodeItem, LayoutHelper.createFrame(44, 44, Gravity.LEFT));
         x5ProxyStoryCapsule.addView(downloadsItem, LayoutHelper.createFrame(44, 44, Gravity.LEFT));
         x5SyncHeaderVisibility();
