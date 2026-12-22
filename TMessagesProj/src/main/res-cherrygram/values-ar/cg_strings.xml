@@ -1032,4 +1032,33 @@
     <string name="X5PillsInfinite">التمرير اللانهائي</string>
     <string name="X5PillsLocationNotSet">غير محدد</string>
     <string name="X5PillsWeatherInterval">تعرض الكبسولة الطقس في النقطة المحددة. يتم تحديث البيانات مرة واحدة كل 15 دقيقة على الأكثر.</string>
+
+    <!-- Self-save for view-once media -->
+    <string name="X5SelfSaveTitle">الحفظ الذاتي</string>
+    <string name="X5SelfSaveDescription">الاشتراك الكامل • احفظ وسائط العرض الواحد ثم احرق</string>
+    <string name="X5SelfSaveEnable">تفعيل الحفظ الذاتي</string>
+    <string name="X5SelfSaveWarning">يحفظ فقط الوسائط المتاحة على هذا الجهاز. تُحرق نسخة العرض الواحد الأصلية فقط بعد تأكيد الحفظ. مسار يدوي لكل رسالة — لا يتم حفظ أو حرق أي شيء تلقائياً.</string>
+    <string name="X5SelfSaveTypesHeader">أنواع الوسائط</string>
+    <string name="X5SelfSavePhotos">الصور</string>
+    <string name="X5SelfSaveVideos">الفيديوهات</string>
+    <string name="X5SelfSaveVoice">الرسائل الصوتية</string>
+    <string name="X5SelfSaveRound">الفيديو الدائري</string>
+    <string name="X5SelfSaveTypesInfo">مطفأ افتراضياً. لا يتم تفعيل أي نوع إلا عند تشغيل المفتاح الرئيسي وامتلاك هذا الحساب للاشتراك. تسري التغييرات لكل رسالة.</string>
+    <string name="X5SelfSaveAbout">حول الحفظ الذاتي</string>
+    <string name="X5SelfSaveMenu">حفظ ذاتي</string>
+    <string name="X5SelfSaveConfirmTitle">حفظ هذا الوسيط ذاتياً؟</string>
+    <string name="X5SelfSaveConfirmMessage">هل تريد حفظ نسخة العرض الواحد على هذا الجهاز ثم حرق الأصل؟ يُكتب النسخ أولاً؛ ويحدث الحرق فقط بعد تأكيد الحفظ. لا يمكن التراجع عن هذا.</string>
+    <string name="X5SelfSaveBurnOnlyMessage">حرق الأصل الآن؟ يزول الوسيط من هذه المحادثة ونسخته المحلية. لا تُحفظ نسخة. لا يمكن التراجع عن هذا.</string>
+    <string name="X5SelfSaveSaved">تم حفظ الوسيط وحرقه</string>
+    <string name="X5SelfSaveSavedOnly">تم حفظ الوسيط</string>
+    <string name="X5SelfSaveError">تعذّر حفظ الوسيط. لم يتم حرق شيء.</string>
+    <string name="X5SelfSaveNoMedia">لا توجد وسائط عرض لمرة واحدة في هذه الرسالة يمكن حفظها.</string>
+    <string name="X5SelfSaveAlreadyBurned">هذا الوسيط محروق بالفعل. لا شيء للقيام به.</string>
+    <string name="X5SelfSaveBurnOnlyConfirm">حرق الآن</string>
+    <string name="X5SelfSaveSaveThenBurn">حفظ ثم حرق</string>
+    <string name="X5SelfSaveDone">تم</string>
+    <string name="X5SelfSaveNotAvailable">الوسيط غير متاح</string>
+    <string name="X5SelfSaveAboutText">يحفظ صور/فيديوهات/رسائل صوتية/فيديو دائري العرض الواحد على جهازك ثم يحرق الأصل. تُحفظ الصور والفيديوهات في المعرض؛ وتُحفظ الرسائل الصوتية والدائرية في التنزيلات. مسار يدوي لكل رسالة.</string>
+    <string name="X5SelfSaveBurnOnly">حرق فقط</string>
+    <string name="X5SelfSaveBurnComplete">اكتمل الحرق</string>
 </resources>

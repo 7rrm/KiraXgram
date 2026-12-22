@@ -158,6 +158,7 @@ public class ChatActivityHelper extends BaseController {
     public final static int OPTION_EXPLANATION_GEMINI = 2032;
     public final static int OPTION_SUMMARIZE_GEMINI = 2033;
     public final static int OPTION_ADVANCED_SEARCH = 2034;
+    public final static int OPTION_SELF_SAVE = 2040;
     public final static int OPTION_SELECT_MESSAGE = 2035;
     public final static int OPTION_REPLY_DIRECTLY = 2036;
     public final static int OPTION_REPLY_WITH_TIMECODE = 2037;
@@ -602,6 +603,24 @@ public class ChatActivityHelper extends BaseController {
                 }
                 break;
             }
+
+            case OPTION_SELF_SAVE: {
+                MessageObject object = selectedObject;
+                if (object == null) {
+                    break;
+                }
+                int type = uz.unnarsx.cherrygram.selfsave.SelfSaveConfig.typeOf(object);
+                if (type == uz.unnarsx.cherrygram.selfsave.SelfSaveConfig.TYPE_NONE) {
+                    break;
+                }
+                if (!uz.unnarsx.cherrygram.selfsave.SelfSaveConfig.access(currentAccount) || !uz.unnarsx.cherrygram.selfsave.SelfSaveConfig.master(currentAccount) || !uz.unnarsx.cherrygram.selfsave.SelfSaveConfig.enabled(currentAccount, object)) {
+                    Toast.makeText(chatActivity.getParentActivity(), getString(R.string.X5SelfSaveNotAvailable), Toast.LENGTH_SHORT).show();
+                    break;
+                }
+                chatActivity.closeMenu(false);
+                showSelfSaveConfirmation(chatActivity, object, type);
+                break;
+            }
             case OPTION_TRANSLATE_DOUBLE_TAP: {
                 String fromLang = selectedObject.messageOwner.originalLanguage;
                 String toLang = TranslateAlert2.getToLanguage();
@@ -711,6 +730,33 @@ public class ChatActivityHelper extends BaseController {
     /** Message menu options finish */
 
     /** Cherrygram chat functions start */
+
+    /**
+     * Self-save confirmation: explicit per-message choice of "save to device, then burn"
+     * or "burn only". Never burns before the save is confirmed.
+     */
+    private void showSelfSaveConfirmation(ChatActivity chatActivity, MessageObject message, int type) {
+        if (chatActivity == null || message == null || chatActivity.getParentActivity() == null) {
+            return;
+        }
+        AlertDialog dialog = new AlertDialog.Builder(chatActivity.getParentActivity(), chatActivity.getResourceProvider())
+                .setTitle(getString(R.string.X5SelfSaveConfirmTitle))
+                .setMessage(getString(R.string.X5SelfSaveConfirmMessage))
+                .setPositiveButton(getString(R.string.X5SelfSaveSaveThenBurn), (d, w) -> {
+                    uz.unnarsx.cherrygram.selfsave.SelfSaveService.saveDeviceThenBurn(chatActivity, message, type, null);
+                })
+                .setNeutralButton(getString(R.string.X5SelfSaveBurnOnly), (d, w) -> {
+                    uz.unnarsx.cherrygram.selfsave.SelfSaveService.burnOnly(chatActivity, message, () -> {
+                        if (BulletinFactory.canShowBulletin(chatActivity)) {
+                            BulletinFactory.of(chatActivity).createSimpleBulletin(org.telegram.messenger.R.raw.fire_on, getString(R.string.X5SelfSaveBurnComplete)).show();
+                        }
+                    });
+                })
+                .setNegativeButton(getString(R.string.Cancel), null)
+                .create();
+        chatActivity.showDialog(dialog);
+    }
+
     public void checkDoubleTapOptions(ChatActivity chatActivity) {
         switch (CherrygramMessagesConfig.INSTANCE.getDoubleTapAction()) {
             case CherrygramMessagesConfig.DOUBLE_TAP_ACTION_TRANSLATE:

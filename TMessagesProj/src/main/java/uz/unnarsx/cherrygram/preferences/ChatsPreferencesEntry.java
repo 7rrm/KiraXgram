@@ -80,6 +80,7 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
     private final int capsuleRimGlareRow = 33;
     private final int ghostRow = 34;
     private final int savedMessagesRow = 35;
+    private final int selfSaveRow = 36;
     private boolean expandedHeaderSettingsSection = false;
     private boolean expandedBottomBarSettingsSection = false;
 
@@ -239,6 +240,13 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
                 R.drawable.x5_saved_messages,
                 SettingsHelper.applyProSpan(getString(R.string.X5SavedTitle), getResourceProvider()),
                 getString(R.string.X5SavedDescription), true).slug("saved_messages"));
+        items.add(UItem.asShadow(null));
+
+        items.add(SettingsActivity.SettingCell.Factory.of(selfSaveRow,
+                IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom,
+                R.drawable.x5_saved_messages,
+                SettingsHelper.applyProSpan(getString(R.string.X5SelfSaveTitle), getResourceProvider()),
+                getString(R.string.X5SelfSaveDescription), true).slug("self_save"));
         items.add(UItem.asShadow(null));
 
         items.add(SettingsHelper.asSwitchCG(customChatRow, getString(R.string.EP_CustomChat), getString(R.string.EP_CustomChat_Desc))
@@ -424,6 +432,8 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
             presentFragment(new GhostPreferencesEntry());
         } else if (item.id == savedMessagesRow) {
             presentFragment(new SavedMessagesPreferencesEntry());
+        } else if (item.id == selfSaveRow) {
+            presentFragment(new SelfSavePreferencesEntry());
         } else if (item.id == customChatRow) {
             CherrygramChatsConfig.INSTANCE.setCustomChatForSavedMessages(!CherrygramChatsConfig.INSTANCE.getCustomChatForSavedMessages());
             SettingsHelper.updateCheckState(view, CherrygramChatsConfig.INSTANCE.getCustomChatForSavedMessages());

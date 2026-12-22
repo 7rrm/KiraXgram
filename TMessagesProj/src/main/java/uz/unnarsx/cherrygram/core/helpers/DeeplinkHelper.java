@@ -81,6 +81,10 @@ public class DeeplinkHelper {
                 fragment = new uz.unnarsx.cherrygram.preferences.SavedMessagesPreferencesEntry();
                 hostFragment.presentFragment(fragment);
             }
+            case "self_save" -> {
+                fragment = new uz.unnarsx.cherrygram.preferences.SelfSavePreferencesEntry();
+                hostFragment.presentFragment(fragment);
+            }
             case "ghost" -> {
                 fragment = new uz.unnarsx.cherrygram.preferences.GhostPreferencesEntry();
                 hostFragment.presentFragment(fragment);

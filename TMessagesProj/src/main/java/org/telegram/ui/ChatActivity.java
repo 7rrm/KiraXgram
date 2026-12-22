@@ -48883,6 +48883,7 @@ public class ChatActivity extends BaseFragment implements
                 if (!noforwardsOrPaidMedia) CGMessageMenuInjector.INSTANCE.injectForwardWoAuthorship(selectedObject, chatMode, items, options, icons);
                 if (CG_AllowViewHistory) CGMessageMenuInjector.INSTANCE.injectViewHistory(items, options, icons);
                 if (!noforwardsOrPaidMedia) CGMessageMenuInjector.INSTANCE.injectSaveMessage(message, chatMode, currentUser, items, options, icons);
+                CGMessageMenuInjector.INSTANCE.injectSelfSave(message, chatMode, currentAccount, items, options, icons);
                 CGMessageMenuInjector.INSTANCE.injectViewStatistics(this, message, items, options, icons);
 
                 if (allowUnpin) {
