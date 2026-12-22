@@ -1088,7 +1088,6 @@
     <!-- Self-save for view-once media -->
     <string name="X5SelfSaveTitle">Self-save</string>
     <string name="X5SelfSaveDescription">Full subscription • Save view-once media, then burn</string>
-    <string name="X5SelfSaveEnable">Enable self-save</string>
     <string name="X5SelfSaveWarning">Saves only media already available on this device. The original view-once copy is burned only after the save is confirmed. Manual, per-message — nothing is saved or burned automatically.</string>
     <string name="X5SelfSaveTypesHeader">Media types</string>
     <string name="X5SelfSavePhotos">Photos</string>
@@ -1096,21 +1095,14 @@
     <string name="X5SelfSaveVoice">Voice messages</string>
     <string name="X5SelfSaveRound">Round videos</string>
     <string name="X5SelfSaveTypesInfo">Off by default. A type is enabled only when the master switch is on and this account has the subscription. Changes take effect per message.</string>
-    <string name="X5SelfSaveAbout">About self-save</string>
-    <string name="X5SelfSaveMenu">Self-save</string>
-    <string name="X5SelfSaveConfirmTitle">Self-save this media?</string>
-    <string name="X5SelfSaveConfirmMessage">Save the view-once copy to this device, then burn the original? The copy is written first; the burn happens only after the save is confirmed. This cannot be undone.</string>
-    <string name="X5SelfSaveBurnOnlyMessage">Burn the original now? The media is removed from this chat and its local copy. No copy is kept. This cannot be undone.</string>
-    <string name="X5SelfSaveSaved">Media saved and burned</string>
-    <string name="X5SelfSaveSavedOnly">Media saved</string>
+    <string name="X5SelfSaveMenu">Burn and save</string>
+    <string name="X5SelfSaveSubSaveSaved">Save to Saved messages then burn</string>
+    <string name="X5SelfSaveSubSaveDevice">Save to device then burn</string>
+    <string name="X5SelfSaveSubBurnOnly">Burn only</string>
+    <string name="X5SelfSaveInfo">A copy was saved before the original burned</string>
+    <string name="X5SelfSaveSavedSaved">Copied to Saved messages; original burned</string>
+    <string name="X5SelfSaveSavedDevice">Saved and burned</string>
+    <string name="X5SelfSaveBurned">Original burned</string>
     <string name="X5SelfSaveError">Could not save the media. Nothing was burned.</string>
-    <string name="X5SelfSaveNoMedia">This message has no view-once media that can be saved.</string>
-    <string name="X5SelfSaveAlreadyBurned">This media is already burned. Nothing to do.</string>
-    <string name="X5SelfSaveBurnOnlyConfirm">Burn now</string>
-    <string name="X5SelfSaveSaveThenBurn">Save, then burn</string>
-    <string name="X5SelfSaveDone">Done</string>
     <string name="X5SelfSaveNotAvailable">Media not available</string>
-    <string name="X5SelfSaveAboutText">Saves view-once photos, videos, voice messages and round videos to this device, then burns the original. Photos and videos go to the Gallery; voice and round go to Downloads. Manual per-message flow. Composer &gt; save to device.</string>
-    <string name="X5SelfSaveBurnOnly">Burn only</string>
-    <string name="X5SelfSaveBurnComplete">Burn complete</string>
 </resources>

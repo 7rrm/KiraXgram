@@ -617,8 +617,7 @@ public class ChatActivityHelper extends BaseController {
                     Toast.makeText(chatActivity.getParentActivity(), getString(R.string.X5SelfSaveNotAvailable), Toast.LENGTH_SHORT).show();
                     break;
                 }
-                chatActivity.closeMenu(false);
-                showSelfSaveConfirmation(chatActivity, object, type);
+                uz.unnarsx.cherrygram.selfsave.SelfSaveSubmenu.INSTANCE.open(chatActivity, object, type);
                 break;
             }
             case OPTION_TRANSLATE_DOUBLE_TAP: {
@@ -730,32 +729,6 @@ public class ChatActivityHelper extends BaseController {
     /** Message menu options finish */
 
     /** Cherrygram chat functions start */
-
-    /**
-     * Self-save confirmation: explicit per-message choice of "save to device, then burn"
-     * or "burn only". Never burns before the save is confirmed.
-     */
-    private void showSelfSaveConfirmation(ChatActivity chatActivity, MessageObject message, int type) {
-        if (chatActivity == null || message == null || chatActivity.getParentActivity() == null) {
-            return;
-        }
-        AlertDialog dialog = new AlertDialog.Builder(chatActivity.getParentActivity(), chatActivity.getResourceProvider())
-                .setTitle(getString(R.string.X5SelfSaveConfirmTitle))
-                .setMessage(getString(R.string.X5SelfSaveConfirmMessage))
-                .setPositiveButton(getString(R.string.X5SelfSaveSaveThenBurn), (d, w) -> {
-                    uz.unnarsx.cherrygram.selfsave.SelfSaveService.saveDeviceThenBurn(chatActivity, message, type, null);
-                })
-                .setNeutralButton(getString(R.string.X5SelfSaveBurnOnly), (d, w) -> {
-                    uz.unnarsx.cherrygram.selfsave.SelfSaveService.burnOnly(chatActivity, message, () -> {
-                        if (BulletinFactory.canShowBulletin(chatActivity)) {
-                            BulletinFactory.of(chatActivity).createSimpleBulletin(org.telegram.messenger.R.raw.fire_on, getString(R.string.X5SelfSaveBurnComplete)).show();
-                        }
-                    });
-                })
-                .setNegativeButton(getString(R.string.Cancel), null)
-                .create();
-        chatActivity.showDialog(dialog);
-    }
 
     public void checkDoubleTapOptions(ChatActivity chatActivity) {
         switch (CherrygramMessagesConfig.INSTANCE.getDoubleTapAction()) {

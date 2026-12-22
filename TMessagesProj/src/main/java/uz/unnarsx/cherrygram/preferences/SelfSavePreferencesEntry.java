@@ -5,7 +5,6 @@ import static org.telegram.messenger.LocaleController.getString;
 import android.view.View;
 import java.util.ArrayList;
 import org.telegram.messenger.R;
-import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper;
@@ -74,9 +73,6 @@ public class SelfSavePreferencesEntry extends BaseCGPreferencesEntry {
               .slug(TYPE_SLUG[i]));
     }
     items.add(UItem.asShadow(getString(R.string.X5SelfSaveTypesInfo)));
-    items.add(
-        UItem.asButton(60, R.drawable.msg_archive, getString(R.string.X5SelfSaveAbout))
-            .setEnabled(access));
   }
 
   @Override
@@ -100,18 +96,7 @@ public class SelfSavePreferencesEntry extends BaseCGPreferencesEntry {
       updateRows(true);
       return;
     }
-    if (id == 60) {
-      showAbout();
-      return;
-    }
     updateRows(true);
   }
 
-  private void showAbout() {
-    showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
-        .setTitle(getString(R.string.X5SelfSaveAbout))
-        .setMessage(getString(R.string.X5SelfSaveAboutText))
-        .setPositiveButton(getString(R.string.OK), null)
-        .create());
-  }
 }
