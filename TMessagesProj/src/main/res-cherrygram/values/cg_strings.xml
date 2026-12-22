@@ -1084,11 +1084,4 @@
     <string name="X5PillsInfinite">Infinite scrolling</string>
     <string name="X5PillsLocationNotSet">Not set</string>
     <string name="X5PillsWeatherInterval">Shows weather at the selected location. Updates at most once every 15 minutes.</string>
-    <string name="X5SelfDestructTitle">Save self-destructing media</string>
-    <string name="X5SelfDestructMaster">Enable self-destruct media saving</string>
-    <string name="X5SelfDestructPhoto">Save photos</string>
-    <string name="X5SelfDestructVideo">Save videos</string>
-    <string name="X5SelfDestructVoice">Save voice messages</string>
-    <string name="X5SelfDestructRound">Save video messages</string>
-    <string name="X5SelfDestructManualInfo">Enables manual actions for selected media. Nothing is saved automatically.</string>
 </resources>
