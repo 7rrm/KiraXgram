@@ -397,7 +397,6 @@ import uz.unnarsx.cherrygram.core.firebase.crashlytics.FirebaseCrashlyticsHelper
 import uz.unnarsx.cherrygram.core.configs.backup.BackupHelper;
 import uz.unnarsx.cherrygram.chats.helpers.ChatsHelper;
 import uz.unnarsx.cherrygram.core.helpers.CGResourcesHelper;
-import uz.unnarsx.cherrygram.donates.adsgram.AdsGramCell;
 import uz.unnarsx.cherrygram.helpers.network.StickersManager;
 import uz.unnarsx.cherrygram.misc.CherrygramExtras;
 import uz.unnarsx.cherrygram.misc.Constants;
@@ -420,6 +419,7 @@ public class ChatActivity extends BaseFragment implements
         InstantCameraViewBase.Delegate,
         FactorAnimator.Target
 {
+
     private final static boolean PULL_DOWN_BACK_FRAGMENT = false;
     private final static boolean DISABLE_PROGRESS_VIEW = true;
     private final static int SKELETON_DISAPPEAR_MS = 200;
@@ -647,6 +647,21 @@ public class ChatActivity extends BaseFragment implements
     private View emojiButtonRed;
     private FrameLayout pinnedMessageView;
     private BluredView blurredView;
+    private int x5PanelForeground() {
+        return (themeDelegate != null ? themeDelegate.isDark() : Theme.isCurrentThemeDark()) ? Color.WHITE : Color.BLACK;
+    }
+    private void applyX5PinnedPresentation() {
+        int color = x5PanelForeground();
+        boolean compact = uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.pinned();
+        if (pinnedCounterTextView != null) { pinnedCounterTextView.setTextSize(compact ? 12 : 14); pinnedCounterTextView.setTextColor(color); }
+        for (int i=0;i<2;i++) {
+            if(pinnedNameTextView[i]!=null) { pinnedNameTextView[i].setTextSizePx(dp(compact ? 12.5f : 14f)); pinnedNameTextView[i].setTextColor(color); }
+            if(pinnedMessageTextView[i]!=null) pinnedMessageTextView[i].setTextSizePx(dp(compact ? 12.5f : 14f));
+        }
+        if(pinnedListButton!=null) pinnedListButton.setColorFilter(new PorterDuffColorFilter(color,PorterDuff.Mode.SRC_IN));
+        if(pinnedLineView!=null) pinnedLineView.updateColors();
+    }
+
     private PinnedLineView pinnedLineView;
     private boolean setPinnedTextTranslationX;
     private BackupImageView[] pinnedMessageImageView = new BackupImageView[2];
@@ -2109,7 +2124,6 @@ public class ChatActivity extends BaseFragment implements
             } else {
                 return;
             }
-            if (messageObject.isAdsGram) return;
             ChatMessageCell cell = (ChatMessageCell) view;
             boolean isOutOwner = cell.getMessageObject().isOutOwner();
             int action = CherrygramMessagesConfig.INSTANCE.getDoubleTapAction();
@@ -9758,11 +9772,11 @@ public class ChatActivity extends BaseFragment implements
         }
 
         windowInsetsStateHolder.setInsets(insets);
-        
+
         if (messagesSearchListContainer != null) {
             messagesSearchListContainer.setPadding(insetsLeft, 0, insetsRight, 0);
         }
-        
+
         checkUi_chatListViewPaddings();
         checkUi_messagesSearchListPadding();
         invalidateClipRectForBackgroundAndChatList();
@@ -12673,24 +12687,26 @@ public class ChatActivity extends BaseFragment implements
                 updateMessagesVisiblePart(false);
             }
         });
+        uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.watch(pinnedMessageView, this::applyX5PinnedPresentation);
         pinnedMessageView.setEnabled(!isInPreviewMode());
         pinnedMessageView.setBackground(Theme.getSelectorDrawable(false));
 
         pinnedLineView = new PinnedLineView(getContext(), themeDelegate);
+        pinnedLineView.setMonochromePanel(true);
         pinnedMessageView.addView(pinnedLineView, LayoutHelper.createFrame(3, 48, Gravity.LEFT | Gravity.TOP, 13, 0, 0, 0));
         pinnedMessageView.setClipChildren(false);
 
         pinnedCounterTextView = new NumberTextView(getContext());
         pinnedCounterTextView.setAddNumber();
-        pinnedCounterTextView.setTextSize(14);
-        pinnedCounterTextView.setTextColor(getThemedColor(Theme.key_chat_topPanelTitle));
+        pinnedCounterTextView.setTextSize(uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.pinned() ? 12 : 14);
+        pinnedCounterTextView.setTextColor(x5PanelForeground());
         pinnedCounterTextView.setTypeface(AndroidUtilities.bold());
         pinnedMessageView.addView(pinnedCounterTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 18, Gravity.TOP | Gravity.LEFT, 23, 7, 44 + possibleLeftMarginDp, 0));
 
         for (int a = 0; a < 2; a++) {
             pinnedNameTextView[a] = new TrackingWidthSimpleTextView(getContext());
-            pinnedNameTextView[a].setTextSize(14);
-            ThemeBind.textColor(pinnedNameTextView[a], Theme.key_chat_topPanelTitle, getResourceProvider());
+            pinnedNameTextView[a].setTextSizePx(dp(uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.pinned() ? 12.5f : 14f));
+            pinnedNameTextView[a].setTextColor(x5PanelForeground());
             pinnedNameTextView[a].setTypeface(AndroidUtilities.bold());
             pinnedMessageView.addView(pinnedNameTextView[a], LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 18, Gravity.TOP | Gravity.LEFT, 23, 7.3f, 44 + possibleLeftMarginDp, 0));
 
@@ -12707,7 +12723,7 @@ public class ChatActivity extends BaseFragment implements
                     }
                 }
             };
-            pinnedMessageTextView[a].setTextSize(14);
+            pinnedMessageTextView[a].setTextSizePx(dp(uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.pinned() ? 12.5f : 14f));
             ThemeBind.textColor(pinnedMessageTextView[a], Theme.key_chat_topPanelMessage, getResourceProvider());
             pinnedMessageView.addView(pinnedMessageTextView[a], LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 18, Gravity.TOP | Gravity.LEFT, 23, 25.3f, 44 + possibleLeftMarginDp, 0));
 
@@ -12760,7 +12776,7 @@ public class ChatActivity extends BaseFragment implements
 
         pinnedListButton = new ImageView(getContext());
         pinnedListButton.setImageResource(R.drawable.msg_pinnedlist);
-        ThemeBind.colorFilter(pinnedListButton, Theme.key_chat_topPanelClose, getResourceProvider(), PorterDuff.Mode.MULTIPLY);
+        pinnedListButton.setColorFilter(new PorterDuffColorFilter(x5PanelForeground(), PorterDuff.Mode.SRC_IN));
         pinnedListButton.setScaleType(ImageView.ScaleType.CENTER);
         pinnedListButton.setContentDescription(LocaleController.getString(R.string.AccPinnedMessagesList));
         pinnedListButton.setVisibility(View.INVISIBLE);
@@ -12779,6 +12795,7 @@ public class ChatActivity extends BaseFragment implements
         closePinned.setContentDescription(LocaleController.getString(R.string.Close));
 
         pinnedProgress = new RadialProgressView(getContext(), themeDelegate);
+        pinnedProgress.setStyle(RadialProgressView.STYLE_MATERIAL3_PROGRESS_INDETERMINATE_FLAT);
         pinnedProgress.setVisibility(View.GONE);
         pinnedProgress.setSize(AndroidUtilities.dp(16));
         pinnedProgress.setStrokeWidth(2f);
@@ -21528,8 +21545,8 @@ public class ChatActivity extends BaseFragment implements
         if (currentEncryptedChat != null) {
             leftIcon = getThemedDrawable(Theme.key_drawable_lockIconDrawable);
         } else if (currentChat != null) {
-            if (currentChat.id == Constants.Cherrygram_Channel || currentChat.id == Constants.Cherrygram_APKs
-                    || currentChat.id == Constants.Cherrygram_Support || currentChat.id == Constants.Cherrygram_Beta
+            if (Constants.isX5UpdatesChannel(currentChat)
+                    || Constants.isX5QuotesChannel(currentChat)
             ) {
                 leftIcon = avatarContainer.getBotVerificationDrawable(Constants.CHERRY_EMOJI_ID, false, true);
             } else {
@@ -24340,7 +24357,7 @@ public class ChatActivity extends BaseFragment implements
                         .show(true);
                 }
             }
-            if (deletedThreadMessage && isThreadChat() && !isTopic) {
+            if (deletedThreadMessage && isThreadChat() && !isTopic && !uz.unnarsx.cherrygram.saved.SavedConfig.active(currentAccount)) {
                 if (parentLayout != null && parentLayout.getLastFragment() == this) {
                     finishFragment();
                 } else {
@@ -26967,20 +26984,10 @@ public class ChatActivity extends BaseFragment implements
         boolean hide = false;
         if (CherrygramCoreConfig.isStandalonePremiumBuild()) {
             hide = true;
-        } else if (CherrygramFirebaseConfig.INSTANCE.getShowAdsRandomly()) {
-            hide = Utilities.random.nextBoolean();
         }
 
-        if (useAdsGramForCurrentChat == null) {
-            useAdsGramForCurrentChat =
-                    (CherrygramFirebaseConfig.INSTANCE.getShowAdsScreenInSettings() && CherrygramFirebaseConfig.INSTANCE.getAlwaysShowAdsGramInChats())
-                    || Utilities.random.nextBoolean();
-        }
 
-        MessagesController.SponsoredMessagesInfo res =
-                useAdsGramForCurrentChat
-                        ? getMessagesController().getSponsoredMessagesForADSgram(dialog_id)
-                        : getMessagesController().getSponsoredMessages(dialog_id);
+        MessagesController.SponsoredMessagesInfo res = getMessagesController().getSponsoredMessages(dialog_id);
 
         if (res == null || res.messages == null || res.messages.isEmpty()) {
             return;
@@ -27038,11 +27045,7 @@ public class ChatActivity extends BaseFragment implements
                 }
                 processNewMessages(res.messages, false);
             } else {
-                /*for (MessageObject messageObject : res.messages) {
-                    if (messageObject.isAdsGram) {
-                        markSponsoredAsRead(messageObject);
-                    }
-                }*/
+
                 if (arrayList2.isEmpty()) return;
                 processNewMessages(arrayList2);
             }
@@ -28465,7 +28468,30 @@ public class ChatActivity extends BaseFragment implements
     private void processDeletedMessages(ArrayList<Integer> markAsDeletedMessages, long channelId, boolean sent) {
         processDeletedMessages(markAsDeletedMessages, channelId, sent, true);
     }
+    private boolean x5SavedDeletionResuming;
     private void processDeletedMessages(ArrayList<Integer> markAsDeletedMessages, long channelId, boolean sent, boolean thanos) {
+        if (!x5SavedDeletionResuming && !sent && chatMode == 0 && uz.unnarsx.cherrygram.saved.SavedConfig.active(currentAccount)
+                && ((!ChatObject.isChannel(currentChat) && channelId == 0) || channelId == -dialog_id)) {
+            ArrayList<Integer> copy = new ArrayList<>(markAsDeletedMessages);
+            ArrayList<MessageObject> loaded = new ArrayList<>();
+            for (int mid : copy) { MessageObject m = messagesDict[0].get(mid); if (m != null) loaded.add(m); }
+            uz.unnarsx.cherrygram.saved.SavedArchive.saveLive(currentAccount, dialog_id, loaded, () -> {
+                if (isFinished || fragmentView == null) return;
+                ArrayList<Integer> remove = new ArrayList<>();
+                for (int mid : copy) {
+                    MessageObject m = messagesDict[0].get(mid);
+                    if (uz.unnarsx.cherrygram.saved.SavedArchive.isDeleted(currentAccount, dialog_id, mid)) {
+                        if (m != null) { m.deleted = false; m.forceUpdate = true; }
+                    } else remove.add(mid);
+                }
+                x5SavedDeletionResuming = true;
+                try { if (!remove.isEmpty()) processDeletedMessages(remove, channelId, sent, thanos); }
+                finally { x5SavedDeletionResuming = false; }
+                if (chatAdapter != null) chatAdapter.notifyDataSetChanged();
+                if (remove.contains((int) threadMessageId) && isThreadChat() && !isTopic) finishFragment();
+            });
+            return;
+        }
         ArrayList<Integer> removedIndexes = new ArrayList<>();
         ArrayList<Integer> thanosMessagesIndexes = new ArrayList<>();
         final int currentTime = getConnectionsManager().getCurrentTime();
@@ -30282,7 +30308,6 @@ public class ChatActivity extends BaseFragment implements
         }
 
 
-
         bottomOverlayChatText.setTextColorKey(accentTextButton ? Theme.key_featuredStickers_buttonText : Theme.key_glass_defaultText);
 
         showGiftButton = chatInfo != null && chatInfo.stargifts_available && currentChat != null && ChatObject.isChannel(currentChat) && ChatObject.isNotInChat(currentChat);
@@ -31438,8 +31463,6 @@ public class ChatActivity extends BaseFragment implements
             boolean hide = false;
             if (CherrygramCoreConfig.isStandalonePremiumBuild()) {
                 hide = true;
-            } else if (CherrygramFirebaseConfig.INSTANCE.getShowAdsRandomly()) {
-                hide = Utilities.random.nextBoolean();
             }
 
             if (hide) {
@@ -32067,6 +32090,7 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        applyX5PinnedPresentation();
         checkShowBlur(false);
         activityResumeTime = System.currentTimeMillis();
         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
@@ -33107,7 +33131,6 @@ public class ChatActivity extends BaseFragment implements
         if (factCheckHint != null) {
             factCheckHint.hide(false);
         }
-        if (message.isAdsGram) return false;
         if (CherrygramCoreConfig.INSTANCE.getCheckContent() && getContext() != null && getUserConfig() != null && getUserConfig().clientUserId != 0) {
             FirebaseCrashlyticsHelper.INSTANCE.logToCrashlytics(getContext(), getUserConfig().clientUserId);
         }
@@ -33455,7 +33478,8 @@ public class ChatActivity extends BaseFragment implements
             final boolean isReactionsAvailableFinal = !suggestEdit && isReactionsAvailable;
 
             int flags = 0;
-            if (isReactionsViewAvailable || showMessageSeen || showSponsorInfo || showGemini) {
+            final boolean selfSaveMenuOption = options.contains(ChatActivityHelper.OPTION_SELF_SAVE);
+            if (isReactionsViewAvailable || showMessageSeen || showSponsorInfo || showGemini || selfSaveMenuOption) {
                 flags |= ActionBarPopupWindow.ActionBarPopupWindowLayout.FLAG_USE_SWIPEBACK;
             }
 
@@ -34125,12 +34149,10 @@ public class ChatActivity extends BaseFragment implements
                                 if (selectedObject == null) {
                                     return;
                                 }
-                                if (selectedObject.isAdsGram) {
-                                    AdsGramCell.handleAdClick(selectedObject.bannerData, this);
-                                } else {
+
                                     logSponsoredClicked(selectedObject, false, false);
                                     Browser.openUrl(getContext(), Uri.parse(selectedObject.sponsoredUrl), true, false, false, null, null, false, getMessagesController().config.sponsoredLinksInappAllow.get(), false);
-                                }
+
                             });
                             textView.setOnLongClickListener(e -> {
                                 if (selectedObject == null) {
@@ -34312,6 +34334,10 @@ public class ChatActivity extends BaseFragment implements
                         }
                     }
                     scrimPopupWindowItems[a] = cell;
+                    if (option == ChatActivityHelper.OPTION_SELF_SAVE) {
+                        // Flame entry with sub-arrow: opens the burn-and-save submenu.
+                        cell.setRightIcon(R.drawable.msg_arrowright);
+                    }
                     if (option == OPTION_REMOVE_ADS) {
                         popupLayout.addView(getMessageMenuHelper().createGap(contentView.getContext(), themeDelegate), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 8));
                     }
@@ -34321,8 +34347,21 @@ public class ChatActivity extends BaseFragment implements
                         if (selectedObject == null || i >= options.size()) {
                             return;
                         }
+                        if (option == ChatActivityHelper.OPTION_SELF_SAVE) {
+                            cell.openSwipeBack();
+                            return;
+                        }
                         processSelectedOption(options.get(i));
                     });
+                    if (option == ChatActivityHelper.OPTION_SELF_SAVE) {
+                        cell.openSwipeBackLayout = () -> {
+                            if (selectedObject != null) {
+                                uz.unnarsx.cherrygram.selfsave.SelfSaveSubmenu.open(
+                                    this, selectedObject,
+                                    uz.unnarsx.cherrygram.selfsave.SelfSaveConfig.typeOf(selectedObject));
+                            }
+                        };
+                    }
                     if (option == OPTION_TRANSLATE) {
                         final boolean translateEnabled = getMessagesController().getTranslateController().isContextTranslateEnabled();
                         String toLangDefault = LocaleController.getInstance().getCurrentLocale().getLanguage();
@@ -39271,7 +39310,7 @@ public class ChatActivity extends BaseFragment implements
                     cell.resetPressedLink(-1);
                 }
                 if (!messageObject.isVoice()) {
-                    showDialog(new AudioPlayerAlert(getContext(), themeDelegate));
+                    showDialog(uz.unnarsx.cherrygram.material.Md3Player.create(getContext(), themeDelegate));
                 }
             } else if (str.startsWith("tonaddress:")) {
                 didPressTonAddress(cell, url, str.substring(11));
@@ -39408,17 +39447,7 @@ public class ChatActivity extends BaseFragment implements
         if (object == null) {
             return;
         }
-        if (object.isAdsGram && object.bannerData != null) {
-            if (object.adsGramShowTracked) {
-                return;
-            }
-            object.adsGramShowTracked = true;
 
-            String showTracking = object.bannerData.getTracking("show");
-            AdsGramCell.openTracking(showTracking);
-            CherrygramLogger.d("ADSgram", () -> "show request sent");
-            return;
-        }
         if (!object.isSponsored() || object.viewsReloaded) {
             return;
         }
@@ -44355,11 +44384,9 @@ public class ChatActivity extends BaseFragment implements
                                     }
                                 }
                             };
-                            if (message.isAdsGram) {
-                                AdsGramCell.handleAdClick(message.bannerData, ChatActivity.this);
-                            } else {
+
                                 Browser.openUrl(getContext(), Uri.parse(message.sponsoredUrl), true, false, false, progressDialogCurrent, null, false, getMessagesController().config.sponsoredLinksInappAllow.get(), false);
-                            }
+
                         }
                         return;
                     } else if (message.isVideo()) {
@@ -44680,11 +44707,9 @@ public class ChatActivity extends BaseFragment implements
                                 }
                             }
                         };
-                        if (messageObject.isAdsGram) {
-                            AdsGramCell.handleAdClick(messageObject.bannerData, ChatActivity.this);
-                        } else {
+
                             Browser.openUrl(getContext(), Uri.parse(messageObject.sponsoredUrl), true, false, false, progressDialogCurrent, null, false, getMessagesController().config.sponsoredLinksInappAllow.get(), false);
-                        }
+
                     }
                 } else {
                     TLRPC.WebPage webPage = messageObject.getStoryMentionWebpage();
@@ -45421,7 +45446,6 @@ public class ChatActivity extends BaseFragment implements
         themeDescriptions.add(new ThemeDescription(actionBar, ThemeDescription.FLAG_AB_AM_TOPBACKGROUND, null, null, null, null, Theme.key_actionBarActionModeDefaultTop));
 
 
-
         MessageDrawable msgInDrawable = (MessageDrawable) getThemedDrawable(Theme.key_drawable_msgIn);
         MessageDrawable msgInMediaDrawable = (MessageDrawable) getThemedDrawable(Theme.key_drawable_msgInMedia);
         MessageDrawable msgInSelectedDrawable = (MessageDrawable) getThemedDrawable(Theme.key_drawable_msgInSelected);
@@ -45534,12 +45558,6 @@ public class ChatActivity extends BaseFragment implements
         themeDescriptions.add(new ThemeDescription(progressView2, ThemeDescription.FLAG_SERVICEBACKGROUND, null, null, null, null, Theme.key_chat_serviceBackground));
         themeDescriptions.add(new ThemeDescription(emptyView, ThemeDescription.FLAG_SERVICEBACKGROUND, null, null, null, null, Theme.key_chat_serviceBackground));
         themeDescriptions.add(new ThemeDescription(bigEmptyView, ThemeDescription.FLAG_SERVICEBACKGROUND, null, null, null, null, Theme.key_chat_serviceBackground));
-
-
-
-
-
-
 
 
         themeDescriptions.add(new ThemeDescription(null, 0, null, null, null, null, Theme.key_windowBackgroundWhiteLinkSelection));
@@ -48883,6 +48901,7 @@ public class ChatActivity extends BaseFragment implements
                 if (!noforwardsOrPaidMedia) CGMessageMenuInjector.INSTANCE.injectForwardWoAuthorship(selectedObject, chatMode, items, options, icons);
                 if (CG_AllowViewHistory) CGMessageMenuInjector.INSTANCE.injectViewHistory(items, options, icons);
                 if (!noforwardsOrPaidMedia) CGMessageMenuInjector.INSTANCE.injectSaveMessage(message, chatMode, currentUser, items, options, icons);
+                if (!noforwardsOrPaidMedia) CGMessageMenuInjector.INSTANCE.injectSelfSave(message, chatMode, currentUser, currentAccount, items, options, icons);
                 CGMessageMenuInjector.INSTANCE.injectViewStatistics(this, message, items, options, icons);
 
                 if (allowUnpin) {
@@ -49349,7 +49368,6 @@ public class ChatActivity extends BaseFragment implements
             updateIOSUnreadBadge();
         }
     }
-
 
 
     @Override
@@ -49820,10 +49838,6 @@ public class ChatActivity extends BaseFragment implements
         final int scrollBy = (int) (cellBottom - cellBottomTarget);
 
 
-
-
-
-
         final MessageObject messageObject = cell.getMessageObject();
 
         if (pollAddOptionFieldLayout == null) {
@@ -50082,7 +50096,7 @@ public class ChatActivity extends BaseFragment implements
                 bottomOverlayProgress.setProgressColor(getThemedColor(bottomOverlayProgressColorKey));
             }
             if (pinnedCounterTextView != null) {
-                pinnedCounterTextView.setTextColor(getThemedColor(Theme.key_chat_topPanelTitle));
+                pinnedCounterTextView.setTextColor(x5PanelForeground());
             }
             if (pinnedProgress != null) {
                 pinnedProgress.setProgressColor(getThemedColor(Theme.key_chat_topPanelLine));
@@ -50177,6 +50191,7 @@ public class ChatActivity extends BaseFragment implements
         }
         if (pinnedLineView != null) {
             pinnedLineView.updateColors();
+            applyX5PinnedPresentation();
         }
         if (chatActivityEnterTopView != null && chatActivityEnterTopView.getEditView() != null) {
             chatActivityEnterTopView.getEditView().updateColors();
@@ -50443,7 +50458,6 @@ public class ChatActivity extends BaseFragment implements
 
     /** Cherrygram start */
     private final Stack<Integer> returnToMessageIdStack = new Stack<>();
-    private Boolean useAdsGramForCurrentChat;
 
     private boolean cgSidebarButtonShown;
 

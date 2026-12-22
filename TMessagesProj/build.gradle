@@ -82,6 +82,8 @@ def kiraDeploymentValue = { key ->
 }
 
 dependencies {
+    implementation project(':TMessagesProj_LegacyFingerprint')
+    implementation project(':TMessagesProj_LiquidGlass')
     testImplementation 'junit:junit:4.13.2'
     implementation 'androidx.core:core-ktx:1.18.0'
     // Used directly (MutableIntList etc.). Since AGP 9 the compile classpath is no longer aligned
@@ -122,10 +124,10 @@ dependencies {
 
     // Cherrygram
     implementation 'com.squareup.okhttp3:okhttp:5.4.0'
+    implementation 'com.google.android.material:material:1.14.0' // Material player and exteraGram MD3 loading drawables
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.22.4'
-    implementation 'com.google.android.play:review:2.0.2'
     implementation 'com.google.firebase:firebase-analytics'
     implementation 'com.google.firebase:firebase-crashlytics'
 
@@ -186,7 +188,7 @@ kotlin {
 }
 
 android {
-    compileSdk 36
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     buildToolsVersion '36.0.0'
     ndkVersion "27.2.12479018"
 

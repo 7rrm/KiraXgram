@@ -41,6 +41,25 @@ object CherrygramChatsConfig: CoroutineScope by CoroutineScope(
     var centerChatTitle_AdaptiveWidth by sharedPreferences.boolean("AP_CenterChatTitle_AdaptiveWidth_v2", true)
     var unreadBadgeOnBackButton by sharedPreferences.boolean("CP_UnreadBadgeOnBackButton", centerChatTitle)
     var unreadBadgeOnBackButton_iOS by sharedPreferences.boolean("CP_UnreadBadgeOnBackButton_iOS", centerChatTitle)
+    // Standard subscription, including higher-tier subscribers as in existing standard benefits.
+    fun hasHeaderGlareAccess(): Boolean = DonatesManager.checkAllDonatedAccounts()
+
+    var headerEdgeGlare: Boolean
+        get() = hasHeaderGlareAccess() && sharedPreferences.getBoolean("X5_HeaderEdgeGlare", false)
+        set(value) {
+            val enabled = value && hasHeaderGlareAccess()
+            sharedPreferences.edit().putBoolean("X5_HeaderEdgeGlare", enabled).apply {
+                if (enabled) putBoolean("X5_CapsuleRimGlare", false)
+            }.apply()
+        }
+    var capsuleRimGlare: Boolean
+        get() = hasHeaderGlareAccess() && sharedPreferences.getBoolean("X5_CapsuleRimGlare", false) && !headerEdgeGlare
+        set(value) {
+            val enabled = value && hasHeaderGlareAccess()
+            sharedPreferences.edit().putBoolean("X5_CapsuleRimGlare", enabled).apply {
+                if (enabled) putBoolean("X5_HeaderEdgeGlare", false)
+            }.apply()
+        }
 
     /** Chat shortcuts start */
     var shortcut_JumpToBegin by sharedPreferences.boolean("CP_Shortcut_JumpToBegin", true)

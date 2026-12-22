@@ -112,7 +112,7 @@ public class MessageMenuPreferencesEntry extends BaseCGPreferencesEntry {
                     .slug("rememberKbdState")
             );
             /*if (CherrygramCoreConfig.isDevBuild()) {
-                items.add(SettingsHelper.asSwitchCG(fixAnimationDurationRow, "Fix animation duration")
+                items.add(SettingsHelper.asSwitchCG(fixAnimationDurationRow, getString(R.string.KX_FixAnimationDuration))
                         .setChecked(CherrygramMessagesConfig.INSTANCE.getFixMsgMenuAnimation())
                         .setEnabled(CherrygramMessagesConfig.INSTANCE.getBlurMessageMenuBackground())
                 );

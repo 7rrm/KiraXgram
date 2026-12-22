@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- by t.me/arsLan-->
-    <string name="CG_AppName" translatable="false">KiraXgram</string>
+    <string name="CG_AppName" translatable="false">X5Gram</string>
     <string name="CG_FollowChannelTitle">Subscribe to the official channel</string>
-    <string name="CG_FollowChannelInfo">Join the channel to stay up to date with all the news and features of Cherrygram!</string>
+    <string name="CG_FollowChannelInfo">Join the channel to stay up to date with all the news and features of X5Gram!</string>
     <string name="CG_DoNotRemindAgain">Don\'t remind again</string>
 
     <!--Telegram screens-->
@@ -19,8 +19,8 @@
 
     <string name="CG_HiddenGifts">Hidden Gifts</string>
     <!--Sign in screen-->
-    <string name="CG_PrivacyAccept">I accept the **Cherrygram Privacy Policy**</string>
-    <string name="CG_PrivacyNotAccepted">Please accept the Cherrygram Privacy Policy to continue</string>
+    <string name="CG_PrivacyAccept">I accept the **X5Gram Privacy Policy**</string>
+    <string name="CG_PrivacyNotAccepted">Please accept the X5Gram Privacy Policy to continue</string>
 
     <string name="CG_QRLoginTitle">QR Login</string>
     <string name="CG_QRLoginMessage">Scan the QR code with another device to log in.</string>
@@ -29,7 +29,7 @@
     <string name="CG_DidNotGetTheCode">If you didn\'t get the code on another device or you don\'t have Telegram logged in on another device, please use the official Telegram app to receive the code.\n\nTelegram has **disabled the ability to log in with SMS** on third-party apps. Users logging into third-party apps are only able to receive login codes via Telegram.\n\nWe cannot help you with this, if you have any issues with logging in, please contact Telegram Support.</string>
     <string name="CG_ChangePhoneNumber">Telegram has **disabled the ability to change phone number** on third-party apps. Users are only able to change phone number via Telegram.</string>
 
-    <string name="CG_AddAccountWarning">Using 5 or more accounts simultaneously may cause instability, especially on low-end devices (including potential launch crashes).\n\nProceed at your own risk. **Cherrygram is not responsible** for any lost access to your accounts.</string>
+    <string name="CG_AddAccountWarning">Using 5 or more accounts simultaneously may cause instability, especially on low-end devices (including potential launch crashes).\n\nProceed at your own risk. **X5Gram is not responsible** for any lost access to your accounts.</string>
     <!--Sign in screen-->
 
     <!--Last seen status-->
@@ -98,8 +98,8 @@
     <string name="CG_CopyID">Copy User ID</string>
 
     <!--Location screen-->
-    <string name="CG_LocationPermission">Cherrygram needs access to your location so you can share it with your friends. You will now be asked to allow your location to be used (while the app is open).</string>
-    <string name="CG_LocationPermission_Desc">However, if you want your location to be available to your friends while Cherrygram is closed and in the background, then go to the \"Live Location\" feature. Until you agree to use the Live Location feature, your location will not be available in the background.</string>
+    <string name="CG_LocationPermission">X5Gram needs access to your location so you can share it with your friends. You will now be asked to allow your location to be used (while the app is open).</string>
+    <string name="CG_LocationPermission_Desc">However, if you want your location to be available to your friends while X5Gram is closed and in the background, then go to the \"Live Location\" feature. Until you agree to use the Live Location feature, your location will not be available in the background.</string>
     <string name="CG_Copy_Coordinates">Coordinates</string>
     <!--Location screen-->
 
@@ -117,13 +117,6 @@
     <!--Chats screen-->
 
     <!--Misc-->
-    <string name="CG_Edify_Desc">Automated video editing for Reels</string>
-    <string name="CG_SafeStars_buy">Buy via SafeStars</string>
-    <string name="CG_SafeStars_Desc">Multi-chain &amp; No KYC</string>
-    <string name="CG_SafeStars_BuyPremiumButton">Check on the website</string>
-    <string name="CG_SafeStars_buy_Telegram">Buy Stars via Telegram</string>
-    <string name="CG_Stars_TOS">By proceeding, you automatically agree to the **Telegram Terms and Conditions** and the **Cherrygram Terms of Service**.</string>
-    <string name="CG_SafeSurf_TOS">By proceeding, you automatically agree to the **Cherrygram Terms of Service**.</string>
 
     <string name="CG_SortByDate">Sort by message date</string>
     <string name="CG_SortByUnread">Sort by unread first</string>
@@ -131,10 +124,10 @@
     <string name="CG_UnknownCherrySettingsOption">There is no such Cherry Settings option.</string>
     <string name="CG_Restart">Restart app</string>
     <string name="CG_RestartToApply">Restart app to apply changes</string>
-    <string name="CG_PushService">Cherrygram Push Service.</string>
-    <string name="CG_Kaboom">This feature can be accessed without the Cherrygram password, through the system settings. \n\nThis feature **completely erases all your local (Cherrygram\'s) data**. It can be used in emergency situations.</string>
+    <string name="CG_PushService">X5Gram Push Service.</string>
+    <string name="CG_Kaboom">This feature can be accessed without the X5Gram password, through the system settings. \n\nThis feature **completely erases all your local (X5Gram\'s) data**. It can be used in emergency situations.</string>
     <string name="CG_AppCrashed">Something went wrong</string>
-    <string name="CG_AppCrashedDesc">Cherrygram has stopped working. Please send logs to the developers so they can fix this bug as soon as possible.</string>
+    <string name="CG_AppCrashedDesc">X5Gram has stopped working. Please send logs to the developers so they can fix this bug as soon as possible.</string>
     <string name="CG_CopyReportDetails">Copy Report Details</string>
     <string name="CG_ReportDetailsCopied">Report details copied to clipboard.</string>
     <string name="CG_TranslationLanguage">Translation Language</string>
@@ -153,7 +146,7 @@
     <string name="CG_ImportSettings">Import settings</string>
     <string name="CG_ImportSettingsAlert">Overwrite the settings\? Importing settings from unknown sources may result in the app not working.</string>
     <string name="CG_ResetSettings">Reset settings</string>
-    <string name="CG_ResetSettingsAlert">All Cherrygram settings will be reset to their default values. This action cannot be undone.</string>
+    <string name="CG_ResetSettingsAlert">All X5Gram settings will be reset to their default values. This action cannot be undone.</string>
     <string name="CG_OpenStickerPack">Tap to get the sticker</string>
     <string name="CG_OpenEmojiPack">Tap to get the emoji</string>
 
@@ -166,7 +159,7 @@
     <string name="CG_Sleep">Sleep timer</string>
     <string name="CG_Sleep_Timer">Sleep timer is set to **%s**</string>
     <string name="CG_Sleep_Disabled">Sleep timer is disabled</string>
-    <string name="CG_Sleep_Permission">Please allow Cherrygram to schedule exact alarms so that the sleep timer can work properly.</string>
+    <string name="CG_Sleep_Permission">Please allow X5Gram to schedule exact alarms so that the sleep timer can work properly.</string>
 
     <string name="CG_QR_Hint">This is a digital copy of the QR code. Tap to copy it to the clipboard, or press and hold to save it to your gallery.</string>
     <string name="CG_WifiConnect">Connect</string>
@@ -184,16 +177,15 @@
     <!--Cherrygram screens-->
 
     <!--Cherrygram Preferences-->
-    <string name="CGP_AdvancedSettings">Cherrygram Preferences</string>
+    <string name="CGP_AdvancedSettings">X5Gram Preferences</string>
     <string name="CGP_Header_About">About</string>
     <string name="CGP_Header_About_Desc">Updates, source code and more</string>
     <string name="CGP_ToChannel">News &amp; Updates</string>
     <string name="CGP_ToBetaChannel">Beta Versions</string>
-    <string name="CGP_ToChat">General Chat</string>
-    <string name="CGP_ToOfftopicChat">Off-topic Chat</string>
-    <string name="CGP_About_Project">Project</string>
+
+
     <string name="CGP_About_Website">Website</string>
-    <string name="CGP_About_Credits">Based on Telegram for Android. Thanks to the authors of the forks whose code is used in Cherrygram.</string>
+    <string name="CGP_About_Credits">Based on Telegram for Android. Thanks to the authors of the forks whose code is used in X5Gram.\nMaterial music player adapted from exteraless (GPL); source and notices included in the project.</string>
     <string name="CGP_Source">Source code</string>
     <string name="CGP_Crowdin">Help with translation</string>
 
@@ -209,9 +201,6 @@
     <string name="CGP_Experimental_Desc">Experimental, unstable, and in-development app features</string>
     <string name="CGP_Privacy_Desc">Privacy, chat locking/hiding, and data protection settings</string>
 
-    <string name="CGP_ADS">Watch ADS</string>
-    <string name="CGP_ADS_Advertiser">Advertiser:</string>
-    <string name="CGP_ADS_Click">Click the ad for more information</string>
     <!--Cherrygram Preferences-->
 
     <!--General Preferences-->
@@ -299,8 +288,8 @@
 
     <string name="CP_Filters_Header">Folders</string>
     <string name="AP_FoldersAtBottom">Show folders at the bottom</string>
-    <string name="AP_FolderNameInHeader">Folder name instead of \"Cherrygram\"</string>
-    <string name="AP_FolderNameInHeader_Desc">This will change \"Cherrygram\" in action bar to your folder\'s name (useful if you have only icons instead of folder names)</string>
+    <string name="AP_FolderNameInHeader">Folder name instead of \"X5Gram\"</string>
+    <string name="AP_FolderNameInHeader_Desc">This will change \"X5Gram\" in action bar to your folder\'s name (useful if you have only icons instead of folder names)</string>
     <string name="CP_NewTabs_RemoveAllChats">Hide \"All chats\" tab</string>
     <string name="AP_Tab_Style">Tab style</string>
     <string name="AP_Tab_Style_Stroke">Add stroke</string>
@@ -420,7 +409,7 @@
     <string name="CP_Message_Filtering_Exclusions_Bots">Exclude bots</string>
     <string name="CP_Message_Filtering_Exclusions_Groups">Exclude groups</string>
     <string name="CP_Message_Filtering_Exclusions_Channels">Exclude channels</string>
-    <string name="CP_Message_Filtering_Exclusions_Desc">Cherrygram **will not filter** messages in selected chats.</string>
+    <string name="CP_Message_Filtering_Exclusions_Desc">X5Gram **will not filter** messages in selected chats.</string>
     <string name="CP_Message_Filtering_Entities">Link Entity Filter</string>
     <string name="CP_Message_Filtering_EntitiesDesc">When enabled, this option extends filtering to links (entities) contained in messages. The system will scan the URLs for any of your configured filter keywords. If a match is found inside the link, the entire message will be automatically hidden under a spoiler, regardless of whether the keyword appears in the visible text or not.\n\nThis helps protect against disguised spam, hidden advertising, or phishing domains that could otherwise bypass regular text-based filtering.</string>
     <string name="CP_Message_Filtering_FilterBlocked">Filter messages from blocked users</string>
@@ -545,7 +534,7 @@
     <string name="SP_LockedChats_Lock_Destination">to update the locked list</string>
     <string name="SP_LockedChats_Lock_Destination_Sure">will be locked</string>
     <string name="SP_HideArchive">Hide archive from chats list</string>
-    <string name="SP_HideArchive_Desc">The archive will be masked as Cherrygram channel. \nYou will be able to open archive from drawer or by long tap on search button.</string>
+    <string name="SP_HideArchive_Desc">The archive will be masked as X5Gram channel. \nYou will be able to open archive from drawer or by long tap on search button.</string>
     <string name="CG_AccSwipeForArchive">Swipe down for channel</string>
     <string name="CG_AccReleaseForArchive">Release for channel</string>
 
@@ -556,7 +545,7 @@
     <string name="SP_AskPinBeforeDelete_Desc">If you want to delete a chat or clear history, biometric confirmation will be required. Passcode and biometric confirmation in system need to be enabled.</string>
 
     <string name="SP_AllowUseSystemPasscode">Allow use system PIN/Pattern</string>
-    <string name="SP_AllowUseSystemPasscode_Desc">\"Cancel\" button on the fingerprint confirmation dialog will be replaced by \"Pin/Pattern\" button and you will be able to use your system password to unlock Cherrygram.</string>
+    <string name="SP_AllowUseSystemPasscode_Desc">\"Cancel\" button on the fingerprint confirmation dialog will be replaced by \"Pin/Pattern\" button and you will be able to use your system password to unlock X5Gram.</string>
     <string name="SP_TestFingerprint">Test fingerprint</string>
     <string name="SP_TestFingerprint_Desc">If fingerprint authentication is already enabled and you do not see the features, try pressing the \"Test Fingerprint\" button to resolve the issue.</string>
     <string name="SP_BiometricUnavailable_Test_Fixed">Fingerprint has been detected successfully!</string>
@@ -580,57 +569,538 @@
     <string name="UP_Download">Download</string>
     <!--Updates Preferences-->
 
-    <!--Donations-->
-    <string name="DP_EnjoyingUs">Enjoying Cherrygram?</string>
-    <string name="DP_RateUs">Rate us on Google Play!</string>
+    <!--Subscriptions-->
 
-    <string name="DP_DonatesMoreInfo">Want to help Cherrygram grow? Check out **Cherrygram Support** chat.</string>
-    <string name="DP_DonatesThanks">Thanks for your support! You made Cherry happy ❤️</string>
+    <string name="DP_DonatesMoreInfo">For subscription details, contact **@Lx5x5**.</string>
+    <string name="DP_DonatesThanks">Thanks for subscribing to X5Gram!</string>
 
-    <string name="DP_DonateBadge">Donate and unlock bonuses</string>
-    <string name="DP_Donate_Desc">When you donate $3 or more, you\'ll also get some bonus gifts:</string>
+    <string name="DP_DonateBadge">Choose your subscription and unlock features</string>
 
-    <string name="DP_Donate_Badge_desc">1. **Cherrygram badge** next to your name.</string>
+
+    <string name="DP_Donate_Badge_desc">1. **X5Gram badge** next to your name.</string>
     <string name="DP_Donate_MsgMenuCompactView_Desc">2. Compact view of **message menu** items.</string>
     <string name="DP_Donate_FoldersAtBottom_Desc">3. **Folders panel** at the bottom of the screen.</string>
-    <string name="DP_Donate_EpicBadge_desc">1. An **epic Cherrygram badge** next to your name.</string>
+    <string name="DP_Donate_EpicBadge_desc">1. An **epic X5Gram badge** next to your name.</string>
     <string name="DP_Donate_GiftMarket_Desc">2. \"**Gift Market**\" button in the side menu.</string>
     <string name="DP_Donate_MessageFilter_Desc">3. \"**Message filter**\" feature.</string>
     <string name="DP_Donate_MessageMenu_Desc">4. \"**iOS-styled**\" message menu. Not supported on tablets.</string>
-    <string name="DP_Donate_Cheque">Send a payment confirmation to **@arsLan** to get bonuses.</string>
-    <string name="DP_Donate_Terms">Before making a donation, please read the **Donation Terms**. All donations are voluntary and non-refundable.</string>
+    <string name="DP_Donate_Cheque">Send payment confirmation to **@Lx5x5** to activate your subscription.</string>
+    <string name="DP_Donate_Terms">Read the **Subscription Terms** before paying, including activation and refund details.</string>
 
-    <string name="DP_Donate_Counter_one">**%1$d** person has already supported the project and received bonuses</string>
-    <string name="DP_Donate_Counter_few">**%1$d** people have already supported the project and received bonuses</string>
-    <string name="DP_Donate_Counter_many">**%1$d** people have already supported the project and received bonuses</string>
-    <string name="DP_Donate_Counter_other">**%1$d** people have already supported the project and received bonuses</string>
+    <string name="DP_Donate_Counter_one">X5Gram subscribers: **%1$d**.</string>
+    <string name="DP_Donate_Counter_few">X5Gram subscribers: **%1$d**.</string>
+    <string name="DP_Donate_Counter_many">X5Gram subscribers: **%1$d**.</string>
+    <string name="DP_Donate_Counter_other">X5Gram subscribers: **%1$d**.</string>
 
-    <string name="DP_Donate_Bulletin">**%s** supported **Cherrygram\'s** development!</string>
+    <string name="DP_Donate_Bulletin">**%s** subscribed to **X5Gram**!</string>
 
-    <string name="DP_Support">Like Cherrygram? Support it!</string>
-    <string name="DP_SupportOptions">Support options</string>
+    <string name="DP_Support">Subscriptions</string>
+    <string name="DP_SupportOptions">Subscriptions</string>
 
     <string name="DP_CameraCutoutHeader">Branded screenshots</string>
-    <string name="DP_CameraCutout">Show Cherrygram logo</string>
-    <string name="DP_CameraCutoutDesc">You can show the Cherrygram logo under your camera — it will appear in screenshots.
+    <string name="DP_CameraCutout">Show X5Gram logo</string>
+    <string name="DP_CameraCutoutDesc">You can show the X5Gram logo under your camera — it will appear in screenshots.
     \nIf the logo **displays correctly and stays within your camera area**, please keep this option enabled.
     \nIt helps promote the app and support the project — I would really appreciate it! ❤️</string>
 
-    <string name="DP_Donate_Method_Int">International payment systems</string>
-    <string name="DP_Donate_Method_Rus">For residents of the Russian Federation</string>
-    <string name="DP_Donate_Method_Uzb">For residents of Uzbekistan</string>
-    <string name="DP_Donate_Method_Surname">Please contact **@arsLan** if the payment system requires the recipient\'s personal information.</string>
 
-    <string name="DP_Donate_Exclusive">Exclusive for supporters</string>
-    <string name="DP_Donate_ExclusiveDesc">Support the project and unlock all features.</string>
-    <!--Donations-->
+    <string name="DP_Donate_Exclusive">For subscribers</string>
+    <string name="DP_Donate_ExclusiveDesc">Subscribe to access additional features.</string>
+    <!--Subscriptions-->
 
     <!--Alternative Support-->
-    <string name="AS_Header">Alternative Support</string>
-    <string name="AS_ZeroCost">Zero-Cost Support</string>
-    <string name="AS_UsefulServices">Useful services</string>
-    <string name="AS_DigitalGoods">Digital Goods</string>
     <!--Alternative Support-->
     <!--Cherrygram screens-->
 
+    <string name="KX_FixAnimationDuration">Fix animation duration</string>
+    <string name="X5_StarsStandardPrice">Standard subscription\n50 Telegram Stars ⭐</string>
+    <string name="X5_StarsFullPrice">Full subscription\n100 Telegram Stars ⭐</string>
+    <string name="X5_StarsManualInstructions">To activate your subscription, send 50 Stars for Standard or 100 Stars for Full to **@Lx5x5**, then send proof of payment and your user ID. The developer verifies payment and activates the subscription manually, not automatically.</string>
+    <string name="X5_ExpMemory">OOM Handler</string>
+    <string name="X5_ExpHeap">Heap info</string>
+    <string name="X5_ExpHeapMax">Max heap available</string>
+    <string name="X5_ExpHeapUsed">Used heap</string>
+    <string name="X5_ExpHeapPercent">Used heap (%)</string>
+    <string name="X5_ExpHeapClean">Cleanup heap</string>
+    <string name="X5_ExpMemoryWarning">Warn when app memory usage exceeds</string>
+    <string name="X5_ExpDeveloper">For dev</string>
+    <string name="X5_ExpMemoryTest">Test OOM notification</string>
+    <string name="X5_ExpMisc">Misc</string>
+    <string name="X5_ExpRpc">Toast all RPC errors *</string>
+    <string name="X5_ExpRpcDesc">You\'ll see RPC errors from Telegram\'s backend as toast messages.</string>
+    <string name="X5_ExpTime">Default time style in chats *</string>
+    <string name="X5_ExpTimeDesc">Unlike iOS and TDesktop</string>
+    <string name="X5_ExpPerformance">Force performance class</string>
+    <string name="X5_ExpCalls">Fix calls notification *</string>
+    <string name="X5_ExpPunctuation">Replace punctuation marks *</string>
+    <string name="X5_ExpPunctuationDesc">Replace quotation marks and dashes like on TDesktop</string>
+    <string name="X5_ExpSuggestions">EditTextSugestionsFix *</string>
+    <string name="X5_ExpSuggestionsDesc">Emojis/formatting disappear when Samsung puts suggestions in edit</string>
+    <string name="X5_ExpChinese">Fix Chinese keyboards *</string>
+    <string name="X5_ExpChineseDesc">Fix empty keyboard input</string>
+    <string name="X5_ExpZoom">Fix Zoom Presets *</string>
+    <string name="X5_ExpZoomDesc">Fix zoom slider &amp; presets on some devices</string>
+    <string name="X5_ExpAudio">Microphone Audio Source *</string>
+    <string name="X5_ExpVideoQuality">Send videos at max quality *</string>
+    <string name="X5_ExpVideoQualityDesc">Max quality will be automatically selected when you send a video</string>
+    <string name="X5_ExpGif">Play GIFs as Videos *</string>
+    <string name="X5_ExpTimestamp">Hide video timestamp *</string>
+    <string name="X5_ExpTimestampDesc">Saved progress for videos. Return exactly where you left off.</string>
+    <string name="X5_ExpHigh">HIGH</string>
+    <string name="X5_ExpAverage">AVERAGE</string>
+    <string name="X5_ExpLow">LOW</string>
+    <string name="X5_ExpMeasured"> (measured)</string>
+    <string name="X5_AudioDefault">DEFAULT</string>
+    <string name="X5_AudioCamcorder">CAMCORDER</string>
+    <string name="X5_AudioMic">MIC</string>
+    <string name="X5_AudioRemote">REMOTE_SUBMIX</string>
+    <string name="X5_AudioRaw">UNPROCESSED</string>
+    <string name="X5_AudioCall">VOICE_CALL</string>
+    <string name="X5_AudioCommunication">VOICE_COMMUNICATION</string>
+    <string name="X5_AudioDownlink">VOICE_DOWNLINK</string>
+    <string name="X5_AudioPerformance">VOICE_PERFORMANCE</string>
+    <string name="X5_AudioRecognition">VOICE_RECOGNITION</string>
+    <string name="X5_AudioUplink">VOICE_UPLINK</string>
+    <string name="X5_LogoEditor">Logo size, position and preview</string>
+    <string name="X5_LogoHint">Live preview on the actual logo above. Each arrow moves 1dp. Size is limited to 50–150% and the logo stays inside the status bar. Save to keep changes or cancel to restore.</string>
+    <string name="X5_LogoScale">Size</string>
+    <string name="X5_LogoHorizontal">Horizontal position</string>
+    <string name="X5_LogoVertical">Vertical position</string>
+    <string name="X5_LogoReset">Reset position and size</string>
+    <string name="X5_LogoUp">Up</string>
+    <string name="X5_LogoDown">Down</string>
+    <string name="X5_LogoLeft">Left</string>
+    <string name="X5_LogoRight">Right</string>
+    <string name="X5_Developer">Developer</string>
+
+    <string name="X5_MaterialStyles">Material Design 3</string>
+    <string name="X5_MaterialPlayer">Music player</string>
+    <string name="X5_MaterialMini">Mini player</string>
+
+<string name="OEPlayerActionsButtons">Buttons</string>
+    
+
+<string name="OEPlayerActionsIsland">Island</string>
+    
+
+<string name="OEPlayerAlignCenter">Centered</string>
+    
+
+<string name="OEPlayerAlignStart">Left</string>
+    
+
+<string name="OEPlayerBackgroundBlur">Blur</string>
+    
+
+<string name="OEPlayerBackgroundGradient">Gradient</string>
+    
+
+<string name="OEPlayerBackgroundSolid">Solid</string>
+    
+
+<string name="OEPlayerBlockActions">Actions</string>
+    
+
+<string name="OEPlayerBlockControls">Playback controls</string>
+    
+
+<string name="OEPlayerBlockProgress">Progress bar</string>
+    
+
+<string name="OEPlayerClassic">Classic player</string>
+    
+
+<string name="OEPlayerColorsCover">From cover</string>
+    
+
+<string name="OEPlayerColorsTheme">From theme</string>
+    
+
+<string name="OEPlayerControlsCompact">Compact</string>
+    
+
+<string name="OEPlayerControlsLarge">Large</string>
+    
+
+<string name="OEPlayerControlsNormal">Normal</string>
+    
+
+<string name="OEPlayerCoverCard">Card</string>
+    
+
+<string name="OEPlayerCoverDisc">Disc</string>
+    
+
+<string name="OEPlayerCoverExtend">Extend downward</string>
+    
+
+<string name="OEPlayerCoverFull">Full screen</string>
+    
+
+<string name="OEPlayerCoverRadius">Corner radius</string>
+    
+
+<string name="OEPlayerCoverSize">Size</string>
+    
+
+<string name="OEPlayerCoverSwipe">Swipe to skip</string>
+    
+
+<string name="OEPlayerCoverWide">Wide</string>
+    
+
+<string name="OEPlayerCustomize">Customize player</string>
+    
+
+<string name="OEPlayerDiscSpin">Spin</string>
+    
+
+<string name="OEPlayerDragToReorder">Drag to reorder</string>
+
+
+<string name="OEPlayerEditorTapHint">Tap an element above to customize</string>
+    
+
+<string name="OEPlayerFindLyrics">Search online</string>
+    
+
+<string name="OEPlayerFromChat">From chat</string>
+    
+
+<string name="OEPlayerFromProfile">From profile</string>
+    
+
+<string name="OEPlayerFromSearch">From search</string>
+    
+
+<string name="OEPlayerInstrumental">Instrumental</string>
+    
+
+<string name="OEPlayerInstrumentalText">This track has no lyrics.</string>
+    
+
+<string name="OEPlayerLyrics">Lyrics</string>
+    
+
+<string name="OEPlayerLyricsError">Couldn\'t load lyrics</string>
+    
+
+<string name="OEPlayerLyricsErrorText">Check your connection and try again.</string>
+    
+
+<string name="OEPlayerLyricsNotFound">Lyrics not found</string>
+    
+
+<string name="OEPlayerLyricsNotFoundText" />
+    
+
+<string name="OEPlayerLyricsSearching">Searching for lyrics…</string>
+    
+
+<string name="OEPlayerMiniArtist">Artist</string>
+    
+
+    
+
+<string name="OEPlayerMiniColors">Colors</string>
+    
+
+<string name="OEPlayerMiniCompact">Compact</string>
+    
+
+<string name="OEPlayerMiniCoverHidden">Hidden</string>
+    
+
+<string name="OEPlayerMiniCoverRound">Round</string>
+    
+
+<string name="OEPlayerMiniCoverRounded">Rounded</string>
+    
+
+<string name="OEPlayerMiniMoveHint">Drag the music bubble to move it. Tap it to open playback controls.</string>
+    
+
+<string name="OEPlayerMiniNext">Next</string>
+    
+
+<string name="OEPlayerMiniPrevious">Previous</string>
+    
+
+<string name="OEPlayerMiniProgress">Progress</string>
+    
+
+<string name="OEPlayerMiniProgressBorder">Border</string>
+    
+
+<string name="OEPlayerMiniProgressLine">Line</string>
+    
+
+<string name="OEPlayerMiniProgressNone">None</string>
+    
+
+<string name="OEPlayerMiniProgressRing">Ring</string>
+    
+
+<string name="OEPlayerMiniShape">Shape</string>
+    
+
+<string name="OEPlayerMiniShapePill">Pill</string>
+    
+
+<string name="OEPlayerMiniShapeRounded">Rounded</string>
+    
+
+    
+
+<string name="OEPlayerMoveDown">Move down</string>
+    
+
+<string name="OEPlayerMoveUp">Move up</string>
+    
+
+<string name="OEPlayerMusic">Music</string>
+    
+
+<string name="OEPlayerNoLyricsText">Searching online sends the track title to third-party lyrics services.</string>
+    
+
+<string name="OEPlayerNoLyricsTitle">No lyrics in the file</string>
+    
+
+<string name="OEPlayerOpen">Open player</string>
+    
+
+<string name="OEPlayerPlaybackOrder">Playback order</string>
+    
+
+<string name="OEPlayerPreviewArtist">Artist</string>
+    
+
+<string name="OEPlayerPreviewTitle">Track title</string>
+    
+
+<string name="OEPlayerQueue">Up next</string>
+    
+
+<string name="OEPlayerRetry">Try again</string>
+    
+
+<string name="OEPlayerSeek">Seek</string>
+    
+
+<string name="OEPlayerShowLike">Save to profile</string>
+    
+
+<string name="OEPlayerShowModes">Shuffle and repeat</string>
+    
+
+<string name="OEPlayerShowSource">Source</string>
+    
+
+<string name="OEPlayerShowWave">Wavy</string>
+    
+
+<string name="OEPlayerShuffle">Shuffle</string>
+    
+
+<string name="OEPlayerSizeLarge">Large</string>
+    
+
+<string name="OEPlayerSizeMedium">Medium</string>
+    
+
+<string name="OEPlayerSizeSmall">Small</string>
+    
+
+<string name="OEPlayerSourcePlain">Lyrics · %1$s</string>
+    
+
+<string name="OEPlayerSourcePlainFile">Lyrics from the file</string>
+    
+
+<string name="OEPlayerSourceSynced">Synced lyrics · %1$s</string>
+    
+
+<string name="OEPlayerSourceSyncedFile">Synced lyrics from the file</string>
+    
+
+<string name="OEPlayerSpeed">Playback speed</string>
+    
+
+<string name="OEPlayerStyleColors">Colors and background</string>
+    
+
+<string name="OEPlayerStyleCover">Cover</string>
+    
+
+<string name="OEPlayerStyleElements">Elements</string>
+    
+
+<string name="OEPlayerStyleMini">Mini player</string>
+    
+
+<string name="OEPlayerStyleReset">Reset</string>
+    
+
+<string name="OEPlayerStyleTitle">Player style</string>
+    
+
+<string name="OEPlayerStyleTitleSection">Title</string>
+    
+
+<string name="OEPlayerTitleAboveCover">Above cover</string>
+    
+
+<string name="OEPlayerTitleBelow">Below cover</string>
+    
+
+<string name="PlayOnce">Play once</string>
+    
+
+
+<string name="X5_MaterialEnable">Enable Material Design 3</string>
+<string name="X5_MaterialEnableDesc">Enable Material Design 3 styles. Requires the full subscription.</string>
+<string name="X5_MaterialBenefit">5. **Material Design 3** styles.</string>
+    <string name="OEPlayerSeekBackFive">Rewind 5 seconds</string>
+    <string name="OEPlayerSeekForwardFive">Forward 5 seconds</string>
+    <string name="OEPlayerShowSeekFive">5-second seek buttons</string>
+
+    <string name="X5_CompactSizes">Compact sizes</string>
+    <string name="X5_CompactTop">Compact top bar</string>
+    <string name="X5_CompactTopInfo">Compact header sizes. Turn off to restore the original header sizes.</string>
+    <string name="X5_CompactPinned">Compact pinned messages</string>
+    <string name="X5_CompactPinnedInfo">Reduce the pinned title, counter and message text sizes without changing the bar height.</string>
+    <string name="X5_CompactMusic">Compact music text</string>
+    <string name="X5_CompactMusicInfo">Reduce only the song title and artist text in the standard and Material bars.</string>
+    <string name="X5_TypingNamesMore">%1$s and %2$d others</string>
+    <string name="X5_SubscriptionPrice">Price</string>
+    <string name="X5_SubscriptionBenefits">Benefits</string>
+
+    <!-- X5 Ghost mode: included in the generated localization assets. -->
+    <string name="X5GhostTitle">Ghost mode</string>
+    <string name="X5GhostDescription">Subscription only • Read, typing and presence controls</string>
+    <string name="X5GhostMaster">Enable ghost mode</string>
+    <string name="X5GhostRead">Hide message reads</string>
+    <string name="X5GhostStories">Hide story views</string>
+    <string name="X5GhostTyping">Hide typing and upload activity</string>
+    <string name="X5GhostOnline">Stay offline</string>
+    <string name="X5GhostOffline">Go offline after sending</string>
+    <string name="X5GhostAfterSend">Read after sending</string>
+    <string name="X5GhostAfterSendInfo">Sends a read receipt after a successful send. Off by default; enabling it reveals reads.</string>
+    <string name="X5GhostExceptions">Exceptions</string>
+    <string name="X5GhostPrivateRead">Allow private-chat reads</string>
+    <string name="X5GhostPrivateTyping">Allow private-chat typing</string>
+    <string name="X5GhostGroupRead">Allow group reads</string>
+    <string name="X5GhostGroupTyping">Allow group typing</string>
+    <string name="X5GhostChatExceptions">Per-chat exceptions</string>
+    <string name="X5GhostReadExceptions">Read hiding exceptions</string>
+    <string name="X5GhostTypingExceptions">Typing hiding exceptions</string>
+    <string name="X5GhostSelectionInfo">Selected chats are excluded from the associated ghost mode option.</string>
+    <string name="X5GhostUnavailableTitle">Exceptions that cannot be displayed</string>
+    <string name="X5GhostUnavailableInfo">Some old exceptions cannot appear in the chat picker, including secret or unavailable chats. They remain saved unless you remove them yourself.</string>
+    <string name="X5GhostOpenPicker">Select chats</string>
+    <string name="X5GhostManageUnavailable">Manage unavailable exceptions</string>
+    <string name="X5GhostUnavailableIdsInfo">Saved identifiers are shown instead of names. Select one to remove it after confirmation.</string>
+    <string name="X5GhostRemoveUnavailable">Remove exception</string>
+    <string name="X5GhostRemoveUnavailableInfo">Remove this exception from its associated ghost mode option?</string>
+    <string name="X5SavedClearAllConfirm">This permanently removes this account’s entire local feature archive, including copies of deleted messages and their data, and archive-owned photo and media copies. Server messages, original Telegram downloads, and gallery files are not deleted.</string>
+    <string name="X5GhostWarning">Changes do not undo receipts already sent. Sending messages, calls and other activity may reveal your presence; total invisibility is not guaranteed.</string>
+    <string name="X5GhostExceptionInfo">Exceptions allow read or typing requests only, not online presence. Message-content receipts with no identifiable chat remain blocked.</string>
+    <string name="X5GhostBenefit">6. **Ghost mode**.</string>
+
+    <!-- Saved messages: generated localization inputs -->
+    <string name="X5SavedTitle">Save deleted messages</string>
+    <string name="X5SavedDescription">Full subscription • Keep a local copy of deleted messages</string>
+    <string name="X5SavedEnable">Enable saving deleted messages</string>
+    <string name="X5SavedWarning">Keeps content already available on this device. Cannot recover messages that never arrived. View-once and expiring media are not archived.</string>
+    <string name="X5SavedScope">Saving scope</string>
+    <string name="X5SavedWhere">Saving locations</string>
+    <string name="X5SavedPrivate">Private chats</string>
+    <string name="X5SavedGroups">Groups</string>
+    <string name="X5SavedChannels">Channels</string>
+    <string name="X5SavedBotSenders">Messages sent by bots</string>
+    <string name="X5SavedBotDialogs">Bot conversations</string>
+    <string name="X5SavedArchived">Save in archived chats</string>
+    <string name="X5SavedMedia">Save photos, videos and files</string>
+    <string name="X5SavedMediaWhere">Media saving details</string>
+    <string name="X5SavedPublicGroups">Public groups</string>
+    <string name="X5SavedPrivateGroups">Private groups</string>
+    <string name="X5SavedPublicChannels">Public channels</string>
+    <string name="X5SavedPrivateChannels">Private channels</string>
+    <string name="X5SavedMediaInfo">Off by default. Copies available downloaded files into Download/X5Gram/Saved Attachments, separated by account and chat; uses private app storage if system access is restricted. Missing or unavailable files cannot be recovered. Saving may use substantial storage.</string>
+    <string name="X5SavedQuote">Reply to deleted messages as a quote</string>
+    <string name="X5SavedDim">Dim deleted messages</string>
+    <string name="X5SavedIcon">Use a deletion icon</string>
+    <string name="X5SavedMarkText">Custom deletion label</string>
+    <string name="X5SavedMarkColor">Deletion mark color</string>
+    <string name="X5SavedQuoteInfo">The preview is synthetic and sends nothing. Replying as a quote sends the quoted deleted text to recipients. It does not restore the original message.</string>
+    <string name="X5SavedExceptions">Saving exceptions</string>
+    <string name="X5SavedAccountScope">Exceptions are separate for each account. Message archives are local to this installation; clearing app data removes them.</string>
+    <string name="X5SavedOnly">Save only for selected chats or senders</string>
+    <string name="X5SavedOnlyInfo">Off: selected entries are excluded. On: only selected entries are saved. Chat and sender identifiers are kept separate.</string>
+    <string name="X5SavedAddChat">Select a chat</string>
+    <string name="X5SavedAddSender">Select a sender</string>
+    <string name="X5SavedDeleted">deleted</string>
+    <string name="X5SavedPreviewMessage">Deleted message preview</string>
+    <string name="X5SavedPreviewReply">This is a sample reply</string>
+    <string name="X5SavedBenefit">7. **Saving deleted messages**.</string>
+    <string name="X5SavedMediaHeader">Save media</string>
+    <string name="X5SavedSelectionHint">Select multiple entries. Selected entries appear above. Confirm with the checkmark. Each account has its own list.</string>
+    <string name="X5SavedStorage">Saved archive storage</string>
+    <string name="X5SavedLimit">Automatic size limit</string>
+    <string name="X5SavedUnlimited">Off — no automatic removal</string>
+    <string name="X5SavedLimitInfo">When the account archive and its copied media exceed this limit, the oldest saved messages and their copied media are removed first. This is irreversible. Disabled by default. Telegram cache and gallery files are never removed.</string>
+    <string name="X5SavedClearMedia">Clear media database</string>
+    <string name="X5SavedClearAll">Clear messages database</string>
+    <string name="X5SavedClearInfo">Only this account’s feature-owned archive copies are affected. Media cleanup removes its copied photo folders too; original Telegram downloads and gallery files are untouched.</string>
+    <string name="X5SavedClearConfirm">Permanently remove these local archive copies? This cannot be undone and does not delete any server messages.</string>
+    <string name="X5SavedMessagesUsage">Saved messages size</string>
+    <string name="X5SavedMediaUsage">Saved photos and media size</string>
+    <string name="X5SavedSizeInfo">Message size counts stored message payload, not the empty SQLite file structure. Media size counts only this account’s copied files. An empty archive shows zero.</string>
+    <string name="X5PillsTitle">Pill stack</string>
+    <string name="X5PillsHint">One pill appears in the search field. Swipe up or down to switch.</string>
+    <string name="X5PillsSpeed">Network speed</string>
+    <string name="X5PillsWeather">Weather</string>
+    <string name="X5PillsRam">RAM usage</string>
+    <string name="X5PillsStorage">Storage usage</string>
+    <string name="X5PillsWeatherToStack">Pill bar</string>
+    <string name="X5PillsWeatherLocation">Weather location</string>
+    <string name="X5PillsCurrentLocation">Current location</string>
+    <string name="X5PillsChooseLocation">Choose location on map</string>
+    <string name="X5PillsNoLocation">Allow location</string>
+    <string name="X5PillsUnavailable">Unavailable</string>
+    <string name="X5PillsCurrency">Target currency</string>
+    <string name="X5PillsRefresh">Refresh</string>
+    <string name="X5PillsSettings">Pill settings</string>
+    <string name="X5PillsWeatherDisclosure">Weather sends the selected coordinates to Telegram’s configured weather bot. Continue?</string>
+    <string name="X5PillsLastUpdated">Last updated</string>
+    <string name="X5PillsReorder">Reorder</string>
+    <string name="X5PillsActive">Active pills</string>
+    <string name="X5PillsHidden">Hidden pills</string>
+    <string name="X5PillsShow">Show</string>
+    <string name="X5PillsHide">Hide</string>
+    <string name="X5PillsResetInfo">This hides all pills and restores their default order. Other settings and cached data are not changed.</string>
+    <string name="X5PillsReset">Reset pill lists</string>
+    <string name="X5PillsInfinite">Infinite scrolling</string>
+    <string name="X5PillsLocationNotSet">Not set</string>
+    <string name="X5PillsWeatherInterval">Shows weather at the selected location. Updates at most once every 15 minutes.</string>
+
+    <!-- Self-save for view-once media -->
+    <string name="X5SelfSaveTitle">Self-save</string>
+    <string name="X5SelfSaveDescription">Full subscription • Save view-once media, then burn</string>
+    <string name="X5SelfSaveWarning">Saves only media already available on this device. The original view-once copy is burned only after the save is confirmed. Manual, per-message — nothing is saved or burned automatically.</string>
+    <string name="X5SelfSaveTypesHeader">Media types</string>
+    <string name="X5SelfSavePhotos">Photos</string>
+    <string name="X5SelfSaveVideos">Videos</string>
+    <string name="X5SelfSaveVoice">Voice messages</string>
+    <string name="X5SelfSaveRound">Round videos</string>
+    <string name="X5SelfSaveTypesInfo">Off by default. A type is enabled only when the master switch is on and this account has the subscription. Changes take effect per message.</string>
+    <string name="X5SelfSaveMenu">Burn and save</string>
+    <string name="X5SelfSaveSubSaveSaved">Save to Saved messages then burn</string>
+    <string name="X5SelfSaveSubSaveDevice">Save to device then burn</string>
+    <string name="X5SelfSaveSubBurnOnly">Burn only</string>
+    <string name="X5SelfSaveInfo">A copy was saved before the original burned</string>
+        <string name="X5SelfSaveSavedDevice">Saved</string>
+        <string name="X5SelfSaveError">Could not save the media. Nothing was burned.</string>
+    <string name="X5SelfSaveNotAvailable">Media not available</string>
 </resources>

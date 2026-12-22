@@ -70,6 +70,8 @@ public class FragmentSearchField extends FrameLayout implements FactorAnimator.T
     private final ImageView closeIcon;
     private final ImageView menuIconImageView;
     private final LinearLayout additionalIconsLayout;
+    private View searchPill;
+    private CharSequence measuredPillHint;
     private boolean closeButtonForcedVisible;
     public final EditTextBoldCursor editText;
     private BlurredBackgroundDrawable blurredBackgroundDrawable;
@@ -88,6 +90,15 @@ public class FragmentSearchField extends FrameLayout implements FactorAnimator.T
                 super.onMeasure(widthMeasureSpec, heightMeasureSpec);
                 setPivotX(getPaddingLeft());
                 setPivotY(getMeasuredHeight() / 2.0f);
+            }
+
+            @Override
+            protected void onDraw(Canvas canvas) {
+                super.onDraw(canvas);
+                if (searchPill != null && searchPill.getVisibility() != GONE &&
+                        !android.text.TextUtils.equals(measuredPillHint, getHint())) {
+                    FragmentSearchField.this.requestLayout();
+                }
             }
 
             @Override
@@ -204,6 +215,17 @@ public class FragmentSearchField extends FrameLayout implements FactorAnimator.T
         additionalIconsLayout.addView(icon);
     }
 
+    /** Adds the single pill without changing the search field background. */
+    public void setSearchPill(View pill) {
+        if (searchPill != null) removeView(searchPill);
+        searchPill = pill;
+        if (pill != null) {
+            addView(pill, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT,
+                (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL, 6, 0, 6, 0));
+        }
+        requestLayout();
+    }
+
     private Drawable bg;
 
     @Override
@@ -259,16 +281,36 @@ public class FragmentSearchField extends FrameLayout implements FactorAnimator.T
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+        if (searchPill != null && searchPill.getVisibility() != View.GONE && searchPill.getParent() == this) {
+            CharSequence hint = editText.getHint();
+            measuredPillHint = hint;
+            int hintWidth = android.text.TextUtils.isEmpty(hint) ? 0 : (int) Math.ceil(editText.getPaint().measureText(hint.toString()));
+            int reserved = Math.max((int) animatorSearchFiltersWidth.getFactor() + dp(6), dp(48)) + hintWidth + dp(8);
+            int iconsWidth = additionalIconsLayout.getMeasuredWidth();
+            if (iconsWidth > 0) reserved += iconsWidth + dp(26);
+            MarginLayoutParams lp = (MarginLayoutParams) searchPill.getLayoutParams();
+            int available = Math.max(0, getMeasuredWidth() - getPaddingLeft() - getPaddingRight() - lp.leftMargin - lp.rightMargin - reserved);
+            searchPill.measure(MeasureSpec.makeMeasureSpec(available, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(searchPill.getMeasuredHeight(), MeasureSpec.EXACTLY));
+        }
         checkUi_editTextPaddings();
     }
 
     private void checkUi_editTextPaddings() {
         final int filtersWidth = (int) animatorSearchFiltersWidth.getFactor() + dp(6); //searchFilterLayout.getWidth();
         final int pStart = Math.max(filtersWidth, dp(48));
-        final int pEnd = dp(48) + additionalIconsLayout.getMeasuredWidth();
+        final int extraWidth = additionalIconsLayout.getMeasuredWidth();
+        final boolean pillVisible = searchPill != null && searchPill.getVisibility() != View.GONE;
+        if (searchPill != null) {
+            float displacement = pillVisible && extraWidth > 0 ? extraWidth + dp(26) : 0;
+            searchPill.setTranslationX(LocaleController.isRTL ? displacement : -displacement);
+        }
+        final int pEnd = dp(48) + extraWidth;
 
-        final int pLeft = LocaleController.isRTL ? pEnd : pStart;
-        final int pRight = LocaleController.isRTL ? pStart : pEnd;
+        final int width = editText.getMeasuredWidth();
+        final int safeStart = Math.min(pStart, width);
+        final int safeEnd = Math.min(pEnd, Math.max(0, width - safeStart));
+        final int pLeft = LocaleController.isRTL ? safeEnd : safeStart;
+        final int pRight = LocaleController.isRTL ? safeStart : safeEnd;
 
         AndroidUtilities.rectTmp2.set(
             pLeft, 0,

@@ -23,7 +23,6 @@ import androidx.annotation.ColorInt
 import androidx.annotation.RequiresApi
 import androidx.core.content.edit
 import androidx.core.graphics.ColorUtils
-import com.google.android.play.core.review.ReviewManagerFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -86,7 +85,7 @@ object CherrygramExtras : CoroutineScope by CoroutineScope(
 
         if (updateChannel is TLRPC.Chat) {
             launch(Dispatchers.IO) {
-                if (updateChannel.id != Constants.Cherrygram_Channel) {
+                if (!Constants.isX5UpdatesChannel(updateChannel)) {
                     KotlinFragmentsManager.nfweioufwehr117()
                 }
                 if (updateChannel.id == 1323680752L) {
@@ -104,7 +103,7 @@ object CherrygramExtras : CoroutineScope by CoroutineScope(
                     messagesCollector.putChats(res.chats, false)
                     messagesStorage.putUsersAndChats(res.users, res.chats, false, true)
                     launch(Dispatchers.IO) {
-                        if (chat.id != Constants.Cherrygram_Channel) {
+                        if (!Constants.isX5UpdatesChannel(chat)) {
                             KotlinFragmentsManager.nfweioufwehr117()
                         }
                         if (chat.id == 1323680752L) {
@@ -179,7 +178,7 @@ object CherrygramExtras : CoroutineScope by CoroutineScope(
     private fun checkChannelFollow(activity: Activity, currentAccount: Int, channel: TLRPC.Chat) {
 
         launch(Dispatchers.IO) {
-            if (channel.id != Constants.Cherrygram_Channel) {
+            if (!Constants.isX5UpdatesChannel(channel)) {
                 KotlinFragmentsManager.nfweioufwehr117()
             }
             if (channel.id == 1323680752L) {
@@ -223,39 +222,6 @@ object CherrygramExtras : CoroutineScope by CoroutineScope(
 
     }
 
-    fun requestReviewFlow(fragment: BaseFragment?) {
-        val activity = fragment?.parentActivity ?: return
-
-        val reviewManager = ReviewManagerFactory.create(activity)
-        val requestTask = reviewManager.requestReviewFlow()
-
-        requestTask.addOnCompleteListener { request ->
-            if (fragment.parentActivity == null) return@addOnCompleteListener
-
-            if (!fragment.messagesController.mainSettings.getBoolean("is_cherrygram_rated", false)) {
-                if (request.isSuccessful) {
-                    val reviewInfo = request.result
-
-                    val flow = reviewManager.launchReviewFlow(fragment.parentActivity, reviewInfo)
-                    flow.addOnCompleteListener {
-                        CGBulletinCreator.createDebugSuccessBulletin(fragment)
-                        fragment.messagesController.mainSettings.edit {
-                            putBoolean("is_cherrygram_rated", true)
-                        }
-                    }
-                } else {
-                    openGooglePlayPage(fragment)
-                }
-            } else {
-                openGooglePlayPage(fragment)
-            }
-        }
-    }
-
-    fun openGooglePlayPage(fragment: BaseFragment) {
-        val context = fragment.context ?: return
-        Browser.openUrl(context, "market://details?id=${context.packageName}")
-    }
 
     fun getTransparentColor(color: Int, opacity: Float): Int {
         var alpha = Color.alpha(color)

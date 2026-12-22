@@ -138,6 +138,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     private boolean disableHighlightState;
 
     private boolean allowItemsInteractionDuringAnimation = true;
+    private boolean ignoreDisabledItemInteractions;
 
     private Drawable pinnedHeaderShadowDrawable;
     private float pinnedHeaderShadowAlpha;
@@ -1267,7 +1268,8 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
                 ItemAnimator animator = getItemAnimator();
                 if ((allowItemsInteractionDuringAnimation || animator == null || !animator.isRunning()) && allowSelectChildAtPosition(ex, ey)) {
                     View v = findChildViewUnder(ex, ey);
-                    if (v != null && allowSelectChildAtPosition(v)) {
+                    if (v != null && allowSelectChildAtPosition(v)
+                            && (!ignoreDisabledItemInteractions || v.isEnabled())) {
                         currentChildView = v;
                     }
                 }
@@ -2394,6 +2396,10 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
 
     public void setOnInterceptTouchListener(OnInterceptTouchListener listener) {
         onInterceptTouchListener = listener;
+    }
+    /** Prevents disabled rows from entering the custom press/click gesture pipeline. */
+    public void setIgnoreDisabledItemInteractions(boolean value) {
+        ignoreDisabledItemInteractions = value;
     }
 
     public void setInstantClick(boolean value) {

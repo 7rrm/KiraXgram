@@ -16,7 +16,6 @@ import static org.telegram.messenger.LocaleController.getString;
 
 import android.app.Activity;
 import android.hardware.biometrics.BiometricManager;
-import android.hardware.fingerprint.FingerprintManager;
 import android.os.Build;
 import android.widget.Toast;
 
@@ -140,22 +139,12 @@ public class CGBiometricPrompt {
     }
 
     public static boolean hasEnrolledFingerprints() {
-        FingerprintManager fingerprintManager = ApplicationLoader.applicationContext.getSystemService(FingerprintManager.class);
-        if (fingerprintManager != null) {
-            try {
-                return fingerprintManager.isHardwareDetected() && fingerprintManager.hasEnrolledFingerprints();
-            } catch (SecurityException e) {
-                CherrygramLogger.e(e);
-                return false;
-            }
-        } else {
-            try {
-                FingerprintManagerCompat compat = FingerprintManagerCompat.from(ApplicationLoader.applicationContext);
-                return compat.isHardwareDetected() && compat.hasEnrolledFingerprints();
-            } catch (Throwable e) {
-                CherrygramLogger.e(e);
-                return false;
-            }
+        try {
+            FingerprintManagerCompat compat = FingerprintManagerCompat.from(ApplicationLoader.applicationContext);
+            return compat.isHardwareDetected() && compat.hasEnrolledFingerprints();
+        } catch (Throwable e) {
+            CherrygramLogger.e(e);
+            return false;
         }
     }
 

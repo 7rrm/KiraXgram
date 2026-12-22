@@ -27,6 +27,11 @@ jobs:
       KIRAX_INTEGRITY_POLICY: ${{ secrets.KIRAX_INTEGRITY_POLICY }}
     steps:
       - uses: actions/checkout@v4
+      - name: Free hosted runner disk space for native linking
+        run: |
+          # Android/Java toolchains are retained; these hosted tools are not used by this project.
+          sudo rm -rf /usr/share/dotnet /usr/local/swift /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h "$GITHUB_WORKSPACE"
       - name: Materialize private build configuration
         env:
           FIREBASE: ${{ secrets.KIRAX_GOOGLE_SERVICES_B64 }}
@@ -35,7 +40,10 @@ jobs:
           set -eu
           export KIRAX_KEYSTORE="$RUNNER_TEMP/kirax-signing.jks"
           echo "KIRAX_KEYSTORE=$KIRAX_KEYSTORE" >> "$GITHUB_ENV"
-          if [ -n "$FIREBASE" ]; then printf '%s' "$FIREBASE" | base64 -d > TMessagesProj/google-services.json; fi
+          if [ -n "$FIREBASE" ]; then
+            printf '%s' "$FIREBASE" | base64 -d > TMessagesProj/google-services.json
+            cp TMessagesProj/google-services.json TMessagesProj_AppStandalone/google-services.json
+          fi
           if [ -n "$KEYSTORE" ]; then printf '%s' "$KEYSTORE" | base64 -d > "$KIRAX_KEYSTORE"; fi
       - name: Run recovered algorithm tests
         run: bash tools/test_recovered_algorithms.sh
@@ -100,4 +108,4 @@ jobs:
       - name: Remove private build configuration
         if: always()
         run: |
-          rm -f "$RUNNER_TEMP/kirax-signing.jks" TMessagesProj/google-services.json
+          rm -f "$RUNNER_TEMP/kirax-signing.jks" TMessagesProj/google-services.json TMessagesProj_AppStandalone/google-services.json

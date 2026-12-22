@@ -260,14 +260,6 @@ class TelegramSettingsHelper(
         }
 
         if (follow) {
-            fragment.messagesController.addUserToChat(
-                Constants.Cherrygram_Channel,
-                fragment.userConfig.currentUser,
-                0,
-                null,
-                null,
-                null
-            )
             Browser.openUrl(fragment.context, "https://t.me/" + Constants.CG_CHANNEL_USERNAME)
         }
     }

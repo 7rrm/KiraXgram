@@ -1691,10 +1691,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
             actionBar.setTranslationY(0);
         }
+        if (x5ChatsHeader && getRightSlidingProgress() < .01f) containersAlpha = 1f;
         containersAlpha *= (1f - factorSearch);
         if (containersAlpha != 1f) {
             actionBar.getTitlesContainer().setPivotY(AndroidUtilities.statusBarHeight);
-            actionBar.getTitlesContainer().setPivotX(dp(20));
+            actionBar.getTitlesContainer().setPivotX(x5ChatsHeader ? x5HeaderTitlePivotX() : dp(20));
             float s = 0.4f + 0.6f * containersAlpha;
             actionBar.getTitlesContainer().setScaleY(s);
             actionBar.getTitlesContainer().setScaleX(s);
@@ -2344,7 +2345,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 return false;
             }
             if (e.getAction() == MotionEvent.ACTION_DOWN) {
-                allowSwipeDuringCurrentTouch = !actionBar.isActionModeShowed();
+                allowSwipeDuringCurrentTouch = !x5HeaderEditing && !actionBar.isActionModeShowed();
             }
             return super.onInterceptTouchEvent(e);
         }
@@ -2501,7 +2502,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         @Override
         public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder source, RecyclerView.ViewHolder target) {
-            if (!(target.itemView instanceof DialogCell)) {
+            if (x5HeaderEditing || !(target.itemView instanceof DialogCell)) {
                 return false;
             }
             DialogCell dialogCell = (DialogCell) target.itemView;
@@ -3044,6 +3045,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public void onFragmentDestroy() {
+        x5WatchHeader(false);
+        if (x5HeaderEditAnimator != null) x5HeaderEditAnimator.cancel();
+    
         AndroidUtilities.cancelRunOnUIThread(resortAfterTopicsLoaded);
         endListViews();
         super.onFragmentDestroy();
@@ -3193,6 +3197,22 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public View createView(final Context context) {
+        if (downloadProgressIcon != null) downloadProgressIcon.setContentSizeFactor(1f);
+        if (passcodeItem != null && passcodeItem.getIconView() != null) {
+            passcodeItem.getIconView().setScaleType(ImageView.ScaleType.CENTER);
+            passcodeItem.getIconView().setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        }
+        x5WatchHeader(false);
+        if (x5HeaderEditAnimator != null) x5HeaderEditAnimator.cancel();
+        x5HeaderEditing = false; x5HeaderEditProgress = 0f; x5HeaderEditSelected.clear();
+        x5HeaderButtons = null; x5ProxyStoryCapsule = null; x5ProxyStoryGlass = null; x5EditBar = null;
+        x5EditButton = null; x5ComposeButton = null; x5ReadButton = null; x5DeleteButton = null;
+        x5ProxyDrawable = null; x5LastProxyState = -1;
+        x5ProxyView = null; x5StoryView = null; x5MoreView = null; x5ProxyIcon = null; x5StoryIcon = null; x5HeaderLeftInset = 0; x5HeaderRightInset = 0; x5HeaderCapsuleCount = 0; x5HeaderShortfallReported = false;
+        x5ChatsHeader = CherrygramAppearanceConfig.INSTANCE.getAlternateChatsHeader()
+            && initialDialogsType == DIALOGS_TYPE_DEFAULT && !onlySelect && folderId == 0
+            && communityId == 0 && searchString == null && !inPreviewMode;
+    
         updateBottomLayoutConfig();
         searching = false;
         searchWas = false;
@@ -3288,6 +3308,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         fragmentSearchField.setPadding(dp(4), dp(4), dp(4), dp(4));
         fragmentSearchField.setPivotX(0);
         fragmentSearchField.setPivotY(0);
+        if (initialDialogsType == DIALOGS_TYPE_DEFAULT) {
+            uz.unnarsx.cherrygram.pillstack.X5PillStackView x5Pills =
+                new uz.unnarsx.cherrygram.pillstack.X5PillStackView(context, this, () -> currentAccount, fragmentSearchField.editText);
+            fragmentSearchField.setSearchPill(x5Pills);
+        }
         if (initialDialogsType == DIALOGS_TYPE_DEFAULT) {
             speedItem = menu.addItem(-47, R.drawable.avd_speed);
             AndroidUtilities.removeFromParent(speedItem);
@@ -5721,6 +5746,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
 
 
+        x5CreateChatsHeader(context);
         updateStoriesVisibility(false);
 
         updateFloatingButtonVisibility(false);
@@ -7420,6 +7446,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public void onPause() {
+        if (x5HeaderEditing) x5SetHeaderEditing(false);
+    
         super.onPause();
         endListViews();
         if (storiesBulletin != null) {
@@ -7449,6 +7477,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public boolean onBackPressed(boolean invoked) {
+        if (x5HeaderEditing) { if (invoked) x5SetHeaderEditing(false); return false; }
+    
         if (hasShownSheet()) {
             if (invoked) closeSheet();
             return false;
@@ -8190,6 +8220,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
         }
 
+        if (dialogId != 0 && x5HeaderEditing && adapter instanceof DialogsAdapter) {
+            if (!DialogObject.isFolderDialogId(dialogId)) x5ToggleHeaderSelected(dialogId);
+            return;
+        }
         if (dialogId == 0) {
             return;
         }
@@ -8482,6 +8516,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private boolean onItemLongClick(RecyclerListView listView, View view, int position, float x, float y, int dialogsType, RecyclerListView.Adapter adapter) {
+        if (x5HeaderEditing) return false;
+    
         if (getParentActivity() == null || view instanceof DialogsHintCell) {
             return false;
         }
@@ -9046,7 +9082,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void updateFloatingButtonVisibility(boolean animated) {
-        final boolean isVisible = !(onlySelect && initialDialogsType != 10 || folderId != 0 || communityId != 0 || inPreviewMode || (searching && !onlySelect) || floatingButtonHidden);
+        final boolean isVisible = !(onlySelect && initialDialogsType != 10 || folderId != 0 || communityId != 0 || inPreviewMode || (searching && !onlySelect) || floatingButtonHidden || x5ChatsHeader);
 
         if (floatingButton3 != null) {
             floatingButton3.setButtonVisible(isVisible, animated);
@@ -13824,7 +13860,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void showItemOptions() {
-        ItemOptions io = ItemOptions.makeOptions(this, optionsItem);
+        ItemOptions io = ItemOptions.makeOptions(this, x5ChatsHeader && x5ComposeButton != null ? x5ComposeButton : optionsItem);
         io.setColors(getThemedColor(Theme.key_actionBarDefaultTitle), getThemedColor(Theme.key_actionBarDefaultTitle));
         io.setDimAlpha(0x08);
 
@@ -14266,7 +14302,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void checkUi_mainTabsVisible() {
-        final boolean mainTabsVisible = CherrygramAppearanceConfig.INSTANCE.getShowMainTabs() && !searching && (blurredView == null || blurredView.getBackground() == null || blurredView.getAlpha() < 0.01f || blurredView.getVisibility() == View.GONE);
+        final boolean mainTabsVisible = CherrygramAppearanceConfig.INSTANCE.getShowMainTabs() && !x5HeaderEditing && !searching && (blurredView == null || blurredView.getBackground() == null || blurredView.getAlpha() < 0.01f || blurredView.getVisibility() == View.GONE);
         if (mainTabsActivityController != null) {
             mainTabsActivityController.setTabsVisible(mainTabsVisible);
         }
@@ -14316,9 +14352,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         checkUi_itemSpeedVisibility();
         checkUi_itemPasscodeVisibility();
         checkUi_itemSearchVisibility();
+    
+        x5SyncHeaderVisibility();
     }
 
     private void checkUi_itemBackButtonVisibility() {
+        if (x5HeaderButtons != null && x5HeaderButtons.getVisibility() == View.VISIBLE) {
+            FragmentFloatingButton.setAnimatedVisibility(actionBar.getBackButton(), 0f); return;
+        }
+    
         if (actionBar == null) {
             return;
         }
@@ -14417,7 +14459,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             return;
         }
 
-        if (foldersAtBottom) {
+        if (foldersAtBottom && !x5HeaderEditing) {
             FoldersHelper.INSTANCE.blur3_InvalidateBlur(
                     this,
                     iBlur3Capture, iBlur3PositionActionBar, iBlur3PositionFolders, iBlur3PositionMainTabs, iBlur3Positions,
@@ -14449,7 +14491,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             iBlur3PositionActionBar.set(0, -additionalList, fragmentView.getMeasuredWidth(), lerp(actionBarHeight, actionBarHeightSearch, animatorSearchVisible.getFloatValue()) + additionalList );
 
             boolean hasBottomBlur = false;
-            if (hasMainTabs) {
+            if (hasMainTabs || x5HeaderEditing) {
                 iBlur3PositionMainTabs.set(0, mainTabTop, fragmentView.getMeasuredWidth(), mainTabBottom);
                 iBlur3PositionMainTabs.inset(0, LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) ? 0 : -dp(48));
 
@@ -14469,6 +14511,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     public int calculateListViewPaddingBottom() {
+        if (x5HeaderEditing) return navigationBarHeight + Math.max(additionNavigationBarHeight, dp(MAIN_TABS_HEIGHT) + 2 * MAIN_TABS_MARGIN);
+    
         if (commentView != null) {
             return (int) (windowInsetsStateHolder.getAnimatedMaxBottomInset() + dp(9) + chatInputViewsContainer.getInputBubbleHeight() + dp(7) + dp(2));
         } else if (communityId != 0) {
@@ -14854,6 +14898,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     }
 
                     iBlur3SourceColor.setColor(getThemedColor(Theme.key_windowBackgroundWhite));
+                    x5UpdateHeaderColors();
                     if (topPanelLayout != null) {
                         topPanelLayout.updateColors();
                     }
@@ -15089,5 +15134,457 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         additionFloatingButtonOffset = reserveBottom ? dp(MAIN_TABS_HEIGHT + MAIN_TABS_MARGIN) : 0;
     }
     /** Cherrygram finish */
+
+    // The opt-in layout changes controls only. Rendering stays on X5's native Aras glass.
+    private boolean x5ChatsHeader;
+    private FrameLayout x5HeaderButtons, x5ProxyStoryCapsule, x5ProxyStoryGlass, x5EditBar;
+    private org.telegram.ui.Components.X5ChatsHeaderButton x5EditButton, x5ComposeButton, x5ReadButton, x5DeleteButton;
+    private ProxyDrawable x5ProxyDrawable;
+    private FrameLayout x5ProxyView, x5StoryView, x5MoreView;
+    private ImageView x5ProxyIcon, x5StoryIcon;
+    private int x5HeaderLeftInset = 0, x5HeaderRightInset = 0;
+    private int x5HeaderCapsuleCount = 0;
+    private boolean x5HeaderShortfallReported;
+    private int x5LastProxyState = -1;
+    private android.view.ViewTreeObserver x5HeaderTree;
+    private final android.view.ViewTreeObserver.OnPreDrawListener x5HeaderPreDraw = () -> { x5SyncHeaderVisibility(); return true; };
+    private void x5WatchHeader(boolean watch) {
+        if (x5HeaderTree != null && x5HeaderTree.isAlive()) x5HeaderTree.removeOnPreDrawListener(x5HeaderPreDraw);
+        x5HeaderTree = null;
+        if (watch && x5HeaderButtons != null) { x5HeaderTree = x5HeaderButtons.getViewTreeObserver(); x5HeaderTree.addOnPreDrawListener(x5HeaderPreDraw); }
+    }
+    private boolean x5HeaderEditing;
+    private float x5HeaderEditProgress;
+    private ValueAnimator x5HeaderEditAnimator;
+    private final ArrayList<Long> x5HeaderEditSelected = new ArrayList<>();
+
+    public float getX5HeaderEditProgress() { return x5ChatsHeader ? x5HeaderEditProgress : 0f; }
+    public boolean isX5HeaderEditSelected(long dialogId) { return x5HeaderEditSelected.contains(dialogId); }
+
+    private org.telegram.ui.Components.X5ChatsHeaderButton x5CreateHeaderButton(Context context) {
+        return new org.telegram.ui.Components.X5ChatsHeaderButton(context, iBlur3FactoryLiquidGlass,
+            BlurredBackgroundProviderImpl.topPanel(resourceProvider), resourceProvider);
+    }
+
+    private void x5CreateChatsHeader(Context context) {
+        if (!x5ChatsHeader) return;
+        x5HeaderButtons = new FrameLayout(context) {
+            private org.telegram.ui.Components.X5CapsuleGlare capsuleGlare;
+            @Override protected void dispatchDraw(Canvas canvas) {
+                super.dispatchDraw(canvas);
+                if (!org.telegram.ui.Components.X5CapsuleGlare.isEnabled()) {
+                    if (capsuleGlare != null) capsuleGlare.stop();
+                    return;
+                }
+                if (capsuleGlare == null) capsuleGlare = new org.telegram.ui.Components.X5CapsuleGlare(this);
+                capsuleGlare.begin();
+                capsuleGlare.addCapsule(x5EditButton);
+                capsuleGlare.addCapsule(x5ProxyStoryGlass);
+                capsuleGlare.addCapsule(x5ComposeButton);
+                capsuleGlare.draw(canvas, resourceProvider);
+            }
+        };
+        x5HeaderButtons.setClipChildren(false);
+        x5HeaderButtons.setClipToPadding(false);
+        actionBar.setClipChildren(false);
+        x5HeaderButtons.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) { x5WatchHeader(true); }
+            @Override public void onViewDetachedFromWindow(View v) { x5WatchHeader(false); }
+        });
+        actionBar.addView(x5HeaderButtons, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 44, Gravity.BOTTOM, 0, 0, 0, (ActionBar.getCurrentActionBarHeight()/AndroidUtilities.density-44)/2f));
+        // Conservative first-layout margins keep touch cells apart until measured folder alignment runs.
+        x5EditButton = x5CreateHeaderButton(context);
+        x5EditButton.setVisualFactor(.85f);
+        x5EditButton.setText(getString(R.string.Edit));
+        x5EditButton.setOnClickListener(v -> x5SetHeaderEditing(!x5HeaderEditing));
+        x5HeaderButtons.addView(x5EditButton, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 44, Gravity.LEFT|Gravity.CENTER_VERTICAL, 16, 0, 0, 0));
+        x5ComposeButton = x5CreateHeaderButton(context);
+        x5ComposeButton.setVisualFactor(.85f);
+        x5ComposeButton.setIcon(R.drawable.x5_header_compose);
+        x5ComposeButton.setAccent(true);
+        x5ComposeButton.setContentDescription(getString(R.string.NewMessageTitle));
+        x5ComposeButton.setOnClickListener(v -> {
+            if (MessagesController.getInstance(currentAccount).isFrozen()) { AccountFrozenAlert.show(currentAccount); return; }
+            openWriteContacts();
+        });
+        x5ComposeButton.setOnLongClickListener(v -> { getContactsController().loadGlobalPrivacySetting(); showItemOptions(); return true; });
+        x5HeaderButtons.addView(x5ComposeButton, LayoutHelper.createFrame(44, 44, Gravity.RIGHT|Gravity.CENTER_VERTICAL, 0, 0, 16, 0));
+        x5ProxyStoryCapsule = new FrameLayout(context);
+        x5ProxyStoryCapsule.setClipChildren(false);
+        x5ProxyStoryCapsule.setClipToPadding(false);
+        // Safe provisional placement; x5AlignHeaderButtonsToFolders() replaces these margins post-layout.
+        x5HeaderButtons.addView(x5ProxyStoryCapsule, LayoutHelper.createFrame(88, 44, Gravity.RIGHT|Gravity.CENTER_VERTICAL, 0, 0, 72, 0));
+        // The glass has its own measured visual bounds; the 44dp touch cells remain full-size.
+        x5ProxyStoryGlass = new FrameLayout(context);
+        x5ProxyStoryGlass.setClickable(false);
+        x5ProxyStoryGlass.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        x5ProxyStoryGlass.setBackground(iBlur3FactoryLiquidGlass.create(x5ProxyStoryGlass,
+            BlurredBackgroundProviderImpl.topPanel(resourceProvider)).setRadius(dp(44 * .85f / 2f)));
+        x5ProxyStoryCapsule.addView(x5ProxyStoryGlass, LayoutHelper.createFrame(44 * .85f, 44 * .85f, Gravity.CENTER));
+
+        x5ProxyView = new FrameLayout(context);
+        x5ProxyView.setClickable(true); x5ProxyView.setFocusable(true);
+        x5ProxyView.setContentDescription(getString(R.string.ProxySettings));
+        x5ProxyView.setOnClickListener(v -> presentFragment(new ProxyListActivity()));
+        x5ProxyIcon = new ImageView(context);
+        x5ProxyIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        x5ProxyIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        x5ProxyDrawable = new ProxyDrawable(context);
+        x5ProxyDrawable.setContentSizeFactor(.85f);
+        x5ProxyIcon.setImageDrawable(x5ProxyDrawable);
+        x5ProxyIcon.setColorFilter(getThemedColor(Theme.key_actionBarDefaultIcon));
+        x5ProxyView.addView(x5ProxyIcon, LayoutHelper.createFrame(24, 24, Gravity.CENTER));
+        x5ProxyStoryCapsule.addView(x5ProxyView, LayoutHelper.createFrame(44, 44, Gravity.LEFT));
+
+        x5StoryView = new FrameLayout(context);
+        x5StoryView.setClickable(true); x5StoryView.setFocusable(true);
+        x5StoryView.setContentDescription(getString(R.string.StoryPrivacyButtonPost));
+        x5StoryView.setOnClickListener(v -> openStoriesRecorder());
+        x5StoryIcon = new ImageView(context);
+        x5StoryIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        x5StoryIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        x5StoryIcon.setImageResource(R.drawable.x5_header_story_add);
+        x5StoryIcon.setColorFilter(getThemedColor(Theme.key_actionBarDefaultIcon));
+        x5StoryView.addView(x5StoryIcon, LayoutHelper.createFrame(24 * .85f, 24 * .85f, Gravity.CENTER));
+        x5ProxyStoryCapsule.addView(x5StoryView, LayoutHelper.createFrame(44, 44, Gravity.RIGHT));
+
+        x5MoreView = new FrameLayout(context);
+        x5MoreView.setClickable(true);
+        x5MoreView.setFocusable(true);
+        x5MoreView.setContentDescription(getString(R.string.AccDescrMoreOptions));
+        ImageView moreIcon = new ImageView(context);
+        moreIcon.setImageResource(R.drawable.ic_ab_other);
+        ThemeBind.colorFilter(moreIcon, Theme.key_actionBarDefaultIcon, getResourceProvider(), PorterDuff.Mode.MULTIPLY);
+        moreIcon.setRotation(90f);
+        moreIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        x5MoreView.addView(moreIcon, LayoutHelper.createFrame(24, 24, Gravity.CENTER));
+        x5MoreView.setOnClickListener(v -> ItemOptions.makeOptions(this, v)
+            .add(getString(R.string.ProxySettings), () -> presentFragment(new ProxyListActivity()))
+            .add(getString(R.string.StoryPrivacyButtonPost), this::openStoriesRecorder)
+            .show());
+        x5ProxyStoryCapsule.addView(x5MoreView, LayoutHelper.createFrame(44, 44, Gravity.LEFT));
+
+        // Reuse Telegram's actual controls: callbacks, lock animation and download progress stay intact.
+        AndroidUtilities.removeFromParent(passcodeItem);
+        AndroidUtilities.removeFromParent(downloadsItem);
+        if (passcodeItem.getIconView() != null) {
+            passcodeItem.getIconView().setScaleType(ImageView.ScaleType.FIT_CENTER);
+            passcodeItem.getIconView().setLayoutParams(LayoutHelper.createFrame(24 * .85f, 24 * .85f, Gravity.CENTER));
+        }
+        if (downloadProgressIcon != null) downloadProgressIcon.setContentSizeFactor(1.9f);
+        x5ProxyStoryCapsule.addView(passcodeItem, LayoutHelper.createFrame(44, 44, Gravity.LEFT));
+        x5ProxyStoryCapsule.addView(downloadsItem, LayoutHelper.createFrame(44, 44, Gravity.LEFT));
+        x5SyncHeaderVisibility();
+    }
+
+    private void x5SyncHeaderVisibility() {
+        if (!x5ChatsHeader || x5HeaderButtons == null) return;
+        boolean visible = !searching && animatorSearchVisible.getFloatValue() < .01f
+            && !actionBar.isActionModeShowed() && progressToActionMode < .01f
+            && getRightSlidingProgress() < .01f && animatorDoneButtonVisible.getFloatValue() < .01f;
+        x5HeaderButtons.setVisibility(visible ? View.VISIBLE : View.GONE);
+        actionBar.createMenu().setVisibility(visible ? View.INVISIBLE : View.VISIBLE);
+        checkUi_itemBackButtonVisibility();
+        final boolean proxyEnabled = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE)
+            .getBoolean("proxy_enabled", false);
+        x5ComposeButton.setVisibility(x5HeaderEditing ? View.INVISIBLE : View.VISIBLE);
+        x5AlignHeaderButtonsToFolders();
+        x5LayoutHeaderCapsule(proxyEnabled);
+        x5AlignHeaderButtonsToFolders();
+        actionBar.setX5ChatsHeaderInsets(visible ? x5HeaderLeftInset : 0, visible ? x5HeaderRightInset : 0);
+        x5LayoutHeaderTitles(visible);
+        if (x5ProxyDrawable != null) {
+            boolean enabled = proxyEnabled;
+            boolean connected = currentConnectionState == ConnectionsManager.ConnectionStateConnected
+                || currentConnectionState == ConnectionsManager.ConnectionStateUpdating;
+            int state = (enabled ? 1 : 0) | (connected ? 2 : 0);
+            if (state != x5LastProxyState) { x5LastProxyState = state; x5ProxyDrawable.setConnected(enabled, connected, false); }
+        }
+        if (x5EditBar != null) {
+            x5EditBar.setTranslationY(-navigationBarHeight);
+            x5EditBar.setVisibility(visible && x5HeaderEditing ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void x5SetHeaderEditing(boolean editing) {
+        if (!x5ChatsHeader || x5HeaderEditing == editing) return;
+        if (editing && (searching || actionBar.isActionModeShowed() || getRightSlidingProgress() > 0)) return;
+        x5HeaderEditing = editing;
+        x5HeaderEditSelected.clear();
+        x5EditButton.setText(getString(editing ? R.string.Done : R.string.Edit));
+        if (editing && x5EditBar == null) x5CreateHeaderEditBar();
+        x5UpdateHeaderEditBar();
+        if (x5HeaderEditAnimator != null) x5HeaderEditAnimator.cancel();
+        x5HeaderEditAnimator = ValueAnimator.ofFloat(x5HeaderEditProgress, editing ? 1f : 0f);
+        x5HeaderEditAnimator.setDuration(260);
+        x5HeaderEditAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
+        x5HeaderEditAnimator.addUpdateListener(a -> {
+            x5HeaderEditProgress = (float)a.getAnimatedValue();
+            x5InvalidateHeaderEditRows();
+        });
+        x5HeaderEditAnimator.start();
+        x5SyncHeaderVisibility();
+        checkUi_mainTabsVisible();
+        checkUi_chatListViewPaddingsBottom();
+        invalidateBlurCaptures(GlassEngine.FLAG_INVALIDATED_POSITIONS);
+    }
+
+    private void x5CreateHeaderEditBar() {
+        if (!(fragmentView instanceof ViewGroup)) return;
+        x5EditBar = new FrameLayout(getContext());
+        x5EditBar.setClipChildren(false);
+        x5ReadButton = x5CreateHeaderButton(getContext());
+        x5ReadButton.setOnClickListener(v -> x5ReadHeaderSelected());
+        x5EditBar.addView(x5ReadButton, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 44, Gravity.LEFT|Gravity.CENTER_VERTICAL, 16, 0, 0, 0));
+        x5DeleteButton = x5CreateHeaderButton(getContext());
+        x5DeleteButton.setText(getString(R.string.Delete));
+        x5DeleteButton.setDestructive(true);
+        x5DeleteButton.setOnClickListener(v -> x5DeleteHeaderSelected());
+        x5EditBar.addView(x5DeleteButton, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 44, Gravity.RIGHT|Gravity.CENTER_VERTICAL, 0, 0, 16, 0));
+        ((ViewGroup)fragmentView).addView(x5EditBar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, MAIN_TABS_HEIGHT, Gravity.BOTTOM, 0, 0, 0, MAIN_TABS_MARGIN));
+    }
+    private void x5UpdateHeaderEditBar() {
+        if (x5ReadButton == null) return;
+        boolean chosen = !x5HeaderEditSelected.isEmpty();
+        x5ReadButton.setText(getString(chosen ? R.string.MarkAsRead : R.string.MarkAllAsRead));
+        x5DeleteButton.setEnabled(chosen);
+        x5DeleteButton.setAlpha(chosen ? 1f : .4f);
+    }
+    private void x5ToggleHeaderSelected(long id) {
+        if (x5HeaderEditSelected.contains(id)) x5HeaderEditSelected.remove(id); else x5HeaderEditSelected.add(id);
+        x5UpdateHeaderEditBar(); x5InvalidateHeaderEditRows();
+    }
+    private void x5InvalidateHeaderEditRows() {
+        if (viewPages == null) return;
+        for (ViewPage page : viewPages) {
+            if (page == null) continue;
+            for (int i=0; i<page.listView.getChildCount(); i++) {
+                View row = page.listView.getChildAt(i);
+                if (row instanceof DialogCell) row.invalidate();
+            }
+        }
+    }
+    private void x5ReadHeaderSelected() {
+        if (x5HeaderEditSelected.isEmpty()) {
+            if (viewPages == null || viewPages[0] == null) return;
+            markDialogsAsRead(new ArrayList<>(getDialogsArray(currentAccount, viewPages[0].dialogsType, folderId, false)));
+        } else for (Long id : new ArrayList<>(x5HeaderEditSelected)) markAsRead(id);
+        x5SetHeaderEditing(false);
+    }
+    private void x5DeleteHeaderSelected() {
+        if (x5HeaderEditSelected.isEmpty()) return;
+        // Keep Telegram's existing confirmation, permissions and revoke/delete policy.
+        ArrayList<Long> ids = new ArrayList<>(x5HeaderEditSelected);
+        createActionMode(null);
+        selectedDialogs.clear(); selectedDialogs.addAll(ids);
+        updateCounters(false);
+        performSelectedDialogsAction(ids, delete, true, false);
+        selectedDialogs.clear();
+        x5SetHeaderEditing(false);
+    }
+    private void x5UpdateHeaderColors() {
+        if (!x5ChatsHeader || x5HeaderButtons == null) return;
+        x5EditButton.updateColors(); x5ComposeButton.updateColors();
+        x5StoryIcon.setColorFilter(getThemedColor(Theme.key_actionBarDefaultIcon));
+        x5ProxyIcon.setColorFilter(getThemedColor(Theme.key_actionBarDefaultIcon));
+        if (x5ReadButton != null) { x5ReadButton.updateColors(); x5DeleteButton.updateColors(); }
+    }
+
+
+    private void x5LayoutHeaderCapsule(boolean proxyEnabled) {
+        // A saved proxy alone must not leave a shield in the capsule when its switch is OFF.
+        boolean hasLock = !SharedConfig.passcodeHash.isEmpty();
+        int fullCount = (hasLock ? 1 : 0) + (downloadsItemVisible ? 1 : 0)
+            + (proxyEnabled ? 1 : 0) + (storiesEnabled ? 1 : 0);
+        int fullAvailable = x5HeaderAvailableCenterWidth(fullCount);
+        float required = x5HeaderRequiredCenterWidth();
+        float minimum = x5HeaderMinimumCenterWidth();
+        // Two 44dp cells can be replaced by one only when the remaining row still fits.
+        boolean overflow = proxyEnabled && storiesEnabled && fullAvailable < required
+            && x5HeaderAvailableCenterWidth(fullCount - 1) >= minimum;
+        int actualAvailable = overflow ? x5HeaderAvailableCenterWidth(fullCount - 1) : fullAvailable;
+        boolean shortfall = actualAvailable != Integer.MAX_VALUE && actualAvailable < minimum;
+        if (shortfall && !x5HeaderShortfallReported) {
+            FileLog.d("X5 header cannot fit its minimum center content; shortfall="
+                + Math.round(minimum - actualAvailable) + "px");
+        }
+        x5HeaderShortfallReported = shortfall;
+        int count = x5PlaceHeaderControl(passcodeItem, hasLock, 0);
+        count = x5PlaceHeaderControl(downloadsItem, downloadsItemVisible, count);
+        count = x5PlaceHeaderControl(x5ProxyView, proxyEnabled && !overflow, count);
+        count = x5PlaceHeaderControl(x5StoryView, storiesEnabled && !overflow, count);
+        count = x5PlaceHeaderControl(x5MoreView, overflow, count);
+        x5HeaderCapsuleCount = count;
+        int slotWidth = dp(44);
+        int width = slotWidth * count;
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams)x5ProxyStoryCapsule.getLayoutParams();
+        if (lp.width != width) { lp.width = width; x5ProxyStoryCapsule.setLayoutParams(lp); }
+        int iconWidth = dp(24 * .85f);
+        int minimumBackgroundWidth = count == 0 ? 0 : (count - 1) * slotWidth + iconWidth + dp(10.4f);
+        int backgroundWidth = count == 0 ? 0 : Math.max(Math.round(width * .85f), minimumBackgroundWidth);
+        int backgroundHeight = Math.round(slotWidth * .85f);
+        FrameLayout.LayoutParams glassLp = (FrameLayout.LayoutParams)x5ProxyStoryGlass.getLayoutParams();
+        if (glassLp.width != backgroundWidth || glassLp.height != backgroundHeight || glassLp.gravity != Gravity.CENTER) {
+            glassLp.width = backgroundWidth; glassLp.height = backgroundHeight; glassLp.gravity = Gravity.CENTER;
+            x5ProxyStoryGlass.setLayoutParams(glassLp);
+        }
+        x5ProxyStoryGlass.setVisibility(count > 0 && !x5HeaderEditing ? View.VISIBLE : View.GONE);
+        x5ProxyStoryCapsule.setVisibility(count > 0 && !x5HeaderEditing ? View.VISIBLE : View.GONE);
+    }
+
+    /** Aligns the drawn button edges to the folder drawable's real padded bounds after layout. */
+    private void x5AlignHeaderButtonsToFolders() {
+        if (x5HeaderButtons == null || x5EditButton == null || x5ComposeButton == null
+                || x5HeaderButtons.getWidth() == 0) return;
+        int[] headerLocation = new int[2];
+        x5HeaderButtons.getLocationInWindow(headerLocation);
+        int folderLeft, folderRight;
+        if (filterTabsView != null && filterTabsView.isShown() && filterTabsView.getWidth() > 0) {
+            int[] folderLocation = new int[2];
+            filterTabsView.getLocationInWindow(folderLocation);
+            Rect bounds = new Rect(0, 0, filterTabsView.getWidth(), filterTabsView.getHeight());
+            Drawable folderBackground = filterTabsView.getBackground();
+            if (folderBackground instanceof BlurredBackgroundDrawable) {
+                ((BlurredBackgroundDrawable) folderBackground).getBoundsWithPaddingInset(bounds);
+                if (bounds.isEmpty()) {
+                    bounds.set(filterTabsView.getPaddingLeft(), filterTabsView.getPaddingTop(),
+                            filterTabsView.getWidth() - filterTabsView.getPaddingRight(),
+                            filterTabsView.getHeight() - filterTabsView.getPaddingBottom());
+                }
+            } else {
+                bounds.left += filterTabsView.getPaddingLeft();
+                bounds.top += filterTabsView.getPaddingTop();
+                bounds.right -= filterTabsView.getPaddingRight();
+                bounds.bottom -= filterTabsView.getPaddingBottom();
+            }
+            folderLeft = folderLocation[0] + bounds.left;
+            folderRight = folderLocation[0] + bounds.right;
+        } else {
+            folderLeft = headerLocation[0] + dp(16);
+            folderRight = headerLocation[0] + x5HeaderButtons.getWidth() - dp(16);
+        }
+
+        FrameLayout.LayoutParams editLp = (FrameLayout.LayoutParams)x5EditButton.getLayoutParams();
+        int editVisualInset = x5EditButton.getVisualInset();
+        int editMargin = Math.max(0, folderLeft - headerLocation[0] - editVisualInset);
+        if (editLp.leftMargin != editMargin) {
+            editLp.leftMargin = editMargin;
+            x5EditButton.setLayoutParams(editLp);
+        }
+
+        FrameLayout.LayoutParams composeLp = (FrameLayout.LayoutParams)x5ComposeButton.getLayoutParams();
+        int composeVisualInset = x5ComposeButton.getVisualInset();
+        int composeMargin = Math.max(0, headerLocation[0] + x5HeaderButtons.getWidth() - folderRight - composeVisualInset);
+        if (composeLp.rightMargin != composeMargin) {
+            composeLp.rightMargin = composeMargin;
+            x5ComposeButton.setLayoutParams(composeLp);
+        }
+
+        FrameLayout.LayoutParams capsuleLp = (FrameLayout.LayoutParams)x5ProxyStoryCapsule.getLayoutParams();
+        FrameLayout.LayoutParams capsuleGlassLp = (FrameLayout.LayoutParams)x5ProxyStoryGlass.getLayoutParams();
+        if (x5HeaderCapsuleCount > 0) {
+            int capsuleVisualInset = Math.max(0, (capsuleLp.width - capsuleGlassLp.width) / 2);
+            int targetVisualGap = Math.max(dp(12), composeVisualInset + capsuleVisualInset + dp(2));
+            int capsuleMargin = composeMargin + x5ComposeButton.getWidth()
+                    + targetVisualGap - composeVisualInset - capsuleVisualInset;
+            capsuleMargin = Math.max(0, capsuleMargin);
+            if (capsuleLp.rightMargin != capsuleMargin) {
+                capsuleLp.rightMargin = capsuleMargin;
+                x5ProxyStoryCapsule.setLayoutParams(capsuleLp);
+            }
+            x5HeaderRightInset = capsuleMargin + capsuleLp.width + dp(8);
+        } else {
+            x5HeaderRightInset = composeMargin + x5ComposeButton.getWidth() + dp(8);
+        }
+        x5HeaderLeftInset = Math.max(dp(24) + x5EditButton.getDesiredWidth(),
+            editMargin + x5EditButton.getWidth() + dp(8));
+        if (x5HeaderEditing) x5HeaderRightInset = dp(16);
+    }
+
+    // Predict the space between full-size touch cells, not just the smaller glass surfaces.
+    private int x5HeaderAvailableCenterWidth(int count) {
+        if (x5HeaderButtons.getWidth() == 0 || x5EditButton.getWidth() == 0 || x5ComposeButton.getWidth() == 0) return Integer.MAX_VALUE;
+        FrameLayout.LayoutParams editLp = (FrameLayout.LayoutParams) x5EditButton.getLayoutParams();
+        FrameLayout.LayoutParams composeLp = (FrameLayout.LayoutParams) x5ComposeButton.getLayoutParams();
+        int left = Math.max(dp(24) + x5EditButton.getDesiredWidth(),
+            editLp.leftMargin + x5EditButton.getWidth() + dp(8));
+        int composeInset = x5ComposeButton.getVisualInset();
+        int rightInset = composeLp.rightMargin + x5ComposeButton.getWidth() + dp(8);
+        if (count > 0) {
+            int slotWidth = dp(44), width = count * slotWidth;
+            int glassWidth = Math.max(Math.round(width * .85f), (count - 1) * slotWidth + dp(24 * .85f) + dp(10.4f));
+            int capsuleInset = Math.max(0, (width - glassWidth) / 2);
+            int gap = Math.max(dp(12), composeInset + capsuleInset + dp(2));
+            int capsuleMargin = Math.max(0, composeLp.rightMargin + x5ComposeButton.getWidth() + gap - composeInset - capsuleInset);
+            rightInset = capsuleMargin + width + dp(8);
+        }
+        return Math.max(0, x5HeaderButtons.getWidth() - left - rightInset);
+    }
+
+    private float x5HeaderStoriesWidth() {
+        return dialogStoriesCell != null && dialogStoriesCell.isShown() && dialogStoriesCell.getAlpha() > .01f
+            ? dialogStoriesCell.getX5StackedHeaderWidth() : 0;
+    }
+
+    private float x5HeaderRequiredCenterWidth() {
+        SimpleTextView title = actionBar.getTitleTextView();
+        float titleWidth = title != null && title.getText() != null
+            ? android.text.Layout.getDesiredWidth(title.getText(), title.getTextPaint())
+                + title.getSideDrawablesSize() + title.getPaddingLeft() + title.getPaddingRight() : 0;
+        return Math.max(titleWidth, x5HeaderStoriesWidth());
+    }
+
+    private float x5HeaderMinimumCenterWidth() {
+        SimpleTextView title = actionBar.getTitleTextView();
+        float ellipsisWidth = title != null && !TextUtils.isEmpty(title.getText())
+            ? title.getTextPaint().measureText("…") + title.getSideDrawablesSize()
+                + title.getPaddingLeft() + title.getPaddingRight() : 0;
+        return Math.max(ellipsisWidth, x5HeaderStoriesWidth());
+    }
+
+    private int x5PlaceHeaderControl(View control, boolean shown, int index) {
+        control.setVisibility(shown ? View.VISIBLE : View.GONE);
+        if (!shown) return index;
+        control.setAlpha(1f); control.setScaleX(1f); control.setScaleY(1f);
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams)control.getLayoutParams();
+        int left = dp(44) * index;
+        if (lp.width != dp(44) || lp.height != dp(44) || lp.leftMargin != left || lp.gravity != Gravity.LEFT) {
+            lp.width = lp.height = dp(44); lp.leftMargin = left; lp.rightMargin = 0; lp.gravity = Gravity.LEFT;
+            control.setLayoutParams(lp);
+        }
+        return index + 1;
+    }
+
+    private float x5HeaderTitlePivotX() {
+        SimpleTextView title = actionBar.getTitleTextView();
+        return title == null ? actionBar.getWidth()/2f : title.getLeft() + title.getMeasuredWidth()/2f;
+    }
+
+    private void x5LayoutHeaderTitles(boolean visible) {
+        if (actionBar.getTitlesContainer() != null && visible)
+            actionBar.getTitlesContainer().setTranslationX(0f);
+        boolean stackEnabled = visible && dialogStoriesCell != null
+            && dialogStoriesCell.getVisibility() == View.VISIBLE && dialogStoriesCell.getAlpha() > .01f;
+        float stackProgress = stackEnabled ? dialogStoriesCell.getX5StackProgress() : 0f;
+        actionBar.setX5StoryStackProgress(stackProgress);
+        if (visible && actionBar.getTitlesContainer() != null) {
+            // Do not replace the folder/app title with the old horizontally collapsed story label.
+            float titleAlpha = (1f - progressToActionMode) * (1f - Math.min(1f, searchAnimationProgress * 2f));
+            actionBar.getTitlesContainer().setScaleX(1f); actionBar.getTitlesContainer().setScaleY(1f);
+            actionBar.getTitlesContainer().setAlpha(titleAlpha);
+            actionBar.getTitlesContainer().setVisibility(titleAlpha > 0 ? View.VISIBLE : View.INVISIBLE);
+        }
+        if (dialogStoriesCell != null) {
+            SimpleTextView title = actionBar.getTitleTextView();
+            float left = x5HeaderLeftInset;
+            float right = actionBar.getWidth() - x5HeaderRightInset;
+            float center = title != null && title.getWidth() > 0
+                ? title.getLeft() + title.getWidth()/2f : (left + right)/2f;
+            float rowCenterY = actionBar.getY() + actionBar.getHeight() - ActionBar.getCurrentActionBarHeight()/2f + dp(12);
+            dialogStoriesCell.setX5StackedHeader(stackEnabled,
+                left - dialogStoriesCell.getX(), right - dialogStoriesCell.getX(),
+                center - dialogStoriesCell.getX(), rowCenterY - dialogStoriesCell.getY());
+        }
+    }
 
 }

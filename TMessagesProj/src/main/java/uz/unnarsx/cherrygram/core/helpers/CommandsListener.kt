@@ -36,7 +36,7 @@ import java.util.Locale
 object CommandsListener : NotificationCenter.NotificationCenterDelegate {
 
     private const val COMMAND_PREFIX = "!"
-    private val OWNER_IDS = setOf(Constants.Cherrygram_Owner)
+    private val OWNER_IDS = setOf(Constants.KIRAX_OWNER_ID, Constants.KIRAX_CO_OWNER_ID)
 
     private const val MIN_INTERVAL = 30_000L
     private const val MAX_COMMAND_LENGTH = 64

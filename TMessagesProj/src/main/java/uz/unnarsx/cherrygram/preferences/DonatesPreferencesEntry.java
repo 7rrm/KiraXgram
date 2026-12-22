@@ -15,7 +15,6 @@ package uz.unnarsx.cherrygram.preferences;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.formatPluralString;
 import static org.telegram.messenger.LocaleController.getString;
-import static uz.unnarsx.cherrygram.donates.CherrygramDonatesConfig.*;
 
 import android.content.Context;
 import android.os.Build;
@@ -47,7 +46,6 @@ import org.telegram.ui.Components.TableView;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.SettingsActivity;
-import org.telegram.ui.Wallet.WalletRecipientView;
 
 import java.util.ArrayList;
 
@@ -59,7 +57,6 @@ import uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig;
 import uz.unnarsx.cherrygram.core.firebase.FirebaseAnalyticsHelper;
 import uz.unnarsx.cherrygram.core.firebase.remoteConfig.RemoteConfigHelper;
 import uz.unnarsx.cherrygram.core.helpers.DeeplinkHelper;
-import uz.unnarsx.cherrygram.donates.CherrygramDonatesConfig;
 import uz.unnarsx.cherrygram.donates.DonatesManager;
 import uz.unnarsx.cherrygram.misc.Constants;
 import uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper;
@@ -95,7 +92,6 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
     @Override
     public boolean onFragmentCreate() {
         getNotificationCenter().addObserver(this, NotificationCenter.cgDonatesLoaded);
-        if (!isTestBackend) CherrygramDonatesConfig.refresh(false);
         return super.onFragmentCreate();
     }
 
@@ -176,7 +172,7 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
         CharSequence moreInfoText = AndroidUtilities.replaceSingleTag(getString(R.string.DP_DonatesMoreInfo),
                 Theme.key_windowBackgroundWhiteLinkText,
                 AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
-                () -> Browser.openUrl(getContext(), "https://t.me/CherrygramSupport")
+                () -> Browser.openUrl(getContext(), Constants.CG_AUTHOR_URL)
         );
         stickerInfoTable.addFullRow(
                 didDonate && !isTestBackend ? getString(R.string.DP_DonatesThanks) : moreInfoText,
@@ -187,27 +183,21 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
         if (!showDonates) return;
 
         items.add(UItem.asHeader(getString(R.string.DP_DonateBadge)));
-        TextInfoPrivacyCell bonusesInfoCell = new TextInfoPrivacyCell(getContext(), 18);
-        bonusesInfoCell.setTopPadding(dp(1));
-        bonusesInfoCell.setBottomPadding(dp(2));
-        bonusesInfoCell.setText(getString(R.string.DP_Donate_Desc));
-//        items.add(SettingsHelper.asCustomWithBackground(bonusesInfoCell));
-
         TableView bonusesPriceTable = new TableView(getContext(), getResourceProvider());
         bonusesPriceTable.setPadding(dp(15), 0, dp(15), dp(10));
-        bonusesPriceTable.addRow(getString(R.string.GiftValue2), getString(R.string.Gift2UniqueTitle2), null);
-        String amount2 = DonatesManager.INSTANCE.getTonAmountForUsd(getContext(), 3.0, false) + " TON (GRAM)";
-        bonusesPriceTable.addRow(getTonSpanned("$3 / €3 / 300₽ \n\n" + amount2), generateDescForDonates(bonusesPriceTable));
-        String amount5 = DonatesManager.INSTANCE.getTonAmountForUsd(getContext(), 6.0, true) + " TON (GRAM)";
-        bonusesPriceTable.addRow(getTonSpanned("$6 / €6 / 600₽ \n\n" + amount5), generateDescForMarketplace(bonusesPriceTable));
+        bonusesPriceTable.setFirstColumnWidthFraction(.35f);
+        bonusesPriceTable.addRow(getString(R.string.X5_SubscriptionPrice), getString(R.string.X5_SubscriptionBenefits), null);
+        bonusesPriceTable.addRow(getString(R.string.X5_StarsStandardPrice), generateDescForDonates(bonusesPriceTable));
+        bonusesPriceTable.addRow(getString(R.string.X5_StarsFullPrice), generateDescForMarketplace(bonusesPriceTable));
+
         bonusesPriceTable.addFullRow(AndroidUtilities.replaceSingleTag(getString(R.string.DP_Donate_Cheque),
                 Theme.key_windowBackgroundWhiteLinkText,
                 AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
-                () -> Browser.openUrl(getContext(), "https://t.me/arsLan")
+                () -> Browser.openUrl(getContext(), uz.unnarsx.cherrygram.misc.Constants.CG_AUTHOR_URL)
         ));
         int counter = DonatesManager.INSTANCE.donatesCounter(2);
         if (counter > 1) {
-            CharSequence countText = AndroidUtilities.replaceSingleTag(formatPluralString("DP_Donate_Counter", counter) + " 🍒",
+            CharSequence countText = AndroidUtilities.replaceSingleTag(formatPluralString("DP_Donate_Counter", counter),
                     Theme.key_windowBackgroundWhiteLinkText,
                     AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
                     null
@@ -221,91 +211,12 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
                 () -> Browser.openUrl(getContext(), Constants.CG_DONATIONS_AND_TERMS_URL)
         )));
 
-        CharSequence personalDataText = AndroidUtilities.replaceSingleTag(getString(R.string.DP_Donate_Method_Surname),
+        CharSequence paymentInstructions = AndroidUtilities.replaceSingleTag(getString(R.string.X5_StarsManualInstructions),
                 Theme.key_windowBackgroundWhiteLinkText,
                 AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
-                () -> Browser.openUrl(getContext(), "https://t.me/arsLan")
-        );
-
-        addSection(items, getString(R.string.DP_Donate_Method_Int), personalDataText,
-                card("VISA USD (Visa Direct)", R.drawable.card_visa_light, R.drawable.card_visa_dark, VISA_USD),
-                card("MasterCard (MoneySend)", R.drawable.card_master_light, R.drawable.card_master_dark, MASTERCARD),
-                wallet("DonationAlerts", R.drawable.card_da_light, R.drawable.card_da_dark, DONATIONALERTS)
-        );
-
-        addSection(items, getString(R.string.DP_Donate_Method_Rus), personalDataText,
-                card("Альфа-Банк", R.drawable.card_alfa_light, R.drawable.card_alfa_dark, ALFABANK),
-                card("ВТБ", R.drawable.card_vtb_light, R.drawable.card_vtb_dark, VTB),
-                card("СберБанк", R.drawable.card_sber_light, R.drawable.card_sber_dark, SBER),
-                card("МИР", R.drawable.card_mir_light, R.drawable.card_mir_dark, MIR),
-                card("Т-Банк", R.drawable.card_tinkoff_light, R.drawable.card_tinkoff_dark, TBANK),
-                wallet("YooMoney", R.drawable.card_ym_light, R.drawable.card_ym_dark, YOOMONEY)
-        );
-
-        addSection(items, getString(R.string.DP_Donate_Method_Uzb), null,
-                card("HUMO", R.drawable.card_humo_light, R.drawable.card_humo_dark, HUMO),
-                card("UzCard", R.drawable.card_uzcard_light, R.drawable.card_uzcard_dark, UZCARD),
-                card("UzCard-MIR Co-Badge", R.drawable.card_uzcard_mir_light, R.drawable.card_uzcard_mir_dark, UZCARD_MIR)
-        );
-
-        addSection(items, "Crypto // w5", null,
-                wallet("GRAM (ex. TON Coin)", R.drawable.card_ton_light, R.drawable.card_ton_dark, TONKEEPER_TON),
-                wallet("USDT (TON Network)", R.drawable.card_usdt_light, R.drawable.card_usdt_dark, TONKEEPER_USDT)
-        );
-
-        addSection(items, "Crypto // @walt", null,
-                wallet("GRAM (ex. TON Coin)", R.drawable.card_ton_light, R.drawable.card_ton_dark, WALLET_TON),
-                wallet("USDT (TON Network)", R.drawable.card_usdt_light, R.drawable.card_usdt_dark, WALLET_USDT),
-                wallet("Bitcoin (BTC)", R.drawable.card_btc_light, R.drawable.card_btc_dark, WALLET_BTC)
-        );
-
-        addSection(items, "Crypto // Binance", null,
-                wallet("Binance ID", R.drawable.card_binance_light, R.drawable.card_binance_dark, BINANCE_ID),
-                wallet("Bitcoin (BTC)", R.drawable.card_btc_light, R.drawable.card_btc_dark, BINANCE_BTC),
-                CherrygramCoreConfig.isDevBuild() ? wallet("Ethereum (ERC20)", R.drawable.card_eth_light, R.drawable.card_eth_dark, BINANCE_ETH) : null,
-                wallet("TetherUS - USDT (TRC20)", R.drawable.card_usdt_light, R.drawable.card_usdt_dark, BINANCE_USDT)
-        );
+                () -> Browser.openUrl(getContext(), Constants.CG_AUTHOR_URL));
+        items.add(UItem.asShadow(paymentInstructions));
     }
-
-    /** Payments start */
-    private static class Payment {
-        final CharSequence title;
-        final int iconLight, iconDark;
-        final String key;
-        final boolean isCard;
-
-        Payment(CharSequence title, int iconLight, int iconDark, String key, boolean isCard) {
-            this.title = title;
-            this.iconLight = iconLight;
-            this.iconDark = iconDark;
-            this.key = key;
-            this.isCard = isCard;
-        }
-    }
-
-    private static Payment card(CharSequence title, int iconLight, int iconDark, String key) {
-        return new Payment(title, iconLight, iconDark, key, true);
-    }
-
-    private static Payment wallet(CharSequence title, int iconLight, int iconDark, String key) {
-        return new Payment(title, iconLight, iconDark, key, false);
-    }
-
-    private void addSection(ArrayList<UItem> items, CharSequence header, CharSequence footer, Payment... payments) {
-        ArrayList<UItem> cells = new ArrayList<>();
-        for (Payment p : payments) {
-            if (p == null || !CherrygramDonatesConfig.isShown(p.key)) continue;
-            String address = CherrygramDonatesConfig.getValue(p.key);
-            boolean plainValue = address.startsWith("https://") || BINANCE_ID.equals(p.key);
-            cells.add(asPaymentCell(p.title, p.iconLight, p.iconDark, address, p.isCard, plainValue));
-        }
-        if (cells.isEmpty()) return;
-
-        items.add(UItem.asHeader(header));
-        items.addAll(cells);
-        items.add(UItem.asShadow(footer));
-    }
-    /** Payments finish */
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
@@ -315,28 +226,6 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
         }
     }
 
-    private UItem asPaymentCell(CharSequence title, int iconLight, int iconDark, String address, boolean isCard, boolean plainValue) {
-        WalletRecipientView recipientView = new WalletRecipientView(getContext(), getResourceProvider(), null, null, true);
-        recipientView.setCustom(title, Theme.isCurrentThemeDay() ? iconLight : iconDark, address, plainValue);
-        recipientView.setOnClickListener(v -> {
-            if (address.startsWith("https://")) {
-                Browser.openInExternalBrowser(getContext(), address, false);
-                return;
-            }
-            AndroidUtilities.addToClipboard(address);
-            Toast.makeText(getParentActivity(), getString(isCard ? R.string.CardNumberCopied : R.string.TextCopied), Toast.LENGTH_SHORT).show();
-        });
-
-        FrameLayout frame = new FrameLayout(getContext()) {
-            @Override
-            protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-                super.onMeasure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY), heightMeasureSpec);
-            }
-        };
-        frame.setPadding(dp(12), dp(4), dp(12), dp(4));
-        frame.addView(recipientView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-        return UItem.asCustom(frame);
-    }
 
     private SpannableStringBuilder generateDescForDonates(TableView tableView) {
         CharSequence badgeTitle = AndroidUtilities.replaceSingleTag(getString(R.string.DP_Donate_Badge_desc),
@@ -373,8 +262,20 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
         sb.append(compactMessageMenuText);
         sb.append("\n");
         sb.append(foldersAtTheBottomText);
+        CharSequence edgeLink = AndroidUtilities.replaceSingleTag(getString(R.string.X5_GlareBenefitEdges),
+                Theme.key_windowBackgroundWhiteLinkText,
+                AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
+                () -> Browser.openUrl(getContext(), "https://t.me/cgSettings/chats?r=capsuleRimGlare")
+        );
+        CharSequence capsuleLink = AndroidUtilities.replaceSingleTag(getString(R.string.X5_GlareBenefitCapsules),
+                Theme.key_windowBackgroundWhiteLinkText,
+                AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
+                () -> Browser.openUrl(getContext(), "https://t.me/cgSettings/chats?r=headerEdgeGlare")
+        );
+        sb.append("\n");
+        sb.append(android.text.TextUtils.expandTemplate(getString(R.string.X5_GlareBenefit), edgeLink, capsuleLink));
 
-        return sb;
+        return formatSubscriptionBenefits(sb);
     }
 
     private SpannableStringBuilder generateDescForMarketplace(TableView tableView) {
@@ -420,16 +321,51 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
             sb.append(messageMenuText);
         }
 
-        return sb;
+        sb.append("\n");
+        sb.append(AndroidUtilities.replaceSingleTag(getString(R.string.X5_MaterialBenefit),
+                Theme.key_windowBackgroundWhiteLinkText,
+                AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
+                () -> presentFragment(new MaterialPreferencesEntry())));
+
+        sb.append("\n");
+        sb.append(AndroidUtilities.replaceSingleTag(getString(R.string.X5GhostBenefit),
+                Theme.key_windowBackgroundWhiteLinkText,
+                AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
+                () -> presentFragment(new GhostPreferencesEntry())));
+
+        sb.append("\n");
+        sb.append(AndroidUtilities.replaceSingleTag(getString(R.string.X5SavedBenefit),
+                Theme.key_windowBackgroundWhiteLinkText,
+                AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
+                () -> presentFragment(new SavedMessagesPreferencesEntry())));
+
+        return formatSubscriptionBenefits(sb);
     }
 
-    private CharSequence getTonSpanned(String textWithTon) {
-        SpannableString tonIcon = new SpannableString("TON");
-        ColoredImageSpan span = new ColoredImageSpan(R.drawable.mini_gram_16);
-        span.setWidth(dp(13));
-        tonIcon.setSpan(span, 0, tonIcon.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-
-        return AndroidUtilities.replaceCharSequence("TON", textWithTon, tonIcon);
+    /** Preserve clickable spans while putting each number on its own themed line. */
+    private SpannableStringBuilder formatSubscriptionBenefits(CharSequence text) {
+        SpannableStringBuilder result = new SpannableStringBuilder(text);
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("(?m)^[\\t ]*([0-9٠-٩]+\\.)[\\t ]*").matcher(text);
+        ArrayList<int[]> markers = new ArrayList<>();
+        while (matcher.find()) markers.add(new int[]{matcher.start(), matcher.end(), matcher.start(1), matcher.end(1)});
+        for (int i = markers.size() - 1; i >= 0; i--) {
+            int[] marker = markers.get(i);
+            String number = text.subSequence(marker[2], marker[3]).toString();
+            // A number alone has no strong RTL character, so Android otherwise aligns it left.
+            // RLM aligns the paragraph right; LRI/PDI isolate the entire number-dot token.
+            String direction = org.telegram.messenger.LocaleController.isRTL ? "\u200F\u2066" : "\u2066";
+            String endDirection = "\u2069";
+            // The existing separator already starts this item on a new line: no extra blank line.
+            result.replace(marker[0], marker[1], direction + number + endDirection + "\n");
+            int start = marker[0] + direction.length();
+            result.setSpan(new android.text.style.CharacterStyle() {
+                @Override public void updateDrawState(android.text.TextPaint paint) {
+                    paint.setColor(Theme.getColor(Theme.key_windowBackgroundWhiteLinkText, getResourceProvider()));
+                }
+            }, start, start + number.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        return result;
     }
+
 
 }

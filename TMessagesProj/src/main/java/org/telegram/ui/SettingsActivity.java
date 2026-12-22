@@ -1383,7 +1383,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 cherrygramStatusDrawable.setParticles(showParticles, showParticles);
 
                 textView.setRightDrawable2(cherrygramStatusDrawable);
-                textView.setRightDrawableInside(true);
+                textView.setRightDrawableInside(false);
             }
         }
 

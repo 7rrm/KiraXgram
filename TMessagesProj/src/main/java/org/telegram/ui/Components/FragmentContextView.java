@@ -446,7 +446,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 if (currentStyle == STYLE_AUDIO_PLAYER || currentStyle == STYLE_LIVE_LOCATION) {
                     textView.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
                     textView.setTypeface(Typeface.DEFAULT);
-                    textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
+                    textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, currentStyle == STYLE_AUDIO_PLAYER && isMusic && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music() ? 12 : 15);
                 } else if (currentStyle == STYLE_INACTIVE_GROUP_CALL) {
                     textView.setGravity(Gravity.TOP | Gravity.LEFT);
                     ThemeBind.textColor(textView, Theme.key_inappPlayerPerformer, FragmentContextView.this.resourcesProvider);
@@ -479,6 +479,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
         };
         addView(subtitleTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 36, Gravity.LEFT | Gravity.TOP, 35, 10, 36 + (isSideMenued ? 64 : 0), 0));
 
+        uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.watch(this, this::applyX5MusicTypography);
         joinButtonFlicker = new CellFlickerDrawable();
         joinButtonFlicker.setProgress(1);
         joinButtonFlicker.repeatEnabled = false;
@@ -703,7 +704,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
 
         closeButton = new ImageView(context);
         closeButton.setImageResource(R.drawable.miniplayer_close);
-        ThemeBind.colorFilter(closeButton, Theme.key_inappPlayerClose, resourcesProvider, PorterDuff.Mode.MULTIPLY);
+        closeButton.setColorFilter(new PorterDuffColorFilter(x5MusicCloseColor(), PorterDuff.Mode.MULTIPLY));
         closeButton.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_inappPlayerClose) & 0x19ffffff, 1, dp(14)));
         closeButton.setScaleType(ImageView.ScaleType.CENTER);
         addView(closeButton, LayoutHelper.createFrame(36, 36, Gravity.RIGHT | Gravity.TOP, 0, 0, 4, 0));
@@ -774,9 +775,9 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                     if (messageObject.isMusic()) {
                         final Activity activity = AndroidUtilities.findActivity(getContext());
                         if (activity instanceof LaunchActivity) {
-                            new AudioPlayerAlert(activity, resourcesProvider).show();
+                            uz.unnarsx.cherrygram.material.Md3Player.create(activity, resourcesProvider).show();
                         } else if (AndroidUtilities.isContextSafe(LaunchActivity.instance)) {
-                            new AudioPlayerAlert(LaunchActivity.instance, resourcesProvider).show();
+                            uz.unnarsx.cherrygram.material.Md3Player.create(LaunchActivity.instance, resourcesProvider).show();
                         }
                     } else {
                         long dialogId = 0;
@@ -1027,7 +1028,42 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
     private PorterDuffColorFilter playButtonFilter, closeButtonFilter;
     private int playButtonFilterColor, closeButtonFilterColor, lastSpeedButtonColor;
 
+    private int x5MusicCloseColor() {
+        return currentStyle == STYLE_AUDIO_PLAYER ? ((resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark()) ? android.graphics.Color.WHITE : android.graphics.Color.BLACK) : getThemedColor(Theme.key_inappPlayerClose);
+    }
+    private static final class CompactArtistSpan extends android.text.style.AbsoluteSizeSpan {
+        CompactArtistSpan(int pixels) { super(pixels); }
+    }
+    private void applyX5ArtistSize(TextView view) {
+        if (view == null) return;
+        CharSequence text = view.getText();
+        CompactArtistSpan[] old = text instanceof Spanned ? ((Spanned)text).getSpans(0,text.length(),CompactArtistSpan.class) : new CompactArtistSpan[0];
+        boolean compact = isMusic && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music();
+        if (!compact && old.length == 0) return;
+        if (compact && old.length == 1 && old[0].getSize() == dp(10)) return;
+        android.text.SpannableStringBuilder styled = new android.text.SpannableStringBuilder(text);
+        for (CompactArtistSpan span : old) styled.removeSpan(span);
+        MessageObject playing = MediaController.getInstance().getPlayingMessageObject();
+        if (compact && playing != null && playing.isMusic()) {
+            String author = playing.getMusicAuthor();
+            if (author != null && author.length() > 0 && text.toString().startsWith(author))
+                styled.setSpan(new CompactArtistSpan(dp(10)), 0, author.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        view.setText(styled);
+    }
+    private void applyX5MusicTypography() {
+        if (currentStyle != STYLE_AUDIO_PLAYER) return;
+        for (int i=0;i<2;i++) {
+            TextView title=titleTextView==null?null:(i==0?titleTextView.getTextView():titleTextView.getNextTextView());
+            TextView artist=subtitleTextView==null?null:(i==0?subtitleTextView.getTextView():subtitleTextView.getNextTextView());
+            if(title!=null) title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, isMusic && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music()?12:15);
+            applyX5ArtistSize(title);
+            if(artist!=null) artist.setTextSize(TypedValue.COMPLEX_UNIT_DIP, isMusic && uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.music()?10:13);
+        }
+    }
     public void updateColors() {
+        applyX5MusicTypography();
+        if (md3Bar != null) md3Bar.updateForeground();
         capsuleBlobDrawable.updateColors();  // final field, initialized before the constructor body
         float currentPlaybackSpeed = MediaController.getInstance().getPlaybackSpeed(isMusic);
         final int color = getThemedColor(!equals(currentPlaybackSpeed, 1.0f) ? Theme.key_featuredStickers_addButtonPressed : Theme.key_inappPlayerClose);
@@ -1053,7 +1089,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             }
         }
         if (closeButton != null) {
-            final int closeColor = getThemedColor(Theme.key_inappPlayerClose);
+            final int closeColor = x5MusicCloseColor();
             if (closeButtonFilter == null || closeColor != closeButtonFilterColor) {
                 closeButton.setColorFilter(closeButtonFilter = new PorterDuffColorFilter(closeButtonFilterColor = closeColor, PorterDuff.Mode.MULTIPLY));
             }
@@ -1216,6 +1252,11 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             }
         }
         currentStyle = style;
+        md3Music = computeMd3Music();
+        if (!md3Music) {
+            if (md3Bar != null) md3Bar.setVisibility(GONE);
+            titleTextView.setVisibility(VISIBLE);
+        }
         frameLayout.setWillNotDraw(currentStyle != STYLE_INACTIVE_GROUP_CALL);
         if (style != STYLE_INACTIVE_GROUP_CALL) {
             notifyButtonEnabled = false;
@@ -1423,6 +1464,8 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 playbackSpeedButton.setTag(null);
             }
         }
+        applyX5MusicTypography();
+        if (closeButton != null) closeButton.setColorFilter(new PorterDuffColorFilter(x5MusicCloseColor(), PorterDuff.Mode.MULTIPLY));
     }
 
     @Override
@@ -1652,7 +1695,47 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
     float micAmplitude;
 
     public int getStyleHeight() {
-        return currentStyle == STYLE_INACTIVE_GROUP_CALL ? 48 : 36;
+        return currentStyle == STYLE_INACTIVE_GROUP_CALL ? 48 : md3Music ? uz.unnarsx.cherrygram.material.PlayerBarView.HEIGHT_DP : 36;
+    }
+
+    private uz.unnarsx.cherrygram.material.PlayerBarView md3Bar;
+    private boolean md3Music;
+
+    private boolean computeMd3Music() {
+        MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();
+        return currentStyle == STYLE_AUDIO_PLAYER && uz.unnarsx.cherrygram.material.Md3Player.miniEnabled() && messageObject != null && messageObject.isMusic();
+    }
+
+    private void checkMd3Bar() {
+        boolean value = computeMd3Music();
+        boolean changed = value != md3Music;
+        md3Music = value;
+        if (value && md3Bar == null) {
+            md3Bar = new uz.unnarsx.cherrygram.material.PlayerBarView(getContext(), resourcesProvider, this::performClick, () -> closeButton.performClick());
+            addView(md3Bar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, uz.unnarsx.cherrygram.material.PlayerBarView.HEIGHT_DP, Gravity.TOP | Gravity.LEFT));
+        }
+        if (md3Bar != null) {
+            md3Bar.setVisibility(value ? VISIBLE : GONE);
+        }
+        if (currentStyle == STYLE_AUDIO_PLAYER) {
+            int stock = value ? INVISIBLE : VISIBLE;
+            playButton.setVisibility(stock);
+            titleTextView.setVisibility(stock);
+            closeButton.setVisibility(stock);
+            if (playbackSpeedButton != null) {
+                playbackSpeedButton.setVisibility(stock);
+            }
+        }
+        if (changed) {
+            frameLayout.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, getStyleHeight(), Gravity.TOP | Gravity.LEFT, 0, 0, 0, 0));
+            if (topPadding > 0 && topPadding != AndroidUtilities.dp2(getStyleHeight())) {
+                setTopPadding(AndroidUtilities.dp2(getStyleHeight()));
+            }
+            requestLayout();
+        }
+        if (value) {
+            md3Bar.update();
+        }
     }
 
     public boolean isCallTypeVisible() {
@@ -1875,7 +1958,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             }
         }
         boolean wasVisible = visible;
-        if (messageObject == null || messageObject.getId() == 0 || messageObject.isVideo()) {
+        if (messageObject == null || messageObject.getId() == 0 || messageObject.isVideo() || uz.unnarsx.cherrygram.material.Md3Player.hidesContextPlayer(fragment, messageObject)) {
             lastMessageObject = null;
             boolean callAvailable = supportsCalls && VoIPService.getSharedInstance() != null && !VoIPService.getSharedInstance().isHangingUp() && VoIPService.getSharedInstance().getCallState() != VoIPService.STATE_WAITING_INCOMING && !GroupCallPip.isShowing();
             if (!isPlayingVoice() && !callAvailable && chatActivity != null && !GroupCallPip.isShowing()) {
@@ -1947,6 +2030,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             }
             int prevStyle = currentStyle;
             updateStyle(STYLE_AUDIO_PLAYER);
+            checkMd3Bar();
             if (create && topPadding == 0) {
                 setTopPadding(AndroidUtilities.dp2(getStyleHeight()));
                 if (delegate != null) {
@@ -2053,6 +2137,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 TypefaceSpan span = new TypefaceSpan(AndroidUtilities.bold(), 0, getThemedColor(Theme.key_inappPlayerPerformer));
                 stringBuilder.setSpan(span, 0, messageObject.getMusicAuthor().length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
                 titleTextView.setText(stringBuilder, !create && wasVisible && isMusic);
+                applyX5MusicTypography();
             }
         }
     }
@@ -2706,7 +2791,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
         }
         super.dispatchDraw(canvas);
 
-        if (currentStyle == STYLE_AUDIO_PLAYER) {
+        if (currentStyle == STYLE_AUDIO_PLAYER && !md3Music) {
             MessageObject playingMessageObject = MediaController.getInstance().getPlayingMessageObject();
             if (playingMessageObject != null) {
                 final float left = -dpf2(1);

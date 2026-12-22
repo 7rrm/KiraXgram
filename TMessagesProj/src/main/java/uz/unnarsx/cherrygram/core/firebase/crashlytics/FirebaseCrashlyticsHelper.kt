@@ -31,6 +31,8 @@ object FirebaseCrashlyticsHelper {
             FirebaseCrashlytics.getInstance()
         } else null
 
+
+
     fun updateUser(user: TLRPC.User?) {
         if (user == null) {
             crashlytics?.setUserId("")

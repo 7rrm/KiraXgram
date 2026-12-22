@@ -130,7 +130,6 @@ enum class BadgeHelper {
         fun getCherrygramStatusId(user: TLRPC.User?): Long {
             if (user == null) return 0L
             return when {
-                user.id == Constants.Cherrygram_Owner -> Constants.CHERRY_EMOJI_ID_VERIFIED_BRA
                 DonatesManager.didUserDonate(user.id) -> Constants.CHERRY_EMOJI_ID_VERIFIED
                 else -> 0L
             }
@@ -139,8 +138,7 @@ enum class BadgeHelper {
         @JvmStatic
         fun hasCherrygramStatusParticles(user: TLRPC.User?): Boolean {
             if (user == null || !LiteMode.isEnabled(LiteMode.FLAG_PARTICLES)) return false
-            return user.id == Constants.Cherrygram_Owner
-                    || DonatesManager.didUserDonateForMarketplace(user.id)
+            return DonatesManager.didUserDonateForMarketplace(user.id)
         }
 
         @JvmStatic

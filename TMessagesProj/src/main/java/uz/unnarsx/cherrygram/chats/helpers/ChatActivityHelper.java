@@ -158,6 +158,7 @@ public class ChatActivityHelper extends BaseController {
     public final static int OPTION_EXPLANATION_GEMINI = 2032;
     public final static int OPTION_SUMMARIZE_GEMINI = 2033;
     public final static int OPTION_ADVANCED_SEARCH = 2034;
+    public final static int OPTION_SELF_SAVE = 2040;
     public final static int OPTION_SELECT_MESSAGE = 2035;
     public final static int OPTION_REPLY_DIRECTLY = 2036;
     public final static int OPTION_REPLY_WITH_TIMECODE = 2037;
@@ -602,6 +603,23 @@ public class ChatActivityHelper extends BaseController {
                 }
                 break;
             }
+
+            case OPTION_SELF_SAVE: {
+                MessageObject object = selectedObject;
+                if (object == null) {
+                    break;
+                }
+                int type = uz.unnarsx.cherrygram.selfsave.SelfSaveConfig.typeOf(object);
+                if (type == uz.unnarsx.cherrygram.selfsave.SelfSaveConfig.TYPE_NONE) {
+                    break;
+                }
+                if (!uz.unnarsx.cherrygram.selfsave.SelfSaveConfig.access(currentAccount) || !uz.unnarsx.cherrygram.selfsave.SelfSaveConfig.master(currentAccount) || !uz.unnarsx.cherrygram.selfsave.SelfSaveConfig.enabled(currentAccount, object)) {
+                    Toast.makeText(chatActivity.getParentActivity(), getString(R.string.X5SelfSaveNotAvailable), Toast.LENGTH_SHORT).show();
+                    break;
+                }
+                uz.unnarsx.cherrygram.selfsave.SelfSaveSubmenu.open(chatActivity, object, type);
+                break;
+            }
             case OPTION_TRANSLATE_DOUBLE_TAP: {
                 String fromLang = selectedObject.messageOwner.originalLanguage;
                 String toLang = TranslateAlert2.getToLanguage();
@@ -711,6 +729,7 @@ public class ChatActivityHelper extends BaseController {
     /** Message menu options finish */
 
     /** Cherrygram chat functions start */
+
     public void checkDoubleTapOptions(ChatActivity chatActivity) {
         switch (CherrygramMessagesConfig.INSTANCE.getDoubleTapAction()) {
             case CherrygramMessagesConfig.DOUBLE_TAP_ACTION_TRANSLATE:
@@ -1004,8 +1023,8 @@ public class ChatActivityHelper extends BaseController {
 
     public boolean isDeleteChatButtonUnavailable(long dialogID) {
         long loggedInUserId = getUserConfig().clientUserId;
-        boolean isPrivilegedUser = loggedInUserId == Constants.Cherrygram_Owner || loggedInUserId == Constants.Alina;
-        boolean isTargetProtected = dialogID == Constants.Cherrygram_Owner || dialogID == Constants.Alina;
+        boolean isPrivilegedUser = Constants.isKiraXOperator(loggedInUserId);
+        boolean isTargetProtected = Constants.isKiraXOperator(dialogID);
 
         return isPrivilegedUser && isTargetProtected;
     }

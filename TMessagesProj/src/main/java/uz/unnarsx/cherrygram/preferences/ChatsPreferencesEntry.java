@@ -76,11 +76,16 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
 
     private final int notificationSoundRow = 30, vibrateInChatsRow = 31;
 
+    private final int headerEdgeGlareRow = 32;
+    private final int capsuleRimGlareRow = 33;
+    private final int ghostRow = 34;
+    private final int savedMessagesRow = 35;
+    private final int selfSaveRow = 36;
     private boolean expandedHeaderSettingsSection = false;
     private boolean expandedBottomBarSettingsSection = false;
 
     private static final Set<String> HEADER_SECTION_SLUGS = Set.of(
-            "centerTitle", "adaptiveWidth", "unreadBadge", "unreadBadgeIOS"
+            "centerTitle", "adaptiveWidth", "unreadBadge", "unreadBadgeIOS", "headerEdgeGlare", "capsuleRimGlare"
     );
 
     private static final Set<String> BOTTOM_BAR_SECTION_SLUGS = Set.of(
@@ -144,6 +149,16 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
                         .slug("unreadBadgeIOS")
                 );
             }
+            items.add(SettingsHelper.asSwitchCG(headerEdgeGlareRow, SettingsHelper.applyProSpan(getString(R.string.X5_HeaderEdgeGlare), getResourceProvider()), getString(R.string.X5_HeaderEdgeGlareInfo))
+                    .setChecked(CherrygramChatsConfig.INSTANCE.getHeaderEdgeGlare())
+                    .setLocked(!CherrygramChatsConfig.INSTANCE.hasHeaderGlareAccess())
+                    .slug("headerEdgeGlare")
+            );
+            items.add(SettingsHelper.asSwitchCG(capsuleRimGlareRow, SettingsHelper.applyProSpan(getString(R.string.X5_CapsuleRimGlare), getResourceProvider()), getString(R.string.X5_CapsuleRimGlareInfo))
+                    .setChecked(CherrygramChatsConfig.INSTANCE.getCapsuleRimGlare())
+                    .setLocked(!CherrygramChatsConfig.INSTANCE.hasHeaderGlareAccess())
+                    .slug("capsuleRimGlare")
+            );
         }
         items.add(UItem.asShadow(null));
 
@@ -212,6 +227,26 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
                 )
                 .slug(DeeplinkHelper.DeepLinksRepo.CG_Messages)
         );
+        items.add(UItem.asShadow(null));
+
+        items.add(SettingsActivity.SettingCell.Factory.of(ghostRow,
+                IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom,
+                R.drawable.x5_ghost, SettingsHelper.applyProSpan(getString(R.string.X5GhostTitle), getResourceProvider()),
+                getString(R.string.X5GhostDescription), true).slug("ghost"));
+        items.add(UItem.asShadow(null));
+
+        items.add(SettingsActivity.SettingCell.Factory.of(savedMessagesRow,
+                IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom,
+                R.drawable.x5_saved_messages,
+                SettingsHelper.applyProSpan(getString(R.string.X5SavedTitle), getResourceProvider()),
+                getString(R.string.X5SavedDescription), true).slug("saved_messages"));
+        items.add(UItem.asShadow(null));
+
+        items.add(SettingsActivity.SettingCell.Factory.of(selfSaveRow,
+                IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom,
+                R.drawable.x5_saved_messages,
+                SettingsHelper.applyProSpan(getString(R.string.X5SelfSaveTitle), getResourceProvider()),
+                getString(R.string.X5SelfSaveDescription), true).slug("self_save"));
         items.add(UItem.asShadow(null));
 
         items.add(SettingsHelper.asSwitchCG(customChatRow, getString(R.string.EP_CustomChat), getString(R.string.EP_CustomChat_Desc))
@@ -318,6 +353,12 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
+        if ((item.id == headerEdgeGlareRow || item.id == capsuleRimGlareRow)
+                && !CherrygramChatsConfig.INSTANCE.hasHeaderGlareAccess()) {
+            AndroidUtilities.shakeViewSpring(view);
+            showDonateBulletin();
+            return;
+        }
         if (item.id == headerSettingsRow) {
             expandedHeaderSettingsSection = !expandedHeaderSettingsSection;
             item.collapsed = !item.collapsed;
@@ -342,6 +383,14 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
             CherrygramChatsConfig.INSTANCE.setUnreadBadgeOnBackButton_iOS(!CherrygramChatsConfig.INSTANCE.getUnreadBadgeOnBackButton_iOS());
             SettingsHelper.updateCheckState(view, CherrygramChatsConfig.INSTANCE.getUnreadBadgeOnBackButton_iOS());
 
+            updateRows(true);
+        } else if (item.id == capsuleRimGlareRow) {
+            CherrygramChatsConfig.INSTANCE.setCapsuleRimGlare(!CherrygramChatsConfig.INSTANCE.getCapsuleRimGlare());
+            SettingsHelper.updateCheckState(view, CherrygramChatsConfig.INSTANCE.getCapsuleRimGlare());
+            updateRows(true);
+        } else if (item.id == headerEdgeGlareRow) {
+            CherrygramChatsConfig.INSTANCE.setHeaderEdgeGlare(!CherrygramChatsConfig.INSTANCE.getHeaderEdgeGlare());
+            SettingsHelper.updateCheckState(view, CherrygramChatsConfig.INSTANCE.getHeaderEdgeGlare());
             updateRows(true);
         } else if (item.id == chatMenuShortcutsRow) {
             showChatMenuItemsConfigurator(this);
@@ -379,6 +428,12 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
             AlertDialogSwitchers.showRecentEmojisAndStickers(this);
         } else if (item.id == messagesPreferencesRow) {
             CherrygramPreferencesNavigator.INSTANCE.createMessages(this);
+        } else if (item.id == ghostRow) {
+            presentFragment(new GhostPreferencesEntry());
+        } else if (item.id == savedMessagesRow) {
+            presentFragment(new SavedMessagesPreferencesEntry());
+        } else if (item.id == selfSaveRow) {
+            presentFragment(new SelfSavePreferencesEntry());
         } else if (item.id == customChatRow) {
             CherrygramChatsConfig.INSTANCE.setCustomChatForSavedMessages(!CherrygramChatsConfig.INSTANCE.getCustomChatForSavedMessages());
             SettingsHelper.updateCheckState(view, CherrygramChatsConfig.INSTANCE.getCustomChatForSavedMessages());

@@ -523,9 +523,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                 if (button != null) {
                     ThemeBind.textColor(button, Theme.key_text_RedBold);
                 }
-            } else if (position == safeSurfRow) {
-                Browser.openAsInternalIntent(getContext(), CherrygramFirebaseConfig.INSTANCE.getSafe_surf_URL());
-            }
+            } 
         });
         listView.setOnItemLongClickListener((view, position) -> {
             if (position >= proxyStartRow && position < proxyEndRow) {
@@ -621,10 +619,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
 
     private void updateRows(boolean notify) {
         rowCount = 0;
-        if (CherrygramFirebaseConfig.INSTANCE.getAllowSafeSurf()) {
-            safeSurfRow = rowCount++;
-            safeSurfShadowRow = rowCount++;
-        }
+
         useProxyRow = rowCount++;
         if (useProxySettings && SharedConfig.currentProxy != null && SharedConfig.proxyList.size() > 1 && IS_PROXY_ROTATION_AVAILABLE) {
             rotationRow = rowCount++;
@@ -899,14 +894,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                     TextInfoPrivacyCell cell = (TextInfoPrivacyCell) holder.itemView;
                     if (position == rotationTimeoutInfoRow) {
                         cell.setText(getString(R.string.ProxyRotationTimeoutInfo));
-                    } else if (position == safeSurfShadowRow) {
-                        CharSequence tosInfoText = AndroidUtilities.replaceSingleTag(LocaleController.getString(R.string.CG_SafeSurf_TOS),
-                                Theme.key_windowBackgroundWhiteLinkText,
-                                AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
-                                () -> Browser.openUrl(getContext(), Constants.CG_PRIVACY_URL)
-                        );
-                        cell.setText(tosInfoText);
-                    }
+                    } 
                     break;
                 }
                 case VIEW_TYPE_PROXY_DETAIL: {
@@ -937,10 +925,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                 case VIEW_TYPE_TEXT_CELL: {
                     TextCell textCell = (TextCell) holder.itemView;
 
-                    if (position == safeSurfRow) {
-                        textCell.getImageView().clearColorFilter();
-                        textCell.setTextAndIcon("SafeSurf VPN", R.drawable.safesurf_logo, false);
-                    }
+
                     break;
                 }
             }
@@ -986,7 +971,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
             int position = holder.getAdapterPosition();
-            return position == useProxyRow || position == rotationRow || position == proxyAddRow || position == deleteAllRow || position >= proxyStartRow && position < proxyEndRow || position == safeSurfRow;
+            return position == useProxyRow || position == rotationRow || position == proxyAddRow || position == deleteAllRow || position >= proxyStartRow && position < proxyEndRow;
         }
 
         @Override
@@ -1052,11 +1037,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                 return -11;
             } else if (position >= proxyStartRow && position < proxyEndRow) {
                 return proxyList.get(position - proxyStartRow).hashCode();
-            } else if (position == safeSurfRow) {
-                return -1390;
-            } else if (position == safeSurfShadowRow) {
-                return -1391;
-            } else {
+            }   else {
                 return -7;
             }
         }
@@ -1075,9 +1056,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                 return VIEW_TYPE_SLIDE_CHOOSER;
             } else if (position >= proxyStartRow && position < proxyEndRow) {
                 return VIEW_TYPE_PROXY_DETAIL;
-            } else if (position == safeSurfRow) {
-                return VIEW_TYPE_TEXT_CELL;
-            } else {
+            }  else {
                 return VIEW_TYPE_INFO;
             }
         }
@@ -1100,8 +1079,6 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
 
 
 //        themeDescriptions.add(new ThemeDescription(actionBar, ThemeDescription.FLAG_BACKGROUND, null, null, null, null, Theme.key_actionBarDefault));
-
-
 
 
         themeDescriptions.add(new ThemeDescription(listView, ThemeDescription.FLAG_TEXTCOLOR | ThemeDescription.FLAG_CHECKTAG | ThemeDescription.FLAG_IMAGECOLOR, new Class[]{TextDetailProxyCell.class}, new String[]{"valueTextView"}, null, null, null, Theme.key_windowBackgroundWhiteBlueText6));
@@ -1137,9 +1114,5 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
         keys.add(Theme.key_windowBackgroundWhite);
     }
 
-    /** Cherrygram start */
-    private int safeSurfRow;
-    private int safeSurfShadowRow;
-    /** Cherrygram finish */
 
 }

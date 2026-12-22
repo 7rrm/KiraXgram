@@ -583,7 +583,6 @@ public class StarsController {
     }
 
 
-
     // ===== STAR TRANSACTIONS =====
 
     public static final int ALL_TRANSACTIONS = 0;
@@ -659,7 +658,6 @@ public class StarsController {
     public boolean hasTransactions(int type) {
         return balanceAvailable() && !transactions[type].isEmpty();
     }
-
 
 
     // ===== STAR SUBSCRIPTIONS =====
@@ -1351,9 +1349,7 @@ public class StarsController {
                     return;
                 }
                 final boolean[] purchased = new boolean[] { false };
-                if (whenDone != null && CherrygramFirebaseConfig.INSTANCE.getAllowSafeStars()) {
-                    whenDone.run(true);
-                }
+
                 StarsIntroActivity.StarsNeededSheet sheet = new StarsIntroActivity.StarsNeededSheet(context, resourcesProvider, stars, isBiz ? StarsIntroActivity.StarsNeededSheet.TYPE_BIZ : StarsIntroActivity.StarsNeededSheet.TYPE_BOT, bot, () -> {
                     purchased[0] = true;
                     payAfterConfirmed(messageObject, inputInvoice, form, success -> {
@@ -1799,7 +1795,6 @@ public class StarsController {
             }
         }));
     }
-
 
 
     // ===== STAR REACTIONS =====
@@ -4237,7 +4232,6 @@ public class StarsController {
             NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.messagesFeeUpdated, userId);
         }
     }
-
 
 
     public static final long PAID_MESSAGES_TIMEOUT = 3_000;

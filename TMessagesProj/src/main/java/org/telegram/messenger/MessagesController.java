@@ -154,10 +154,6 @@ import uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig;
 import uz.unnarsx.cherrygram.core.configs.CherrygramCameraConfig;
 import uz.unnarsx.cherrygram.core.configs.CherrygramFirebaseConfig;
 import uz.unnarsx.cherrygram.core.configs.CherrygramPrivacyConfig;
-import uz.unnarsx.cherrygram.donates.adsgram.AdsGramApi;
-import uz.unnarsx.cherrygram.donates.adsgram.AdsGramCell;
-import uz.unnarsx.cherrygram.donates.adsgram.AdsGramResponse;
-import uz.unnarsx.cherrygram.donates.adsgram.AdsScreen;
 
 import me.vkryl.core.BitwiseUtils;
 
@@ -288,7 +284,7 @@ public class MessagesController extends BaseController implements NotificationCe
     private long lastViewsCheckTime;
     public SparseIntArray premiumFeaturesTypesToPosition = new SparseIntArray();
     public SparseIntArray businessFeaturesTypesToPosition = new SparseIntArray();
-    
+
     public ArrayList<DialogFilter> dialogFilters = new ArrayList<>();
     public ArrayList<DialogFilter> frozenDialogFilters = null;
     public ArrayList<Long> hiddenUndoChats = new ArrayList<>();
@@ -7452,6 +7448,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void deleteMessages(ArrayList<Integer> messages, ArrayList<Long> randoms, TLRPC.EncryptedChat encryptedChat, long dialogId, boolean forAll, int mode, boolean cacheOnly, long taskId, TLObject taskRequest, int topicId, boolean movedToScheduled, int movedToScheduledMessageId) {
+        if (mode == 0 && taskId == 0 && !cacheOnly && !movedToScheduled && messages != null) {
+            uz.unnarsx.cherrygram.saved.SavedArchive.userDelete(currentAccount, dialogId, new ArrayList<>(messages));
+        }
         final boolean scheduled = mode == ChatActivity.MODE_SCHEDULED;
         final boolean quickReplies = mode == ChatActivity.MODE_QUICK_REPLIES;
         final boolean welcomeMessages = mode == ChatActivity.MODE_WELCOME_MESSAGES;
@@ -7851,8 +7850,6 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
 
-
-
     private ArrayList<CommunityPeerDialog> buildCommunityChats(long communityId) {
         final TLRPC.ChatFull chatFull = getChatFull(communityId);
         ArrayList<CommunityPeerDialog> result = new ArrayList<>();
@@ -7899,8 +7896,6 @@ public class MessagesController extends BaseController implements NotificationCe
 
         return result;
     }
-
-
 
 
     public static class UnreadCounts {
@@ -7972,10 +7967,6 @@ public class MessagesController extends BaseController implements NotificationCe
 
         return null;
     }
-
-
-
-
 
 
     public ArrayList<TLRPC.Dialog> getDialogs(int folderId) {
@@ -9461,7 +9452,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         type = 5;
                     } else {
                         if (isGroup) {
-                            text = LocaleController.formatString("IsTypingGroup", R.string.IsTypingGroup, getUserNameForTyping(user));
+                            text = getUserNameForTyping(user);
                             if (CherrygramChatsConfig.INSTANCE.getCenterChatTitle()) text = getUserNameForTyping(user);
                         } else {
                             text = LocaleController.getString(R.string.Typing);
@@ -9469,52 +9460,16 @@ public class MessagesController extends BaseController implements NotificationCe
                         type = 0;
                     }
                 } else {
-                    int count = 0;
-                    StringBuilder label = new StringBuilder();
-                    for (PrintingUser pu : arr) {
-                        TLRPC.User user = getUser(pu.userId);
-                        if (user != null) {
-                            if (label.length() != 0) {
-                                label.append(", ");
-                            }
-                            label.append(getUserNameForTyping(user));
-                            count++;
-                        }
-                        if (count == 2) {
-                            break;
-                        }
+                    java.util.ArrayList<String> names = new java.util.ArrayList<>();
+                    for (PrintingUser participant : arr) {
+                        TLRPC.User typingUser = getUser(participant.userId);
+                        if (typingUser != null) names.add(getUserNameForTyping(typingUser));
                     }
-                    if (label.length() != 0) {
-                        if (CherrygramChatsConfig.INSTANCE.getCenterChatTitle()) {
-                            String input = label.toString();
-                            int commaIndex = input.indexOf(',');
-                            String output = (commaIndex != -1) ? input.substring(0, commaIndex).trim() : input.trim();
-
-                            if (label.length() < 25) {
-                                text = label.toString();
-                            } else {
-                                String plural = LocaleController.getPluralString("CG_AndMoreTypingGroup", arr.size() - 1);
-                                try {
-                                    text = String.format(plural, output, arr.size() - 1);
-                                } catch (Exception e) {
-                                    text = "LOC_ERR: CG_AndMoreTypingGroup";
-                                }
-                            }
+                    if (!names.isEmpty()) {
+                        if (arr.size() > 2) {
+                            text = LocaleController.formatString("X5_TypingNamesMore", R.string.X5_TypingNamesMore, names.get(0), arr.size() - 1);
                         } else {
-                            if (count == 1) {
-                                text = LocaleController.formatString("IsTypingGroup", R.string.IsTypingGroup, label.toString());
-                            } else {
-                                if (arr.size() > 2) {
-                                    String plural = LocaleController.getPluralString("AndMoreTypingGroup", arr.size() - 2);
-                                    try {
-                                        text = String.format(plural, label.toString(), arr.size() - 2);
-                                    } catch (Exception e) {
-                                        text = "LOC_ERR: AndMoreTypingGroup";
-                                    }
-                                } else {
-                                    text = LocaleController.formatString("AreTypingGroup", R.string.AreTypingGroup, label.toString());
-                                }
-                            }
+                            text = android.text.TextUtils.join(", ", names);
                         }
                         type = 0;
                     }
@@ -10117,6 +10072,8 @@ public class MessagesController extends BaseController implements NotificationCe
 
     public void processLoadedMessages(TLRPC.messages_Messages messagesRes, int resCount, long dialogId, long mergeDialogId, int count, int max_id, int offset_date, boolean isCache, int classGuid,
                                       int first_unread, int last_message_id, int unread_count, int last_date, int load_type, boolean isEnd, int mode, long threadMessageId, int loadIndex, boolean queryFromServer, int mentionsCount, boolean needProcess, boolean isTopic, Timer loaderLogger) {
+        final int x5SavedCount = count;
+        if (mode == 0 && uz.unnarsx.cherrygram.saved.SavedArchive.history(currentAccount, messagesRes, dialogId, count, max_id, load_type, threadMessageId, isTopic, isEnd, () -> processLoadedMessages(messagesRes, resCount, dialogId, mergeDialogId, x5SavedCount, max_id, offset_date, isCache, classGuid, first_unread, last_message_id, unread_count, last_date, load_type, uz.unnarsx.cherrygram.saved.SavedArchive.historyEnd(messagesRes, isEnd), mode, threadMessageId, loadIndex, queryFromServer, mentionsCount, needProcess, isTopic, loaderLogger))) return;
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("processLoadedMessages size " + messagesRes.messages.size() + " in chat " + dialogId + " topic_id " + threadMessageId + " count " + count + " max_id " + max_id + " cache " + isCache + " guid " + classGuid + " load_type " + load_type + " last_message_id " + last_message_id + " index " + loadIndex + " firstUnread " + first_unread + " unread_count " + unread_count + " last_date " + last_date + " queryFromServer " + queryFromServer + " isTopic " + isTopic + " mode " + mode);
         }
@@ -10273,7 +10230,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
             }
             if (threadMessageId == 0 || isTopic || mode == ChatActivity.MODE_SUGGESTIONS || mode == ChatActivity.MODE_SAVED || mode == ChatActivity.MODE_QUICK_REPLIES || mode == ChatActivity.MODE_WELCOME_MESSAGES) {
-                getMessagesStorage().putMessages(messagesRes, dialogId, load_type, max_id, createDialog, mode, threadMessageId);
+                getMessagesStorage().putMessages(mode == 0 ? uz.unnarsx.cherrygram.saved.SavedArchive.networkOnly(currentAccount, dialogId, messagesRes) : messagesRes, dialogId, load_type, max_id, createDialog, mode, threadMessageId);
             }
             if (mode == ChatActivity.MODE_SAVED) {
                 getSavedMessagesController().update(threadMessageId, messagesRes);
@@ -10294,8 +10251,10 @@ public class MessagesController extends BaseController implements NotificationCe
             message.dialog_id = dialogId;
             final MessageObject messageObject = new MessageObject(currentAccount, message, usersDict, chatsDict, true, false, mode == ChatActivity.MODE_SAVED);
             messageObject.scheduled = mode == 1;
+            boolean x5Deleted = mode == 0 && uz.unnarsx.cherrygram.saved.SavedArchive.isDeleted(currentAccount, dialogId, message.id);
+            if (x5Deleted) { message.unread = false; message.media_unread = false; }
             objects.add(messageObject);
-            if (isCache) {
+            if (isCache && !x5Deleted) {
                 if (message.legacy && message.layer < TLRPC.LAYER) {
                     messagesToReload.add(message.id);
                 } else if (MessageObject.getMedia(message) instanceof TLRPC.TL_messageMediaUnsupported) {
@@ -12630,6 +12589,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 });
             } else {
                 TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
+            uz.unnarsx.cherrygram.ghost.X5GhostController.bindDialog(currentAccount, req, dialogId);
                 req.id.add(messageObject.getId());
                 getConnectionsManager().sendRequest(req, (response, error) -> {
                     if (error == null) {
@@ -12655,6 +12615,7 @@ public class MessagesController extends BaseController implements NotificationCe
             });
         } else {
             TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
+            uz.unnarsx.cherrygram.ghost.X5GhostController.bindDialog(currentAccount, req, did);
             req.id.add(mid);
             getConnectionsManager().sendRequest(req, (response, error) -> {
                 if (error == null) {
@@ -12733,6 +12694,7 @@ public class MessagesController extends BaseController implements NotificationCe
             });
         } else {
             TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
+            uz.unnarsx.cherrygram.ghost.X5GhostController.bindDialog(currentAccount, req, dialogId);
             req.id.add(mid);
             getConnectionsManager().sendRequest(req, (response, error) -> {
                 if (error == null) {
@@ -13128,8 +13090,6 @@ public class MessagesController extends BaseController implements NotificationCe
             }
         });
     }
-
-
 
 
     private ArrayList<TLRPC.Chat> joinedCommunities = new ArrayList<>();
@@ -20027,7 +19987,6 @@ public class MessagesController extends BaseController implements NotificationCe
                         }
                         message.media = sponsoredMessage.media;
                         MessageObject messageObject = new MessageObject(currentAccount, message, usersDict, chatsDict, true, true);
-                        messageObject.isAdsGram = false;
                         messageObject.sponsoredId = sponsoredMessage.random_id;
                         messageObject.sponsoredTitle = sponsoredMessage.title;
                         messageObject.sponsoredUrl = sponsoredMessage.url;
@@ -20688,8 +20647,8 @@ public class MessagesController extends BaseController implements NotificationCe
             getMessagesStorage().putDialogs(dialogsToPut, 2);
         }
     }
-    
-    
+
+
     public void sortDialogs(LongSparseArray<TLRPC.Chat> chatsDict) {
         if (chatsDict == null && ApplicationLoader.mainInterfacePaused) {
             return;
@@ -23462,7 +23421,7 @@ public class MessagesController extends BaseController implements NotificationCe
         }
 
         public final ArrayList<MessageObject> list = new ArrayList<>();
-        
+
         public MessageObject toMessageObject(TLRPC.Document document) {
             final TLRPC.TL_message msg = new TLRPC.TL_message();
             msg.id = SharedConfig.getLastLocalId();
@@ -23545,7 +23504,7 @@ public class MessagesController extends BaseController implements NotificationCe
             if (getFirstDocument() != lastFirstDocument) {
                 updateFirstMusic();
             }
-            
+
             final MessageObject after = toPosition == 0 ? null : list.get(toPosition - 1);
 
             final TLRPC.Document doc = fromItem.getDocument();
@@ -23714,7 +23673,6 @@ public class MessagesController extends BaseController implements NotificationCe
     public boolean isWebBrowserOpenInApp(String url) {
         return webBrowserSettings != null && url != null && !isWebBrowserOpenInExternal(webBrowserSettings, url);
     }
-
 
 
     private final Runnable loadWebConfigRunnable = this::loadWebBrowserConfig;
@@ -24043,186 +24001,5 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     /** Cherrygram start */
-    private LongSparseArray<SponsoredMessagesInfo> sponsoredMessagesForADSgram = new LongSparseArray<>();
-
-    public SponsoredMessagesInfo getSponsoredMessagesForADSgram(long dialogId) {
-        boolean showAds = CherrygramFirebaseConfig.INSTANCE.getShowAdsScreenInSettings();
-
-        if (CherrygramCoreConfig.isPlayStoreBuild()) {
-            showAds = showAds && CherrygramFirebaseConfig.INSTANCE.getShowAdsInPlayStoreBuilds();
-        }
-
-        if (!showAds) {
-            return null;
-        }
-
-        TLRPC.Chat chat = getChat(-dialogId);
-        if (chat == null) {
-            return null;
-        }
-
-        if (!ChatObject.isChannelCG(chat) || !ChatObject.isPublic(chat)) {
-            return null;
-        }
-
-        int participantsCount = chat.participants_count;
-
-        TLRPC.ChatFull chatFull = getChatFull(chat.id);
-        if (chatFull != null) {
-            participantsCount = chatFull.participants_count;
-        }
-
-        if (participantsCount < 1000) {
-            return null;
-        }
-
-        SponsoredMessagesInfo info = sponsoredMessagesForADSgram.get(dialogId);
-        if (info != null && (info.loading || Math.abs(SystemClock.elapsedRealtime() - info.loadTime) <= 2 * 60 * 1000)) {
-            return info;
-        }
-        info = new SponsoredMessagesInfo();
-        info.loading = true;
-        sponsoredMessagesForADSgram.put(dialogId, info);
-
-        SponsoredMessagesInfo infoFinal = info;
-
-        AdsGramApi.fetchRealIp(ip ->
-                requestAdsGramAd(dialogId, infoFinal, ip, false)
-        );
-
-        return null;
-    }
-
-    private void requestAdsGramAd(long dialogId, SponsoredMessagesInfo infoFinal, String ip, boolean isRetryWithRu) {
-        new AdsGramApi(ApplicationLoader.applicationContext).loadAd(
-                AdsScreen.large_banner_in_chats_id,
-                getUserConfig().clientUserId,
-                getUserConfig().isPremium(),
-                AndroidUtilities.displaySize.x,
-                AndroidUtilities.displaySize.y,
-                ip,
-                isRetryWithRu ? "ru" : null,
-                new Callback() {
-                    @Override
-                    public void onFailure(@NonNull Call call, @NonNull IOException e) {
-                        AndroidUtilities.runOnUIThread(() ->
-                                sponsoredMessagesForADSgram.remove(dialogId)
-                        );
-                    }
-
-                    @Override
-                    public void onResponse(@NonNull Call call, @NonNull Response response) {
-                        ArrayList<MessageObject> result;
-                        Integer posts_between = null;
-
-                        try (response) {
-                            if (!response.isSuccessful() || response.body() == null) {
-                                int code = response.code();
-                                result = null;
-                            } else {
-                                String bodyStr = response.body().string();
-
-                                AdsGramResponse ad = new Gson().fromJson(bodyStr, AdsGramResponse.class);
-
-                                if (ad == null || ad.banner == null) {
-                                    result = null;
-                                } else {
-                                    result = new ArrayList<>();
-                                    TLRPC.TL_message message = new TLRPC.TL_message();
-                                    message.peer_id = getPeer(dialogId);
-                                    message.flags |= 256;
-                                    message.date = getConnectionsManager().getCurrentTime();
-                                    message.id = -10000000;
-
-                                    String description = ad.banner.getAsset("description");
-                                    String title = ad.banner.getAsset("title");
-
-                                    if (!TextUtils.isEmpty(description)) {
-                                        message.message = description;
-                                    } else if (!TextUtils.isEmpty(title)) {
-                                        message.message = title;
-                                    } else {
-                                        message.message = "";
-                                    }
-
-                                    final LongSparseArray<TLRPC.User> usersDict = new LongSparseArray<>();
-                                    final LongSparseArray<TLRPC.Chat> chatsDict = new LongSparseArray<>();
-
-                                    TLRPC.User self = getUser(UserConfig.getInstance(currentAccount).getClientUserId());
-                                    if (self != null) {
-                                        usersDict.put(self.id, self);
-                                    }
-
-                                    MessageObject messageObject = new MessageObject(currentAccount, message, usersDict, chatsDict, true, true);
-                                    messageObject.isAdsGram = true;
-                                    messageObject.bannerData = ad.banner;
-                                    messageObject.sponsoredId = Utilities.computeSHA256(
-                                            String.valueOf(System.currentTimeMillis()).getBytes(StandardCharsets.UTF_8)
-                                    );
-                                    messageObject.sponsoredTitle = ad.banner.getAsset("title");
-                                    messageObject.sponsoredUrl = ad.banner.getAsset("url");
-                                    messageObject.sponsoredButtonText = ad.banner.getAsset("buttonName");
-
-                                    /*String iconUrl = ad.banner.getAsset("icon");
-                                    if (iconUrl != null) {
-                                        icon.setImage(ImageLocation.getForPath(iconUrl), "100_100", null, null, null, 0);
-                                        messageObject.sponsoredPhoto = iconUrl;
-                                    }
-                                    String imageUrl = ad.banner.getAsset("image");
-                                    if (imageUrl != null) {
-                                        bigBanner.setImage(ImageLocation.getForPath(imageUrl), "512_512", null, null, null, 0);
-                                        messageObject.sponsoredMedia = imageUrl;
-                                    }*/
-
-                                    if (ad.banner != null && ad.banner.getAsset("advertiserName") != null) {
-                                        String advertiser = ad.banner.getAsset("advertiserName");
-                                        messageObject.sponsoredInfo = advertiser;
-                                    } else {
-                                        messageObject.sponsoredInfo = "AdsGram";
-                                    }
-
-                                    messageObject.sponsoredCanReport = false;
-
-                                    messageObject.setType();
-                                    messageObject.generateThumbs(true);
-
-                                    result.add(messageObject);
-
-                                    String renderTracking = ad.banner.getTracking("render");
-                                    AdsGramCell.openTracking(renderTracking);
-                                }
-                            }
-                        } catch (Exception e) {
-                            FileLog.e(e);
-                            result = null;
-                            posts_between = null;
-                        }
-
-                        ArrayList<MessageObject> finalResult = result;
-                        Integer finalPosts_between = posts_between;
-
-                        if (finalResult == null && !isRetryWithRu) {
-                            AndroidUtilities.runOnUIThread(() ->
-                                    requestAdsGramAd(dialogId, infoFinal, ip, true)
-                            );
-                            return;
-                        }
-
-                        AndroidUtilities.runOnUIThread(() -> {
-                            if (finalResult == null) {
-                                sponsoredMessagesForADSgram.remove(dialogId);
-                            } else {
-                                infoFinal.loadTime = SystemClock.elapsedRealtime();
-                                infoFinal.loading = false;
-                                infoFinal.messages = finalResult;
-                                infoFinal.posts_between = finalPosts_between;
-                                getNotificationCenter().postNotificationName(NotificationCenter.didLoadSponsoredMessages, dialogId, finalResult);
-                            }
-                        });
-                    }
-                }
-        );
-    }
-    /** Cherrygram finish */
 
 }

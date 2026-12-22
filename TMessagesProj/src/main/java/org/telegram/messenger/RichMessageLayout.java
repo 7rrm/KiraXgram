@@ -7228,6 +7228,7 @@ public class RichMessageLayout {
         private void ensureProgress() {
             if (radialProgress == null && view != null) {
                 radialProgress = new RadialProgress2(view);
+                radialProgress.setStyle(RadialProgress2.STYLE_MATERIAL3_FLAT);
                 radialProgress.setProgressColor(0xffffffff);
                 radialProgress.setColors(0x66000000, 0x7f000000, 0xffffffff, 0xffd9d9d9);
                 radialProgress.setProgressRect(buttonX, buttonY, buttonX + buttonSize, buttonY + buttonSize);
@@ -7695,6 +7696,8 @@ public class RichMessageLayout {
             this.observerTag = DownloadController.getInstance(root.currentAccount).generateObserverTag();
 
             radialProgress = new RadialProgress2(null);
+
+            radialProgress.setStyle(RadialProgress2.STYLE_MATERIAL3_FLAT);
             radialProgress.setCircleRadius(dp(24));
             radialProgress.setProgressRect(buttonX, buttonY, buttonX + size, buttonY + size);
 
@@ -8079,6 +8082,7 @@ public class RichMessageLayout {
             this.hasPreview = MessageObject.isDocumentHasThumb(document);
             observerTag = DownloadController.getInstance(root.currentAccount).generateObserverTag();
             radialProgress = new RadialProgress2(null);
+            radialProgress.setStyle(RadialProgress2.STYLE_MATERIAL3_FLAT);
             radialProgress.setCircleRadius(buttonSize / 2);
             final int progressX = hasPreview ? previewX + (dp(86) - buttonSize) / 2 : buttonX;
             final int progressY = hasPreview ? dp(10) + (dp(86) - buttonSize) / 2 : buttonY;
@@ -8491,6 +8495,7 @@ public class RichMessageLayout {
         public void ensureProgress(View view) {
             if (radialProgress == null && view != null) {
                 radialProgress = new RadialProgress2(view);
+                radialProgress.setStyle(RadialProgress2.STYLE_MATERIAL3_FLAT);
                 radialProgress.setProgressColor(0xffffffff);
                 radialProgress.setColors(0x66000000, 0x7f000000, 0xffffffff, 0xffd9d9d9);
                 radialProgress.setProgressRect(buttonX, buttonY, buttonX + buttonSize, buttonY + buttonSize);

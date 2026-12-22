@@ -33,6 +33,7 @@ object CherrygramAppearanceConfig {
     private val sharedPreferences: SharedPreferences = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE)
 
     /** Header start */
+    var alternateChatsHeader by sharedPreferences.boolean("X5_AlternateChatsHeader", false)
     var centerTitle by sharedPreferences.boolean("AP_CenterTitle", true)
     var hideSearchFiled by sharedPreferences.boolean("AP_HideSearchField", true)
     var drawSnowInActionBar by sharedPreferences.boolean("AP_DrawSnowInActionBar2026", true)

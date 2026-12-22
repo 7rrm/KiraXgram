@@ -66,7 +66,6 @@ public class CGPreferencesEntry extends BaseCGPreferencesEntry {
     private final int supportRow = 8;
     private final int proxyRow = 9;
 
-    private final int alternativeSupportRow = 10;
 
     private static final int MENU_EXPORT = 1;
     private static final int MENU_IMPORT = 2;
@@ -215,7 +214,7 @@ public class CGPreferencesEntry extends BaseCGPreferencesEntry {
                         experimentalRow,
                         IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom,
                         R.drawable.settings_tube_filled_solar,
-                        getString(R.string.EP_Category_Experimental) + " // W.I.P",
+                        getString(R.string.EP_Category_Experimental),
                         getString(R.string.CGP_Experimental_Desc),
                         true
                 )
@@ -255,17 +254,7 @@ public class CGPreferencesEntry extends BaseCGPreferencesEntry {
                 )
                 .slug(DeeplinkHelper.DeepLinksRepo.CG_Support_Force)
         );
-        if (!getConnectionsManager().isTestBackend()) {
-            items.add(
-                    SettingsActivity.SettingCell.Factory.of(
-                            alternativeSupportRow,
-                            0xFFF6538A, 0xFF581668,
-                            R.drawable.settings_stars,
-                            getString(R.string.AS_Header)
-                    )
-                    .slug(DeeplinkHelper.DeepLinksRepo.CG_Alternative_Support)
-            );
-        }
+
         if (CherrygramFirebaseConfig.INSTANCE.getShowProxyInSettings() && CGChatMenuInjector.INSTANCE.showProxyButton()) {
             items.add(UItem.asShadow(null));
             items.add(
@@ -307,8 +296,6 @@ public class CGPreferencesEntry extends BaseCGPreferencesEntry {
             CherrygramPreferencesNavigator.INSTANCE.createDonate(this);
         } else if (item.id == proxyRow) {
             Browser.openUrl(getContext(), CherrygramFirebaseConfig.INSTANCE.getProxyURL());
-        } else if (item.id == alternativeSupportRow) {
-            CherrygramPreferencesNavigator.INSTANCE.createAlternativeSupport(this);
         }
     }
 

@@ -35,7 +35,7 @@ import uz.unnarsx.cherrygram.misc.Constants;
 
 public abstract class BaseRemoteHelper {
 
-    protected static final SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("cherryremoteconfig", Activity.MODE_PRIVATE);
+    protected static final SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("x5remoteconfig_v3", Activity.MODE_PRIVATE);
 
     protected MessagesController getMessagesController() {
         return MessagesController.getInstance(UserConfig.selectedAccount);
@@ -166,19 +166,12 @@ public abstract class BaseRemoteHelper {
     }
 
     public static String getMetadataChannel() {
-        if (CherrygramCoreConfig.INSTANCE.getInstallBetas() && !CherrygramCoreConfig.isPlayStoreBuild()) {
-            return "cherrygram_beta_metadata";
-        } else {
-            return "cherrygram_metadata";
-        }
+        return "x5five";
     }
 
     public static long getMetadataChannelID() {
-        if (CherrygramCoreConfig.INSTANCE.getInstallBetas() && !CherrygramCoreConfig.isPlayStoreBuild()) {
-            return 3710486866L;
-        } else {
-            return 3898928816L;
-        }
+        // Shared metadata channel is resolved independently from the APK channels.
+        return 0L;
     }
 
 }

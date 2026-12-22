@@ -132,7 +132,7 @@ public class TranslateButton extends FrameLayout implements Theme.Colorable {
 
     @Override
     public void updateColors() {
-        final int addContact = Theme.getColor(Theme.key_chat_addContact, resourcesProvider);
+        final int addContact = (resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark()) ? 0xFFFFFFFF : 0xFF000000;
         final int selector = Theme.getColor(Theme.key_listSelector, resourcesProvider);
         final int close = Theme.getColor(Theme.key_chat_topPanelClose, resourcesProvider);
         if (colorsApplied && addContact == appliedAddContactColor && selector == appliedSelectorColor && close == appliedCloseColor) {
@@ -142,11 +142,11 @@ public class TranslateButton extends FrameLayout implements Theme.Colorable {
         appliedAddContactColor = addContact;
         appliedSelectorColor = selector;
         appliedCloseColor = close;
-        textView.setTextColor(Theme.getColor(Theme.key_chat_addContact, resourcesProvider));
-        textView.setBackground(Theme.createInsetRoundRectDrawable(Theme.getColor(Theme.key_chat_addContact, resourcesProvider) & 0x19ffffff, dp(15), dp(3)));
+        textView.setTextColor(addContact);
+        textView.setBackground(Theme.createInsetRoundRectDrawable((addContact & 0x00ffffff) | 0x19000000, dp(15), dp(3)));
         menuView.setBackground(Theme.createCircleSelectorDrawable(Theme.getColor(Theme.key_listSelector, resourcesProvider), 0, 0));
-        menuView.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_chat_topPanelClose, resourcesProvider), PorterDuff.Mode.MULTIPLY));
-        translateDrawable.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_chat_addContact, resourcesProvider), PorterDuff.Mode.MULTIPLY));
+        menuView.setColorFilter(new PorterDuffColorFilter(addContact, PorterDuff.Mode.SRC_IN));
+        translateDrawable.setColorFilter(new PorterDuffColorFilter(addContact, PorterDuff.Mode.SRC_IN));
     }
     @Override
     public void addColorKeys(HashSet<Integer> colors) {

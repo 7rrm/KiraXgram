@@ -139,7 +139,6 @@ import uz.unnarsx.cherrygram.chats.filters.MessagesFilterHelper;
 import uz.unnarsx.cherrygram.core.configs.CherrygramMessagesConfig;
 import uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig;
 import uz.unnarsx.cherrygram.core.configs.CherrygramPrivacyConfig;
-import uz.unnarsx.cherrygram.donates.adsgram.AdsGramResponse;
 
 import me.vkryl.core.BitwiseUtils;
 
@@ -240,6 +239,8 @@ public class MessageObject {
     public int dateKeyInt;
     public String monthKey;
     public boolean deleted;
+    /** Local-only synthetic preview; never serialized or sent. */
+    public boolean x5SavedPreview;
     public boolean deletedByThanos;
     public float audioProgress;
     public float forceSeekTo = -1;
@@ -9899,7 +9900,6 @@ public class MessageObject {
                         }
 
 
-
                         textRealMaxWidth = Math.max(textRealMaxWidth, lineWidth);
                         textRealMaxWidthWithLeft = Math.max(textRealMaxWidthWithLeft, lineWidth + lineLeft);
                         linesMaxWidth = Math.max(linesMaxWidth, (int) Math.ceil(lineWidth));
@@ -14050,9 +14050,6 @@ public class MessageObject {
         this.forceDrawDirectShare = set;
     }
 
-    public boolean isAdsGram;
-    public boolean adsGramShowTracked;
-    public AdsGramResponse.BannerData bannerData;
 
     public boolean shouldBlockMessage() {
         if (messageBlocked == null) {
@@ -14103,7 +14100,7 @@ public class MessageObject {
                 && ChatObject.isChannelCG(chat)
                 && !chat.signature_profiles
                 && this.messageOwner.grouped_id == 0 // Albums
-                && !this.isSponsored() && !this.isAdsGram; // ADS
+                && !this.isSponsored(); // ADS
     }
 
     public int getWideMessageBounds() {

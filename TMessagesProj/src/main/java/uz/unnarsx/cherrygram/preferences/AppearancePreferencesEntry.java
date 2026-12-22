@@ -50,6 +50,7 @@ import uz.unnarsx.cherrygram.preferences.helpers.TelegramSettingsHelper;
 
 public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
 
+    private final int alternateChatsHeaderRow = 1603;
     private final int centerTitleRow = 1;
     private final int hideSearchBar = 2;
     private final int snowflakesRow = 3;
@@ -66,7 +67,11 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
     private final int glareEffectsSectionRow = 11;
     private final int glareEffectsStyleRow = 12;
     private final int appIconRow = 13;
+    private final int brandedScreenshotsRow = 14;
+    private final int logoEditorRow = 15;
     private boolean expandedGlareEffectsSectionRow = false;
+    private static final int materialRow=1601, compactSizesRow=1602, pillStackRow=1604;
+
 
     private static final Set<String> GLARE_EFFECTS_SECTION_SLUG = Set.of(
             "glareEffectsType"
@@ -86,10 +91,19 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asHeader(getString(R.string.AP_Header)));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            items.add(SettingsHelper.asSwitchCG(brandedScreenshotsRow, getString(R.string.DP_CameraCutoutHeader), AndroidUtilities.replaceTags(getString(R.string.DP_CameraCutoutDesc)))
+                    .setChecked(uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig.INSTANCE.getCgBrandedScreenshots())
+                    .slug("logoUnderCamera"));
+            items.add(UItem.asButton(logoEditorRow, getString(R.string.X5_LogoEditor)).slug("logoPosition"));
+        }
         items.add(SettingsHelper.asSwitchCG(centerTitleRow, getString(R.string.AP_CenterTitle))
                 .setChecked(CherrygramAppearanceConfig.INSTANCE.getCenterTitle())
                 .slug("centerTitle")
         );
+        items.add(SettingsHelper.asSwitchCG(alternateChatsHeaderRow, getString(R.string.X5_AlternateChatsHeader), getString(R.string.X5_AlternateChatsHeaderInfo))
+                .setChecked(CherrygramAppearanceConfig.INSTANCE.getAlternateChatsHeader())
+                .slug("alternateChatsHeader"));
         items.add(SettingsHelper.asSwitchCG(hideSearchBar, getString(R.string.AP_HideSearchBar))
                 .setChecked(CherrygramAppearanceConfig.INSTANCE.getHideSearchFiled())
                 .slug("hideSearchBar")
@@ -99,8 +113,12 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
                 .slug("snowflakes")
         );
         items.add(UItem.asShadow(null));
+        items.add(UItem.asButton(pillStackRow, R.drawable.x5_pillstack_group, getString(R.string.X5PillsTitle)).slug("pillStack"));
+        items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.AP_Header_Appearance)));
+
+
         items.add(UItem.asButton(iconPackRow, getString(R.string.AP_IconReplacements), getIconPackValueText())
                 .slug("iconPack")
         );
@@ -112,6 +130,17 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
                 .setChecked(CherrygramAppearanceConfig.INSTANCE.getDisableDividers())
                 .slug("dividers")
         );
+        items.add(UItem.asShadow(null));
+
+        items.add(SettingsActivity.SettingCell.Factory.of(materialRow,
+                Theme.getColor(Theme.key_windowBackgroundWhiteBlueText),
+                Theme.getColor(Theme.key_windowBackgroundWhiteBlueText),
+                R.drawable.x5_material_styles,
+                SettingsHelper.applyProSpan(getString(R.string.X5_MaterialStyles), getResourceProvider()),
+                null, true).slug("material"));
+        items.add(UItem.asShadow(null));
+
+        items.add(UItem.asButton(compactSizesRow,R.drawable.msg_customize,getString(R.string.X5_CompactSizes)).slug("compactSizes"));
         items.add(UItem.asShadow(null));
 
         LauncherIconDrawable appIconDrawable = new LauncherIconDrawable(getContext(), LauncherIconController.getCurrentIcon(), AndroidUtilities.dp(30));
@@ -211,6 +240,24 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
+        if (item.id == pillStackRow) { presentFragment(new PillStackPreferencesEntry()); return; }
+        if (item.id == compactSizesRow) { presentFragment(new CompactSizesPreferencesEntry()); return; }
+        if (item.id == materialRow) { presentFragment(new MaterialPreferencesEntry()); return; }
+        if (item.id == logoEditorRow) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                uz.unnarsx.cherrygram.preferences.helpers.LiveLogoEditor.show(this);
+            }
+            return;
+        }
+        if (item.id == brandedScreenshotsRow) {
+            boolean enabled = !uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig.INSTANCE.getCgBrandedScreenshots();
+            uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig.INSTANCE.setCgBrandedScreenshots(enabled);
+            SettingsHelper.updateCheckState(view, enabled);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                uz.unnarsx.cherrygram.misc.LogoOverlayView.apply(getParentActivity(), enabled);
+            }
+            return;
+        }
         if (item.id == glareEffectsSectionRow) {
             expandedGlareEffectsSectionRow = !expandedGlareEffectsSectionRow;
             item.collapsed = !item.collapsed;
@@ -240,6 +287,11 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
             SettingsHelper.updateCheckState(view, CherrygramAppearanceConfig.INSTANCE.getCenterTitle());
 
             NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.cgUpdateCenterTitle);
+        } else if (item.id == alternateChatsHeaderRow) {
+            CherrygramAppearanceConfig.INSTANCE.setAlternateChatsHeader(!CherrygramAppearanceConfig.INSTANCE.getAlternateChatsHeader());
+            SettingsHelper.updateCheckState(view, CherrygramAppearanceConfig.INSTANCE.getAlternateChatsHeader());
+            // Recreate both enabled and disabled layouts from their own construction paths.
+            if (getParentLayout() != null) getParentLayout().rebuildAllFragmentViews(false, false);
         } else  if (item.id == hideSearchBar) {
             CherrygramAppearanceConfig.INSTANCE.setHideSearchFiled(!CherrygramAppearanceConfig.INSTANCE.getHideSearchFiled());
             SettingsHelper.updateCheckState(view, CherrygramAppearanceConfig.INSTANCE.getHideSearchFiled());

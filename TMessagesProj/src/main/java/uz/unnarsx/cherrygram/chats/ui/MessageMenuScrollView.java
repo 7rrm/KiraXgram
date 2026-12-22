@@ -84,7 +84,8 @@ public final class MessageMenuScrollView {
     public void scrollToMessage(ScrollView scroll, View message) {
         scroll.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
             @Override public void onGlobalLayout() {
-                scroll.scrollTo(0, Math.max(0, message.getTop() - scroll.getHeight() / 2));
+                // Original APK MessageMenuScrollView$ந.onGlobalLayout.
+                scroll.scrollTo(0, MessageMenuScrollMath.initialScroll(message.getTop(), scroll.getHeight()));
                 scroll.getViewTreeObserver().removeOnGlobalLayoutListener(this);
             }
         });

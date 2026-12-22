@@ -4,6 +4,10 @@ cd "$(dirname "$0")/.."
 classes=$(mktemp -d)
 trap 'rm -rf "$classes"' EXIT
 javac -encoding UTF-8 -d "$classes" \
+ TMessagesProj_LiquidGlass/src/main/java/org/telegram/liquidglass/catalog/BottomTabGeometry.java \
+ tests/liquidglass/BottomTabGeometryTest.java \
+ TMessagesProj/src/main/java/uz/unnarsx/cherrygram/pillstack/ExchangeRateValues.java \
+ tests/recovery/ExchangeRateValuesTest.java \
  TMessagesProj/src/main/java/uz/unnarsx/cherrygram/chats/ui/MessageMenuTransitionMath.java \
  tests/recovery/MessageMenuTransitionMathTest.java \
  TMessagesProj/src/main/java/uz/unnarsx/cherrygram/chats/ui/MessageMenuSpring.java \
@@ -27,6 +31,8 @@ javac -encoding UTF-8 -d "$classes" \
  TMessagesProj/src/main/java/uz/unnarsx/cherrygram/profile/CGProfileGiftPhysics.java \
  tests/recovery/CGProfileGiftPhysicsTest.java \
  tests/recovery/FilterTextEngineTest.java tests/recovery/CGProfileMusicBeatTest.java
+java -cp "$classes" org.telegram.liquidglass.catalog.BottomTabGeometryTest
+java -cp "$classes" uz.unnarsx.cherrygram.pillstack.ExchangeRateValuesTest
 java -cp "$classes" uz.unnarsx.cherrygram.chats.filters.FilterTextEngineTest
 java -cp "$classes" uz.unnarsx.cherrygram.profile.CGProfileMusicBeatTest
 java -cp "$classes" uz.unnarsx.cherrygram.profile.CGProfileGiftPhysicsTest
@@ -52,3 +58,9 @@ python3 tests/recovery/test_integrity_policy.py
 
 # Host C++ tests of the actual APK certificate parser and signer pin, not Android runtime.
 python3 tests/recovery/test_native_signature.py
+
+# Operator identities and full extension-settings Arabic resource coverage.
+python3 tests/recovery/test_arabic_settings.py
+
+# Original APK spacer type/measurement contract (source guard, not device proof).
+python3 tests/recovery/test_menu_spacer_contract.py

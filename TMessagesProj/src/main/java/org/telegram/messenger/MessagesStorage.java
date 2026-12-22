@@ -15578,6 +15578,7 @@ public class MessagesStorage extends BaseController {
     }
 
     private ArrayList<Long> markMessagesAsDeletedInternal(long dialogId, ArrayList<Integer> messages, boolean deleteFiles, int mode, int threadMessageId) {
+        if (mode == 0) uz.unnarsx.cherrygram.saved.SavedArchive.beforeDelete(currentAccount, dialogId, messages, database);
         SQLiteCursor cursor = null;
         SQLitePreparedStatement state = null;
         try {
@@ -15706,6 +15707,7 @@ public class MessagesStorage extends BaseController {
                             }
                             data.reuse();
                             if (DialogObject.isEncryptedDialog(did) || deleteFiles) {
+                                if (!uz.unnarsx.cherrygram.saved.SavedArchive.preserveFile(currentAccount, did, message))
                                 addFilesToDelete(message, filesToDelete, idsToDelete, namesToDelete, false);
                             }
 
@@ -16390,6 +16392,7 @@ public class MessagesStorage extends BaseController {
     }
 
     private ArrayList<Long> markMessagesAsDeletedInternal(long channelId, int mid, boolean deleteFiles) {
+        uz.unnarsx.cherrygram.saved.SavedArchive.beforeRange(currentAccount, channelId, mid, database);
         SQLiteCursor cursor = null;
         SQLitePreparedStatement state = null;
         try {
@@ -16430,6 +16433,7 @@ public class MessagesStorage extends BaseController {
                         TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
                         message.readAttachPath(data, getUserConfig().clientUserId);
                         data.reuse();
+                        if (!uz.unnarsx.cherrygram.saved.SavedArchive.preserveFile(currentAccount, did, message))
                         addFilesToDelete(message, filesToDelete, idsToDelete, namesToDelete, false);
                     }
                 }

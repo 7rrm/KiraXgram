@@ -210,6 +210,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
 
     public ActionBar(Context context, Theme.ResourcesProvider resourcesProvider) {
         super(context);
+        uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.watch(this, () -> { checkAvatarContainerWidth(false); requestLayout(); invalidate(); });
         this.resourcesProvider = resourcesProvider;
         setOnClickListener(v -> {
             if (isSearchFieldVisible()) {
@@ -220,6 +221,31 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
             }
         });
     }
+
+    private org.telegram.ui.Components.X5CapsuleGlare x5CapsuleGlare;
+
+    private int x5StoryStackTitleLift;
+    public void setX5StoryStackProgress(float progress) {
+        int lift = Math.round(dp(6) * Math.max(0f, Math.min(1f, progress)));
+        if (lift == x5StoryStackTitleLift) return;
+        x5StoryStackTitleLift = lift;
+        requestLayout();
+    }
+
+    private int x5ChatsHeaderLeft, x5ChatsHeaderRight;
+    public void setX5ChatsHeaderInsets(int left, int right) {
+        if (x5ChatsHeaderLeft == left && x5ChatsHeaderRight == right) return;
+        boolean hadInsets = x5ChatsHeaderLeft > 0 || x5ChatsHeaderRight > 0;
+        x5ChatsHeaderLeft = left; x5ChatsHeaderRight = right;
+        if (hadInsets && left == 0 && right == 0) {
+            for (SimpleTextView title : titleTextView) if (title != null)
+                title.setGravity(isTitleCentered() || centerTitleAndGlass ? Gravity.CENTER : Gravity.LEFT | Gravity.CENTER_VERTICAL);
+            if (subtitleTextView != null) subtitleTextView.setAlpha(1f);
+            if (additionalSubtitleTextView != null) additionalSubtitleTextView.setAlpha(1f);
+        }
+        requestLayout(); invalidate();
+    }
+    private boolean hasX5ChatsHeaderInsets() { return x5ChatsHeaderLeft > 0 && x5ChatsHeaderRight > 0; }
 
     private boolean glassMode;
     private boolean glassOnlyBack;
@@ -1689,6 +1715,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                 } else {
                     availableWidth = width - menuWidth - dp(16) - textLeft - titleRightMargin;
                 }
+                if (hasX5ChatsHeaderInsets()) availableWidth = width - x5ChatsHeaderLeft - x5ChatsHeaderRight;
                 availableWidth = Math.max(availableWidth, 0);
 
                 if (((fromBottom && i == 0) || (!fromBottom && i == 1)) && overlayTitleAnimation && titleAnimationRunning) {
@@ -1716,6 +1743,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                 }
 
                 if (titleTextView[i] != null && titleTextView[i].getVisibility() != GONE) {
+                    if (hasX5ChatsHeaderInsets()) titleTextView[i].setTextSize(17);
                     titleTextView[i].measure(MeasureSpec.makeMeasureSpec(availableWidth, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(24) + titleTextView[i].getPaddingTop() + titleTextView[i].getPaddingBottom(), MeasureSpec.AT_MOST));
                     if (centerScale) {
                         CharSequence text = titleTextView[i].getText();
@@ -1901,6 +1929,20 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                     childTop = lp.topMargin;
             }
             child.layout(childLeft, childTop, childLeft + width, childTop + height);
+        }
+    
+        if (hasX5ChatsHeaderInsets()) {
+            int available = Math.max(0, getMeasuredWidth()-x5ChatsHeaderLeft-x5ChatsHeaderRight);
+            for (SimpleTextView title : titleTextView) {
+                if (title == null || title.getVisibility() == GONE) continue;
+                int w = Math.min(available, title.getMeasuredWidth());
+                title.setGravity(Gravity.CENTER);
+                int x = Math.max(x5ChatsHeaderLeft, Math.min((getMeasuredWidth()-w)/2, getMeasuredWidth()-x5ChatsHeaderRight-w));
+                int y = additionalTop+(getCurrentActionBarHeight()-title.getTextHeight())/2-title.getPaddingTop()-x5StoryStackTitleLift;
+                title.layout(x, y, x+w, y+title.getTextHeight()+title.getPaddingTop()+title.getPaddingBottom());
+            }
+            if (subtitleTextView != null) subtitleTextView.setAlpha(0f);
+            if (additionalSubtitleTextView != null) additionalSubtitleTextView.setAlpha(0f);
         }
     }
 
@@ -2511,6 +2553,17 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         }
     }
 
+    private boolean compactCenteredHeader() {
+        return uz.unnarsx.cherrygram.core.configs.CompactSizesConfig.top() && glassMode && chatAvatarContainer2 != null && chatAvatarContainer2.isCentered();
+    }
+
+    public int getCenteredChatTitleMaxWidth() {
+        int center = getMeasuredWidth() / 2;
+        int left = dp(58) + getBackPillGrowth();
+        int right = getMeasuredWidth() - dp(56);
+        return Math.max(0, 2 * Math.min(center - left, right - center));
+    }
+
     public void checkAvatarContainerWidth(boolean animated) {
         if (getWidth() == 0) {
             return;
@@ -2536,7 +2589,8 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
             if (chatAvatarContainer2.getSubtitleTextView() instanceof SimpleTextView simpleTextView) {
                 subtitleWidth = (int) simpleTextView.getExactWidthIncludeDrawables();
             }
-            final int targetWidth = Math.max(dp(100), Math.max(titleWidth, subtitleWidth) + dp(40)) + dp(15);
+            final int targetWidth = compactCenteredHeader() ? Math.max(titleWidth, subtitleWidth) + dp(44)
+                    : Math.max(dp(100), Math.max(titleWidth, subtitleWidth) + dp(40)) + dp(15);
 
             if (animated) {
                 if (animatorAdaptiveWidth.getToFactor() != targetWidth) {
@@ -2656,7 +2710,11 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         }
 
         final int p = dp(6);
-        final int s = dp(46);
+        final int s = dp(compactCenteredHeader() ? 44 : 46);
+        if (glassMode && chatAvatarContainer2 != null && chatAvatarContainer2.isCentered()) {
+            if (glassDrawable != null) glassDrawable.setRadius(dp(compactCenteredHeader() ? 22 : 23));
+            if (glassDrawableBack != null) glassDrawableBack.setRadius(dp(compactCenteredHeader() ? 22 : 23));
+        }
         final boolean inCrossfade = parentFragment != null && parentFragment.getParentLayout() != null && parentFragment.getParentLayout().isActionBarInCrossfade();
         crossfadeGlassTitle = crossfadeGlassBack = crossfadeGlassMenu = crossfadeMenuWithAvatar = false;
 
@@ -2716,11 +2774,15 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                             width = (int) animatorAdaptiveWidth.getFactor();
                         }
                         width = Math.min(width, widthDefault);
+                        if (compactCenteredHeader()) width = Math.min(width, getCenteredChatTitleMaxWidth());
 
                         final SimpleTextView title = chatAvatarContainer2.getTitleTextView();
-                        final float center = chatAvatarContainer2.getWidth() > 0 && title.getWidth() > 0
+                        // Keep the title pill centered in the free space between the
+                        // actual back capsule (including its unread counter) and menu/avatar.
+                        final float center = compactCenteredHeader() ? getWidth() / 2f
+                                : (chatAvatarContainer2.getWidth() > 0 && title.getWidth() > 0
                                 ? chatAvatarContainer2.getX() + title.getLeft() + title.getWidth() / 2f
-                                : (baseLeftDefault + rightDefault) / 2f;
+                                : (baseLeftDefault + rightDefault) / 2f);
                         final int naturalLeft = Math.round(center - width / 2f);
 
                         left = Math.max(leftDefault, Math.min(naturalLeft, rightDefault - width));
@@ -2772,7 +2834,22 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
             }
         }
         if (glassDrawableMenu != null && menuWidth > 0 && !glassOnlyBack && !doNotDrawGlassMenu && !isMenuPillInOverlay()) {
-            glassDrawableMenu.setBounds(getWidth() - Math.max(s, menuWidth) - p * 2, t, getWidth(), b);
+            int menuLeft = getWidth() - Math.max(s, menuWidth) - p * 2;
+            int menuTop = t, menuRight = getWidth(), menuBottom = b;
+            if (compactCenteredHeader()) {
+                View avatar = chatAvatarContainer2.getAvatarImageView();
+                if (avatar != null && avatar.getVisibility() == View.VISIBLE && avatar.getWidth() > 0) {
+                    int inset = p + dp(2);
+                    int x = Math.round(chatAvatarContainer2.getX() + avatar.getX());
+                    int y = Math.round(chatAvatarContainer2.getY() + avatar.getY());
+                    float tools = Math.max(searchFactor, actionModeFactor);
+                    menuLeft = Math.round(lerp(x - inset, menuLeft, tools));
+                    menuTop = Math.round(lerp(y - inset, menuTop, tools));
+                    menuRight = Math.round(lerp(x + avatar.getWidth() + inset, menuRight, tools));
+                    menuBottom = Math.round(lerp(y + avatar.getHeight() + inset, menuBottom, tools));
+                }
+            }
+            glassDrawableMenu.setBounds(menuLeft, menuTop, menuRight, menuBottom);
             glassDrawableMenu.setAlpha(hasForcedMenuWidth || isTitleCentered() ? 255 : (int) (255 * animatorHasMenuItems.getFloatValue()));
             if (inCrossfade) {
                 crossfadeGlassMenu = true;
@@ -2823,6 +2900,18 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         }
 
         super.dispatchDraw(canvas);
+        // Sweep across the capsule surface, clipped to the existing native glass shape.
+        if (!org.telegram.ui.Components.X5CapsuleGlare.isEnabled() || !glassMode
+                || inCrossfade || searchFactor != 0f || actionModeFactor != 0f || glassOnlyBack) {
+            if (x5CapsuleGlare != null) x5CapsuleGlare.stop();
+        } else {
+            if (x5CapsuleGlare == null) x5CapsuleGlare = new org.telegram.ui.Components.X5CapsuleGlare(this);
+            x5CapsuleGlare.begin();
+            if (hasBackButton) x5CapsuleGlare.addDrawable(glassDrawableBack);
+            if (drawGlassTitle && !doNotDrawCenterGlass) x5CapsuleGlare.addDrawable(glassDrawable);
+            if (menuWidth > 0 && !doNotDrawGlassMenu && !isMenuPillInOverlay()) x5CapsuleGlare.addDrawable(glassDrawableMenu);
+            x5CapsuleGlare.draw(canvas, resourcesProvider);
+        }
     }
 
     private int customHeaderAlpha = 255;
@@ -3217,13 +3306,13 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
 
     private int getBackPillWidth() {
         final int p = dp(6);
-        final int s = dp(46);
+        final int s = dp(compactCenteredHeader() ? 44 : 46);
         int width = s + p * 2;
         int extra = getBackPillCounterExtraWidth();
         if (extra > 0) {
             width = Math.max(width, dp(BACK_COUNTER_LEFT_OFFSET_DP) + extra + getBackPillCounterRightPadding());
         }
-        return width;
+        return compactCenteredHeader() ? Math.max(dp(52), width - dp(4)) : width;
     }
 
     public int getBackPillCounterRightPadding() {
@@ -3523,7 +3612,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
     }
 
     private boolean cgShouldDrawSnow() {
-        return cgSnowEnabled() && !titleOverlayShown && !LocaleController.isRTL
+        return cgSnowEnabled() && !titleOverlayShown
                 && !isActionModeShowed() && !isSearchFieldVisible() && !doNotDrawChild;
     }
 

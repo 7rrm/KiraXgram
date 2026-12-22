@@ -392,6 +392,31 @@ object CGMessageMenuInjector {
         }
     }
 
+    /**
+     * Self-save menu option for view-once media (photos / videos / voice / round).
+     * Shown only when the feature is enabled, master+access are on, and the media
+     * type is enabled for this account. Never auto-fires anything.
+     */
+    fun injectSelfSave(
+        message: MessageObject,
+        chatMode: Int,
+        currentUser: TLRPC.User?,
+        currentAccount: Int,
+        items: ArrayList<CharSequence?>,
+        options: ArrayList<Int?>,
+        icons: ArrayList<Int?>
+    ) {
+        if (chatMode == ChatActivity.MODE_SCHEDULED) return
+        if (message == null || message.messageOwner == null) return
+        if (message.isRepostPreview || message.isSponsored) return
+        // Hidden only for self: not shown in the self chat / saved messages.
+        if (UserObject.isUserSelf(currentUser)) return
+        if (!uz.unnarsx.cherrygram.selfsave.SelfSaveConfig.enabled(currentAccount, message)) return
+        items.add(getString(R.string.X5SelfSaveMenu))
+        options.add(ChatActivityHelper.OPTION_SELF_SAVE)
+        icons.add(R.drawable.filled_fire)
+    }
+
     fun injectViewStatistics(
         chatActivity: ChatActivity,
         message: MessageObject,

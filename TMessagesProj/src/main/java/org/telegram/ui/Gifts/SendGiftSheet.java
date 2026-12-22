@@ -516,12 +516,6 @@ public class SendGiftSheet extends BottomSheetWithRecyclerListView implements No
             }
             if (starGift != null) {
 
-                if (CherrygramFirebaseConfig.INSTANCE.getAllowSafeStars()) {
-                    if (closeParentSheet != null) {
-                        closeParentSheet.run();
-                    }
-                    dismiss();
-                }
 
                 buyStarGift();
             } else {

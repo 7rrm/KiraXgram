@@ -1,0 +1,1054 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="CG_FollowChannelTitle">الاشتراك في القناة الرسمية</string>
+    <string name="CG_FollowChannelInfo">انضم إلى القناة لمتابعة أخبار X5Gram وميزاته الجديدة!</string>
+    <string name="CG_DoNotRemindAgain">عدم التذكير مجدداً</string>
+    <string name="CG_SwitchedToAccount">تم التبديل إلى **%1$s**</string>
+    <string name="CG_JoinedDate">انضممت في **%1$s** **%2$s**</string>
+    <string name="CG_CreatedDate">تم إنشاء **%1$s** في **%2$s**</string>
+    <string name="CG_RegistrationDate">انضم **%1$s** إلى تيليجرام في **%2$s**</string>
+    <string name="CG_RegistrationDateNewer">بعد %s</string>
+    <string name="CG_RegistrationDateOlder">قبل %s</string>
+    <string name="CG_RegistrationDateApproximately">تقريباً %s</string>
+    <string name="CG_RegistrationDateFailed">تعذّر الحصول على تاريخ التسجيل.</string>
+    <string name="CG_HiddenGifts">الهدايا المخفية</string>
+    <string name="CG_PrivacyAccept">أوافق على **سياسة خصوصية X5Gram**</string>
+    <string name="CG_PrivacyNotAccepted">يرجى الموافقة على سياسة خصوصية X5Gram للمتابعة</string>
+    <string name="CG_QRLoginTitle">تسجيل الدخول برمز QR</string>
+    <string name="CG_QRLoginMessage">امسح رمز QR بجهاز آخر لتسجيل الدخول.</string>
+    <string name="CG_OpenOfficialApp">فتح التطبيق الرسمي</string>
+    <string name="CG_DidNotGetTheCode">إذا لم يصلك الرمز على جهاز آخر، أو لم يكن حسابك مفتوحاً على جهاز آخر، فاستخدم تطبيق تيليجرام الرسمي لاستلامه.\n\nعطّل تيليجرام **تسجيل الدخول برسائل SMS** في التطبيقات غير الرسمية؛ ولا يمكن استلام رموز دخولها إلا عبر تيليجرام.\n\nلا يمكننا معالجة ذلك؛ تواصل مع دعم تيليجرام إذا واجهت مشكلة في الدخول.</string>
+    <string name="CG_ChangePhoneNumber">عطّل تيليجرام **تغيير رقم الهاتف** في التطبيقات غير الرسمية. يمكنك تغيير الرقم من تطبيق تيليجرام الرسمي فقط.</string>
+    <string name="CG_AddAccountWarning">قد يسبب استخدام 5 حسابات أو أكثر معاً عدم استقرار، خصوصاً على الأجهزة الضعيفة، بما في ذلك تعطل التشغيل.\n\nتابع على مسؤوليتك. **X5Gram غير مسؤول** عن فقدان الوصول إلى حساباتك.</string>
+    <string name="CG_LastSeenNow">آخر ظهور الآن</string>
+    <string name="CG_LastSeenMinutes_one">آخر ظهور قبل %1$d دقيقة</string>
+    <string name="CG_LastSeenMinutes_few">آخر ظهور قبل %1$d دقائق</string>
+    <string name="CG_LastSeenMinutes_many">آخر ظهور قبل %1$d دقيقة</string>
+    <string name="CG_LastSeenMinutes_other">آخر ظهور قبل %1$d دقيقة</string>
+    <string name="CG_LastSeenHours_one">آخر ظهور قبل %1$d ساعة</string>
+    <string name="CG_LastSeenHours_few">آخر ظهور قبل %1$d ساعات</string>
+    <string name="CG_LastSeenHours_many">آخر ظهور قبل %1$d ساعة</string>
+    <string name="CG_LastSeenHours_other">آخر ظهور قبل %1$d ساعة</string>
+    <string name="CG_AndMoreTypingGroup_one">%1$s و%2$d آخر يكتبون</string>
+    <string name="CG_AndMoreTypingGroup_other">%1$s و%2$d آخرون يكتبون</string>
+    <string name="CG_FoldersTypeTitles">الأسماء فقط</string>
+    <string name="CG_FoldersTypeIcons">الأيقونات فقط</string>
+    <string name="CG_FoldersTypeIconsTitles">الأيقونات والأسماء</string>
+    <string name="CG_ChooseFolderIcon">اختيار أيقونة المجلد</string>
+    <string name="CP_NewTabs_NoCounter">إخفاء العدّاد في علامات التبويب</string>
+    <string name="CP_IncludeMutedIn_FolderCounters">تضمين المحادثات المكتومة في العدّادات</string>
+    <string name="CG_SwipeToUnarchive">اسحب لليسار لإلغاء الأرشفة</string>
+    <string name="CG_PasskeyLogin">تسجيل الدخول بمفتاح مرور</string>
+    <string name="CG_PasskeyInfo2">تعمل الميزة فقط مع مديري كلمات المرور الذين يسمحون بإدارة الثقة بالتطبيقات ذات الامتيازات، مثل **Bitwarden** و**KeePassDX**.</string>
+    <string name="CG_PasskeyUnsupportedTitle">مدير كلمات مرور غير مدعوم</string>
+    <string name="CG_PasskeyUnsupportedMessage">جرّب مدير كلمات مرور آخر، مثل **Bitwarden** أو **KeePassDX**.</string>
+    <string name="CG_PasskeyNoCredentialAvailable">لا تتوفر بيانات اعتماد مناسبة.</string>
+    <string name="CG_JumpToBeginning">إلى البداية</string>
+    <string name="CG_DeleteAllFromSelf">حذف رسائلي</string>
+    <string name="CG_DeleteAllFromSelfAlert">تحذير! سيؤدي ذلك إلى **حذف كل رسائلك** في هذه المحادثة لدى **جميع** المشاركين.</string>
+    <string name="CG_DeleteAllFromSelfAlertBefore">تحذير! سيؤدي ذلك إلى **حذف كل رسائلك السابقة لـ%s** في هذه المحادثة لدى **جميع** المشاركين.</string>
+    <string name="CG_DeleteAllFromSelfBefore">قبل…</string>
+    <string name="CG_DeleteAllFromSelfAdmin">باستخدام صلاحيات المشرف</string>
+    <string name="CG_DeleteAllFromSelfDone">تم حذف جميع رسائلك</string>
+    <string name="CG_ClearFromCache">مسح من الذاكرة المؤقتة</string>
+    <string name="CG_ClearedFromCache">تم المسح من الذاكرة المؤقتة</string>
+    <string name="CG_ToSaved">حفظ</string>
+    <string name="CG_CreateMention">إنشاء إشارة</string>
+    <string name="CG_CreateCode">إنشاء نص برمجي</string>
+    <string name="CG_FwdMenu_Authorship">اسم المرسل</string>
+    <string name="CG_FwdMenu_Captions">الشروح</string>
+    <string name="CG_FwdMenu_Notify">إرسال إشعار</string>
+    <string name="CG_Without_Authorship">بدون اسم المرسل</string>
+    <string name="CG_Without_Caption">بدون شرح</string>
+    <string name="CG_CopyTitle">نسخ العنوان</string>
+    <string name="CG_CopyCallback">نسخ بيانات الاستدعاء</string>
+    <string name="CG_CopyInlineQuery">نسخ استعلام البحث المضمّن</string>
+    <string name="CG_CopyID">نسخ معرّف المستخدم</string>
+    <string name="CG_LocationPermission">يحتاج X5Gram إلى موقعك لتتمكن من مشاركته مع أصدقائك. سيُطلب منك السماح باستخدام موقعك أثناء فتح التطبيق.</string>
+    <string name="CG_LocationPermission_Desc">إذا أردت مشاركة موقعك أثناء إغلاق X5Gram أو وجوده في الخلفية، فاستخدم ميزة «الموقع المباشر». لن يُستخدم موقعك في الخلفية حتى توافق على هذه الميزة.</string>
+    <string name="CG_Copy_Coordinates">الإحداثيات</string>
+    <string name="CG_SearchFilter">تصفية نتائج البحث</string>
+    <string name="CG_SearchFilter_None">بدون</string>
+    <string name="CG_SearchFilter_Photos">الصور</string>
+    <string name="CG_SearchFilter_Videos">الفيديوهات</string>
+    <string name="CG_SearchFilter_VoiceMessages">الرسائل الصوتية</string>
+    <string name="CG_SearchFilter_Files">الملفات والمستندات</string>
+    <string name="CG_SearchFilter_GIFs">الصور المتحركة</string>
+    <string name="CG_SearchFilter_Geolocation">الموقع الجغرافي</string>
+    <string name="CG_SearchFilter_MyMentions">الإشارات إليّ</string>
+    <string name="CG_SortByDate">الترتيب حسب تاريخ الرسالة</string>
+    <string name="CG_SortByUnread">عرض غير المقروء أولاً</string>
+    <string name="CG_UnknownCherrySettingsOption">لا يوجد هذا الخيار في إعدادات X5Gram.</string>
+    <string name="CG_Restart">إعادة تشغيل التطبيق</string>
+    <string name="CG_RestartToApply">أعد تشغيل التطبيق لتطبيق التغييرات</string>
+    <string name="CG_PushService">خدمة إشعارات X5Gram.</string>
+    <string name="CG_Kaboom">يمكن الوصول إلى هذه الميزة من إعدادات النظام دون كلمة مرور X5Gram.\n\nتمسح هذه الميزة **جميع بيانات X5Gram المحلية نهائياً**، ويمكن استخدامها في الحالات الطارئة.</string>
+    <string name="CG_AppCrashed">حدث خطأ ما</string>
+    <string name="CG_AppCrashedDesc">توقف X5Gram عن العمل. يرجى إرسال السجلات إلى المطوّر للمساعدة في إصلاح الخلل.</string>
+    <string name="CG_CopyReportDetails">نسخ تفاصيل التقرير</string>
+    <string name="CG_ReportDetailsCopied">تم نسخ تفاصيل التقرير إلى الحافظة.</string>
+    <string name="CG_TranslationLanguage">لغة الترجمة</string>
+    <string name="CG_ReplyDirectly">الرد بشكل خاص</string>
+    <string name="CG_ReplyWithTimecode">الرد مع الطابع الزمني</string>
+    <string name="CG_CopyPhoto">نسخ الصورة</string>
+    <string name="CG_CopyPhotoAsSticker">نسخ الصورة كملصق</string>
+    <string name="CG_SendPhotoAsSticker">إرسال كملصق</string>
+    <string name="CG_EnableMotionPhotos">تفعيل الصور المتحركة</string>
+    <string name="CG_DisableMotionPhotos">تعطيل الصور المتحركة</string>
+    <string name="CG_PhotoCopied">تم نسخ الصورة إلى الحافظة.</string>
+    <string name="CG_SaveSticker">حفظ الملصق</string>
+    <string name="CG_StickerSavedHint">تم حفظ الملصق في التنزيلات</string>
+    <string name="CG_CopySetId">نسخ معرّف الحزمة</string>
+    <string name="CG_ExportSettings">تصدير الإعدادات</string>
+    <string name="CG_ImportSettings">استيراد الإعدادات</string>
+    <string name="CG_ImportSettingsAlert">هل تريد استبدال الإعدادات؟ قد يؤدي استيراد إعدادات من مصادر مجهولة إلى تعطل التطبيق.</string>
+    <string name="CG_ResetSettings">إعادة ضبط الإعدادات</string>
+    <string name="CG_ResetSettingsAlert">ستُعاد كل إعدادات X5Gram إلى القيم الافتراضية. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="CG_OpenStickerPack">اضغط للحصول على الملصق</string>
+    <string name="CG_OpenEmojiPack">اضغط للحصول على الرمز التعبيري</string>
+    <string name="CG_ReplyContainsEmojiPack">يحتوي هذا الرد على رموز تعبيرية من **%s**</string>
+    <string name="CG_GetEmojiPack">الحصول على الرموز التعبيرية</string>
+    <string name="CG_ProfileBackground">تطبيق خلفية الملف الشخصي</string>
+    <string name="CG_MessageContainsCustomReactions_one">تتضمن التفاعلات رموزاً تعبيرية مخصصة\nمن %1$d حزمة.</string>
+    <string name="CG_MessageContainsCustomReactions_other">تتضمن التفاعلات رموزاً تعبيرية مخصصة\nمن %1$d حزم.</string>
+    <string name="CG_Sleep">مؤقّت النوم</string>
+    <string name="CG_Sleep_Timer">تم ضبط مؤقّت النوم على **%s**</string>
+    <string name="CG_Sleep_Disabled">مؤقّت النوم معطّل</string>
+    <string name="CG_Sleep_Permission">يرجى السماح لـX5Gram بجدولة المنبّهات الدقيقة حتى يعمل مؤقّت النوم بشكل صحيح.</string>
+    <string name="CG_QR_Hint">هذه نسخة رقمية من رمز QR. اضغط لنسخها، أو اضغط مطوّلاً لحفظها في المعرض.</string>
+    <string name="CG_WifiConnect">اتصال</string>
+    <string name="CG_WifiSuccess">تم الاتصال بشبكة Wi-Fi بنجاح.</string>
+    <string name="CG_WifiFailed">تعذّر الاتصال بشبكة Wi-Fi.</string>
+    <string name="CG_WifiDisabled">شبكة Wi-Fi معطّلة.</string>
+    <string name="CG_AreYouSureToLogin">هل تريد تسجيل الدخول إلى هذا الحساب على جهاز آخر؟</string>
+    <string name="CG_CreateQR">إنشاء رمز QR</string>
+    <string name="CG_LowMemoryWarning">تحذير انخفاض الذاكرة</string>
+    <string name="CG_LowMemoryWarning_Desc">الذاكرة المتاحة للتطبيق منخفضة. يرجى إعادة تشغيله لضمان أداء مستقر.</string>
+    <string name="CGP_AdvancedSettings">إعدادات اكس فايف</string>
+    <string name="CGP_Header_About">حول التطبيق</string>
+    <string name="CGP_Header_About_Desc">التحديثات والمصدر والمزيد</string>
+    <string name="CGP_ToChannel">الأخبار والتحديثات</string>
+    <string name="CGP_ToBetaChannel">الإصدارات التجريبية</string>
+
+
+    <string name="CGP_About_Website">الموقع الإلكتروني</string>
+    <string name="CGP_About_Credits">مبني على تيليجرام لأندرويد. نشكر مطوّري النسخ التي استُخدم كودها في X5Gram.</string>
+    <string name="CGP_Source">الكود المصدري</string>
+    <string name="CGP_Crowdin">المساعدة في الترجمة</string>
+    <string name="CGP_General_Desc">إعدادات التطبيق العامة والميزات غير المرتبطة بقسم محدد</string>
+    <string name="CGP_Appearance_Desc">مظهر التطبيق وتخصيص الواجهة</string>
+    <string name="CGP_Folders_Desc">مظهر المجلدات وتخصيص تخطيطها ونقل شريطها إلى الأسفل</string>
+    <string name="CGP_BottomTabs_Desc">تخصيص علامات التبويب السفلية وتنظيمها وإعادة ترتيبها</string>
+    <string name="CGP_MessagesProfiles_Desc">عرض رموز Premium ومعلومات المعرّف ومركز البيانات وعناصر إضافية للملفات والرسائل</string>
+    <string name="CGP_Chats_Desc">واجهة المحادثات وإعدادات الرسائل</string>
+    <string name="CGP_Messages_Desc">إعدادات الرسائل وقوائم الإجراءات والمظهر والتفاعل</string>
+    <string name="CGP_MessagesFilter_Desc">تصفية الرسائل والحماية من الرسائل المزعجة</string>
+    <string name="CGP_Camera_Desc">إعدادات الكاميرا والتقاط الصور والفيديو</string>
+    <string name="CGP_Experimental_Desc">ميزات تجريبية وغير مستقرة وقيد التطوير</string>
+    <string name="CGP_Privacy_Desc">الخصوصية وقفل المحادثات وإخفاؤها وحماية البيانات</string>
+    <string name="AP_Header_General">عام</string>
+    <string name="CG_IgnoreMentions">تجاهل الإشارات</string>
+    <string name="CG_IgnoreMentionsDesc">تعطيل إشعارات الإشارات والردود في المحادثات المحددة وإخفاء شارات الإشارات من قائمة المحادثات وداخلها.</string>
+    <string name="CG_IgnoreMentionsIgnoredChats">المحادثات المتجاهلة</string>
+    <string name="CG_IgnoreMentionsAutoRead">قراءة تلقائية عند الفتح</string>
+    <string name="CG_IgnoreMentionsAutoReadDesc">تحديد الإشارات كمقروءة تلقائياً عند دخول المحادثة.</string>
+    <string name="CG_IgnoreMentions_Destination_Sure">سيتم تجاهلها</string>
+    <string name="CG_ResidentNotification">إظهار إشعار دائم</string>
+    <string name="AP_Header_Appearance">المظهر</string>
+    <string name="AP_Header">شريط العنوان</string>
+    <string name="AP_IconBasedSplash">شاشة بدء مطابقة للأيقونة</string>
+    <string name="AP_IconBasedSplash_Desc">تطابق شاشة البدء أيقونة التطبيق المختارة. تُطبّق التغييرات عند التشغيل القادم. متاح على أندرويد 13 فأحدث.</string>
+    <string name="AP_IconReplacements">حزمة الأيقونات</string>
+    <string name="AP_Old_Notification_Icon">أيقونة الإشعارات الافتراضية (تيليجرام)</string>
+    <string name="AP_Tablet_Mode">وضع الجهاز اللوحي</string>
+    <string name="AP_ChangeIcon_Cherry_Snowfall">تساقط الثلوج</string>
+    <string name="AP_ChangeIcon_Dark">داكن</string>
+    <string name="AP_ChangeIcon_White">أبيض</string>
+    <string name="AP_ChangeIcon_Laguna">لاجونا</string>
+    <string name="AP_ChangeIcon_Green">أخضر</string>
+    <string name="AP_ChangeIcon_Lavanda">لافندر</string>
+    <string name="AP_ChangeIcon_Sunset">الغروب</string>
+    <string name="AP_ChangeIcon_Sunrise">الشروق</string>
+    <string name="AP_ChangeIcon_Palms">النخيل</string>
+    <string name="AP_AppIcon_Hint">اضغط على أيقونة لمعاينتها. لن تتغير الأيقونة إلا بعد الضغط على «تطبيق».</string>
+    <string name="AP_AppIcon_Current_Desc">هذه الأيقونة مستخدمة حالياً.</string>
+    <string name="AP_IconReplacement_Solar">أيقونات Solar من تصميم @Design480</string>
+    <string name="AP_OneUI_Switch_Style">نمط مفاتيح OneUI</string>
+    <string name="AP_SystemEmoji">رموز النظام التعبيرية</string>
+    <string name="AP_ShowPencilIcon">أيقونة قلم للرسائل المعدّلة</string>
+    <string name="CP_StrokeOnViews">تأثيرات اللمعان</string>
+    <string name="AP_StrokeOnViews_Type">النوع</string>
+    <string name="AP_StrokeOnViews_Stroke">حد متصل</string>
+    <string name="AP_CenterTitle">توسيط العنوان</string>
+    <string name="AP_CenterTitle_AdaptiveWidth">عرض متكيّف للفقاعة</string>
+    <string name="AP_HideSearchBar">إخفاء شريط البحث في المحادثات</string>
+    <string name="AP_DisableDividers">تعطيل الفواصل</string>
+    <string name="AP_SystemFonts">خطوط النظام</string>
+    <string name="CP_Snowflakes_Header">ندف الثلج</string>
+    <string name="CP_ProfileReplyBackground">الرسائل والملفات الشخصية</string>
+    <string name="CP_CustomizeProfile">تخصيص الملف الشخصي</string>
+    <string name="CP_ProfileHidePhoneNumbers">إخفاء أرقام الهواتف</string>
+    <string name="CP_ProfileChannelPreview">القناة الشخصية</string>
+    <string name="CP_ProfileBirthDatePreview">تاريخ الميلاد</string>
+    <string name="CP_ProfileBusinessPreview">ساعات العمل والموقع</string>
+    <string name="CP_ProfileBackgroundColor">خلفية الملف الشخصي</string>
+    <string name="CP_ProfileBackgroundEmoji">رموز تعبيرية في خلفية الملف</string>
+    <string name="CP_CustomizeMessage">تخصيص الرسالة</string>
+    <string name="CP_ReplyBackground">خلفية الردود</string>
+    <string name="CP_ReplyCustomColors">ألوان مخصصة للردود ومعاينات الروابط</string>
+    <string name="CP_ReplyBackgroundEmoji">رموز تعبيرية في الردود ومعاينات الروابط</string>
+    <string name="CG_NewProfileDesign">تصميم جديد للملف الشخصي</string>
+    <string name="CG_NewProfileDesign_Desc">يملأ لون الملف الشاشة بالكامل، وتتكيف البطاقات والنصوص والأيقونات معه.</string>
+    <string name="CP_RoundProfileActions">أزرار دائرية للملف الشخصي</string>
+    <string name="CP_RoundProfileActions_Desc">عرض الأزرار تحت الاسم بشكل دوائر مع تسميات أسفلها، مثل iOS.</string>
+    <string name="CP_SharedMediaTabs_Header">تخطيط الوسائط المشتركة</string>
+    <string name="CP_HideStories">إخفاء القصص محلياً</string>
+    <string name="CP_HideStories_Desc">تختفي القصص من قائمة المحادثات والملفات الشخصية.</string>
+    <string name="CP_ArchiveStories">أرشفة القصص</string>
+    <string name="CP_ArchiveStories_Desc">تُؤرشف القصص وتُنقل إلى الأرشيف تلقائياً.</string>
+    <string name="CP_CustomWallpapers">خلفية مخصصة للمحادثات</string>
+    <string name="CP_CustomWallpapers_Desc">ضبط الخلفيات المخصصة التي يضعها مستخدمو Premium أو القنوات المعززة في المحادثات والمجموعات والقنوات</string>
+    <string name="CP_DisableReactionsOverlay">تعطيل نافذة التفاعلات</string>
+    <string name="CP_DisableReactionsOverlay_Desc">تعطيل النافذة المنبثقة التي تعرض التفاعلات المتاحة</string>
+    <string name="CP_DisableReactionAnim">تعطيل حركة التفاعلات</string>
+    <string name="CP_DisableReactionAnim_Desc">عند التفاعل مع رسالة</string>
+    <string name="CP_DisablePremiumStatuses">تعطيل حالات Premium</string>
+    <string name="CP_DisablePremiumStatuses_Desc">تعطيل حالات Premium في كل المواضع</string>
+    <string name="CP_DisablePremStickAnim">تعطيل الضغط على ملصقات Premium</string>
+    <string name="CP_DisablePremStickAnim_Desc">لن يحدث شيء عند الضغط على ملصق Premium</string>
+    <string name="CP_DisablePremStickAutoPlay">تعطيل التشغيل التلقائي لملصقات Premium</string>
+    <string name="CP_DisablePremStickAutoPlay_Desc">لن تعمل حركة ملصقات Premium تلقائياً. لا تعمل الميزة إذا عطّلت الضغط على ملصقات Premium.</string>
+    <string name="CP_Filters_Header">المجلدات</string>
+    <string name="AP_FoldersAtBottom">إظهار المجلدات في الأسفل</string>
+    <string name="AP_FolderNameInHeader">اسم المجلد بدلاً من X5Gram</string>
+    <string name="AP_FolderNameInHeader_Desc">استبدال X5Gram في شريط العنوان باسم المجلد، وهو مفيد عند عرض أيقونات المجلدات فقط.</string>
+    <string name="CP_NewTabs_RemoveAllChats">إخفاء تبويب «كل المحادثات»</string>
+    <string name="AP_Tab_Style">نمط التبويب</string>
+    <string name="AP_Tab_Style_Stroke">إضافة حد</string>
+    <string name="CP_MainTabs_Header">تنظيم التبويبات السفلية</string>
+    <string name="CP_MainTabs_Layout">التبويبات</string>
+    <string name="CP_MainTabs_ShowTabs">إظهار التبويبات</string>
+    <string name="CP_MainTabs_OpenSettings">فتح الإعدادات بالسحب</string>
+    <string name="CP_MainTabs_OpenSettings_Desc">اسحب من اليسار إلى اليمين على التبويبات لفتح الإعدادات، مثل القائمة الجانبية عند تعطيل التبويبات.</string>
+    <string name="CP_MainTabs_Layout_Desc">اضغط للتفعيل أو التعطيل، واضغط مطوّلاً واسحب لإعادة الترتيب.</string>
+    <string name="CP_MainTabs_DoubleTap_Desc">اضغط مرتين على تبويب المحادثات لفتح «الرسائل المحفوظة». واضغط مرتين على تبويب الملف الشخصي، أو الإعدادات إن كان مخفياً، للتبديل بين الحسابات.</string>
+    <string name="CP_MainTabs_ShowTabsTitle">إظهار أسماء التبويبات</string>
+    <string name="CP_MainTabs_ForceOpenChats">البحث دائماً في المحادثات</string>
+    <string name="CP_MainTabs_ForceOpenChats_Desc">يفتح زر البحث بحث المحادثات دائماً عند التفعيل، وإلا فيبحث ضمن الصفحة الحالية مثل الإعدادات أو جهات الاتصال.</string>
+    <string name="AP_HideUserPhone_Show">اضغط للإظهار</string>
+    <string name="AP_HideUserPhone_Copy">اضغط مطوّلاً للنسخ</string>
+    <string name="AP_MutualContacts_Description">جهة اتصال متبادلة.</string>
+    <string name="AP_ShowID">عرض المعرّف ومركز البيانات في الملف</string>
+    <string name="CP_AutoQuoteReplies">اقتباس الردود</string>
+    <string name="CP_AutoQuoteReplies_Desc">إرسال اقتباس يتضمن نص الرسالة بالكامل بدلاً من الرد العادي.</string>
+    <string name="CP_WideMessagesLayout">تخطيط عريض للرسائل</string>
+    <string name="CP_WideMessagesLayout_Desc">توسيع فقاعات رسائل القنوات. يختفي زر المشاركة المباشرة بجانب الرسائل العريضة عند تفعيل الخيار.</string>
+    <string name="CP_TimeOnStick">إخفاء الوقت على الملصقات في المحادثة</string>
+    <string name="CP_ChatMenuShortcuts">اختصارات قائمة المحادثة</string>
+    <string name="CP_AdminActions">اختصارات المشرف</string>
+    <string name="CP_MessageMenu">قائمة الرسالة</string>
+    <string name="CP_MessageMenuItems">عناصر قائمة الرسالة</string>
+    <string name="CP_BlurMessageMenu">قائمة الرسائل بنمط iOS</string>
+    <string name="CP_BlurMessageMenu_Desc">تمويه خلفية قائمة الرسالة وإظهار شريط التفاعلات فوقها، مثل تيليجرام على iOS. غير مدعوم على الأجهزة اللوحية.</string>
+    <string name="CP_MessageMenuNativeBlur">التمويه الأصلي للنظام</string>
+    <string name="CP_MessageMenuNativeBlur_Desc">استخدام نظام التمويه المدمج في أندرويد لخلفية القائمة، بتمويه حي وسلس وتأثير محدود على الأداء.</string>
+    <string name="CG_MsgMenuOpenByLongPress">فتح القائمة بالضغط المطوّل</string>
+    <string name="CG_MsgMenuOpenByLongPress_Desc">اضغط مطوّلاً على الرسالة لفتح قائمتها، مثل iOS.</string>
+    <string name="CG_MsgMenuShowWholeAlbum">عرض الألبوم كاملاً</string>
+    <string name="CG_MsgMenuShowWholeAlbum_Desc">عند الضغط على صورة أو فيديو أو ملف من ألبوم، يُعرض الألبوم كاملاً في القائمة بدلاً من رسالة واحدة.</string>
+    <string name="CP_RememberKeyboardState">تذكّر حالة لوحة المفاتيح</string>
+    <string name="CP_MessageMenuCompactLayout">تخطيط مختصر للقائمة</string>
+    <string name="CP_MessageMenuCompactLayout_Desc">عرض إجراءات الرسالة الأساسية بتخطيط مختصر أسفل القائمة.</string>
+    <string name="CP_MessageMenuCompactLayout_Dot">تشير النقطة بجانب الزر إلى وجود إجراء إضافي بالضغط المطوّل.</string>
+    <string name="CP_UnreadBadgeOnBackButton">عرض عدّاد المحادثات غير المقروءة</string>
+    <string name="CP_UnreadBadgeOnBackButton_Desc">إظهار عدّاد المحادثات غير المقروءة على زر الرجوع داخل المحادثة</string>
+    <string name="CP_UnreadBadgeOnBackButton_IOS">عدّاد بنمط iOS</string>
+    <string name="CP_Slider_RecentEmojisAndStickers">عدد الرموز التعبيرية والملصقات الأخيرة</string>
+    <string name="CP_DeleteForAll">استخدام «الحذف لدى الجميع» افتراضياً</string>
+    <string name="CP_DeleteForAll_Desc">تحديد مربع الخيار تلقائياً عند حذف الرسائل.</string>
+    <string name="CP_ForwardMsgDate">عرض تاريخ الرسالة المُعاد توجيهها</string>
+    <string name="CP_ShowSeconds">عرض الوقت بالثواني</string>
+    <string name="CP_LeftBottomButtonAction">إجراء الزر الأيسر</string>
+    <string name="CP_DoubleTapAction">إجراء الضغط المزدوج</string>
+    <string name="CG_MsgSlideAction">إجراء سحب الرسالة</string>
+    <string name="CP_DisableSwipeToNext">تعطيل الانتقال إلى القناة التالية</string>
+    <string name="CP_DisableSwipeToNext_Desc">عدم الانتقال إلى القناة التالية عند تمرير محتوى قناة</string>
+    <string name="CP_BottomBar">الشريط السفلي</string>
+    <string name="CP_iOSMessageInputField">حقل كتابة الرسالة بنمط iOS</string>
+    <string name="CP_iOSMessageInputField_Desc">نقل أيقونة المرفقات إلى اليسار وفصل الأزرار في فقاعات مستقلة.</string>
+    <string name="CP_OldChannelBottomBar">الشريط السفلي القديم للقنوات</string>
+    <string name="CP_OldChannelBottomBar_Desc">عرض زر الانضمام أو الكتم بدلاً من قائمة الأخبار، ونقل خياري الإضافة إلى الأخبار والإزالة منها إلى قائمة ⋮ للمحادثة.</string>
+    <string name="CP_HideMuteUnmuteButton">إخفاء الشريط السفلي في القنوات</string>
+    <string name="CP_HideKbdOnScroll">شدة التمرير لإخفاء لوحة المفاتيح</string>
+    <string name="CP_HideSendAsChannel">إخفاء «الإرسال باسم قناة»</string>
+    <string name="CP_HideSendAsChannelDesc">يمكنك فتح القائمة بالضغط المطوّل على زر الرموز التعبيرية والملصقات والصور المتحركة</string>
+    <string name="CP_GeminiAI_API_Key">مفتاح Gemini API</string>
+    <string name="CP_GeminiAI_API_Key_Desc">زر &lt;a href="https://aistudio.google.com/apikey"&gt;https://aistudio.google.com&lt;/a&gt; للحصول على مفتاح API.</string>
+    <string name="CP_GeminiAI_Model">رمز نموذج Gemini</string>
+    <string name="CP_GeminiAI_Model_Desc">زر &lt;a href="https://ai.google.dev/gemini-api/docs/models/gemini#model-variations"&gt;https://ai.google.dev/gemini-api/docs/models/gemini&lt;/a&gt; للاطّلاع على النماذج المتاحة.</string>
+    <string name="CP_GeminiAI_Model_Selector">قائمة نماذج Gemini</string>
+    <string name="CP_GeminiAI_Model_Selector_Desc">إذا كان لديك مفتاح API صالح، اضغط هنا لاختيار نموذج وملء الحقل تلقائياً.</string>
+    <string name="CP_GeminiAI_Sample">مثال:</string>
+    <string name="CP_GeminiAI_Instruction">لاستخدام Gemini، املأ جميع القيم في هذه الصفحة.\n\nثم افتح محادثة واكتب رسالة واضغط مطوّلاً على زر الإرسال.\n\nيمكنك أيضاً الرد بالذكاء الاصطناعي عبر الضغط على رسالة نصية في المحادثة.</string>
+    <string name="CP_GeminiAI_System_Prompt">تعليمات النظام</string>
+    <string name="CP_GeminiAI_System_Prompt_Desc">تحدد تعليمات النظام أسلوب Gemini وسلوكه. عدّل النص للتحكم في صيغة الردود.</string>
+    <string name="CP_GeminiAI_Temperature">درجة الإبداع</string>
+    <string name="CP_GeminiAI_Temperature_Desc">تتحكم في إبداع النص؛ القيم المنخفضة تجعل الرد أكثر تركيزاً وقابلية للتوقع، والمرتفعة تجعله أكثر تنوعاً وعشوائية.</string>
+    <string name="CP_GeminiAI_ExtractText">استخراج النص من الصور (OCR)</string>
+    <string name="CP_GeminiAI_Summarize">تلخيص</string>
+    <string name="CP_GeminiAI_VoiceTranscriptionProvider">مزوّد تحويل الصوت إلى نص</string>
+    <string name="CP_GeminiAI_Proxy_Mode">وضع الوكيل</string>
+    <string name="CP_GeminiAI_Proxy_Telegram">وكيل تيليجرام</string>
+    <string name="CP_GeminiAI_Proxy_Custom">وكيل مخصص</string>
+    <string name="CP_GeminiAI_Proxy_Type">نوع الوكيل</string>
+    <string name="CP_GeminiAI_Proxy_Desc">يُطبّق على كل طلبات Gemini. يُستخدم وكيل تيليجرام فقط إذا كان مفعّلاً ومن نوع SOCKS5؛ لا يمكن تمرير هذه الطلبات عبر MTProto.</string>
+    <string name="CP_GeminiAI_Base_URL">عنوان الخدمة الأساسي</string>
+    <string name="CP_GeminiAI_Base_URL_Desc">عنوان مرآة أو وكيل عكسي يُستخدم بدلاً من generativelanguage.googleapis.com. اتركه فارغاً لاستخدام العنوان الرسمي.</string>
+    <string name="CP_Header_Record">الوسائط</string>
+    <string name="CP_Messages_Size">حجم فقاعة الرسالة</string>
+    <string name="CP_Message_Filtering">تصفية الرسائل</string>
+    <string name="CP_Message_Filtering_Filter">تفعيل التصفية</string>
+    <string name="CP_Message_Filtering_Filter_Desc">إخفاء الكلمات المحددة في الرسائل الواردة تحت تأثير إخفاء المحتوى حتى تضغط لإظهارها.</string>
+    <string name="CP_Message_Filtering_Field">أدخل الكلمات المراد تصفيتها</string>
+    <string name="CP_Message_Filtering_Field_Desc">افصل الكلمات بفاصلة أو مسافة أو سطر جديد، واستخدم الأقواس لجمع كلمات في عبارة. لا تُراعى حالة الأحرف.\nمثال: كلمة، أخرى، (عدة كلمات هنا).</string>
+    <string name="CP_Message_Filtering_Translit">اكتشاف الكتابة المنقولة صوتياً</string>
+    <string name="CP_Message_Filtering_Translit_Desc">اكتشاف الكلمات المكتوبة بحروف بديلة، مثل التعرف على test باعتبارها тест. يساعد ذلك في إخفاء الكلمات الروسية المكتوبة بحروف لاتينية، وقد يزيد استهلاك المعالج قليلاً.</string>
+    <string name="CP_Message_Filtering_Exact_Words">مطابقة الكلمة بالكامل</string>
+    <string name="CP_Message_Filtering_Exact_Words_Desc">إخفاء الكلمات المطابقة تماماً للقائمة فقط، دون الكلمات ذات السوابق أو اللواحق أو الواقعة ضمن كلمات أخرى.</string>
+    <string name="CP_Message_Filtering_Exclusions">الاستثناءات</string>
+    <string name="CP_Message_Filtering_Exclude_Destination">لتحديث الاستثناءات</string>
+    <string name="CP_Message_Filtering_Exclude_Sure">سيتم استثناؤها</string>
+    <string name="CP_Message_Filtering_Exclusions_Users">استثناء المستخدمين</string>
+    <string name="CP_Message_Filtering_Exclusions_Bots">استثناء البوتات</string>
+    <string name="CP_Message_Filtering_Exclusions_Groups">استثناء المجموعات</string>
+    <string name="CP_Message_Filtering_Exclusions_Channels">استثناء القنوات</string>
+    <string name="CP_Message_Filtering_Exclusions_Desc">**لن يصفّي X5Gram** الرسائل في المحادثات المحددة.</string>
+    <string name="CP_Message_Filtering_Entities">تصفية الروابط</string>
+    <string name="CP_Message_Filtering_EntitiesDesc">فحص روابط الرسائل بحثاً عن كلمات التصفية. عند وجود تطابق داخل الرابط، تُخفى الرسالة بالكامل حتى لو لم تظهر الكلمة في النص المرئي.\n\nيساعد ذلك في الحماية من الرسائل المزعجة والإعلانات المخفية وروابط التصيّد التي قد تتجاوز تصفية النص العادية.</string>
+    <string name="CP_Message_Filtering_FilterBlocked">تصفية رسائل المستخدمين المحظورين</string>
+    <string name="CP_Message_Filtering_FilterBlockedDesc">تصفية كل الرسائل والرسائل المُعاد توجيهها من المستخدمين المحظورين تلقائياً.</string>
+    <string name="CP_Message_Filtering_Shadowban">الحظر الخفي</string>
+    <string name="CP_Message_Filtering_Shadowban_Add">حظر خفي</string>
+    <string name="CP_Message_Filtering_Shadowban_Remove">إزالة الحظر الخفي</string>
+    <string name="CP_Message_Filtering_Shadowban_Added">تم تطبيق الحظر الخفي على **%1$s**</string>
+    <string name="CP_Message_Filtering_Shadowban_Removed">تمت إزالة الحظر الخفي عن **%1$s**</string>
+    <string name="CP_Message_Filtering_FullyHide">إخفاء الرسائل</string>
+    <string name="CP_Message_Filtering_FullyHide_Desc">إخفاء الرسائل المصفّاة بالكامل بدلاً من إخفاء النص بتأثير إخفاء المحتوى.</string>
+    <string name="CP_Message_Filtering_HideAll">إخفاء محتوى الرسالة بالكامل</string>
+    <string name="CP_Message_Filtering_HideAllDesc">إخفاء نص الرسالة ووسائطها بالكامل إذا احتوت على كلمة مصفّاة.</string>
+    <string name="CP_Message_Filtering_Collapse">طيّ الرسائل</string>
+    <string name="CP_Message_Filtering_Collapse_Desc">طيّ الرسائل تلقائياً، ويمكن توسيعها بالضغط عليها.</string>
+    <string name="CP_Message_Filtering_Transparent">شفافية الرسائل</string>
+    <string name="CP_Message_Filtering_Transparent_Desc">جعل الرسائل المصفّاة شفافة لتمييزها بسهولة.</string>
+    <string name="CP_Slider_MediaAmplifier">الصور والفيديوهات</string>
+    <string name="CP_Slider_MediaAmplifier_Hint">لا يعمل مع الألبومات أو الوسائط المجمّعة</string>
+    <string name="CP_LargeVoiceMessages">طول متكيّف للرسائل الصوتية</string>
+    <string name="CP_LargeVoiceMessages_Desc">يتناسب طول فقاعة الرسالة الصوتية مع مدة التسجيل ويتكيف تلقائياً مع عرض الشاشة.</string>
+    <string name="CP_RecordMultiMic">التسجيل بميكروفونات متعددة</string>
+    <string name="CP_RecordMultiMic_Desc">التسجيل بجميع ميكروفونات الجهاز معاً لالتقاط صوت أكثر اتساعاً وتفصيلاً</string>
+    <string name="CP_RecordInStereo">تسجيل ستيريو</string>
+    <string name="CP_MuteSystemSounds">كتم أصوات النظام</string>
+    <string name="CP_MuteSystemSounds_Desc">كتم أصوات الإشعارات ورنين المكالمات أثناء التسجيل</string>
+    <string name="CP_RecordInStereo_Desc">نقل صوتك بصيغة ستيريو.\n\n**ملاحظة:** قد يسمعك الطرف الآخر بصوت منخفض أو متقطع عند استخدام سماعة واحدة أو مكبر الصوت.</string>
+    <string name="CP_VoiceMessagesAutoPlay">تشغيل الرسائل الصوتية تلقائياً</string>
+    <string name="CP_PlayVideo">تشغيل الفيديو بزر الصوت</string>
+    <string name="CP_PlayVideo_Desc">تشغيل الفيديو الظاهر في المحادثة عند الضغط على زر الصوت</string>
+    <string name="CP_AutoPauseVideo">إيقاف الفيديو مؤقتاً تلقائياً</string>
+    <string name="CP_AutoPauseVideo_Desc">عند قفل الشاشة أو انتقال التطبيق إلى الخلفية</string>
+    <string name="CP_MaxVideoQuality">أعلى جودة للفيديو</string>
+    <string name="CP_MaxVideoQuality_Desc">تشغيل الفيديو بأعلى جودة متاحة دائماً بدلاً من الاختيار التلقائي</string>
+    <string name="CP_DisableVibration">تعطيل الاهتزاز</string>
+    <string name="CP_OpenLinksInIV">فتح الروابط بالعرض الفوري</string>
+    <string name="CP_VideoSeekDuration">مدة تقديم الفيديو بالضغط المزدوج (بالثواني)</string>
+    <string name="CP_VibrateInChats">الاهتزاز داخل المحادثات</string>
+    <string name="CP_VibrateInChats_Desc">اهتزاز قصير عند استلام رسالة داخل المحادثة</string>
+    <string name="CP_SilenceNonContacts">كتم غير جهات الاتصال</string>
+    <string name="CP_SilenceNonContacts_Desc">تصدر إشعارات صوتية من جهات الاتصال فقط. يمكنك إضافة أي شخص لجهات اتصالك من ملفه حتى دون معرفة رقمه.</string>
+    <string name="CP_Category_Camera">الكاميرا</string>
+    <string name="CP_CameraType">نوع الكاميرا</string>
+    <string name="CP_CameraUW">البدء بالكاميرا فائقة الاتساع</string>
+    <string name="CP_CameraUW_Desc">بدء تسجيل رسائل الفيديو بالكاميرا فائقة الاتساع إذا كانت واجهة جهازك تدعمها</string>
+    <string name="CP_CameraDualCamera">الكاميرا المزدوجة</string>
+    <string name="CP_CameraDualCamera_Desc">استخدام الكاميرتين لتسجيل رسالة الفيديو وتسريع التبديل بينهما أثناء التسجيل. يستهلك بطارية أكثر.</string>
+    <string name="CP_CategoryEnhancements">التحسينات</string>
+    <string name="CP_EnhancementsNote">قد تحسّن بعض الخيارات جودة الفيديو، لكن تفعيل عدة تحسينات معاً لا يعطي دائماً أفضل نتيجة. جرّب ما يناسب جهازك.</string>
+    <string name="CP_OpticalStabilisation">التثبيت البصري (OIS)</string>
+    <string name="CP_VideoStabilisation">التثبيت الإلكتروني (EIS)</string>
+    <string name="CP_ContinuousAutofocus">تركيز تلقائي مستمر</string>
+    <string name="CP_NoiseReduction">تقليل الضوضاء</string>
+    <string name="CP_FaceDetection">اكتشاف الوجوه</string>
+    <string name="CP_BokehEffect">تأثير عزل الخلفية</string>
+    <string name="CP_CameraQuality">جودة الكاميرا</string>
+    <string name="CP_CameraInfo">قدرات الكاميرا</string>
+    <string name="CP_CameraInfo_Desc">المعلومات التي يبلّغ عنها هاتفك بشأن كاميراته، ولا تضمن عمل كل مجموعة من الإعدادات في التسجيل.</string>
+    <string name="CP_CameraInfo_Back">الكاميرا الخلفية</string>
+    <string name="CP_CameraInfo_Front">الكاميرا الأمامية</string>
+    <string name="CP_CameraInfo_External">كاميرا خارجية</string>
+    <string name="CP_CameraInfo_Flash">الفلاش</string>
+    <string name="CP_CameraInfo_Zoom">التقريب</string>
+    <string name="CP_CameraInfo_FocalLength">البعد البؤري</string>
+    <string name="CP_CameraInfo_Lenses">العدسات الفعلية</string>
+    <string name="CP_CameraInfo_Sizes">الدقات والحد الأقصى للإطارات</string>
+    <string name="CP_CameraInfo_DeclaredFps">معدل الإطارات المُعلَن</string>
+    <string name="CP_CameraInfo_FpsNote">الحد الأقصى للإطارات هو سرعة تدفق الصورة نفسها. تعني * أنه أعلى من المعدل المُعلَن. قد تسجّل بعض الهواتف 60 إطاراً رغم عدم إعلان ذلك؛ جرّب بنفسك.</string>
+    <string name="CP_CameraAspectRatio">نسبة أبعاد الكاميرا</string>
+    <string name="CP_CenterCameraControlButtons">توسيط أزرار التحكم</string>
+    <string name="CP_CenterCameraControlButtons_Desc">توسيط زري تبديل الكاميرا والمصباح.</string>
+    <string name="CP_RearCam">استخدام الكاميرا الخلفية</string>
+    <string name="CP_RearCam_Desc">بدلاً من الأمامية في رسائل الفيديو</string>
+    <string name="CP_DisableCam">زر الكاميرا في الأسفل</string>
+    <string name="CP_DisableCam_Desc">إظهار زر الكاميرا بجانب زر المعرض.\nاضغط لفتح كاميرا تيليجرام، أو اضغط مطوّلاً لفتح كاميرا النظام.</string>
+    <string name="CP_Header_Videomessages">رسائل الفيديو</string>
+    <string name="CP_ExposureSliderPosition">موضع شريط التعريض</string>
+    <string name="CP_ZoomSliderPosition_Bottom">الأسفل</string>
+    <string name="CP_ZoomSliderPosition_Right">اليمين</string>
+    <string name="CP_ZoomSliderPosition_Left">اليسار</string>
+    <string name="CP_Exposure">التعريض</string>
+    <string name="CP_Brightness">السطوع</string>
+    <string name="CP_Flash_Hint">اضغط مطوّلاً على زر الفلاش لضبط لونه وسطوعه.</string>
+    <string name="CP_Flash_Hint_Rear">اضغط مطوّلاً على زر الفلاش لضبط سطوعه.</string>
+    <string name="CP_Zoom_Hint">اسحب إصبعك على المقياس لتوسيع شريط التقريب بالكامل.</string>
+    <string name="EP_Category_Experimental">إعدادات تجريبية</string>
+    <string name="EP_NavigationAnimation">حركة التنقل</string>
+    <string name="EP_NavigationAnimationCrossfading">تلاشي متداخل</string>
+    <string name="CG_PredictiveBackAnimation">حركة الرجوع التنبؤية</string>
+    <string name="EP_CustomChat">محادثة مخصصة للرسائل المحفوظة</string>
+    <string name="EP_CustomChat_Desc">اختيار محادثة أو مجموعة أو قناة أخرى لإعادة توجيه الرسائل إليها، عبر زر شريط العنوان أو قائمة الرسالة أو الضغط المزدوج أو سحب الرسالة</string>
+    <string name="EP_CustomChat_Selected_Title">بدلاً من</string>
+    <string name="EP_Network">الشبكة</string>
+    <string name="EP_DownloadSpeedBoost">تسريع التنزيل</string>
+    <string name="EP_DownloadSpeedBoostExtreme">أقصى سرعة</string>
+    <string name="EP_UploadloadSpeedBoost">تسريع الرفع</string>
+    <string name="EP_SlowNetworkMode">وضع الشبكة البطيئة</string>
+    <string name="SP_Header_Privacy">الخصوصية</string>
+    <string name="SP_GoogleAnalytics_Desc">عند التفعيل، تُرسل تقارير تعطل التطبيق والإحصاءات إلى console.firebase.google.com لمراجعتها من المطوّر.</string>
+    <string name="SP_AskBioToOpenChats">طلب التحقق الحيوي لفتح المحادثات</string>
+    <string name="SP_AskBioToOpenChats_Desc">اشتراط التحقق ببصمة الإصبع أو الوجه أو رمز PIN أو النمط لفتح أنواع المحادثات المحددة.</string>
+    <string name="SP_LockedChats">المحادثات المقفلة</string>
+    <string name="SP_LockedChats_Lock_Destination">لتحديث قائمة المحادثات المقفلة</string>
+    <string name="SP_LockedChats_Lock_Destination_Sure">سيتم قفلها</string>
+    <string name="SP_HideArchive">إخفاء الأرشيف من قائمة المحادثات</string>
+    <string name="SP_HideArchive_Desc">إظهار الأرشيف بشكل قناة X5Gram.\nيمكن فتحه من القائمة الجانبية أو بالضغط المطوّل على زر البحث.</string>
+    <string name="CG_AccSwipeForArchive">اسحب للأسفل لعرض القناة</string>
+    <string name="CG_AccReleaseForArchive">أفلت لعرض القناة</string>
+    <string name="SP_AskPin">طلب كلمة المرور</string>
+    <string name="SP_DoNotAskPin">عدم طلب كلمة المرور</string>
+    <string name="SP_AskPinBeforeDelete">طلب التحقق الحيوي لحذف المحادثات</string>
+    <string name="SP_AskPinBeforeDelete_Desc">اشتراط التحقق الحيوي لحذف محادثة أو مسح سجلها. يجب تفعيل رمز القفل والتحقق الحيوي في النظام.</string>
+    <string name="SP_AllowUseSystemPasscode">السماح برمز PIN أو نمط النظام</string>
+    <string name="SP_AllowUseSystemPasscode_Desc">استبدال زر الإلغاء في نافذة البصمة بزر رمز PIN أو النمط، واستخدام كلمة مرور النظام لفتح X5Gram.</string>
+    <string name="SP_TestFingerprint">اختبار البصمة</string>
+    <string name="SP_TestFingerprint_Desc">إذا كانت مصادقة البصمة مفعّلة ولم تظهر الميزات، فاضغط «اختبار البصمة» لمحاولة حل المشكلة.</string>
+    <string name="SP_BiometricUnavailable_Test_Fixed">تم التعرف على البصمة بنجاح!</string>
+    <string name="SP_BiometricUnavailable_Test_Wrong_Desc">جرّب إعادة تشغيل الجهاز أو مراجعة إعدادات النظام.</string>
+    <string name="SP_DeleteAccount">حذف حساب تيليجرام</string>
+    <string name="UP_Category_Updates">التحديثات</string>
+    <string name="UP_LastCheck">آخر تحقق</string>
+    <string name="UP_CurrentVersion">الإصدار الحالي</string>
+    <string name="UP_BuildType">نوع البناء</string>
+    <string name="UP_BTRelease">مستقر</string>
+    <string name="UP_BTBeta">تجريبي</string>
+    <string name="UP_InstallBetas">تثبيت الإصدارات التجريبية</string>
+    <string name="UP_Auto_OTA">التحقق عند التشغيل</string>
+    <string name="UP_CheckForUpdates">البحث عن تحديثات</string>
+    <string name="UP_UpdateAvailable">يتوفر تحديث!</string>
+    <string name="UP_Version">الإصدار</string>
+    <string name="UP_Download">تنزيل</string>
+    <string name="DP_DonatesMoreInfo">لمعرفة تفاصيل الاشتراك، تواصل مع **@Lx5x5**.</string>
+    <string name="DP_DonatesThanks">شكرًا لاشتراكك في X5Gram!</string>
+    <string name="DP_DonateBadge">اختر اشتراكك وافتح المزايا</string>
+
+    <string name="DP_Donate_Badge_desc">1. **شارة X5Gram** بجانب اسمك.</string>
+    <string name="DP_Donate_MsgMenuCompactView_Desc">2. عرض مختصر لعناصر **قائمة الرسالة**.</string>
+    <string name="DP_Donate_FoldersAtBottom_Desc">3. **شريط المجلدات** أسفل الشاشة.</string>
+    <string name="DP_Donate_EpicBadge_desc">1. **شارة X5Gram مميزة** بجانب اسمك.</string>
+    <string name="DP_Donate_GiftMarket_Desc">2. زر **سوق الهدايا** في القائمة الجانبية.</string>
+    <string name="DP_Donate_MessageFilter_Desc">3. ميزة **تصفية الرسائل**.</string>
+    <string name="DP_Donate_MessageMenu_Desc">4. قائمة رسائل **بنمط iOS**، غير مدعومة على الأجهزة اللوحية.</string>
+    <string name="DP_Donate_Cheque">أرسل تأكيد الدفع إلى **@Lx5x5** لتفعيل اشتراكك.</string>
+    <string name="DP_Donate_Terms">يرجى قراءة **شروط الاشتراك** قبل الدفع، بما فيها تفاصيل التفعيل وسياسة الاسترداد.</string>
+    <string name="DP_Donate_Counter_one">انضم **%1$d** شخص إلى اشتراكات X5Gram.</string>
+    <string name="DP_Donate_Counter_few">انضم **%1$d** أشخاص إلى اشتراكات X5Gram.</string>
+    <string name="DP_Donate_Counter_many">انضم **%1$d** شخصًا إلى اشتراكات X5Gram.</string>
+    <string name="DP_Donate_Counter_other">عدد المشتركين في X5Gram: **%1$d**.</string>
+    <string name="DP_Donate_Bulletin">اشترك **%s** في **X5Gram**!</string>
+    <string name="DP_Support">الاشتراكات</string>
+    <string name="DP_SupportOptions">الاشتراكات</string>
+    <string name="DP_CameraCutoutHeader">لقطات شاشة تحمل الشعار</string>
+    <string name="DP_CameraCutout">عرض شعار X5Gram</string>
+    <string name="DP_CameraCutoutDesc">يمكن عرض شعار X5Gram أسفل فتحة الكاميرا ليظهر في لقطات الشاشة.\nإذا ظهر الشعار بشكل صحيح داخل منطقة الكاميرا، يرجى إبقاء الخيار مفعّلاً.\nيساعد ذلك في التعريف بالتطبيق ودعم المشروع. شكراً لك! ❤️</string>
+    <string name="DP_Donate_Exclusive">للمشتركين</string>
+    <string name="DP_Donate_ExclusiveDesc">اشترك للوصول إلى المزايا الإضافية.</string>
+    <string name="KX_FixAnimationDuration">تصحيح مدة الحركة</string>
+    <string name="AccDescrGIFs">الصور المتحركة</string>
+    <string name="AccDescrMoreOptions">المزيد من الخيارات</string>
+    <string name="AccDescrStickers">الملصقات</string>
+    <string name="ActionsChartTitle">الإجراءات</string>
+    <string name="AnonymousNumber">رقم قابل للاقتناء</string>
+    <string name="AppIcon">أيقونة التطبيق</string>
+    <string name="ApplyTheme">تطبيق</string>
+    <string name="ArchivedChats">المحادثات المؤرشفة</string>
+    <string name="AutoLockDisabled">معطّل</string>
+    <string name="BusinessHoursProfile">ساعات العمل</string>
+    <string name="BusinessHoursProfileNowOpen">مفتوح</string>
+    <string name="BusinessProfileLocation">الموقع</string>
+    <string name="CardNumberCopied">تم نسخ رقم البطاقة إلى الحافظة</string>
+    <string name="ChannelAdministrators">المشرفون</string>
+    <string name="ChannelMembers">الأعضاء</string>
+    <string name="ChannelPermissions">الصلاحيات</string>
+    <string name="Community">المجتمع</string>
+    <string name="CopyLink">نسخ الرابط</string>
+    <string name="EditInfo">تعديل المعلومات</string>
+    <string name="EventLog">الإجراءات الأخيرة</string>
+    <string name="FilterAllChats">كل المحادثات</string>
+    <string name="FilterBots">البوتات</string>
+    <string name="FilterChannels">القنوات</string>
+    <string name="FilterChats">المحادثات</string>
+    <string name="FilterContacts">جهات الاتصال</string>
+    <string name="FilterGroups">المجموعات</string>
+    <string name="FilterNameNonMuted">غير المكتومة</string>
+    <string name="FilterNameUnread">غير المقروءة</string>
+    <string name="FilterNonContacts">غير جهات الاتصال</string>
+    <string name="FilterStories">القصص</string>
+    <string name="Gift2HideGift">إخفاء</string>
+    <string name="Gift2ShowGift">إظهار</string>
+    <string name="Gift2TitleSelf1">شراء هدية</string>
+    <string name="Gift2UniqueTitle2">هدية</string>
+    <string name="GiftValue2">القيمة</string>
+    <string name="Info">معلومات</string>
+    <string name="LiteBatteryDisabled">إيقاف</string>
+    <string name="LiteBatteryEnabled">تشغيل</string>
+    <string name="LiteMode">المؤثرات المتحركة</string>
+    <string name="LocalMiscellaneousCache">متفرقات</string>
+    <string name="MenuProxyDisabled">معطّل</string>
+    <string name="Message">رسالة</string>
+    <string name="MyProfile">ملفي الشخصي</string>
+    <string name="NotificationsSound">صوت الإشعارات</string>
+    <string name="NumberUnknown">غير معروف</string>
+    <string name="Online">متصل الآن</string>
+    <string name="Passcode">قفل برمز مرور</string>
+    <string name="PhoneMobile">الهاتف المحمول</string>
+    <string name="PremiumPreviewAppIcon">أيقونة تطبيق Premium</string>
+    <string name="ProfileBirthday">تاريخ الميلاد</string>
+    <string name="ProfileJoinChannel">الانضمام للقناة</string>
+    <string name="QualityAuto">تلقائي</string>
+    <string name="Reactions">التفاعلات</string>
+    <string name="Refresh">إعادة تحميل</string>
+    <string name="RepostToStory">إعادة نشر\nفي القصة</string>
+    <string name="RoundVideoBitrate">معدل بت الفيديو</string>
+    <string name="RoundVideoCameraResolutionHigh">عالية</string>
+    <string name="RoundVideoCameraResolutionLow">منخفضة</string>
+    <string name="RoundVideoCameraResolutionMedium">متوسطة</string>
+    <string name="RoundVideoGeneralInfo">يُستخدم معدل 60 إطاراً بالثانية فقط إذا دعمته الكاميرتان الأمامية والخلفية؛ وإلا يُستخدم معدل 30 إطاراً.</string>
+    <string name="RoundVideoOutputResolution">دقة الفيديو الناتج</string>
+    <string name="SavedMessages">الرسائل المحفوظة</string>
+    <string name="Search">بحث</string>
+    <string name="Settings">الإعدادات</string>
+    <string name="SettingsAccount">الحساب</string>
+    <string name="SettingsAccountInfo">الرقم واسم المستخدم والنبذة</string>
+    <string name="SettingsAccounts">الحسابات</string>
+    <string name="SettingsFolders">مجلدات المحادثات</string>
+    <string name="SettingsFoldersInfo">تنظيم المحادثات في مجلدات</string>
+    <string name="SettingsNotifications">الإشعارات</string>
+    <string name="SettingsPrivacySecurity">الخصوصية والأمان</string>
+    <string name="StarsTOSLink">https://telegram.org/tos</string>
+    <string name="StatisticsAndBoosts">الإحصاءات والتعزيزات</string>
+    <string name="StickersName">الملصقات</string>
+    <string name="TelegramPremium">تيليجرام Premium</string>
+    <string name="TelegramStars">نجوم تيليجرام</string>
+    <string name="TelegramStarsInfo2">اشترِ النجوم لفتح المحتوى والخدمات\nفي تطبيقات تيليجرام المصغرة. **المزيد عن النجوم &gt;**</string>
+    <string name="TextCopied">تم نسخ النص إلى الحافظة</string>
+    <string name="ThemeResetToDefaults">إعادة الضبط للافتراضي</string>
+    <string name="TranslateMessage">ترجمة</string>
+    <string name="TypeMessage">رسالة</string>
+    <string name="UnlockPremiumIcons">فتح أيقونات Premium</string>
+    <string name="UserColorTabProfile">الملف الشخصي</string>
+    <string name="YourStarsBalance">رصيد نجومك</string>
+    <string name="X5_StarsStandardPrice">الاشتراك العادي\n50 نجمة ⭐</string>
+    <string name="X5_StarsFullPrice">الاشتراك الكامل\n100 نجمة ⭐</string>
+    <string name="X5_StarsManualInstructions">لتفعيل اشتراكك، أرسل 50 نجمة للاشتراك العادي أو 100 نجمة للكامل إلى **@Lx5x5**، ثم أرسل إثبات الدفع ومعرّف حسابك. يتحقق المطوّر من الدفع ويفعّل الاشتراك يدويًا، وليس تلقائيًا.</string>
+    <string name="X5_ExpMemory">إدارة نفاد الذاكرة</string>
+    <string name="X5_ExpHeap">معلومات ذاكرة التطبيق</string>
+    <string name="X5_ExpHeapMax">الحد الأقصى للذاكرة</string>
+    <string name="X5_ExpHeapUsed">الذاكرة المستخدمة</string>
+    <string name="X5_ExpHeapPercent">نسبة الذاكرة المستخدمة</string>
+    <string name="X5_ExpHeapClean">تنظيف الذاكرة</string>
+    <string name="X5_ExpMemoryWarning">التنبيه عند تجاوز استخدام الذاكرة</string>
+    <string name="X5_ExpDeveloper">للمطوّر</string>
+    <string name="X5_ExpMemoryTest">اختبار تنبيه نفاد الذاكرة</string>
+    <string name="X5_ExpMisc">متفرقات</string>
+    <string name="X5_ExpRpc">عرض جميع أخطاء RPC</string>
+    <string name="X5_ExpRpcDesc">عرض أخطاء الاتصال بخوادم تيليجرام كرسائل منبثقة.</string>
+    <string name="X5_ExpTime">تنسيق الوقت الافتراضي في المحادثات</string>
+    <string name="X5_ExpTimeDesc">بدلًا من تنسيق iOS وتيليجرام سطح المكتب</string>
+    <string name="X5_ExpPerformance">تحديد فئة الأداء يدويًا</string>
+    <string name="X5_ExpCalls">إصلاح إشعارات المكالمات</string>
+    <string name="X5_ExpPunctuation">استبدال علامات الترقيم</string>
+    <string name="X5_ExpPunctuationDesc">استبدال علامات الاقتباس والشرطات كما في تيليجرام سطح المكتب</string>
+    <string name="X5_ExpSuggestions">إصلاح اقتراحات الكتابة</string>
+    <string name="X5_ExpSuggestionsDesc">إصلاح اختفاء الإيموجي والتنسيق عند ظهور اقتراحات لوحة مفاتيح سامسونج</string>
+    <string name="X5_ExpChinese">إصلاح لوحات المفاتيح الصينية</string>
+    <string name="X5_ExpChineseDesc">إصلاح إدخال النص الفارغ من لوحة المفاتيح</string>
+    <string name="X5_ExpZoom">إصلاح مستويات التقريب</string>
+    <string name="X5_ExpZoomDesc">إصلاح شريط التقريب ومستوياته على بعض الأجهزة</string>
+    <string name="X5_ExpAudio">مصدر صوت الميكروفون</string>
+    <string name="X5_ExpVideoQuality">إرسال الفيديو بأعلى جودة</string>
+    <string name="X5_ExpVideoQualityDesc">اختيار أعلى جودة تلقائيًا عند إرسال الفيديو</string>
+    <string name="X5_ExpGif">تشغيل الصور المتحركة كفيديو</string>
+    <string name="X5_ExpTimestamp">إخفاء وقت تقدّم الفيديو</string>
+    <string name="X5_ExpTimestampDesc">موضع المشاهدة المحفوظ للفيديو؛ للعودة إلى النقطة التي توقفت عندها.</string>
+    <string name="X5_ExpHigh">مرتفع</string>
+    <string name="X5_ExpAverage">متوسط</string>
+    <string name="X5_ExpLow">منخفض</string>
+    <string name="X5_ExpMeasured"> (المقاس تلقائيًا)</string>
+    <string name="X5_AudioDefault">الافتراضي</string>
+    <string name="X5_AudioCamcorder">تسجيل الكاميرا</string>
+    <string name="X5_AudioMic">الميكروفون</string>
+    <string name="X5_AudioRemote">مزيج الصوت البعيد</string>
+    <string name="X5_AudioRaw">الصوت الخام</string>
+    <string name="X5_AudioCall">المكالمة الصوتية</string>
+    <string name="X5_AudioCommunication">التواصل الصوتي</string>
+    <string name="X5_AudioDownlink">صوت الطرف الآخر</string>
+    <string name="X5_AudioPerformance">الأداء الصوتي</string>
+    <string name="X5_AudioRecognition">التعرّف على الصوت</string>
+    <string name="X5_AudioUplink">الصوت الصادر</string>
+    <string name="X5_LogoEditor">حجم الشعار وموقعه ومعاينته</string>
+    <string name="X5_LogoHint">المعاينة مباشرة على الشعار أعلى الشاشة. كل ضغطة تحرّكه 1dp، والحجم بين 50٪ و150٪ ضمن حدود شريط الحالة. حفظ لتثبيت التغييرات أو إلغاء لاسترجاع السابق.</string>
+    <string name="X5_LogoScale">الحجم</string>
+    <string name="X5_LogoHorizontal">الموقع الأفقي</string>
+    <string name="X5_LogoVertical">الموقع العمودي</string>
+    <string name="X5_LogoReset">إعادة ضبط الحجم والموقع</string>
+    <string name="X5_LogoUp">فوق</string>
+    <string name="X5_LogoDown">تحت</string>
+    <string name="X5_LogoLeft">يسار</string>
+    <string name="X5_LogoRight">يمين</string>
+    <string name="X5_Developer">المطوّر</string>
+
+    <string name="X5_MaterialStyles">ماتيريال ديزاين 3</string>
+    <string name="X5_MaterialPlayer">مشغّل الموسيقى</string>
+    <string name="X5_MaterialMini">المشغّل المصغّر</string>
+
+<string name="OEPlayerFromChat">من الدردشة</string>
+    
+
+<string name="OEPlayerFromProfile">من الملف الشخصي</string>
+    
+
+<string name="OEPlayerFromSearch">من البحث</string>
+    
+
+<string name="OEPlayerMusic">الموسيقى</string>
+    
+
+<string name="OEPlayerLyrics">الكلمات</string>
+    
+
+<string name="OEPlayerQueue">التالي</string>
+    
+
+<string name="OEPlayerShuffle">ترتيب عشوائي</string>
+    
+
+<string name="OEPlayerSpeed">سرعة التشغيل</string>
+    
+
+<string name="OEPlayerSeek">التقديم</string>
+    
+
+<string name="OEPlayerOpen">فتح المشغل</string>
+    
+
+<string name="OEPlayerClassic">المشغل الكلاسيكي</string>
+    
+
+<string name="OEPlayerPlaybackOrder">ترتيب التشغيل</string>
+    
+
+<string name="OEPlayerNoLyricsTitle">لا توجد كلمات في الملف</string>
+    
+
+<string name="OEPlayerNoLyricsText">يمكنك البحث عن الكلمات في LRCLIB وlrcmux وBetter Lyrics وPaxsenix وBinimum وLyricsPlus. سيُرسل اسم المقطع إلى هذه الخدمات وإلى بحث Apple Music.</string>
+    
+
+<string name="OEPlayerFindLyrics">البحث عبر الإنترنت</string>
+    
+
+<string name="OEPlayerLyricsSearching">جارٍ البحث عن الكلمات…</string>
+    
+
+<string name="OEPlayerLyricsNotFound">لم يُعثر على الكلمات</string>
+    
+
+<string name="OEPlayerLyricsNotFoundText">لم يُرجع أيٌّ من المزوّدين كلمات لهذا المقطع.</string>
+    
+
+<string name="OEPlayerLyricsError">تعذّر تحميل الكلمات</string>
+    
+
+<string name="OEPlayerLyricsErrorText">تحقق من الاتصال وحاول مرة أخرى.</string>
+    
+
+<string name="OEPlayerRetry">إعادة المحاولة</string>
+    
+
+<string name="OEPlayerInstrumental">موسيقى بلا كلمات</string>
+    
+
+<string name="OEPlayerInstrumentalText">لا يحتوي هذا المقطع على كلمات.</string>
+    
+
+<string name="OEPlayerSourceSynced">كلمات متزامنة · %1$s</string>
+    
+
+<string name="OEPlayerSourcePlain">كلمات · %1$s</string>
+    
+
+<string name="OEPlayerSourceSyncedFile">كلمات متزامنة من الملف</string>
+    
+
+<string name="OEPlayerSourcePlainFile">كلمات من الملف</string>
+    
+
+<string name="OEPlayerCustomize">تخصيص المشغل</string>
+    
+
+<string name="OEPlayerStyleTitle">نمط المشغل</string>
+    
+
+<string name="OEPlayerStyleCover">الغلاف</string>
+    
+
+<string name="OEPlayerCoverCard">بطاقة</string>
+    
+
+<string name="OEPlayerCoverWide">عريض</string>
+    
+
+<string name="OEPlayerCoverFull">ملء الشاشة</string>
+    
+
+<string name="OEPlayerCoverDisc">أسطوانة</string>
+    
+
+<string name="OEPlayerCoverSize">الحجم</string>
+    
+
+<string name="OEPlayerCoverRadius">استدارة الزوايا</string>
+    
+
+<string name="OEPlayerDiscSpin">الدوران أثناء التشغيل</string>
+    
+
+<string name="OEPlayerCoverExtend">تمديد الغلاف للأسفل</string>
+    
+
+<string name="OEPlayerCoverSwipe">اسحب الغلاف لتبديل المقاطع</string>
+    
+
+<string name="OEPlayerStyleTitleSection">العنوان</string>
+    
+
+<string name="OEPlayerAlignStart">يسار</string>
+    
+
+<string name="OEPlayerAlignCenter">في المنتصف</string>
+    
+
+<string name="OEPlayerSizeSmall">صغير</string>
+    
+
+<string name="OEPlayerSizeMedium">متوسط</string>
+    
+
+<string name="OEPlayerSizeLarge">كبير</string>
+    
+
+<string name="OEPlayerTitleBelow">أسفل الغلاف</string>
+    
+
+<string name="OEPlayerTitleAboveCover">أعلى الغلاف</string>
+    
+
+<string name="OEPlayerShowLike">زر «الحفظ في الملف الشخصي»</string>
+    
+
+<string name="OEPlayerShowSource">يُشغَّل من</string>
+    
+
+<string name="OEPlayerBlockProgress">شريط التقدم</string>
+    
+
+<string name="OEPlayerBlockControls">أزرار التحكم</string>
+    
+
+<string name="OEPlayerShowModes">خلط وتكرار</string>
+    
+
+<string name="OEPlayerShowWave">شريط تقدم متموج</string>
+    
+
+<string name="OEPlayerControlsCompact">مضغوطة</string>
+    
+
+<string name="OEPlayerControlsNormal">عادية</string>
+    
+
+<string name="OEPlayerControlsLarge">كبيرة</string>
+    
+
+<string name="OEPlayerStyleColors">الألوان والخلفية</string>
+    
+
+<string name="OEPlayerColorsCover">من الغلاف</string>
+    
+
+<string name="OEPlayerColorsTheme">من السمة</string>
+    
+
+<string name="OEPlayerBackgroundSolid">ثابت</string>
+    
+
+<string name="OEPlayerBackgroundGradient">تدرج</string>
+    
+
+<string name="OEPlayerBackgroundBlur">تمويه</string>
+    
+
+<string name="OEPlayerStyleReset">إعادة تعيين</string>
+    
+
+<string name="OEPlayerMoveUp">لأعلى</string>
+    
+
+<string name="OEPlayerMoveDown">لأسفل</string>
+    
+
+<string name="OEPlayerPreviewTitle">اسم المقطع</string>
+    
+
+<string name="OEPlayerPreviewArtist">الفنان</string>
+    
+
+<string name="OEPlayerStyleMini">المشغل المصغّر</string>
+    
+
+<string name="OEPlayerMiniCoverRounded">مستديرة الزوايا</string>
+    
+
+<string name="OEPlayerMiniCoverRound">دائرية</string>
+    
+
+<string name="OEPlayerMiniCoverHidden">مخفية</string>
+    
+
+<string name="OEPlayerMiniShape">الشكل</string>
+    
+
+<string name="OEPlayerMiniShapeRounded">مستدير الزوايا</string>
+    
+
+<string name="OEPlayerMiniShapePill">كبسولة</string>
+    
+
+    
+
+<string name="OEPlayerMiniProgress">التقدّم</string>
+    
+
+<string name="OEPlayerMiniProgressRing">حلقة</string>
+    
+
+<string name="OEPlayerMiniProgressLine">شريط</string>
+    
+
+<string name="OEPlayerMiniProgressBorder">إطار</string>
+    
+
+<string name="OEPlayerMiniProgressNone">بلا</string>
+    
+
+<string name="OEPlayerMiniColors">الألوان</string>
+    
+
+<string name="OEPlayerMiniMoveHint">اسحب دائرة الموسيقى لتغيير مكانها، واضغط عليها لفتح أزرار التحكّم.</string>
+    
+
+<string name="OEPlayerMiniCompact">مضغوط</string>
+    
+
+<string name="OEPlayerMiniArtist">إظهار الفنان</string>
+    
+
+<string name="OEPlayerMiniPrevious">زر «السابق»</string>
+    
+
+<string name="OEPlayerMiniNext">زر «التالي»</string>
+    
+
+    
+
+<string name="OEPlayerStyleElements">العناصر</string>
+    
+
+<string name="OEPlayerActionsButtons">أزرار</string>
+    
+
+<string name="OEPlayerActionsIsland">جزيرة</string>
+    
+
+<string name="OEPlayerEditorTapHint">اضغط على جزء من المشغل في الأعلى لفتح إعداداته</string>
+    
+
+<string name="OEPlayerBlockActions">الإجراءات</string>
+    
+
+<string name="OEPlayerDragToReorder">اسحب لإعادة الترتيب</string>
+
+
+
+<string name="X5_MaterialEnable">تفعيل ماتيريال ديزاين 3</string>
+<string name="X5_MaterialEnableDesc">تفعيل أنماط ماتيريال ديزاين 3. متاح ضمن الاشتراك الكامل.</string>
+<string name="X5_MaterialBenefit">5. ميزة **ماتيريال ديزاين 3**.</string>
+    <string name="OEPlayerSeekBackFive">ترجيع 5 ثوانٍ</string>
+    <string name="OEPlayerSeekForwardFive">تقديم 5 ثوانٍ</string>
+    <string name="OEPlayerShowSeekFive">أزرار التقديم والترجيع 5 ثوانٍ</string>
+
+    <string name="X5_CompactSizes">تصغير المقاسات</string>
+    <string name="X5_CompactTop">تصغير مقاسات الشريط العلوي</string>
+    <string name="X5_CompactTopInfo">مقاسات مصغّرة للشريط العلوي. عطّل الخيار لاستعادة مقاساته الأصلية.</string>
+    <string name="X5_CompactPinned">تصغير مقاسات الرسائل المثبّتة</string>
+    <string name="X5_CompactPinnedInfo">تصغير خط عنوان المثبّت والعدّاد ونص الرسالة، بدون تغيير ارتفاع الشريط.</string>
+    <string name="X5_CompactMusic">تصغير مقاسات شريط الموسيقى</string>
+    <string name="X5_CompactMusicInfo">تصغير خط اسم الأغنية والفنان فقط في الشريط العادي وشريط ميتريال، بدون تغيير أبعاد الشريط أو أزراره.</string>
+    <string name="X5_TypingNamesMore">%1$s و%2$d آخرون</string>
+    <string name="X5_SubscriptionPrice">السعر</string>
+    <string name="X5_SubscriptionBenefits">المزايا</string>
+
+    <!-- X5 Ghost mode: included in the generated localization assets. -->
+    <string name="X5GhostTitle">وضع الشبح</string>
+    <string name="X5GhostDescription">للاشتراك الكامل • التحكم بالقراءة والكتابة والظهور</string>
+    <string name="X5GhostMaster">تفعيل وضع الشبح</string>
+    <string name="X5GhostRead">إخفاء قراءة الرسائل</string>
+    <string name="X5GhostStories">إخفاء مشاهدة القصص</string>
+    <string name="X5GhostTyping">إخفاء الكتابة ونشاط الرفع</string>
+    <string name="X5GhostOnline">البقاء غير متصل</string>
+    <string name="X5GhostOffline">عدم الاتصال بعد الإرسال</string>
+    <string name="X5GhostAfterSend">القراءة بعد الإرسال</string>
+    <string name="X5GhostAfterSendInfo">يرسل إشعار قراءة بعد نجاح الإرسال. معطّل افتراضيًا؛ تفعيله يكشف القراءة.</string>
+    <string name="X5GhostExceptions">الاستثناءات</string>
+    <string name="X5GhostPrivateRead">السماح بقراءة المحادثات الخاصة</string>
+    <string name="X5GhostPrivateTyping">السماح بالكتابة في المحادثات الخاصة</string>
+    <string name="X5GhostGroupRead">السماح بقراءة المجموعات</string>
+    <string name="X5GhostGroupTyping">السماح بالكتابة في المجموعات</string>
+    <string name="X5GhostChatExceptions">استثناءات كل محادثة</string>
+    <string name="X5GhostReadExceptions">استثناءات إخفاء القراءة</string>
+    <string name="X5GhostTypingExceptions">استثناءات إخفاء الكتابة</string>
+    <string name="X5GhostSelectionInfo">تُستثنى المحادثات المختارة من تأثير خيار الشبح المرتبط بها.</string>
+    <string name="X5GhostUnavailableTitle">استثناءات لا يمكن عرضها</string>
+    <string name="X5GhostUnavailableInfo">بعض الاستثناءات القديمة لا يمكن عرضها في قائمة المحادثات، ومنها المحادثات السرية أو غير المتاحة. ستبقى محفوظة ما لم تزلها بنفسك.</string>
+    <string name="X5GhostOpenPicker">اختيار المحادثات</string>
+    <string name="X5GhostManageUnavailable">إدارة الاستثناءات غير المعروضة</string>
+    <string name="X5GhostUnavailableIdsInfo">تظهر المعرّفات المحفوظة بدل الأسماء. اختر معرّفًا لإزالته بعد التأكيد.</string>
+    <string name="X5GhostRemoveUnavailable">إزالة الاستثناء</string>
+    <string name="X5GhostRemoveUnavailableInfo">هل تريد إزالة هذا الاستثناء من خيار الشبح المرتبط به؟</string>
+    <string name="X5SavedClearAllConfirm">سيُحذف أرشيف هذه الميزة المحلي لهذا الحساب بالكامل، بما فيه نسخ الرسائل المحذوفة وبياناتها ونسخ الصور والوسائط التابعة للأرشيف. لا تُحذف رسائل الخادم أو تنزيلات Telegram الأصلية أو ملفات المعرض. لا يمكن التراجع.</string>
+    <string name="X5GhostWarning">لا يمكن التراجع عن إشعارات القراءة المرسلة سابقًا. قد تكشف الرسائل والمكالمات وأنشطة أخرى وجودك؛ لا يوجد ضمان للاختفاء الكامل.</string>
+    <string name="X5GhostExceptionInfo">تسمح الاستثناءات بطلبات القراءة أو الكتابة فقط، ولا تكشف حالة الاتصال. تبقى إشعارات قراءة المحتوى غير المعروفة محجوبة عندما لا يمكن تحديد محادثتها.</string>
+    <string name="X5GhostBenefit">6. ميزة **وضع الشبح**.</string>
+
+    <!-- Saved messages: generated localization inputs -->
+    <string name="X5SavedTitle">حفظ الرسائل المحذوفة</string>
+    <string name="X5SavedDescription">للاشتراك الكامل • الاحتفاظ بنسخة محلية من الرسائل المحذوفة</string>
+    <string name="X5SavedEnable">تفعيل حفظ الرسائل المحذوفة</string>
+    <string name="X5SavedWarning">يحتفظ بالمحتوى المتاح على هذا الجهاز، ولا يسترجع رسائل لم تصلك. لا يؤرشف وسائط العرض الواحد أو الوسائط المؤقتة.</string>
+    <string name="X5SavedScope">نطاق الحفظ</string>
+    <string name="X5SavedWhere">أماكن الحفظ</string>
+    <string name="X5SavedPrivate">المحادثات الخاصة</string>
+    <string name="X5SavedGroups">المجموعات</string>
+    <string name="X5SavedChannels">القنوات</string>
+    <string name="X5SavedBotSenders">الرسائل الصادرة من البوتات</string>
+    <string name="X5SavedBotDialogs">محادثات البوتات</string>
+    <string name="X5SavedArchived">الحفظ في المحادثات المؤرشفة</string>
+    <string name="X5SavedMedia">حفظ الصور والفيديوهات والملفات</string>
+    <string name="X5SavedMediaWhere">تفاصيل حفظ الوسائط</string>
+    <string name="X5SavedPublicGroups">المجموعات العامة</string>
+    <string name="X5SavedPrivateGroups">المجموعات الخاصة</string>
+    <string name="X5SavedPublicChannels">القنوات العامة</string>
+    <string name="X5SavedPrivateChannels">القنوات الخاصة</string>
+    <string name="X5SavedMediaInfo">معطّل افتراضيًا. ينسخ الملفات المحمّلة المتاحة إلى Download/X5Gram/Saved Attachments مع فصل الحسابات والمحادثات، ويستخدم تخزين التطبيق الخاص عند تقييد الوصول. لا يسترجع الملفات غير المتاحة، وقد يستهلك مساحة كبيرة.</string>
+    <string name="X5SavedQuote">الرد على المحذوف كاقتباس</string>
+    <string name="X5SavedDim">تعتيم الرسائل المحذوفة</string>
+    <string name="X5SavedIcon">استخدام أيقونة حذف</string>
+    <string name="X5SavedMarkText">نص علامة الحذف</string>
+    <string name="X5SavedMarkColor">لون علامة الحذف</string>
+    <string name="X5SavedQuoteInfo">المعاينة تجريبية ولا ترسل شيئًا. الرد كاقتباس يرسل النص المحذوف المقتبس إلى المستلمين، ولا يعيد الرسالة الأصلية.</string>
+    <string name="X5SavedExceptions">استثناءات الحفظ</string>
+    <string name="X5SavedAccountScope">الاستثناءات منفصلة لكل حساب. أرشيف الرسائل محلي لهذه النسخة، ويُحذف عند مسح بيانات التطبيق.</string>
+    <string name="X5SavedOnly">الحفظ للمحادثات أو المرسلين المحددين فقط</string>
+    <string name="X5SavedOnlyInfo">مطفّي: تُستثنى العناصر المحددة. مفعّل: يُحفظ للمحدد فقط. تُفصل معرّفات المحادثات عن معرّفات المرسلين.</string>
+    <string name="X5SavedAddChat">اختيار محادثة</string>
+    <string name="X5SavedAddSender">اختيار مرسل</string>
+    <string name="X5SavedDeleted">محذوفة</string>
+    <string name="X5SavedPreviewMessage">رسالة محذوفة للمعاينة</string>
+    <string name="X5SavedPreviewReply">هذا رد للمعاينة</string>
+    <string name="X5SavedBenefit">7. ميزة **حفظ الرسائل المحذوفة**.</string>
+    <string name="X5SavedMediaHeader">حفظ الوسائط</string>
+    <string name="X5SavedSelectionHint">حدد العناصر المطلوبة، وتظهر المحددة بالأعلى. احفظ بعلامة الصح. القائمة منفصلة لكل حساب.</string>
+    <string name="X5SavedStorage">إدارة مساحة المحفوظات</string>
+    <string name="X5SavedLimit">الحد التلقائي للمساحة</string>
+    <string name="X5SavedUnlimited">معطّل — دون حذف تلقائي</string>
+    <string name="X5SavedLimitInfo">عند تجاوز أرشيف الحساب ونسخ وسائطه هذا الحجم، تُحذف أقدم الرسائل المحفوظة ونسخ وسائطها أولًا. الحذف نهائي. معطّل افتراضيًا، ولا يمس ذاكرة Telegram المؤقتة أو صور المعرض.</string>
+    <string name="X5SavedClearMedia">مسح قاعدة بيانات الوسائط</string>
+    <string name="X5SavedClearAll">مسح قاعدة بيانات الرسائل</string>
+    <string name="X5SavedClearInfo">التنظيف يخص نسخ أرشيف هذه الميزة لهذا الحساب فقط. يشمل تنظيف الوسائط مجلدات صورها المنسوخة، ولا يمس تنزيلات Telegram الأصلية أو ملفات المعرض.</string>
+    <string name="X5SavedClearConfirm">هل تريد مسح نسخ الأرشيف المحلية نهائيًا؟ لا يمكن التراجع، ولا يُحذف أي شيء من رسائل الخادم.</string>
+    <string name="X5SavedMessagesUsage">حجم الرسائل المحفوظة</string>
+    <string name="X5SavedMediaUsage">حجم الصور والوسائط المحفوظة</string>
+    <string name="X5SavedSizeInfo">حجم الرسائل يحسب محتواها المخزّن، وليس بنية ملف قاعدة البيانات الفارغة. حجم الوسائط يحسب ملفات هذا الحساب المنسوخة فقط. يظهر الأرشيف الفارغ بحجم صفر.</string>
+    <string name="X5PillsTitle">كبسولات الشريط</string>
+    <string name="X5PillsHint">كبسولة واحدة تظهر في حقل البحث. اسحب لأعلى أو لأسفل للتنقل.</string>
+    <string name="X5PillsSpeed">سرعة الشبكة</string>
+    <string name="X5PillsWeather">الطقس</string>
+    <string name="X5PillsRam">استهلاك RAM</string>
+    <string name="X5PillsStorage">استخدام التخزين</string>
+    <string name="X5PillsWeatherToStack">شريط الكبسولات</string>
+    <string name="X5PillsWeatherLocation">موقع الطقس</string>
+    <string name="X5PillsCurrentLocation">الموقع الحالي</string>
+    <string name="X5PillsChooseLocation">اختيار موقع من الخريطة</string>
+    <string name="X5PillsNoLocation">السماح بالموقع</string>
+    <string name="X5PillsUnavailable">غير متاح</string>
+    <string name="X5PillsCurrency">العملة المستهدفة</string>
+    <string name="X5PillsRefresh">تحديث</string>
+    <string name="X5PillsSettings">إعدادات الكبسولات</string>
+    <string name="X5PillsWeatherDisclosure">ترسل ميزة الطقس إحداثيات الموقع المحدد إلى بوت الطقس المُعدّ في تيليجرام. هل تريد المتابعة؟</string>
+    <string name="X5PillsLastUpdated">آخر تحديث</string>
+    <string name="X5PillsReorder">تغيير الترتيب</string>
+    <string name="X5PillsActive">الكبسولات النشطة</string>
+    <string name="X5PillsHidden">الكبسولات المخفية</string>
+    <string name="X5PillsShow">إظهار</string>
+    <string name="X5PillsHide">إخفاء</string>
+    <string name="X5PillsResetInfo">سيتم إخفاء جميع الكبسولات وإعادة ترتيبها الافتراضي. لن تتغير الإعدادات الأخرى أو البيانات المخزنة.</string>
+    <string name="X5PillsReset">إعادة تعيين قوائم الكبسولات</string>
+    <string name="X5PillsInfinite">التمرير اللانهائي</string>
+    <string name="X5PillsLocationNotSet">غير محدد</string>
+    <string name="X5PillsWeatherInterval">تعرض الكبسولة الطقس في النقطة المحددة. يتم تحديث البيانات مرة واحدة كل 15 دقيقة على الأكثر.</string>
+
+    <!-- Self-save for view-once media -->
+    <string name="X5SelfSaveTitle">الحفظ الذاتي</string>
+    <string name="X5SelfSaveDescription">الاشتراك الكامل • احفظ وسائط العرض الواحد ثم احرق</string>
+    <string name="X5SelfSaveWarning">يحفظ فقط الوسائط المتاحة على هذا الجهاز. تُحرق نسخة العرض الواحد الأصلية فقط بعد تأكيد الحفظ. مسار يدوي لكل رسالة — لا يتم حفظ أو حرق أي شيء تلقائياً.</string>
+    <string name="X5SelfSaveTypesHeader">أنواع الوسائط</string>
+    <string name="X5SelfSavePhotos">الصور</string>
+    <string name="X5SelfSaveVideos">الفيديوهات</string>
+    <string name="X5SelfSaveVoice">الرسائل الصوتية</string>
+    <string name="X5SelfSaveRound">الفيديو الدائري</string>
+    <string name="X5SelfSaveTypesInfo">مطفأ افتراضياً. لا يتم تفعيل أي نوع إلا عند تشغيل المفتاح الرئيسي وامتلاك هذا الحساب للاشتراك. تسري التغييرات لكل رسالة.</string>
+    <string name="X5SelfSaveMenu">حرق وحفظ</string>
+    <string name="X5SelfSaveSubSaveSaved">حفظ في الرسائل المحفوظة ثم الحرق</string>
+    <string name="X5SelfSaveSubSaveDevice">حفظ في الجهاز ثم الحرق</string>
+    <string name="X5SelfSaveSubBurnOnly">الحرق فقط</string>
+    <string name="X5SelfSaveInfo">تم حفظ نسخة قبل حرق الأصل</string>
+        <string name="X5SelfSaveSavedDevice">تم الحفظ</string>
+        <string name="X5SelfSaveError">تعذّر حفظ الوسيط. لم يتم حرق شيء.</string>
+    <string name="X5SelfSaveNotAvailable">الوسيط غير متاح</string>
+</resources>

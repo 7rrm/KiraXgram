@@ -389,16 +389,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     avatarImage.setForUserOrChat(currentChat, avatarDrawable);
                 }
             } else if (messageObject.isSponsored()) {
-                /*if (messageObject.isAdsGram) {
-                    String iconUrl = messageObject.bannerData.getAsset("icon");
-                    if (iconUrl != null) {
-                        avatarImage.setImage(ImageLocation.getForPath(iconUrl), "100_100", null, null, null, 0);
-                    }
-                } else {
-                    if (messageObject.sponsoredPhoto != null) {
-                        avatarImage.setImage(ImageLocation.getForPhoto(FileLoader.getClosestPhotoSizeWithSize(messageObject.sponsoredPhoto.sizes, dp(50), false, null, true), messageObject.sponsoredPhoto), "50_50", avatarDrawable, null, null, 0);
-                    }
-                }*/
+
                 if (messageObject.sponsoredPhoto != null) {
                     avatarImage.setImage(ImageLocation.getForPhoto(FileLoader.getClosestPhotoSizeWithSize(messageObject.sponsoredPhoto.sizes, dp(50), false, null, true), messageObject.sponsoredPhoto), "50_50", avatarDrawable, null, null, 0);
                 }
@@ -1394,7 +1385,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     int timeAudioX;
 
 
-
     final ArrayList<PollButton> oldPollButtons = new ArrayList<>();
     public final ArrayList<PollButton> pollButtons = new ArrayList<>();
     float pollAnimationProgressTime;
@@ -1629,7 +1619,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private LoadingDrawable translationLoadingDrawable;
     private ArrayList<MessageObject.TextLayoutBlock> translationLoadingDrawableText;
     private StaticLayout translationLoadingDrawableLayout;
-
 
 
     private boolean hideSideButtonByQuickShare;
@@ -1922,7 +1911,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         blurredPhotoImage.setAllowLoadingOnAttachedOnly(true);
         blurredPhotoImage.setUseRoundForThumbDrawable(true);
         radialProgress = new RadialProgress2(this, resourcesProvider);
+        radialProgress.setStyle(RadialProgress2.STYLE_MATERIAL3_FLAT);
         videoRadialProgress = new RadialProgress2(this, resourcesProvider);
+        videoRadialProgress.setStyle(RadialProgress2.STYLE_MATERIAL3_FLAT);
         videoRadialProgress.setDrawBackground(false);
         videoRadialProgress.setCircleRadius(dp(15));
         seekBar = new SeekBar(this) {
@@ -15526,12 +15517,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (!currentMessageObject.isDice()) {
             return false;
         }
-        
+
         Drawable drawable = photoImage.getDrawable();
         if (!(drawable instanceof RLottieDiceDrawable)) {
             return false;
         }
-        
+
         RLottieDiceDrawable lottieDrawable = (RLottieDiceDrawable) drawable;
         String emoji = currentMessageObject.getDiceEmoji();
         TLRPC.TL_messages_stickerSet stickerSet = MediaDataController.getInstance(currentAccount).getStickerSetByEmojiOrName(emoji);
@@ -15539,7 +15530,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             MediaDataController.getInstance(currentAccount).loadStickersByEmojiOrName(emoji, true, true);
             return false;
         }
-        
+
         int value = currentMessageObject.getDiceValue();
         if ("\uD83C\uDFB0".equals(currentMessageObject.getDiceEmoji())) {
             if (value >= 0 && value <= 64) {
@@ -15897,7 +15888,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 currentTimeString.insert(0, prefix);
             }
         }
+        int x5SavedSpanWidth = uz.unnarsx.cherrygram.saved.SavedAppearance.append(currentTimeString, messageObject, currentMessagesGroup);
         timeTextWidth = timeWidth = (int) Math.ceil(Theme.chat_timePaint.measureText(currentTimeString, 0, currentTimeString == null ? 0 : currentTimeString.length()));
+        timeTextWidth += x5SavedSpanWidth;
+        timeWidth += x5SavedSpanWidth;
         if (timeString instanceof SpannableStringBuilder) {
             if (!messageObject.isMusic() && messageObject.messageOwner.forwards > 0 && ChatsHelper.forwardsDrawable != null) {
                 timeTextWidth = timeWidth += ChatsHelper.forwardsDrawable.getIntrinsicWidth();
@@ -17955,6 +17949,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (shouldMakeMessageTransparent()) {
             canvas.restore();
         }
+        if (photoImage.getImageWidth() >= dp(40))
+            uz.unnarsx.cherrygram.saved.SavedAppearance.drawAlbumBadge(canvas, currentMessageObject, currentMessagesGroup,
+                    photoImage.getImageX() + dp(6), photoImage.getImageY() + dp(6), resourcesProvider);
     }
 
     public void drawBackgroundInternal(Canvas canvas, boolean fromParent) {
@@ -17973,7 +17970,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (!wasLayout || forcedLayout) {
             onLayout(false, getLeft(), getTop(), getRight(), getBottom());
         }
-
 
 
         final boolean hasUnsupportedBlocks = currentMessageObject.richLayout != null && currentMessageObject.richLayout.hasUnsupportedBlocks();
@@ -18077,7 +18073,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
             return result;
         }
-
 
 
         Drawable currentBackgroundShadowDrawable;
@@ -24823,7 +24818,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private TL_stars.StarGift instantViewTypeIsGiftAuction;
 
 
-
     private static boolean isSmallImageLinkPreviewType(String type) {
         return "app".equals(type) || "profile".equals(type) ||
                 "article".equals(type) || "telegram_bot".equals(type) || "telegram_botinvite".equals(type) ||
@@ -24920,7 +24914,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     private boolean shouldMakeMessageTransparent() {
-        return CherrygramMessagesConfig.INSTANCE.getMsgFilterTransparentMsg() && getMessageObject().shouldBlockMessage();
+        return uz.unnarsx.cherrygram.saved.SavedAppearance.dim(currentMessageObject, currentMessagesGroup) || (CherrygramMessagesConfig.INSTANCE.getMsgFilterTransparentMsg() && getMessageObject().shouldBlockMessage());
     }
 
     public void setCurrentMessagesGroup(MessageObject.GroupedMessages group) {
