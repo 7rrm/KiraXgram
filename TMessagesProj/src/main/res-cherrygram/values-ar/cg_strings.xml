@@ -1032,4 +1032,11 @@
     <string name="X5PillsInfinite">التمرير اللانهائي</string>
     <string name="X5PillsLocationNotSet">غير محدد</string>
     <string name="X5PillsWeatherInterval">تعرض الكبسولة الطقس في النقطة المحددة. يتم تحديث البيانات مرة واحدة كل 15 دقيقة على الأكثر.</string>
+    <string name="X5SelfDestructTitle">حفظ الذاتية</string>
+    <string name="X5SelfDestructMaster">تفعيل حفظ الذاتية</string>
+    <string name="X5SelfDestructPhoto">حفظ الصور</string>
+    <string name="X5SelfDestructVideo">حفظ الفيديوهات</string>
+    <string name="X5SelfDestructVoice">حفظ الرسائل الصوتية</string>
+    <string name="X5SelfDestructRound">حفظ الفيديوهات الدائرية</string>
+    <string name="X5SelfDestructManualInfo">إتاحة الإجراءات اليدوية للوسائط المحددة، دون حفظ تلقائي.</string>
 </resources>
