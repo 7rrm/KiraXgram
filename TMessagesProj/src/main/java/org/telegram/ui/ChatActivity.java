@@ -33478,7 +33478,8 @@ public class ChatActivity extends BaseFragment implements
             final boolean isReactionsAvailableFinal = !suggestEdit && isReactionsAvailable;
 
             int flags = 0;
-            if (isReactionsViewAvailable || showMessageSeen || showSponsorInfo || showGemini) {
+            final boolean selfSaveMenuOption = options.contains(ChatActivityHelper.OPTION_SELF_SAVE);
+            if (isReactionsViewAvailable || showMessageSeen || showSponsorInfo || showGemini || selfSaveMenuOption) {
                 flags |= ActionBarPopupWindow.ActionBarPopupWindowLayout.FLAG_USE_SWIPEBACK;
             }
 
@@ -34346,8 +34347,21 @@ public class ChatActivity extends BaseFragment implements
                         if (selectedObject == null || i >= options.size()) {
                             return;
                         }
+                        if (option == ChatActivityHelper.OPTION_SELF_SAVE) {
+                            cell.openSwipeBack();
+                            return;
+                        }
                         processSelectedOption(options.get(i));
                     });
+                    if (option == ChatActivityHelper.OPTION_SELF_SAVE) {
+                        cell.openSwipeBackLayout = () -> {
+                            if (selectedObject != null) {
+                                uz.unnarsx.cherrygram.selfsave.SelfSaveSubmenu.INSTANCE.open(
+                                    this, selectedObject,
+                                    uz.unnarsx.cherrygram.selfsave.SelfSaveConfig.typeOf(selectedObject));
+                            }
+                        };
+                    }
                     if (option == OPTION_TRANSLATE) {
                         final boolean translateEnabled = getMessagesController().getTranslateController().isContextTranslateEnabled();
                         String toLangDefault = LocaleController.getInstance().getCurrentLocale().getLanguage();

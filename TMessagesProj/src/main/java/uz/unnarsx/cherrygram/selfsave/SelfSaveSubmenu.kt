@@ -48,7 +48,6 @@ object SelfSaveSubmenu {
         linearLayout.addView(backCell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
 
         val gapParams = LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 8)
-        val gap = View(context)
 
         val options = listOf(
             Triple(R.string.X5SelfSaveSubSaveSaved, R.drawable.msg_saved) {
@@ -66,7 +65,7 @@ object SelfSaveSubmenu {
         )
 
         options.forEach { (textRes, iconRes, action) ->
-            linearLayout.addView(gap, gapParams)
+            linearLayout.addView(View(context), gapParams)
             val cell = ActionBarMenuSubItem(context, false, false, chatActivity.resourceProvider)
             cell.setItemHeight(52)
             cell.setTextAndIcon(getString(textRes), iconRes)
