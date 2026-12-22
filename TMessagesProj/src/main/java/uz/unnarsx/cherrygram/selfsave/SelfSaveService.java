@@ -117,11 +117,11 @@ public final class SelfSaveService {
 
     final File tempFile = SelfSaveMedia.resolveDecryptedTempFile(ctx, account, message);
     if (tempFile == null) {
-      showError(chatActivity, "Save preparation failed. Nothing was burned.");
+      showError(chatActivity, LocaleController.getString(R.string.X5SelfSaveError));
       return;
     }
     if (!tempFile.exists() || tempFile.length() <= 0) {
-      showError(chatActivity, "Save preparation failed. Nothing was burned.");
+      showError(chatActivity, LocaleController.getString(R.string.X5SelfSaveError));
       deleteTempFile(tempFile);
       return;
     }
@@ -137,7 +137,7 @@ public final class SelfSaveService {
       @Override
       public void run() {
         if (!finished[0]) {
-          showError(chatActivity, "Save did not complete. Nothing was burned.");
+          showError(chatActivity, LocaleController.getString(R.string.X5SelfSaveError));
           deleteTempFile(tempFile);
         }
       }
@@ -170,14 +170,14 @@ public final class SelfSaveService {
                   ? LocaleController.getString(R.string.X5SelfSaveSavedSaved)
                   : LocaleController.getString(R.string.X5SelfSaveSavedDevice));
             } else {
-              showError(chatActivity, "Could not save the media. Nothing was burned.");
+              showError(chatActivity, LocaleController.getString(R.string.X5SelfSaveError));
               deleteTempFile(tempFile);
             }
           });
     } catch (Exception e) {
       finished[0] = true;
       CherrygramLogger.e(e);
-      showError(chatActivity, "Save failed. Media was NOT burned.");
+      showError(chatActivity, LocaleController.getString(R.string.X5SelfSaveError));
       deleteTempFile(tempFile);
     }
   }
