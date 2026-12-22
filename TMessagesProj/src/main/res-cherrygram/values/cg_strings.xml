@@ -1100,9 +1100,7 @@
     <string name="X5SelfSaveSubSaveDevice">Save to device then burn</string>
     <string name="X5SelfSaveSubBurnOnly">Burn only</string>
     <string name="X5SelfSaveInfo">A copy was saved before the original burned</string>
-    <string name="X5SelfSaveSavedSaved">Copied to Saved messages; original burned</string>
-    <string name="X5SelfSaveSavedDevice">Saved and burned</string>
-    <string name="X5SelfSaveBurned">Original burned</string>
-    <string name="X5SelfSaveError">Could not save the media. Nothing was burned.</string>
+        <string name="X5SelfSaveSavedDevice">Saved</string>
+        <string name="X5SelfSaveError">Could not save the media. Nothing was burned.</string>
     <string name="X5SelfSaveNotAvailable">Media not available</string>
 </resources>

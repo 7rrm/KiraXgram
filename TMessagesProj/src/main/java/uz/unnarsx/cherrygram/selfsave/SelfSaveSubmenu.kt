@@ -21,7 +21,6 @@ import org.telegram.ui.ActionBar.ActionBarMenuSubItem
 import org.telegram.ui.ActionBar.ActionBarPopupWindow
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.LayoutHelper
-import org.telegram.ui.Components.BulletinFactory
 import uz.unnarsx.cherrygram.selfsave.SelfSaveService
 
 /**
@@ -58,9 +57,6 @@ object SelfSaveSubmenu {
             },
             Triple(R.string.X5SelfSaveSubBurnOnly, R.drawable.filled_fire) {
                 SelfSaveService.burnOnly(chatActivity, message)
-                if (BulletinFactory.canShowBulletin(chatActivity)) {
-                    BulletinFactory.of(chatActivity).createSimpleBulletin(R.raw.fire_on, getString(R.string.X5SelfSaveBurned)).show()
-                }
             }
         )
 

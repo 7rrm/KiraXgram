@@ -166,9 +166,7 @@ public final class SelfSaveService {
                 deleteTempFile(tempFile);
               }
               burnNow(chatActivity, message);
-              showSuccess(chatActivity, sendToSavedMessages
-                  ? LocaleController.getString(R.string.X5SelfSaveSavedSaved)
-                  : LocaleController.getString(R.string.X5SelfSaveSavedDevice));
+              showSuccess(chatActivity, LocaleController.getString(R.string.X5SelfSaveSavedDevice));
             } else {
               showError(chatActivity, LocaleController.getString(R.string.X5SelfSaveError));
               deleteTempFile(tempFile);

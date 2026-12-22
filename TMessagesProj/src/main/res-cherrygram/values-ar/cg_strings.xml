@@ -1048,9 +1048,7 @@
     <string name="X5SelfSaveSubSaveDevice">حفظ في الجهاز ثم الحرق</string>
     <string name="X5SelfSaveSubBurnOnly">الحرق فقط</string>
     <string name="X5SelfSaveInfo">تم حفظ نسخة قبل حرق الأصل</string>
-    <string name="X5SelfSaveSavedSaved">تم نسخ الوسيط إلى الرسائل المحفوظة؛ وحرق الأصل</string>
-    <string name="X5SelfSaveSavedDevice">تم حفظ الوسيط وحرقه</string>
-    <string name="X5SelfSaveBurned">تم حرق الأصل</string>
-    <string name="X5SelfSaveError">تعذّر حفظ الوسيط. لم يتم حرق شيء.</string>
+        <string name="X5SelfSaveSavedDevice">تم الحفظ</string>
+        <string name="X5SelfSaveError">تعذّر حفظ الوسيط. لم يتم حرق شيء.</string>
     <string name="X5SelfSaveNotAvailable">الوسيط غير متاح</string>
 </resources>
