@@ -617,7 +617,7 @@ public class ChatActivityHelper extends BaseController {
                     Toast.makeText(chatActivity.getParentActivity(), getString(R.string.X5SelfSaveNotAvailable), Toast.LENGTH_SHORT).show();
                     break;
                 }
-                uz.unnarsx.cherrygram.selfsave.SelfSaveSubmenu.INSTANCE.open(chatActivity, object, type);
+                uz.unnarsx.cherrygram.selfsave.SelfSaveSubmenu.open(chatActivity, object, type);
                 break;
             }
             case OPTION_TRANSLATE_DOUBLE_TAP: {

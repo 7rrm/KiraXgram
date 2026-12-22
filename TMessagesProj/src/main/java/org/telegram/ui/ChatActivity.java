@@ -34356,7 +34356,7 @@ public class ChatActivity extends BaseFragment implements
                     if (option == ChatActivityHelper.OPTION_SELF_SAVE) {
                         cell.openSwipeBackLayout = () -> {
                             if (selectedObject != null) {
-                                uz.unnarsx.cherrygram.selfsave.SelfSaveSubmenu.INSTANCE.open(
+                                uz.unnarsx.cherrygram.selfsave.SelfSaveSubmenu.open(
                                     this, selectedObject,
                                     uz.unnarsx.cherrygram.selfsave.SelfSaveConfig.typeOf(selectedObject));
                             }
