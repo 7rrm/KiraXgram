@@ -13,7 +13,7 @@
 package uz.unnarsx.cherrygram.selfsave
 
 import android.widget.LinearLayout
-import android.view.View
+import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.R
@@ -32,48 +32,45 @@ object SelfSaveSubmenu {
     fun open(chatActivity: ChatActivity, message: MessageObject, type: Int) {
         val popupWindow = chatActivity.scrimPopupWindow ?: return
         val layout = popupWindow.getContentView() as? ActionBarPopupWindow.ActionBarPopupWindowLayout ?: return
-        val swipeBack = layout.getSwipeBack() ?: return
-
         val context = chatActivity.parentActivity ?: return
         val linearLayout = LinearLayout(context)
         linearLayout.orientation = LinearLayout.VERTICAL
 
-        val backCell = ActionBarMenuSubItem(context, true, false, chatActivity.resourceProvider)
+        val backCell = ActionBarMenuSubItem(chatActivity.parentActivity, true, false, chatActivity.resourceProvider)
         backCell.setItemHeight(46)
         backCell.setTextAndIcon(getString(R.string.X5SelfSaveMenu), R.drawable.msg_arrow_back)
         backCell.setOnClickListener {
-            swipeBack.closeForeground()
+            layout.swipeBack?.closeForeground()
         }
         linearLayout.addView(backCell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
 
-        val gapParams = LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 8)
-
-        val options = listOf(
-            Triple(R.string.X5SelfSaveSubSaveSaved, R.drawable.msg_saved) {
-                SelfSaveService.saveToSavedMessagesThenBurn(chatActivity, message, type)
-            },
-            Triple(R.string.X5SelfSaveSubSaveDevice, R.drawable.msg_gallery) {
-                SelfSaveService.saveDeviceThenBurn(chatActivity, message, type)
-            },
-            Triple(R.string.X5SelfSaveSubBurnOnly, R.drawable.filled_fire) {
-                SelfSaveService.burnOnly(chatActivity, message)
-            }
+        val options = arrayOf(
+            Triple(R.string.X5SelfSaveSubSaveSaved, R.drawable.msg_saved, "saved"),
+            Triple(R.string.X5SelfSaveSubSaveDevice, R.drawable.msg_gallery, "device"),
+            Triple(R.string.X5SelfSaveSubBurnOnly, R.drawable.filled_fire, "burn")
         )
 
-        options.forEach { (textRes, iconRes, action) ->
-            linearLayout.addView(View(context), gapParams)
-            val cell = ActionBarMenuSubItem(context, false, false, chatActivity.resourceProvider)
+        options.forEach { (textRes, iconRes, kind) ->
+            linearLayout.addView(
+                android.view.View(context),
+                LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, dp(8f))
+            )
+            val cell = ActionBarMenuSubItem(chatActivity.parentActivity, false, false, chatActivity.resourceProvider)
             cell.setItemHeight(52)
             cell.setTextAndIcon(getString(textRes), iconRes)
             cell.setOnClickListener {
-                swipeBack.closeForeground()
+                layout.swipeBack?.closeForeground()
                 chatActivity.closeMenu()
-                action()
+                when (kind) {
+                    "saved" -> SelfSaveService.saveToSavedMessagesThenBurn(chatActivity, message, type)
+                    "device" -> SelfSaveService.saveDeviceThenBurn(chatActivity, message, type)
+                    else -> SelfSaveService.burnOnly(chatActivity, message)
+                }
             }
             linearLayout.addView(cell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
         }
 
         val foregroundIndex = layout.addViewToSwipeBack(linearLayout)
-        swipeBack.openForeground(foregroundIndex)
+        layout.swipeBack?.openForeground(foregroundIndex)
     }
 }
