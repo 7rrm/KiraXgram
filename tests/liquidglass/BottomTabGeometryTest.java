@@ -8,7 +8,7 @@ public final class BottomTabGeometryTest {
     }
 
     public static void main(String[] args) {
-        float inset = 4f, lensWidth = 48f;
+        float inset = 4f;
         for (boolean ltr : new boolean[] {true, false}) {
             for (int count = 1; count <= 8; count++) {
                 for (float tabWidth : new float[] {38f, 57.5f, 90f}) {
@@ -18,9 +18,11 @@ public final class BottomTabGeometryTest {
                             float physical = ltr ? index : count - 1 - index;
                             float x = inset + panelOffset + (physical + 0.5f) * tabWidth;
                             near(index, BottomTabGeometry.logicalPosition(x, inset, panelOffset, tabWidth, count, ltr));
-                            float baseLeft = ltr ? inset : inset + innerWidth - lensWidth;
-                            float center = baseLeft + BottomTabGeometry.lensTranslation(index, tabWidth, lensWidth, panelOffset, ltr) + lensWidth / 2f;
-                            near(x, center);
+                            for (float lensWidth : new float[] {tabWidth, 48f, tabWidth * .75f}) {
+                                float baseLeft = ltr ? inset : inset + innerWidth - lensWidth;
+                                float center = baseLeft + BottomTabGeometry.lensTranslation(index, tabWidth, lensWidth, panelOffset, ltr) + lensWidth / 2f;
+                                near(x, center);
+                            }
                             if (count > 1 && physical < count - 1) {
                                 float right = BottomTabGeometry.logicalPosition(x + tabWidth / 4f, inset, panelOffset, tabWidth, count, ltr);
                                 near(index + (ltr ? .25f : -.25f), right);

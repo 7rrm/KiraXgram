@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -111,6 +111,9 @@ fun LiquidBottomTabs(
         val tabWidth = with(density) {
             (constraints.maxWidth.toFloat() - 8f.dp.toPx()) / tabsCount
         }
+        val lensWidth = with(density) { tabWidth.coerceAtLeast(0f).toDp() }
+        // Never make a narrow-cell lens taller than it is wide.
+        val lensHeight = minOf(lensWidth, indicatorHeight)
 
         val offsetAnimation = remember { Animatable(0f) }
         val panelOffset by remember(density, constraints.maxWidth) {
@@ -358,7 +361,8 @@ fun LiquidBottomTabs(
                             drawRect(Color.Black.copy(alpha = 0.03f * progress))
                         }
                     )
-                    .size(indicatorHeight)
+                    .width(lensWidth)
+                    .height(lensHeight)
             )
         }
     }
