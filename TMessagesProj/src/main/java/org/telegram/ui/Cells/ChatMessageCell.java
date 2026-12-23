@@ -19976,6 +19976,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     canvas.drawRoundRect(AndroidUtilities.rectTmp, dp(8), dp(8), Theme.chat_adminPaint);
                     Theme.chat_adminPaint.setAlpha(wasAlpha);
                 }
+                // an RTL label is aligned to the right of a layout that is wider than it (by the pill's padding):
+                // bring its line to ax, where the pill is measured from. 0 for an LTR label
+                canvas.translate(-adminLayout.getLineLeft(0), 0);
                 adminLayout.draw(canvas);
                 canvas.restore();
             }
