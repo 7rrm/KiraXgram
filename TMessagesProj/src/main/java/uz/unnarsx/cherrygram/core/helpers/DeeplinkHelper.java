@@ -142,8 +142,8 @@ public class DeeplinkHelper {
             case DeepLinksRepo.CG_General -> {
                 fragment = CherrygramPreferencesNavigator.INSTANCE.createGeneral(hostFragment);
             }
-            case DeepLinksRepo.CG_Messages_And_Profiles -> {
-                fragment = CherrygramPreferencesNavigator.INSTANCE.createMessagesAndProfiles(hostFragment);
+            case DeepLinksRepo.CG_Profiles, DeepLinksRepo.CG_Profiles_Old -> {
+                fragment = CherrygramPreferencesNavigator.INSTANCE.createProfiles(hostFragment);
             }
             case DeepLinksRepo.CG_Premium -> {
                 // Fuckoff :)
@@ -200,7 +200,8 @@ public class DeeplinkHelper {
         public static final String CG_Folders = "folders";
         public static final String CG_Luck = "luck";
         public static final String CG_Tabs = "tabs";
-        public static final String CG_Messages_And_Profiles = "messages_profiles";
+        public static final String CG_Profiles = "profiles";
+        public static final String CG_Profiles_Old = "messages_profiles";
 
         public static final String CG_Chats = "chats";
         public static final String CG_Gemini = "gemini";
@@ -318,8 +319,8 @@ public class DeeplinkHelper {
                     CherrygramPreferencesNavigator.INSTANCE.createGeneral(fragment);
                     return;
                 }
-                case DeepLinksRepoDeprecated.CG_Messages_And_Profiles -> {
-                    CherrygramPreferencesNavigator.INSTANCE.createMessagesAndProfiles(fragment);
+                case DeepLinksRepoDeprecated.CG_Profiles, DeepLinksRepoDeprecated.CG_Profiles_Old -> {
+                    CherrygramPreferencesNavigator.INSTANCE.createProfiles(fragment);
                     return;
                 }
                 case DeepLinksRepoDeprecated.CG_Premium -> {
@@ -381,7 +382,8 @@ public class DeeplinkHelper {
         public static final String CG_Folders = "cg_folders";
         public static final String CG_Luck = "cg_luck";
         public static final String CG_Tabs = "cg_tabs";
-        public static final String CG_Messages_And_Profiles = "cg_messages_profiles";
+        public static final String CG_Profiles = "cg_profiles";
+        public static final String CG_Profiles_Old = "cg_messages_profiles";
 
         public static final String CG_Chats = "cg_chats";
         public static final String CG_Gemini = "cg_gemini";

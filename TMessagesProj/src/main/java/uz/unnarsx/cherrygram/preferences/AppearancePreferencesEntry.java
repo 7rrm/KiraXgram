@@ -234,11 +234,11 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
                         Theme.isCurrentThemeDay() ? colors.getSecond() : colors.getFirst(),
                         Theme.isCurrentThemeDay() ? colors.getFirst() : colors.getSecond(),
                         R.drawable.settings_customize_filled_solar,
-                        getString(R.string.CP_ProfileReplyBackground),
+                        getString(R.string.UserColorTabProfile),
                         getString(R.string.CGP_MessagesProfiles_Desc),
                         true
                 )
-                .slug(DeeplinkHelper.DeepLinksRepo.CG_Messages_And_Profiles)
+                .slug(DeeplinkHelper.DeepLinksRepo.CG_Profiles)
         );
         items.add(UItem.asShadow(null));
     }
@@ -358,7 +358,7 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
             listView.getLayoutManager().setMeasurementCacheEnabled(false);
             getParentLayout().rebuildAllFragmentViews(false, false);
         } else if (item.id == messagesAndProfilesRow) {
-            CherrygramPreferencesNavigator.INSTANCE.createMessagesAndProfiles(this);
+            CherrygramPreferencesNavigator.INSTANCE.createProfiles(this);
         }
     }
 

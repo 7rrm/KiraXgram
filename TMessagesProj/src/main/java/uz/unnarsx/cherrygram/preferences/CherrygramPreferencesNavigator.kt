@@ -36,8 +36,8 @@ object CherrygramPreferencesNavigator {
     fun createTabs(fragment: BaseFragment): BaseFragment =
         MainTabsPreferencesEntry().also(fragment::presentFragment)
 
-    fun createMessagesAndProfiles(fragment: BaseFragment): BaseFragment =
-        MessagesAndProfilesPreferencesEntry().also(fragment::presentFragment)
+    fun createProfiles(fragment: BaseFragment): BaseFragment =
+        ProfilesPreferencesEntry().also(fragment::presentFragment)
 
     fun createChats(fragment: BaseFragment): BaseFragment =
         ChatsPreferencesEntry().also(fragment::presentFragment)

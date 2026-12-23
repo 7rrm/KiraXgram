@@ -25,12 +25,9 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.Cells.SettingsSearchCell;
-import org.telegram.ui.Components.UItem;
 import org.telegram.ui.ProfileActivity.SearchAdapter.SearchResult;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 
 import uz.unnarsx.cherrygram.camera.CameraXUtils;
 import uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig;
@@ -45,8 +42,6 @@ public class CGSettingsSearch {
     private final ArrayList<SearchResult> index = new ArrayList<>();
     private final ArrayList<SearchResult> results = new ArrayList<>();
     private final ArrayList<CharSequence> names = new ArrayList<>();
-    private final ArrayList<CharSequence> descriptions = new ArrayList<>();
-    private final HashMap<SearchResult, String> keywords = new HashMap<>();
 
     private boolean searchWas;
 
@@ -107,25 +102,19 @@ public class CGSettingsSearch {
         row("showTitles", R.string.CP_MainTabs_ShowTabsTitle, R.string.AP_Header_Appearance);
         row("search", R.string.CP_MainTabs_ForceOpenChats, R.string.ActionsChartTitle);
 
-        screen(DeepLinksRepo.CG_Messages_And_Profiles, R.string.CP_ProfileReplyBackground, R.drawable.settings_palette_filled_solar);
-        row("showForwardDate", R.string.CP_ForwardMsgDate, R.string.CP_CustomizeMessage);
-        row("showPencilIcon", R.string.AP_ShowPencilIcon, R.string.CP_CustomizeMessage);
-        row("showSeconds", R.string.CP_ShowSeconds, R.string.CP_CustomizeMessage);
-        row("disablePremiumStatuses", R.string.CP_DisablePremiumStatuses, R.string.CP_CustomizeMessage);
-        row("replyBackground", R.string.CP_ReplyBackground, R.string.CP_CustomizeMessage);
-        row("replyColors", R.string.CP_ReplyCustomColors, R.string.CP_CustomizeMessage);
-        row("replyEmoji", R.string.CP_ReplyBackgroundEmoji, R.string.CP_CustomizeMessage);
+        screen(DeepLinksRepo.CG_Profiles, R.string.UserColorTabProfile, R.drawable.settings_palette_filled_solar);
         row("roundProfileActions", R.string.CP_RoundProfileActions, R.string.CP_CustomizeProfile);
-        row("profilePreviews", R.string.Info, R.string.CP_SharedMediaTabs_Header);
-        row("hidePhoneNumber", R.string.CP_ProfileHidePhoneNumbers, R.string.CP_SharedMediaTabs_Header);
-        row("channelPreview", R.string.CP_ProfileChannelPreview, R.string.CP_SharedMediaTabs_Header);
-        row("showIdDc", R.string.AP_ShowID, R.string.CP_SharedMediaTabs_Header);
-        row("birthdayPreview", R.string.CP_ProfileBirthDatePreview, R.string.CP_SharedMediaTabs_Header);
-        row("businessPreview", R.string.CP_ProfileBusinessPreview, R.string.CP_SharedMediaTabs_Header);
-        row("premiumSection", R.string.TelegramPremium, R.string.CP_SharedMediaTabs_Header);
-        row("profileBackground", R.string.CP_ProfileBackgroundColor, R.string.CP_SharedMediaTabs_Header);
-        row("newProfileDesign", R.string.CG_NewProfileDesign, R.string.CP_SharedMediaTabs_Header);
-        row("profileEmoji", R.string.CP_ProfileBackgroundEmoji, R.string.CP_SharedMediaTabs_Header);
+        row("profilePreviews", R.string.Info, null);
+        row("hidePhoneNumber", R.string.CP_ProfileHidePhoneNumbers, R.string.Info);
+        row("channelPreview", R.string.CP_ProfileChannelPreview, R.string.Info);
+        row("showIdDc", R.string.AP_ShowID, R.string.Info);
+        row("birthdayPreview", R.string.CP_ProfileBirthDatePreview, R.string.Info);
+        row("businessPreview", R.string.CP_ProfileBusinessPreview, R.string.Info);
+        row("premiumSection", R.string.TelegramPremium, null);
+        row("disablePremiumStatuses", R.string.CP_DisablePremiumStatuses, R.string.TelegramPremium);
+        row("profileBackground", R.string.CP_ProfileBackgroundColor, R.string.TelegramPremium);
+        row("newProfileDesign", R.string.CG_NewProfileDesign, R.string.TelegramPremium);
+        row("profileEmoji", R.string.CP_ProfileBackgroundEmoji, R.string.TelegramPremium);
 
         screen(DeepLinksRepo.CG_Chats, R.string.FilterChats, R.drawable.settings_chats_filled_solar);
         row("header", R.string.AP_Header, R.string.AP_Header_Appearance);
@@ -140,7 +129,7 @@ public class CGSettingsSearch {
         row("bottomBar", R.string.CP_BottomBar, R.string.AP_Header_Appearance);
         row("iosInputField", R.string.CP_iOSMessageInputField, R.string.AP_Header_Appearance);
         row("hideSendAs", R.string.CP_HideSendAsChannel, R.string.AP_Header_Appearance);
-        row("oldChannelBottomBar", R.string.CP_OldChannelBottomBar, R.string.AP_Header_Appearance, R.string.CP_OldChannelBottomBar_Desc);
+        row("oldChannelBottomBar", R.string.CP_OldChannelBottomBar, R.string.AP_Header_Appearance);
         row("hideBottomBar", R.string.CP_HideMuteUnmuteButton, R.string.AP_Header_Appearance);
         row("recentsCounter", R.string.CP_Slider_RecentEmojisAndStickers, R.string.AP_Header_Appearance);
         row("customSaved", R.string.EP_CustomChat, R.string.AP_Header_Appearance);
@@ -188,6 +177,12 @@ public class CGSettingsSearch {
         row("bubbleStroke", R.string.CP_BubbleStroke, null);
         if (CherrygramMessagesConfig.INSTANCE.getBubbleStroke()) row("strokeColorIn", R.string.CP_BubbleStrokeColorIn, R.string.CP_BubbleStroke);
         if (CherrygramMessagesConfig.INSTANCE.getBubbleStroke()) row("strokeColorOut", R.string.CP_BubbleStrokeColorOut, R.string.CP_BubbleStroke);
+        row("showForwardDate", R.string.CP_ForwardMsgDate, R.string.CP_CustomizeMessage);
+        row("showPencilIcon", R.string.AP_ShowPencilIcon, R.string.CP_CustomizeMessage);
+        row("showSeconds", R.string.CP_ShowSeconds, R.string.CP_CustomizeMessage);
+        row("replyBackground", R.string.CP_ReplyBackground, R.string.CP_CustomizeMessage);
+        row("replyColors", R.string.CP_ReplyCustomColors, R.string.CP_CustomizeMessage);
+        row("replyEmoji", R.string.CP_ReplyBackgroundEmoji, R.string.CP_CustomizeMessage);
         row("bubbleSize", R.string.CP_Messages_Size, null);
 
         screen(DeepLinksRepo.CG_Message_Filters, R.string.CP_Message_Filtering, R.drawable.settings_chats_filled_solar);
@@ -264,19 +259,12 @@ public class CGSettingsSearch {
     }
 
     private void row(String slug, Object title, Object header) {
-        row(slug, title, header, null);
-    }
-
-    private void row(String slug, Object title, Object header, Object keywords) {
         final String titleText = title instanceof Integer ? getString((Integer) title) : (String) title;
         String headerText = header instanceof Integer ? getString((Integer) header) : (String) header;
         if (TextUtils.equals(headerText, titleText) || TextUtils.equals(headerText, screenTitle)) {
             headerText = null;
         }
         add(titleText, headerText, screenIcon, slug);
-        if (keywords != null) {
-            this.keywords.put(index.get(index.size() - 1), keywords instanceof Integer ? getString((Integer) keywords) : (String) keywords);
-        }
     }
 
     private void add(String title, String header, int icon, String row) {
@@ -284,7 +272,7 @@ public class CGSettingsSearch {
         final String path = "/cgSettings/" + key + (row != null ? "?r=" + row : "");
         final Runnable open = () -> DeeplinkHelper.processDeepLink(Uri.parse("https://t.me" + path), f -> {}, () -> {}, null);
 
-        final int guid = index.size() + 1;
+        final int guid = 0x40000000 | (path.hashCode() & 0x3FFFFFFF);
         final SearchResult result;
         if (row == null) {
             result = new SearchResult(guid, title, icon, open);
@@ -294,13 +282,31 @@ public class CGSettingsSearch {
             result = new SearchResult(guid, title, null, screenTitle, header, icon, open);
         }
         result.withLink("https://" + fragment.getMessagesController().linkPrefix + path);
+        final int n = result.path == null ? 0 : result.path.length;
+        final String[] fullPath = new String[n + 1];
+        fullPath[0] = "Cherrygram";
+        if (n > 0) {
+            System.arraycopy(result.path, 0, fullPath, 1, n);
+        }
+        result.path = fullPath;
         index.add(result);
+    }
+
+    public ArrayList<SearchResult> getIndex() {
+        return index;
+    }
+
+    public ArrayList<SearchResult> getResults() {
+        return results;
+    }
+
+    public ArrayList<CharSequence> getNames() {
+        return names;
     }
 
     public void search(String text) {
         results.clear();
         names.clear();
-        descriptions.clear();
         searchWas = !TextUtils.isEmpty(text);
         if (!searchWas) {
             return;
@@ -318,10 +324,7 @@ public class CGSettingsSearch {
         for (SearchResult result : index) {
             final String title = " " + result.searchTitle.toLowerCase().replaceAll("[^\\p{L}\\p{N}]", " ");
             final String path = result.path == null ? "" : " " + String.join(" ", result.path).toLowerCase().replaceAll("[^\\p{L}\\p{N}]", " ");
-            final String keywordsText = keywords.get(result);
-            final String extra = keywordsText == null ? "" : " " + keywordsText.toLowerCase().replaceAll("[^\\p{L}\\p{N}]", " ");
             final SpannableStringBuilder stringBuilder = new SpannableStringBuilder(result.searchTitle);
-            SpannableStringBuilder description = null;
             boolean matched = false;
             for (int i = 0; i < searchArgs.length; i++) {
                 if (searchArgs[i].isEmpty()) {
@@ -337,18 +340,8 @@ public class CGSettingsSearch {
                 if (found < 0) {
                     inPath = path.contains(" " + searchArgs[i]) || translitArgs[i] != null && path.contains(" " + translitArgs[i]);
                     if (!inPath) {
-                        String keyword = searchArgs[i];
-                        int foundInKeywords = extra.indexOf(" " + keyword);
-                        if (foundInKeywords < 0 && translitArgs[i] != null) {
-                            keyword = translitArgs[i];
-                            foundInKeywords = extra.indexOf(" " + keyword);
-                        }
-                        if (foundInKeywords < 0) {
-                            matched = false;
-                            break;
-                        }
-                        if (description == null) description = new SpannableStringBuilder(keywordsText);
-                        description.setSpan(new ForegroundColorSpan(fragment.getThemedColor(Theme.key_windowBackgroundWhiteBlueText4)), foundInKeywords, foundInKeywords + keyword.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        matched = false;
+                        break;
                     }
                 } else {
                     stringBuilder.setSpan(new ForegroundColorSpan(fragment.getThemedColor(Theme.key_windowBackgroundWhiteBlueText4)), found, found + searchString.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -358,21 +351,8 @@ public class CGSettingsSearch {
             if (matched) {
                 results.add(result);
                 names.add(stringBuilder);
-                descriptions.add(description);
             }
         }
-    }
-
-    public void fillItems(ArrayList<UItem> items) {
-        if (!searchWas || results.isEmpty()) {
-            return;
-        }
-        for (int i = 0; i < results.size(); i++) {
-            final UItem item = SettingsSearchCell.Factory.of(names.get(i), results.get(i));
-            item.subtext = descriptions.get(i);
-            items.add(item);
-        }
-        items.add(UItem.asShadow(null));
     }
 
 }
