@@ -13975,6 +13975,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         });*/
         CGChatMenuInjector.INSTANCE.injectCalls(io, this);
         io.addGap();
+        if (x5ChatsHeader) {
+            // the floating create button is hidden with this header: its creation entries live here
+            io.add(R.drawable.outline_groups_24, getString(R.string.NewGroup), () -> {
+                if (MessagesController.getInstance(currentAccount).isFrozen()) {
+                    AccountFrozenAlert.show(currentAccount);
+                    return;
+                }
+                presentFragment(new GroupCreateActivity(new Bundle()));
+            });
+            CGChatMenuInjector.INSTANCE.injectCreateChannel(io, this);
+            io.addGap();
+        }
         /*io.add(R.drawable.outline_groups_24, getString(R.string.NewGroup), () -> {
             Bundle args = new Bundle();
             presentFragment(new GroupCreateActivity(args));

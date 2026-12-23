@@ -38,6 +38,7 @@ import org.telegram.ui.CallLogActivity
 import org.telegram.ui.CameraScanActivity
 import org.telegram.ui.ChannelCreateActivity
 import org.telegram.ui.ChatActivity
+import org.telegram.ui.AccountFrozenAlert
 import org.telegram.ui.ContactsActivity
 import org.telegram.ui.Components.ItemOptions
 import org.telegram.ui.Components.LayoutHelper
@@ -226,6 +227,10 @@ object CGChatMenuInjector {
             R.drawable.msg_channel,
             getString(R.string.NewChannel)
         ) {
+            if (fragment.messagesController.isFrozen) {
+                AccountFrozenAlert.show(fragment.currentAccount)
+                return@add
+            }
             val preferences = fragment.messagesController.mainSettings
 
             if (!BuildVars.DEBUG_VERSION && preferences.getBoolean("channel_intro", false)) {
