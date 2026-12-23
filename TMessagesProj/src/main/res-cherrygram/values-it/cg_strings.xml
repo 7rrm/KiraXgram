@@ -144,7 +144,7 @@
     <string name="CGP_Appearance_Desc">Aspetto dell\'app e personalizzazione dell\'interfaccia</string>
     <string name="CGP_Folders_Desc">Aspetto delle cartelle, layout, barra delle cartelle in basso</string>
     <string name="CGP_BottomTabs_Desc">Personalizza, organizza e riordina le schede in basso (schermata principale)</string>
-    <string name="CGP_MessagesProfiles_Desc">Visualizzazione di emoji Premium, informazioni ID/DC ed elementi extra di profilo/messaggio</string>
+    <string name="CGP_MessagesProfiles_Desc">Visualizzazione di emoji Premium, informazioni ID/DC ed elementi extra del profilo</string>
     <string name="CGP_Chats_Desc">Impostazioni interfaccia chat e messaggi</string>
     <string name="CGP_Messages_Desc">Impostazioni messaggi, menu azione, aspetto e interazioni</string>
     <string name="CGP_MessagesFilter_Desc">Filtro messaggi e protezione spam</string>

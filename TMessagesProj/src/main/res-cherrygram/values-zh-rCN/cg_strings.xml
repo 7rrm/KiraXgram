@@ -158,7 +158,7 @@
     <string name="AP_IconReplacement_Solar">Solar 图标</string>
     <string name="AP_OneUI_Switch_Style">OneUI 开关风格</string>
     <string name="AP_SystemEmoji">系统 Emoji</string>
-    <string name="AP_ShowPencilIcon">将消息底部的“已编辑”替换为铅笔图标</string>
+    <string name="AP_ShowPencilIcon">将消息底部的\"已编辑\"替换为铅笔图标</string>
     <string name="AP_CenterTitle">标题居中</string>
     <string name="AP_HideSearchBar">在聊天中隐藏搜索栏</string>
     <string name="AP_DisableDividers">禁用分隔线</string>
@@ -204,7 +204,7 @@
     <string name="CP_MainTabs_OpenSettings">通过滑动打开设置</string>
     <string name="CP_MainTabs_OpenSettings_Desc">从左向右滑动来打开设置，类似于禁用标签时的抽屉。</string>
     <string name="CP_MainTabs_Layout_Desc">点击以启用/禁用，按住并拖动以重新排序。</string>
-    <string name="CP_MainTabs_DoubleTap_Desc">双击聊天选项卡打开“保存消息”。双击配置文件选项卡(如果配置文件选项卡是隐藏的)，切换账户。</string>
+    <string name="CP_MainTabs_DoubleTap_Desc">双击聊天选项卡打开\"保存消息\"。双击配置文件选项卡(如果配置文件选项卡是隐藏的)，切换账户。</string>
     <string name="CP_MainTabs_ShowTabsTitle">Show tabs titles</string>
     <string name="CP_MainTabs_ForceOpenChats">Always search in chats</string>
     <string name="CP_MainTabs_ForceOpenChats_Desc">When enabled, the search button always opens chat search. When disabled, it opens context search for the current screen (e.g., Settings or Contacts).</string>
@@ -273,7 +273,7 @@
         \n示例：word, another, (此处多个单词)。
     </string>
     <string name="CP_Message_Filtering_Translit">转写检测</string>
-    <string name="CP_Message_Filtering_Translit_Desc">启用后，此过滤器亦会检测音译书写的单词（例如 “test” 将被识别为 “тест” ）。
+    <string name="CP_Message_Filtering_Translit_Desc">启用后，此过滤器亦会检测音译书写的单词（例如 \"test\" 将被识别为 \"тест\" ）。
         即使西里尔字母被拉丁字母替换，这也有助于捕捉并隐藏剧透下的消息。这可能会略微增加设备的 CPU 负载。
     </string>
     <string name="CP_Message_Filtering_Exact_Words">精确单词匹配</string>
@@ -360,7 +360,7 @@
     <!--Experimental Preferences-->
     <!--Security Preferences-->
     <string name="SP_Header_Privacy">隐私</string>
-    <string name="SP_GoogleAnalytics_Desc">开启此功能后，所有的崩溃日志和统计数据都会上传至 “console.firebase.google.com”，供给开发者分析和优化本应用</string>
+    <string name="SP_GoogleAnalytics_Desc">开启此功能后，所有的崩溃日志和统计数据都会上传至 \"console.firebase.google.com\"，供给开发者分析和优化本应用</string>
     <string name="SP_AskBioToOpenChats">要求提供生物识别来打开聊天</string>
     <string name="SP_AskBioToOpenChats_Desc">需要系统密码（指纹、面容 ID、PIN 码或图案）才能访问归档的聊天记录。</string>
     <string name="SP_LockedChats">锁定的聊天</string>
@@ -375,7 +375,7 @@
     <string name="SP_AllowUseSystemPasscode">允许使用系统 PIN码/手势图案</string>
     <string name="SP_AllowUseSystemPasscode_Desc">指纹确认对话框 中的 \"取消\" 按钮将取代为 \"Pin码/手势图案\" 按钮，您能够使用 系统密码管理器 来解锁 X5Gram。</string>
     <string name="SP_TestFingerprint">测试指纹</string>
-    <string name="SP_TestFingerprint_Desc">如果已启用指纹认证功能但未显示相关功能，请尝试按下 “测试指纹” 按钮以解决问题。</string>
+    <string name="SP_TestFingerprint_Desc">如果已启用指纹认证功能但未显示相关功能，请尝试按下 \"测试指纹\" 按钮以解决问题。</string>
     <string name="SP_BiometricUnavailable_Test_Fixed">指纹已成功检测！</string>
     <string name="SP_BiometricUnavailable_Test_Wrong_Desc">请尝试重启您的设备或检查系统设置。</string>
     <string name="SP_DeleteAccount">删除 Telegram 账号</string>
@@ -403,9 +403,9 @@
     <string name="DP_Donate_MsgMenuCompactView_Desc">2. **消息菜单** 处使用精简视图。</string>
     <string name="DP_Donate_FoldersAtBottom_Desc">3. **Folders panel** at the bottom of the screen.</string>
     <string name="DP_Donate_EpicBadge_desc">1. **史诗级 X5Gram 徽章** 显示在您名字旁边。</string>
-    <string name="DP_Donate_GiftMarket_Desc">2. 侧边菜单中的 “**礼品市场**” 按钮。</string>
-    <string name="DP_Donate_MessageFilter_Desc">3. “**消息过滤器**” 功能。</string>
-    <string name="DP_Donate_MessageMenu_Desc">4. “**iOS 风格**” 的消息菜单。</string>
+    <string name="DP_Donate_GiftMarket_Desc">2. 侧边菜单中的 \"**礼品市场**\" 按钮。</string>
+    <string name="DP_Donate_MessageFilter_Desc">3. \"**消息过滤器**\" 功能。</string>
+    <string name="DP_Donate_MessageMenu_Desc">4. \"**iOS 风格**\" 的消息菜单。</string>
     <string name="DP_Donate_Cheque">请将付款凭证发送给 **@Lx5x5** 以激活订阅。</string>
     <string name="DP_Donate_Terms">付款前请阅读**订阅条款**，包括激活和退款说明。</string>
     <string name="DP_Donate_Counter_one">X5Gram 订阅人数：**%1$d**。</string>

@@ -25,14 +25,14 @@
     <string name="CG_AddAccountWarning">Одночасне використання 5 або більше облікових записів може призвести до нестабільної роботи, особливо на пристроях нижнього цінового сегмента (включно з можливими аваріями під час запуску).\n\nДійте на власний ризик. **X5Gram не несе відповідальності** за будь-яку втрату доступу до ваших облікових записів.</string>
     <!--Sign in screen-->
     <!--Last seen status-->
-    <string name="CG_LastSeenNow">активність — щойно</string>
-    <string name="CG_LastSeenMinutes_one">активність — %1$d хвилину тому</string>
-    <string name="CG_LastSeenMinutes_few">активність — %1$d хвилини тому</string>
-    <string name="CG_LastSeenMinutes_many">активність — %1$d хвилин тому</string>
-    <string name="CG_LastSeenMinutes_other">активність — %1$d хвилин тому</string>
-    <string name="CG_LastSeenHours_one">активність — %1$d годину тому</string>
-    <string name="CG_LastSeenHours_few">активність — %1$d години тому</string>
-    <string name="CG_LastSeenHours_many">активність — %1$d годин тому</string>
+    <string name="CG_LastSeenNow">активність - щойно</string>
+    <string name="CG_LastSeenMinutes_one">активність - %1$d хвилину тому</string>
+    <string name="CG_LastSeenMinutes_few">активність - %1$d хвилини тому</string>
+    <string name="CG_LastSeenMinutes_many">активність - %1$d хвилин тому</string>
+    <string name="CG_LastSeenMinutes_other">активність - %1$d хвилин тому</string>
+    <string name="CG_LastSeenHours_one">активність - %1$d годину тому</string>
+    <string name="CG_LastSeenHours_few">активність - %1$d години тому</string>
+    <string name="CG_LastSeenHours_many">активність - %1$d годин тому</string>
     <string name="CG_LastSeenHours_other">остання активність</string>
     <!--Last seen status-->
     <!--Typing status-->
@@ -160,7 +160,7 @@
     <string name="CGP_Appearance_Desc">Зовнішній вигляд програми та налаштування інтерфейсу</string>
     <string name="CGP_Folders_Desc">Налаштування зовнішнього вигляду тек, налаштування макета та переміщення панелі тек униз</string>
     <string name="CGP_BottomTabs_Desc">Налаштовуйте, упорядковуйте та змінюйте порядок нижніх вкладок на головному екрані</string>
-    <string name="CGP_MessagesProfiles_Desc">Зображення Преміум емодзі, інформації про ID/DC та додаткові елементи профілю/повідомлень</string>
+    <string name="CGP_MessagesProfiles_Desc">Зображення Преміум емодзі, інформації про ID/DC та додаткові елементи профілю</string>
     <string name="CGP_Chats_Desc">Інтерфейс чату та налаштування повідомлень</string>
     <string name="CGP_Messages_Desc">Установки повідомлень, меню дій, зовнішній вигляд та взаємодія</string>
     <string name="CGP_MessagesFilter_Desc">Фільтрація повідомлень та захист від спаму</string>
@@ -250,10 +250,10 @@
     <string name="CP_MainTabs_Layout">Вкладки</string>
     <string name="CP_MainTabs_ShowTabs">Показувати вкладки</string>
     <string name="CP_MainTabs_OpenSettings">Відкрити налаштування свайпом</string>
-    <string name="CP_MainTabs_OpenSettings_Desc">Проведіть пальцем зліва направо по вкладках, щоб відкрити налаштування — аналогічно до бічної панелі, коли вкладки вимкнено.</string>
+    <string name="CP_MainTabs_OpenSettings_Desc">Проведіть пальцем зліва направо по вкладках, щоб відкрити налаштування - аналогічно до бічної панелі, коли вкладки вимкнено.</string>
     <string name="CP_MainTabs_Layout_Desc">Тапніть для увімкнення/вимкнення, утримуйте й перетягніть для зміни порядку.</string>
-    <string name="CP_MainTabs_DoubleTap_Desc">Подвійний тап по вкладці чатів відкриває «Збережене».
-Подвійний тап по вкладці профілю (або «Налаштування», якщо вкладка профілю прихована) перемикає акаунти.</string>
+    <string name="CP_MainTabs_DoubleTap_Desc">Подвійний тап по вкладці чатів відкриває \"Збережене\".
+Подвійний тап по вкладці профілю (або \"Налаштування\", якщо вкладка профілю прихована) перемикає акаунти.</string>
     <string name="CP_MainTabs_ShowTabsTitle">Відображати назви вкладок</string>
     <string name="CP_MainTabs_ForceOpenChats">Завжди шукати в чатах</string>
     <string name="CP_MainTabs_ForceOpenChats_Desc">Коли увімкнено, кнопка пошуку завжди відкриває пошук у чаті. When disabled, it opens context search for the current screen (наприклад, Налаштування або Контакти).</string>
@@ -285,7 +285,7 @@
     <string name="CP_MessageMenuCompactLayout_Desc">Відображає основні дії з повідомленням у компактному вигляді внизу меню.</string>
     <string name="CP_MessageMenuCompactLayout_Dot">Крапка поруч із кнопкою означає наявність дії за довгим натисканням.</string>
     <string name="CP_UnreadBadgeOnBackButton">Показувати лічильник непрочитаних</string>
-    <string name="CP_UnreadBadgeOnBackButton_Desc">Включити лічильник непрочитаних чатів на кнопці «Назад» в відкритому чаті</string>
+    <string name="CP_UnreadBadgeOnBackButton_Desc">Включити лічильник непрочитаних чатів на кнопці \"Назад\" в відкритому чаті</string>
     <string name="CP_UnreadBadgeOnBackButton_IOS">Лічильник у стилі iOS</string>
     <string name="CP_Slider_RecentEmojisAndStickers">Кількість останніх емоджі та наліпок</string>
     <string name="CP_DeleteForAll">Використовувати \"Видалити для всіх\" за замовчуванням</string>
@@ -331,7 +331,7 @@
     <string name="CP_Message_Filtering_Field">Введіть слова для фільтру</string>
     <string name="CP_Message_Filtering_Field_Desc">Розділяйте слова комою, пробілом або перенесенням рядка. Використовуйте дужки, щоб об’єднати кілька слів у фразу. Регістр літер не має значення.\nПриклад: слово, інше, (тут кілька слів).</string>
     <string name="CP_Message_Filtering_Translit">Виявлення трансліту</string>
-    <string name="CP_Message_Filtering_Translit_Desc">Якщо цю функцію увімкнути, фільтр також розпізнаватиме слова, написані транслітерацією (наприклад, «test» розпізнаватиметься як «тест»). Це допомагає виявляти та приховувати повідомлення під спойлером, навіть якщо кириличні літери замінено на латинські. Може дещо збільшити навантаження на процесор пристрою.</string>
+    <string name="CP_Message_Filtering_Translit_Desc">Якщо цю функцію увімкнути, фільтр також розпізнаватиме слова, написані транслітерацією (наприклад, \"test\" розпізнаватиметься як \"тест\"). Це допомагає виявляти та приховувати повідомлення під спойлером, навіть якщо кириличні літери замінено на латинські. Може дещо збільшити навантаження на процесор пристрою.</string>
     <string name="CP_Message_Filtering_Exact_Words">Точна відповідність слова</string>
     <string name="CP_Message_Filtering_Exact_Words_Desc">Якщо ця опція увімкнена, приховуватимуться лише ті слова, які повністю збігаються зі словами зі списку фільтрів. Якщо слово зустрічається в іншій формі (з префіксами, суфіксами або у складі інших слів), воно не приховуватиметься.</string>
     <string name="CP_Message_Filtering_Exclusions">Винятки</string>

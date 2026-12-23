@@ -191,7 +191,7 @@
     <string name="CGP_Appearance_Desc">Ilovaning tashqi koʻrinishi va interfeysni sozlash</string>
     <string name="CGP_Folders_Desc">Jildlarning tashqi koʻrinishi, moslashtirish va jildlar panelini pastga koʻchirish</string>
     <string name="CGP_BottomTabs_Desc">Bosh ekrandagi pastki yorliqlarni sozlash, tartibga solish va oʻrnini almashtirish</string>
-    <string name="CGP_MessagesProfiles_Desc">Premium emoji, ID/DC hamda profil va xabarlarning qoʻshimcha elementlarini koʻrsatish</string>
+    <string name="CGP_MessagesProfiles_Desc">Premium emoji, ID/DC hamda profilning qoʻshimcha elementlarini koʻrsatish</string>
     <string name="CGP_Chats_Desc">Chatlar va xabarlar interfeysi sozlamalari</string>
     <string name="CGP_Messages_Desc">Xabarlar, amallar menyusi, koʻrinish va oʻzaro taʼsir sozlamalari</string>
     <string name="CGP_MessagesFilter_Desc">Xabarlarni filtrlash va spamdan himoya</string>
@@ -231,7 +231,7 @@
     <string name="AP_ChangeIcon_Sunset">Quyosh botishi</string>
     <string name="AP_ChangeIcon_Sunrise">Quyosh chiqishi</string>
     <string name="AP_ChangeIcon_Palms">Palmalar</string>
-    <string name="AP_AppIcon_Hint">Koʻrib chiqish uchun ikonkaga bosing. Ikonka faqat «Qoʻllash» bosilgandan keyin oʻzgaradi.</string>
+    <string name="AP_AppIcon_Hint">Koʻrib chiqish uchun ikonkaga bosing. Ikonka faqat \"Qoʻllash\" bosilgandan keyin oʻzgaradi.</string>
     <string name="AP_AppIcon_Current_Desc">Bu ikonka allaqachon ishlatilmoqda.</string>
     <string name="AP_IconReplacement_Solar">@Design480 dan Solar ikonkalari</string>
     <string name="AP_OneUI_Switch_Style">OneUI uslubidagi almashtirgichlar</string>
@@ -333,7 +333,7 @@
     <string name="CP_MessageMenuCompactLayout_Dot">Tugma yonidagi nuqta unda bosib turish amali borligini bildiradi.</string>
 
     <string name="CP_UnreadBadgeOnBackButton">Oʻqilmaganlar hisoblagichini koʻrsatish</string>
-    <string name="CP_UnreadBadgeOnBackButton_Desc">Ochiq chatdagi «Orqaga» tugmasida oʻqilmagan chatlar hisoblagichini yoqish</string>
+    <string name="CP_UnreadBadgeOnBackButton_Desc">Ochiq chatdagi \"Orqaga\" tugmasida oʻqilmagan chatlar hisoblagichini yoqish</string>
     <string name="CP_UnreadBadgeOnBackButton_IOS">iOS uslubidagi hisoblagich</string>
     <string name="CP_Slider_RecentEmojisAndStickers">Soʻnggi emoji va stikerlar soni</string>
     <string name="CP_DeleteForAll">Standart holatda \"Hamma uchun oʻchirish\"dan foydalanish</string>
@@ -349,7 +349,7 @@
     <string name="CP_iOSMessageInputField">iOS uslubidagi panel</string>
     <string name="CP_iOSMessageInputField_Desc">Biriktirmalar ikonkasini chapga koʻchiradi va tugmalarni alohida pufaklarga ajratadi.</string>
     <string name="CP_OldChannelBottomBar">Kanallarda eski pastki panel</string>
-    <string name="CP_OldChannelBottomBar_Desc">Yangiliklar menyusi o‘rniga «Qo‘shilish» / «Ovozsiz» tugmasi. «Yangiliklarga qo‘shish» va «Yangiliklardan olib tashlash» chatdagi ⋮ menyusida bo‘ladi</string>
+    <string name="CP_OldChannelBottomBar_Desc">Yangiliklar menyusi o‘rniga \"Qo‘shilish\" / \"Ovozsiz\" tugmasi. \"Yangiliklarga qo‘shish\" va \"Yangiliklardan olib tashlash\" chatdagi ⋮ menyusida bo‘ladi</string>
     <string name="CP_HideMuteUnmuteButton">Kanallarda pastki panelni yashirish</string>
     <string name="CP_HideKbdOnScroll">Aylantirishda klaviaturani yashirish intensivligi</string>
     <string name="CP_HideSendAsChannel">\"Kanal nomidan yuborish\"ni yashirish</string>
@@ -437,7 +437,7 @@
     <string name="CP_AutoPauseVideo">Videoni toʻxtatish</string>
     <string name="CP_AutoPauseVideo_Desc">Ekran qulflanganda yoki ilova yigʻilganda</string>
     <string name="CP_MaxVideoQuality">Maksimal video sifati</string>
-    <string name="CP_MaxVideoQuality_Desc">Videolarni «Avto» oʻrniga doim mavjud eng yuqori sifatda ijro etish</string>
+    <string name="CP_MaxVideoQuality_Desc">Videolarni \"Avto\" oʻrniga doim mavjud eng yuqori sifatda ijro etish</string>
     <string name="CP_DisableVibration">Tebranishni oʻchirish</string>
     <string name="CP_OpenLinksInIV">Havolalarni Instant View da ochish</string>
     <string name="CP_VideoSeekDuration">Videoni oʻtkazish uchun ikki marta bosish (soniya)</string>
@@ -475,7 +475,7 @@
     <string name="CP_CameraInfo_Lenses">Fizik obyektivlar</string>
     <string name="CP_CameraInfo_Sizes">Oʻlchamlar va maks. FPS</string>
     <string name="CP_CameraInfo_DeclaredFps">Eʼlon qilingan FPS</string>
-    <string name="CP_CameraInfo_FpsNote">Maks. FPS — oqimning oʻz tezligi. * u eʼlon qilingan FPS dan yuqoriligini bildiradi. Baʼzi telefonlar eʼlon qilmasa ham 60 FPS da yozadi, shuning uchun sinab koʻring.</string>
+    <string name="CP_CameraInfo_FpsNote">Maks. FPS - oqimning oʻz tezligi. * u eʼlon qilingan FPS dan yuqoriligini bildiradi. Baʼzi telefonlar eʼlon qilmasa ham 60 FPS da yozadi, shuning uchun sinab koʻring.</string>
 
     <string name="CP_CameraAspectRatio">Kamera tomonlar nisbati</string>
     <string name="CP_CenterCameraControlButtons">Boshqaruv tugmalarini markazlash</string>

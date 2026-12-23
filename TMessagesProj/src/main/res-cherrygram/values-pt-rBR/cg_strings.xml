@@ -146,7 +146,7 @@ as configurações do sistema. Esta característica apaga completamente todas as
     <string name="CGP_Appearance_Desc">Personalização da aparência e da interface do aplicativo</string>
     <string name="CGP_Folders_Desc">Configurações de aparência da pasta, personalização do layout e movimentação da barra de pastas para a parte inferior</string>
     <string name="CGP_BottomTabs_Desc">Personalize, organize e reordene as abas inferiores na tela principal.</string>
-    <string name="CGP_MessagesProfiles_Desc">Exibição de emojis Premium, informações de ID/DC e elementos extras de perfil/mensagem</string>
+    <string name="CGP_MessagesProfiles_Desc">Exibição de emojis Premium, informações de ID/DC e elementos extras do perfil</string>
     <string name="CGP_Chats_Desc">Interface de bate-papo e configurações de mensagens</string>
     <string name="CGP_Messages_Desc">Configurações de mensagens, menus de ação, aparência e interações.</string>
     <string name="CGP_MessagesFilter_Desc">Filtragem de mensagens e proteção contra spam</string>

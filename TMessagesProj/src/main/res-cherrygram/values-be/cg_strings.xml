@@ -163,7 +163,7 @@
     <string name="CP_AdminActions">Дзеянні для кіраўнікоў</string>
     <string name="CP_MessageMenu">Меню паведамленняў</string>
     <string name="CP_UnreadBadgeOnBackButton">Паказаць лічыльнік непрачытаных</string>
-    <string name="CP_UnreadBadgeOnBackButton_Desc">Уключыць лічыльнік непрачытаных чатаў на кнопцы «Назад» у адкрытым чаце</string>
+    <string name="CP_UnreadBadgeOnBackButton_Desc">Уключыць лічыльнік непрачытаных чатаў на кнопцы \"Назад\" у адкрытым чаце</string>
     <string name="CP_DeleteForAll">Выкарыстоўваць \"Выдаліць для ўсіх\" па ўмаўчанні</string>
     <string name="CP_DeleteForAll_Desc">Пры выдаленні паведамленняў галачка будзе ставіцца аўтаматычна.</string>
     <string name="CP_ForwardMsgDate">Паказваць дату перасланага паведамлення</string>

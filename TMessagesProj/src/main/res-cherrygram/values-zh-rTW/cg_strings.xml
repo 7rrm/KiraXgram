@@ -25,11 +25,11 @@
     <string name="CG_AddAccountWarning">同時使用5個或更多帳號可能會導致系統不穩定，特別是在低階裝置上（包括可能發生啟動時當機的情況）。\n\n請自行承擔風險。**X5Gram 對您帳號的任何存取權限損失概不負責**。</string>
     <!--Sign in screen-->
     <!--Last seen status-->
-    <string name="CG_LastSeenNow">最后上线于刚才</string>
-    <string name="CG_LastSeenMinutes_one">最后上线于 %1$d 分钟前</string>
-    <string name="CG_LastSeenMinutes_few">最后上线于 %1$d 分钟前</string>
-    <string name="CG_LastSeenMinutes_many">最后上线于 %1$d 分钟前</string>
-    <string name="CG_LastSeenMinutes_other">最后上线于 %1$d 分钟前</string>
+    <string name="CG_LastSeenNow">最後上線於剛剛</string>
+    <string name="CG_LastSeenMinutes_one">最後上線於 %1$d 分鐘前</string>
+    <string name="CG_LastSeenMinutes_few">最後上線於 %1$d 分鐘前</string>
+    <string name="CG_LastSeenMinutes_many">最後上線於 %1$d 分鐘前</string>
+    <string name="CG_LastSeenMinutes_other">最後上線於 %1$d 分鐘前</string>
     <string name="CG_LastSeenHours_one">最後上線於 %1$d 小時之前</string>
     <string name="CG_LastSeenHours_few">最後上線於 %1$d 小時之前</string>
     <string name="CG_LastSeenHours_many">最後上線於 %1$d 小時之前</string>
@@ -157,7 +157,7 @@
     <string name="CGP_Appearance_Desc">應用程式外觀與介面自訂</string>
     <string name="CGP_Folders_Desc">資料夾外觀設定、佈局自訂，以及將資料夾列移至底部</string>
     <string name="CGP_BottomTabs_Desc">自訂、整理及重新排列主畫面底部的標籤頁</string>
-    <string name="CGP_MessagesProfiles_Desc">顯示 Premium 表情符號、ID/DC 資訊，以及額外的個人資料/訊息元素</string>
+    <string name="CGP_MessagesProfiles_Desc">顯示 Premium 表情符號、ID/DC 資訊，以及額外的個人檔案元素</string>
     <string name="CGP_Chats_Desc">聊天介面與訊息設定</string>
     <string name="CGP_Messages_Desc">訊息設定、操作選單、外觀與互動</string>
     <string name="CGP_MessagesFilter_Desc">訊息過濾與垃圾訊息防護</string>

@@ -192,7 +192,7 @@
     <string name="CGP_Appearance_Desc">Внешний вид приложения и настройка интерфейса</string>
     <string name="CGP_Folders_Desc">Настройки внешнего вида папок, кастомизация и перенос панели папок вниз</string>
     <string name="CGP_BottomTabs_Desc">Настройка, организация и изменение порядка нижних вкладок на главном экране</string>
-    <string name="CGP_MessagesProfiles_Desc">Отображение Premium emoji, ID/DC и дополнительных элементов профилей и сообщений</string>
+    <string name="CGP_MessagesProfiles_Desc">Отображение Premium emoji, ID/DC и дополнительных элементов профиля</string>
     <string name="CGP_Chats_Desc">Настройки интерфейса чатов и сообщений</string>
     <string name="CGP_Messages_Desc">Настройки сообщений, меню действий, отображения и взаимодействия</string>
     <string name="CGP_MessagesFilter_Desc">Фильтрация сообщений и защита от спама</string>
@@ -232,7 +232,7 @@
     <string name="AP_ChangeIcon_Sunset">Закат</string>
     <string name="AP_ChangeIcon_Sunrise">Восход</string>
     <string name="AP_ChangeIcon_Palms">Пальмы</string>
-    <string name="AP_AppIcon_Hint">Нажмите на иконку, чтобы посмотреть превью. Иконка сменится только после нажатия «Применить».</string>
+    <string name="AP_AppIcon_Hint">Нажмите на иконку, чтобы посмотреть превью. Иконка сменится только после нажатия \"Применить\".</string>
     <string name="AP_AppIcon_Current_Desc">Эта иконка уже используется.</string>
     <string name="AP_IconReplacement_Solar">Иконки Solar от @Design480</string>
     <string name="AP_OneUI_Switch_Style">Переключатели в стиле OneUI</string>
@@ -334,7 +334,7 @@
     <string name="CP_MessageMenuCompactLayout_Dot">Точка рядом с кнопкой указывает, что у неё есть действие по зажатию.</string>
 
     <string name="CP_UnreadBadgeOnBackButton">Показать счетчик непрочитанных</string>
-    <string name="CP_UnreadBadgeOnBackButton_Desc">Включить счетчик непрочитанных чатов на кнопке «Назад» в открытом чате</string>
+    <string name="CP_UnreadBadgeOnBackButton_Desc">Включить счетчик непрочитанных чатов на кнопке \"Назад\" в открытом чате</string>
     <string name="CP_UnreadBadgeOnBackButton_IOS">Счетчик в стиле iOS</string>
     <string name="CP_Slider_RecentEmojisAndStickers">Количество недавних эмодзи и стикеров</string>
     <string name="CP_DeleteForAll">Использовать \"Удалить для всех\" по умолчанию</string>
@@ -350,7 +350,7 @@
     <string name="CP_iOSMessageInputField">Панель в стиле iOS</string>
     <string name="CP_iOSMessageInputField_Desc">Переносит иконку вложений влево, а также разделяет кнопки по пузырям.</string>
     <string name="CP_OldChannelBottomBar">Старая нижняя панель в каналах</string>
-    <string name="CP_OldChannelBottomBar_Desc">Кнопка «Вступить» / «Выкл. звук» вместо меню Новостей. «Добавить в Новости» и «Убрать из Новостей» будут в меню ⋮ в чате</string>
+    <string name="CP_OldChannelBottomBar_Desc">Кнопка \"Вступить\" / \"Выкл. звук\" вместо меню Новостей. \"Добавить в Новости\" и \"Убрать из Новостей\" будут в меню ⋮ в чате</string>
     <string name="CP_HideMuteUnmuteButton">Скрыть нижнюю панель в каналах</string>
     <string name="CP_HideKbdOnScroll">Интенсивность скролла для скрытия клавиатуры при прокрутке</string>
     <string name="CP_HideSendAsChannel">Скрыть \"Отправить как канал\"</string>
@@ -438,7 +438,7 @@
     <string name="CP_AutoPauseVideo">Останавливать видео</string>
     <string name="CP_AutoPauseVideo_Desc">При блокировке экрана или сворачивании приложения</string>
     <string name="CP_MaxVideoQuality">Максимальное качество видео</string>
-    <string name="CP_MaxVideoQuality_Desc">Всегда воспроизводить видео в самом высоком доступном качестве вместо «Авто»</string>
+    <string name="CP_MaxVideoQuality_Desc">Всегда воспроизводить видео в самом высоком доступном качестве вместо \"Авто\"</string>
     <string name="CP_DisableVibration">Отключить вибрацию</string>
     <string name="CP_OpenLinksInIV">Открывать ссылки в Instant View</string>
     <string name="CP_VideoSeekDuration">Дабл-тап для перемотки видео (секунды)</string>
@@ -476,7 +476,7 @@
     <string name="CP_CameraInfo_Lenses">Физических объективов</string>
     <string name="CP_CameraInfo_Sizes">Разрешения и макс. FPS</string>
     <string name="CP_CameraInfo_DeclaredFps">Заявленный FPS</string>
-    <string name="CP_CameraInfo_FpsNote">Макс. FPS — это скорость самого потока. * означает, что она выше заявленного FPS. Некоторые телефоны снимают в 60 FPS, даже не заявляя об этом, так что стоит попробовать.</string>
+    <string name="CP_CameraInfo_FpsNote">Макс. FPS - это скорость самого потока. * означает, что она выше заявленного FPS. Некоторые телефоны снимают в 60 FPS, даже не заявляя об этом, так что стоит попробовать.</string>
 
     <string name="CP_CameraAspectRatio">Соотношение сторон камеры</string>
     <string name="CP_CenterCameraControlButtons">Центрировать кнопки управления</string>
@@ -484,7 +484,7 @@
     <string name="CP_RearCam">Использовать заднюю камеру</string>
     <string name="CP_RearCam_Desc">Вместо фронтальной камеры при записи видеосообщений</string>
     <string name="CP_DisableCam">Кнопка камеры внизу</string>
-    <string name="CP_DisableCam_Desc">Кнопка камеры будет отображаться рядом с кнопкой галереи. \nНажатие откроет камеру Telegram, удержание — системную камеру.</string>
+    <string name="CP_DisableCam_Desc">Кнопка камеры будет отображаться рядом с кнопкой галереи. \nНажатие откроет камеру Telegram, удержание - системную камеру.</string>
 
     <string name="CP_Header_Videomessages">Видеосообщения</string>
     <string name="CP_ExposureSliderPosition">Расположение экспозиции (слайдер)</string>
