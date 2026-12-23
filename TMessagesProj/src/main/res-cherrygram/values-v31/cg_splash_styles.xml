@@ -6,11 +6,15 @@
 
     <style name="Theme.CG.Splash.Base.Light" parent="Theme.TMessages.Start">
         <item name="android:windowSplashScreenBackground">@color/cg_splash_background_light</item>
+        <item name="android:windowBackground">@color/cg_splash_background_light</item>
+        <item name="android:colorBackground">@color/cg_splash_background_light</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/cg_splash_animated</item>
     </style>
 
     <style name="Theme.CG.Splash.Base.Night" parent="Theme.TMessages.Start">
         <item name="android:windowSplashScreenBackground">@color/cg_splash_background_night</item>
+        <item name="android:windowBackground">@color/cg_splash_background_night</item>
+        <item name="android:colorBackground">@color/cg_splash_background_night</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/cg_splash_animated</item>
     </style>
 
