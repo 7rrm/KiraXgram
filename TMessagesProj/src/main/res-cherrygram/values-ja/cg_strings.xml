@@ -378,4 +378,12 @@
     <string name="X5_SubscriptionPrice">価格</string>
     <string name="X5_SubscriptionBenefits">特典</string>
     <string name="CG_SendAsRoundVideo">ビデオメッセージとして送信</string>
+    <string name="AP_IOSSections">iOS風のセクション</string>
+    <string name="CP_BubbleStroke">枠線</string>
+    <string name="CP_BubbleStrokeColorIn">受信メッセージの枠線の色</string>
+    <string name="CP_BubbleStrokeColorOut">送信メッセージの枠線の色</string>
+    <string name="CP_BubbleStroke_Desc">メッセージの吹き出しの周りに枠線を描きます</string>
+    <string name="CP_BubbleStroke_Info">\"自動\" モードでは、枠線の色が現在のテーマの吹き出しの色に合わせて変わります。</string>
+    <string name="CP_BubbleTail">吹き出しのしっぽ</string>
+    <string name="CP_MessageBubbles">メッセージの外観</string>
 </resources>

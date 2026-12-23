@@ -1033,4 +1033,13 @@
     <string name="X5PillsLocationNotSet">غير محدد</string>
     <string name="X5PillsWeatherInterval">تعرض الكبسولة الطقس في النقطة المحددة. يتم تحديث البيانات مرة واحدة كل 15 دقيقة على الأكثر.</string>
     <string name="CG_SendAsRoundVideo">إرسال كفيديو دائري</string>
+    <string name="AP_IOSSections">أقسام بنمط iOS</string>
+    <string name="CP_BubbleStroke">الإطار</string>
+    <string name="CP_BubbleStrokeColorIn">لون إطار الرسائل الواردة</string>
+    <string name="CP_BubbleStrokeColorOut">لون إطار الرسائل الصادرة</string>
+    <string name="CP_BubbleStroke_Desc">رسم إطار حول فقاعات الرسائل</string>
+    <string name="CP_BubbleStroke_Info">في الوضع التلقائي يتبع لون الإطار لون الفقاعة في السمة الحالية.</string>
+    <string name="CP_BubbleTail">ذيل الفقاعة</string>
+    <string name="CP_MessageBubbles">مظهر الرسائل</string>
+    <string name="SelectColor">اختيار لون</string>
 </resources>

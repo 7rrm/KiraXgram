@@ -69,6 +69,7 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
     private final int appIconRow = 13;
     private final int brandedScreenshotsRow = 14;
     private final int logoEditorRow = 15;
+    private final int iosSectionsRow = 16;
     private boolean expandedGlareEffectsSectionRow = false;
     private static final int materialRow=1601, compactSizesRow=1602, pillStackRow=1604;
 
@@ -129,6 +130,10 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
         items.add(SettingsHelper.asSwitchCG(disableDividersRow, getString(R.string.AP_DisableDividers))
                 .setChecked(CherrygramAppearanceConfig.INSTANCE.getDisableDividers())
                 .slug("dividers")
+        );
+        items.add(SettingsHelper.asSwitchCG(iosSectionsRow, applyNewSpan(getString(R.string.AP_IOSSections)))
+                .setChecked(CherrygramAppearanceConfig.INSTANCE.getIosSections())
+                .slug("iosSections")
         );
         items.add(UItem.asShadow(null));
 
@@ -345,6 +350,13 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
             CherrygramPreferencesNavigator.INSTANCE.createFoldersPrefs(this);
         } else if (item.id == bottomTabsRow) {
             CherrygramPreferencesNavigator.INSTANCE.createTabs(this);
+        } else if (item.id == iosSectionsRow) {
+            CherrygramAppearanceConfig.INSTANCE.setIosSections(!CherrygramAppearanceConfig.INSTANCE.getIosSections());
+            SettingsHelper.updateCheckState(view, CherrygramAppearanceConfig.INSTANCE.getIosSections());
+
+            listView.setSections();
+            listView.getLayoutManager().setMeasurementCacheEnabled(false);
+            getParentLayout().rebuildAllFragmentViews(false, false);
         } else if (item.id == messagesAndProfilesRow) {
             CherrygramPreferencesNavigator.INSTANCE.createMessagesAndProfiles(this);
         }

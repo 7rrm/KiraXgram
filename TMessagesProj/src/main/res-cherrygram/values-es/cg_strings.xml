@@ -374,4 +374,12 @@ Si se encuentra una coincidencia dentro del enlace, el mensaje completo se ocult
     <string name="X5_SubscriptionPrice">Precio</string>
     <string name="X5_SubscriptionBenefits">Ventajas</string>
     <string name="CG_SendAsRoundVideo">Enviar como videomensaje</string>
+    <string name="AP_IOSSections">Secciones estilo iOS</string>
+    <string name="CP_BubbleStroke">Contorno</string>
+    <string name="CP_BubbleStrokeColorIn">Color del contorno entrante</string>
+    <string name="CP_BubbleStrokeColorOut">Color del contorno saliente</string>
+    <string name="CP_BubbleStroke_Desc">Dibuja un contorno alrededor de las burbujas de los mensajes</string>
+    <string name="CP_BubbleStroke_Info">En el modo \"Auto\", el color del contorno sigue el color de las burbujas del tema actual.</string>
+    <string name="CP_BubbleTail">Cola de la burbuja</string>
+    <string name="CP_MessageBubbles">Apariencia de los mensajes</string>
 </resources>

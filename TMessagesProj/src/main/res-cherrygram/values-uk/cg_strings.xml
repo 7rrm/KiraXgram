@@ -505,4 +505,12 @@
     <string name="X5_SubscriptionPrice">Ціна</string>
     <string name="X5_SubscriptionBenefits">Можливості</string>
     <string name="CG_SendAsRoundVideo">Надіслати як відеоповідомлення</string>
+    <string name="AP_IOSSections">Секції в стилі iOS</string>
+    <string name="CP_BubbleStroke">Обведення</string>
+    <string name="CP_BubbleStrokeColorIn">Колір обведення вхідних</string>
+    <string name="CP_BubbleStrokeColorOut">Колір обведення вихідних</string>
+    <string name="CP_BubbleStroke_Desc">Малювати обведення навколо бульбашок повідомлень</string>
+    <string name="CP_BubbleStroke_Info">У режимі \"Авто\" колір обведення підлаштовується під колір бульбашок поточної теми.</string>
+    <string name="CP_BubbleTail">Хвостик бульбашки</string>
+    <string name="CP_MessageBubbles">Вигляд повідомлень</string>
 </resources>

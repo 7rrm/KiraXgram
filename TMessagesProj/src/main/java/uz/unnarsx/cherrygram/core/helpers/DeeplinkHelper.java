@@ -107,6 +107,9 @@ public class DeeplinkHelper {
             case DeepLinksRepo.CG_Message_Menu, "cg_messages_menu", "cg_ios_menu" -> {
                 fragment = CherrygramPreferencesNavigator.INSTANCE.createMessageMenu(hostFragment);
             }
+            case DeepLinksRepo.CG_Message_Bubbles -> {
+                fragment = CherrygramPreferencesNavigator.INSTANCE.createMessageBubbles(hostFragment);
+            }
             case DeepLinksRepo.CG_Debug -> {
                 fragment = CherrygramPreferencesNavigator.INSTANCE.createDebug(hostFragment);
             }
@@ -203,6 +206,7 @@ public class DeeplinkHelper {
         public static final String CG_Gemini = "gemini";
         public static final String CG_Messages = "messages";
         public static final String CG_Message_Menu = "message_menu";
+        public static final String CG_Message_Bubbles = "message_bubbles";
         public static final String CG_Message_Filters = "filters";
 
         public static final String CG_Camera = "camera";

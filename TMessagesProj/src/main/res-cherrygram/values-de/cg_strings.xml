@@ -256,4 +256,12 @@
     <string name="X5_SubscriptionPrice">Preis</string>
     <string name="X5_SubscriptionBenefits">Vorteile</string>
     <string name="CG_SendAsRoundVideo">Als Videonachricht senden</string>
+    <string name="AP_IOSSections">Abschnitte im iOS-Stil</string>
+    <string name="CP_BubbleStroke">Kontur</string>
+    <string name="CP_BubbleStrokeColorIn">Konturfarbe eingehend</string>
+    <string name="CP_BubbleStrokeColorOut">Konturfarbe ausgehend</string>
+    <string name="CP_BubbleStroke_Desc">Zeichnet eine Kontur um die Nachrichtenblasen</string>
+    <string name="CP_BubbleStroke_Info">Im Modus \"Auto\" folgt die Konturfarbe der Blasenfarbe des aktuellen Designs.</string>
+    <string name="CP_BubbleTail">Blasenspitze</string>
+    <string name="CP_MessageBubbles">Darstellung der Nachrichten</string>
 </resources>

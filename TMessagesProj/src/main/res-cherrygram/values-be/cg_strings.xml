@@ -261,4 +261,12 @@
     <string name="X5_SubscriptionPrice">Кошт</string>
     <string name="X5_SubscriptionBenefits">Магчымасці</string>
     <string name="CG_SendAsRoundVideo">Адправіць як відэапаведамленне</string>
+    <string name="AP_IOSSections">Секцыі ў стылі iOS</string>
+    <string name="CP_BubbleStroke">Абводка</string>
+    <string name="CP_BubbleStrokeColorIn">Колер абводкі ўваходных</string>
+    <string name="CP_BubbleStrokeColorOut">Колер абводкі выходных</string>
+    <string name="CP_BubbleStroke_Desc">Маляваць абводку вакол бурбалак паведамленняў</string>
+    <string name="CP_BubbleStroke_Info">У рэжыме \"Аўта\" колер абводкі падладжваецца пад колер бурбалак бягучай тэмы.</string>
+    <string name="CP_BubbleTail">Хвосцік бурбалкі</string>
+    <string name="CP_MessageBubbles">Знешні выгляд паведамленняў</string>
 </resources>

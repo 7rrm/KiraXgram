@@ -34,6 +34,7 @@ import java.util.HashMap;
 
 import uz.unnarsx.cherrygram.camera.CameraXUtils;
 import uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig;
+import uz.unnarsx.cherrygram.core.configs.CherrygramMessagesConfig;
 import uz.unnarsx.cherrygram.core.helpers.DeeplinkHelper;
 import uz.unnarsx.cherrygram.core.helpers.DeeplinkHelper.DeepLinksRepo;
 
@@ -84,6 +85,7 @@ public class CGSettingsSearch {
         row("iconPack", R.string.AP_IconReplacements, R.string.AP_Header_Appearance);
         row("oneUI_Switches", R.string.AP_OneUI_Switch_Style, R.string.AP_Header_Appearance);
         row("dividers", R.string.AP_DisableDividers, R.string.AP_Header_Appearance);
+        row("iosSections", R.string.AP_IOSSections, R.string.AP_Header_Appearance);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) row("iconBasedSplash", R.string.AP_IconBasedSplash, R.string.AP_Header_Appearance);
         row("glareEffects", R.string.CP_StrokeOnViews, R.string.AP_Header_Appearance);
         row("glareEffectsType", R.string.AP_StrokeOnViews_Type, R.string.AP_Header_Appearance);
@@ -159,7 +161,6 @@ public class CGSettingsSearch {
         row("inChatVibration", R.string.CP_VibrateInChats, R.string.SettingsNotifications);
 
         screen(DeepLinksRepo.CG_Messages, R.string.MessagesSettings, R.drawable.settings_chats_filled_solar);
-        row("bubbleSize", R.string.CP_Messages_Size, R.string.AP_Header_Appearance);
         row("directShare", R.string.DirectShare, R.string.AP_Header_Appearance);
         row("wideLayout", R.string.CP_WideMessagesLayout, R.string.AP_Header_Appearance);
         row("hideTimeOnStickers", R.string.CP_TimeOnStick, R.string.AP_Header_Appearance);
@@ -181,6 +182,13 @@ public class CGSettingsSearch {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) row("rememberKbdState", R.string.CP_RememberKeyboardState, R.string.AP_Header_Appearance);
         row("menuItems", R.string.CP_MessageMenuItems, R.string.LocalMiscellaneousCache);
         row("compactMsgMenu", R.string.CP_MessageMenuCompactLayout, R.string.LocalMiscellaneousCache);
+
+        screen(DeepLinksRepo.CG_Message_Bubbles, R.string.CP_MessageBubbles, R.drawable.settings_chats_filled_solar);
+        row("tailStyle", R.string.CP_BubbleTail, null);
+        row("bubbleStroke", R.string.CP_BubbleStroke, null);
+        if (CherrygramMessagesConfig.INSTANCE.getBubbleStroke()) row("strokeColorIn", R.string.CP_BubbleStrokeColorIn, R.string.CP_BubbleStroke);
+        if (CherrygramMessagesConfig.INSTANCE.getBubbleStroke()) row("strokeColorOut", R.string.CP_BubbleStrokeColorOut, R.string.CP_BubbleStroke);
+        row("bubbleSize", R.string.CP_Messages_Size, null);
 
         screen(DeepLinksRepo.CG_Message_Filters, R.string.CP_Message_Filtering, R.drawable.settings_chats_filled_solar);
         row("enableMessageFilter", R.string.CP_Message_Filtering_Filter, R.string.General);

@@ -427,4 +427,12 @@
     <string name="X5_SubscriptionPrice">价格</string>
     <string name="X5_SubscriptionBenefits">权益</string>
     <string name="CG_SendAsRoundVideo">作为视频消息发送</string>
+    <string name="AP_IOSSections">iOS 风格分区</string>
+    <string name="CP_BubbleStroke">描边</string>
+    <string name="CP_BubbleStrokeColorIn">收到消息的描边颜色</string>
+    <string name="CP_BubbleStrokeColorOut">发出消息的描边颜色</string>
+    <string name="CP_BubbleStroke_Desc">在消息气泡周围绘制描边</string>
+    <string name="CP_BubbleStroke_Info">在 \"自动\" 模式下，描边颜色会跟随当前主题的气泡颜色。</string>
+    <string name="CP_BubbleTail">气泡尾巴</string>
+    <string name="CP_MessageBubbles">消息外观</string>
 </resources>

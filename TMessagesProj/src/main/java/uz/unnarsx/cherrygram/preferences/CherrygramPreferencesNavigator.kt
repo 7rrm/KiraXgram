@@ -54,6 +54,9 @@ object CherrygramPreferencesNavigator {
     fun createMessageMenu(fragment: BaseFragment): BaseFragment =
         MessageMenuPreferencesEntry().also(fragment::presentFragment)
 
+    fun createMessageBubbles(fragment: BaseFragment): BaseFragment =
+        MessageBubblesPreferencesEntry().also(fragment::presentFragment)
+
     fun createCamera(fragment: BaseFragment): BaseFragment =
         CameraPreferencesEntry().also(fragment::presentFragment)
 

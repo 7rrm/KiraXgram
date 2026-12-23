@@ -605,4 +605,12 @@
     <string name="X5_SubscriptionPrice">Цена</string>
     <string name="X5_SubscriptionBenefits">Возможности</string>
     <string name="CG_SendAsRoundVideo">Отправить как кружок</string>
+    <string name="AP_IOSSections">Секции в стиле iOS</string>
+    <string name="CP_BubbleStroke">Обводка</string>
+    <string name="CP_BubbleStrokeColorIn">Цвет обводки входящих</string>
+    <string name="CP_BubbleStrokeColorOut">Цвет обводки исходящих</string>
+    <string name="CP_BubbleStroke_Desc">Рисовать обводку вокруг пузырей сообщений</string>
+    <string name="CP_BubbleStroke_Info">В режиме \"Авто\" цвет обводки подстраивается под цвет пузырей текущей темы.</string>
+    <string name="CP_BubbleTail">Хвостик пузыря</string>
+    <string name="CP_MessageBubbles">Внешний вид сообщений</string>
 </resources>

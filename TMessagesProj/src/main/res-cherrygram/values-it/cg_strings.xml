@@ -443,4 +443,12 @@
     <string name="X5_SubscriptionPrice">Prezzo</string>
     <string name="X5_SubscriptionBenefits">Vantaggi</string>
     <string name="CG_SendAsRoundVideo">Invia come videomessaggio</string>
+    <string name="AP_IOSSections">Sezioni in stile iOS</string>
+    <string name="CP_BubbleStroke">Contorno</string>
+    <string name="CP_BubbleStrokeColorIn">Colore del contorno in arrivo</string>
+    <string name="CP_BubbleStrokeColorOut">Colore del contorno in uscita</string>
+    <string name="CP_BubbleStroke_Desc">Disegna un contorno intorno alle bolle dei messaggi</string>
+    <string name="CP_BubbleStroke_Info">In modalità \"Auto\" il colore del contorno segue il colore delle bolle del tema attuale.</string>
+    <string name="CP_BubbleTail">Coda della bolla</string>
+    <string name="CP_MessageBubbles">Aspetto dei messaggi</string>
 </resources>

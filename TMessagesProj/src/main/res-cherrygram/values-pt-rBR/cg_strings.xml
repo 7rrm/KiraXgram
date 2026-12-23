@@ -441,4 +441,12 @@ Se uma correspondência for encontrada dentro do link, toda a mensagem será aut
     <string name="X5_SubscriptionPrice">Preço</string>
     <string name="X5_SubscriptionBenefits">Benefícios</string>
     <string name="CG_SendAsRoundVideo">Enviar como mensagem de vídeo</string>
+    <string name="AP_IOSSections">Seções no estilo iOS</string>
+    <string name="CP_BubbleStroke">Contorno</string>
+    <string name="CP_BubbleStrokeColorIn">Cor do contorno recebido</string>
+    <string name="CP_BubbleStrokeColorOut">Cor do contorno enviado</string>
+    <string name="CP_BubbleStroke_Desc">Desenha um contorno ao redor dos balões de mensagem</string>
+    <string name="CP_BubbleStroke_Info">No modo \"Auto\", a cor do contorno acompanha a cor dos balões do tema atual.</string>
+    <string name="CP_BubbleTail">Ponta do balão</string>
+    <string name="CP_MessageBubbles">Aparência das mensagens</string>
 </resources>

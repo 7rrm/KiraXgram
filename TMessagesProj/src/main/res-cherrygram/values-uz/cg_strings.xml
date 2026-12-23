@@ -604,4 +604,12 @@
     <string name="X5_SubscriptionPrice">Narx</string>
     <string name="X5_SubscriptionBenefits">Imkoniyatlar</string>
     <string name="CG_SendAsRoundVideo">Video xabar sifatida yuborish</string>
+    <string name="AP_IOSSections">iOS uslubidagi boʻlimlar</string>
+    <string name="CP_BubbleStroke">Chegara</string>
+    <string name="CP_BubbleStrokeColorIn">Kiruvchi xabarlar chegarasi rangi</string>
+    <string name="CP_BubbleStrokeColorOut">Chiquvchi xabarlar chegarasi rangi</string>
+    <string name="CP_BubbleStroke_Desc">Xabar pufaklari atrofida chegara chizish</string>
+    <string name="CP_BubbleStroke_Info">\"Avto\" rejimida chegara rangi joriy mavzudagi pufak rangiga moslashadi.</string>
+    <string name="CP_BubbleTail">Pufak dumi</string>
+    <string name="CP_MessageBubbles">Xabarlar koʻrinishi</string>
 </resources>
