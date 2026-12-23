@@ -1,16 +1,22 @@
-/* Cherrygram 2022-2026, github.com/arsLan4k1390 and contributors.
- * Reconstructed for KiraXgram from APK 11.7.0. GPL-3.0-or-later.
- * See ADDITIONAL_TERMS.md and docs/recovery/profile-effects.md.
+/**
+ * This is the source code of Cherrygram for Android.
+ *
+ * We do not and cannot prevent the use of our code,
+ * but be respectful and credit the original author.
+ *
+ * Copyright github.com/arsLan4k1390, 2022-2026.
+ *
+ * Licensed under the GNU GPL v. 3 or later, with the additional terms
+ * in ADDITIONAL_TERMS.md at the root of the repository.
  */
-package uz.unnarsx.cherrygram.profile;
-import org.telegram.ui.Components.ButtonBounce;
-import org.telegram.ui.Components.AnimatedFloat;
-import org.telegram.ui.Components.CubicBezierInterpolator;
-import org.telegram.ui.Stars.StarsController;
-import org.telegram.messenger.browser.Browser;
-import uz.unnarsx.cherrygram.core.configs.CherrygramAppearanceConfig;
 
-import android.animation.TimeInterpolator;
+package uz.unnarsx.cherrygram.profile;
+
+import static org.telegram.messenger.AndroidUtilities.dp;
+import static org.telegram.messenger.AndroidUtilities.dpf2;
+import static org.telegram.messenger.AndroidUtilities.lerp;
+import static org.telegram.ui.Stars.StarsController.findAttribute;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -26,1002 +32,766 @@ import android.view.MotionEvent;
 import android.view.VelocityTracker;
 import android.view.View;
 import android.view.ViewConfiguration;
-import java.util.ArrayList;
-import org.telegram.messenger.Utilities;
-import org.telegram.messenger.MessagesController;
+
+import androidx.annotation.NonNull;
+
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.Utilities;
+import org.telegram.messenger.browser.Browser;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_stars;
-import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ActionBar;
+import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
+import org.telegram.ui.Components.AnimatedFloat;
+import org.telegram.ui.Components.ButtonBounce;
+import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.ProfileActivity;
 import org.telegram.ui.Stars.ProfileGiftsView;
+import org.telegram.ui.Stars.StarsController;
+
+import java.util.ArrayList;
+
+import uz.unnarsx.cherrygram.core.configs.CherrygramAppearanceConfig;
 
 public class CGProfileGiftsView extends ProfileGiftsView {
 
-    public final Paint f4389;
-
-    public float f4390;
-
-    private final Path f4391;
-
-    public VelocityTracker f4392;
-
-    public final long f4393;
-
-    public float f4394;
-
-    public boolean f4395;
-
-    public CarouselGift f4396;
-
-    public final Matrix f4397;
-
-    public final Paint f4398;
-
-    public int f4399;
-
-    public boolean f4400;
-
-    public float f4401;
-
-    public long f4402;
-
-    public float f4403;
-
-    public final Paint f4404;
-
-    public final ArrayList f4405;
-
-    public final View f4406;
-
-    public float f4407;
-
-    public final int[] f4408;
-
-    public float f4409;
-
-    public float f4410;
-
-    public final RectF f4411;
-
-    public float f4412;
-
-    public boolean f4413;
-
-    public long f4414;
-
-    public float f4415;
-
-    public final RectF f4416;
-
-    public float f4417;
-
-    public float f4418;
-
-    public float f4419;
-
-    private final Path f4420;
-
-    public final ArrayList f4421;
-
-    public float f4422;
-
-    public float f4423;
-
-    public float f4424;
-
-    public float f4425;
-
-    public float f4426;
-
-    public float f4427;
-
-    public float f4428;
-
-    public final float[] f4429;
-
-    public final int f4430;
-
-    public final ProfileActivity.AvatarImageView f4431;
-
-    public final Paint f4432;
-
-    public final class CarouselGift {
-
-        public CGProfileGiftPhysics f4433;
-
-        public Paint f4435;
-
-        public final TLRPC.Document f4436;
-
-        public final ButtonBounce f4437;
-
-        public float f4438;
-
-        public AnimatedFloat f4439;
-
-        public final RectF f4440 = new RectF();
-
-        public AnimatedEmojiDrawable f4441;
-
-        public final long f4442;
-
-        public final String f4443;
-
-        public float f4444;
-
-        public float f4445;
-
-        public float f4446;
-
-        public final int f4447;
-
-        public float f4448;
-
-        public Paint f4449;
-
-        public LinearGradient f4450;
-
-        public Paint f4451;
-
-        public final long f4452;
-
-        public CarouselGift(TL_stars.TL_starGiftUnique tL_starGiftUnique) {
-            this.f4437 = new ButtonBounce(CGProfileGiftsView.this);
-            this.f4452 = ((TL_stars.StarGift) tL_starGiftUnique).id;
-            TLRPC.Document document = tL_starGiftUnique.getDocument();
-            this.f4436 = document;
-            this.f4442 = document == null ? 0L : document.id;
-            TL_stars.starGiftAttributeBackdrop stargiftattributebackdrop = StarsController.findAttribute(((TL_stars.StarGift) tL_starGiftUnique).attributes, TL_stars.starGiftAttributeBackdrop.class);
-            this.f4447 = stargiftattributebackdrop == null ? -7439410 : stargiftattributebackdrop.center_color | (-16777216);
-            this.f4443 = ((TL_stars.StarGift) tL_starGiftUnique).slug;
-        }
-
-        public void m4767(Canvas canvas, float f) {
-            CGProfileGiftsView c0772;
-            Canvas canvas2 = canvas;
-            if (f <= 0.0f) {
-                return;
-            }
-            float f2 = AndroidUtilities.dp(25.0f);
-            canvas2.save();
-            canvas2.translate(this.f4448, this.f4446);
-            float f3 = this.f4445 * this.f4433.f4550 * this.f4437.getScale(0.06f);
-            canvas2.scale(f3, f3);
-            if (CGProfileGiftsView.this.f4422 > 0.0f) {
-                float f4 = ((CGProfileGiftsView.this.f4419 * 0.6f) + 1.65f) * f2;
-                this.f4435.setAlpha(Math.round(f * 255.0f * CGProfileGiftsView.this.getMusicVisibility() * CGProfileGiftsView.this.f4422 * ((CGProfileGiftsView.this.f4419 * 0.75f) + 0.25f)));
-                canvas2.save();
-                canvas2.scale(f4, f4);
-                canvas2.drawCircle(0.0f, 0.0f, 1.0f, this.f4435);
-                canvas2.restore();
-            }
-            canvas2.save();
-            this.f4433.m4869(CGProfileGiftsView.this.f4410);
-            canvas2.rotate(this.f4433.m4871(CGProfileGiftsView.this.f4410));
-            float f5 = this.f4433.f4576 * 0.12f;
-            canvas2.scale(f2 / ((0.65f * f5) + 1.0f), f2 * (f5 + 1.0f));
-            int i = (int) (255.0f * f);
-            this.f4449.setAlpha(i);
-            canvas2.drawCircle(0.0f, 0.0f, 1.45f, this.f4449);
-            CGProfileGiftPhysics c0817 = this.f4433;
-            float[] fArr = c0817.f4570;
-            float[] fArr2 = c0817.f4555;
-            CGProfileGiftsView.this.f4391.rewind();
-            CGProfileGiftsView.this.f4391.moveTo(fArr[0], fArr2[0]);
-            int i2 = 0;
-            while (true) {
-                c0772 = CGProfileGiftsView.this;
-                if (i2 >= 16) {
-                    break;
-                }
-                int i3 = (i2 + 15) % 16;
-                int i4 = i2 + 1;
-                int i5 = i4 % 16;
-                int i6 = (i2 + 2) % 16;
-                Path path = c0772.f4391;
-                float f6 = fArr[i2];
-                float f7 = fArr[i5];
-                float f8 = ((f7 - fArr[i3]) / 6.0f) + f6;
-                float f9 = fArr2[i2];
-                float f10 = fArr2[i5];
-                path.cubicTo(f8, f9 + ((f10 - fArr2[i3]) / 6.0f), f7 - ((fArr[i6] - f6) / 6.0f), f10 - ((fArr2[i6] - f9) / 6.0f), f7, f10);
-                i2 = i4;
-            }
-            c0772.f4391.close();
-            this.f4451.setAlpha(i);
-            canvas2.drawPath(CGProfileGiftsView.this.f4391, this.f4451);
-            CGProfileGiftsView.this.f4398.setAlpha(i);
-            canvas2.drawPath(CGProfileGiftsView.this.f4391, CGProfileGiftsView.this.f4398);
-            canvas2.save();
-            canvas2.clipPath(CGProfileGiftsView.this.f4391);
-            float f11 = CGProfileGiftsView.this.f4410;
-            float f12 = (this.f4452 & 1023) * 0.017f;
-            for (int i7 = 0; i7 < 16; i7++) {
-                float f13 = (i7 * 2.399963f) + f12;
-                float f14 = i7 % 2 == 0 ? 0.18f : -0.13f;
-                float fSin = (((((float) Math.sin((1.7f * f13) + (f11 * 0.45f))) * 0.5f) + 0.5f) * 0.23f) + 0.62f;
-                double d = (f14 * f11) + f13;
-                float fCos = ((float) Math.cos(d)) * fSin;
-                float fSin2 = ((float) Math.sin(d)) * fSin;
-                float fSin3 = (((((float) Math.sin((f11 * 1.9f) + (2.0f * f13))) * 0.5f) + 0.5f) * 0.55f) + 0.45f;
-                int i8 = i7 % 4;
-                float f15 = (i8 == 0 ? 0.043f : 0.026f) * ((0.2f * fSin3) + 0.8f);
-                CGProfileGiftsView.this.f4389.setAlpha((int) (45.0f * f * fSin3));
-                canvas2.drawCircle(fCos, fSin2, 2.8f * f15, CGProfileGiftsView.this.f4389);
-                CGProfileGiftsView.this.f4389.setAlpha((int) (245.0f * f * fSin3));
-                canvas2.drawCircle(fCos, fSin2, f15, CGProfileGiftsView.this.f4389);
-                if (i8 == 0) {
-                    float f16 = f15 * 1.9f;
-                    canvas2.drawLine(fCos - f16, fSin2, fCos + f16, fSin2, CGProfileGiftsView.this.f4389);
-                    canvas2 = canvas;
-                    canvas2.drawLine(fCos, fSin2 - f16, fCos, fSin2 + f16, CGProfileGiftsView.this.f4389);
-                }
-            }
-            canvas2.restore();
-            CGProfileGiftsView.this.f4404.setAlpha((int) (((CGProfileGiftsView.this.f4419 * 45.0f) + 210.0f) * f));
-            canvas2.drawPath(CGProfileGiftsView.this.f4391, CGProfileGiftsView.this.f4404);
-            canvas2.restore();
-            if (this.f4441 != null) {
-                CGProfileGiftPhysics c0818 = this.f4433;
-                canvas2.translate(c0818.f4564, c0818.f4567);
-                canvas2.rotate(this.f4433.f4556);
-                int i9 = AndroidUtilities.dp(31.0f);
-                int i10 = (-i9) / 2;
-                int i11 = i9 / 2;
-                this.f4441.setBounds(i10, i10, i11, i11);
-                this.f4441.setAlpha(i);
-                this.f4441.draw(canvas2);
-            }
-            canvas2.restore();
-        }
-
-        public void m4768(CarouselGift c0773) {
-            this.f4451 = c0773.f4451;
-            this.f4449 = c0773.f4449;
-            this.f4435 = c0773.f4435;
-            this.f4450 = c0773.f4450;
-            this.f4441 = c0773.f4441;
-            this.f4439 = c0773.f4439;
-            this.f4433 = c0773.f4433;
-        }
+    private static final float BUBBLE_RADIUS_DP = 25;
+
+    private final int currentAccount;
+    private final long dialogId;
+    private final View avatarContainer;
+    private final ProfileActivity.AvatarImageView avatarImage;
+
+    private final Path bubblePath = new Path();
+    private final Paint glassPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint rimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint sparklePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF avatarBounds = new RectF();
+
+    private final Path lightClipPath = new Path();
+    private final RectF lightOval = new RectF();
+    private final Paint lightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Matrix lightMatrix = new Matrix();
+    private final float[] lightTransform = {1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f};
+
+    private final ArrayList<GiftItem> gifts = new ArrayList<>();
+    private final ArrayList<GiftItem> drawOrder = new ArrayList<>();
+
+    private boolean active = true;
+    private float actionBarProgress;
+    private float expandY, maxExpandY;
+    private long lastFrameTime;
+    private float orbitTime;
+    private float spinAngle, spinVelocity;
+    private float carouselRadiusX, carouselRadiusY;
+    private float carouselDownX, carouselDownY, carouselLastAngle;
+    private long carouselLastTime;
+    private boolean carouselDragging;
+    private final int[] locationOnScreen = new int[2];
+    private float musicLevel, musicPresence;
+    private float drawCenterX, drawCenterY;
+
+    private GiftItem pressedGift;
+    private VelocityTracker velocityTracker;
+    private int pointerId = -1;
+    private float downX, downY, grabX, grabY;
+    private boolean dragging;
+
+    public CGProfileGiftsView(Context context, int currentAccount, long dialogId, @NonNull View avatarContainer, ProfileActivity.AvatarImageView avatarImage, Theme.ResourcesProvider resourcesProvider) {
+        super(context, currentAccount, dialogId, avatarContainer, avatarImage, resourcesProvider);
+        this.currentAccount = currentAccount;
+        this.dialogId = dialogId;
+        this.avatarContainer = avatarContainer;
+        this.avatarImage = avatarImage;
+
+        glassPaint.setShader(new RadialGradient(-0.38f, -0.55f, 1.65f,
+                new int[]{0x55FFFFFF, 0x10FFFFFF, 0x00FFFFFF, 0x30FFFFFF},
+                new float[]{0f, 0.25f, 0.65f, 1f}, Shader.TileMode.CLAMP));
+        rimPaint.setStyle(Paint.Style.STROKE);
+        rimPaint.setStrokeWidth(0.035f);
+        rimPaint.setShader(new LinearGradient(-1f, -1f, 1f, 1f,
+                new int[]{0xEEFFFFFF, 0x35FFFFFF, 0xBBDAB8FF, 0xA0FFFFFF},
+                new float[]{0f, 0.4f, 0.75f, 1f}, Shader.TileMode.CLAMP));
+        sparklePaint.setColor(Color.WHITE);
+        sparklePaint.setStrokeWidth(0.012f);
+        lightPaint.setStyle(Paint.Style.STROKE);
+        lightPaint.setStrokeCap(Paint.Cap.ROUND);
     }
 
-    public CGProfileGiftsView(Context context, int i, long j, View view, ProfileActivity.AvatarImageView r19, Theme.ResourcesProvider r20) {
-        super(context, i, j, view, r19, r20);
-        this.f4391 = new Path();
-        Paint paint = new Paint(1);
-        this.f4398 = paint;
-        Paint paint2 = new Paint(1);
-        this.f4404 = paint2;
-        Paint paint3 = new Paint(1);
-        this.f4389 = paint3;
-        this.f4416 = new RectF();
-        this.f4420 = new Path();
-        this.f4411 = new RectF();
-        Paint paint4 = new Paint(1);
-        this.f4432 = paint4;
-        this.f4397 = new Matrix();
-        this.f4429 = new float[]{1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f};
-        this.f4421 = new ArrayList();
-        this.f4405 = new ArrayList();
-        this.f4395 = true;
-        this.f4408 = new int[2];
-        this.f4399 = -1;
-        this.f4430 = i;
-        this.f4393 = j;
-        this.f4406 = view;
-        this.f4431 = r19;
-        Shader.TileMode tileMode = Shader.TileMode.CLAMP;
-        paint.setShader(new RadialGradient(-0.38f, -0.55f, 1.65f, new int[]{1442840575, 285212671, 16777215, 822083583}, new float[]{0.0f, 0.25f, 0.65f, 1.0f}, tileMode));
-        Paint.Style style = Paint.Style.STROKE;
-        paint2.setStyle(style);
-        paint2.setStrokeWidth(0.035f);
-        paint2.setShader(new LinearGradient(-1.0f, -1.0f, 1.0f, 1.0f, new int[]{-285212673, 905969663, -1143293697, -1593835521}, new float[]{0.0f, 0.4f, 0.75f, 1.0f}, tileMode));
-        paint3.setColor(-1);
-        paint3.setStrokeWidth(0.012f);
-        paint4.setStyle(style);
-        paint4.setStrokeCap(Paint.Cap.ROUND);
+    @Override
+    public void setActive(boolean f) {
+        super.setActive(f);
+        active = f;
+        lastFrameTime = 0;
+        if (!f) cancelTouch();
+        invalidate();
     }
 
-    public static CarouselGift m4744(ArrayList arrayList, long j) {
-        for (int i = 0; i < arrayList.size(); i++) {
-            if (((CarouselGift) arrayList.get(i)).f4452 == j) {
-                return (CarouselGift) arrayList.get(i);
-            }
-        }
-        return null;
+    @Override
+    public void setActionBarActionMode(float progress) {
+        actionBarProgress = progress;
+        super.setActionBarActionMode(progress);
     }
 
-    private void m4745() {
-        CarouselGift c0773 = this.f4396;
-        if (c0773 != null) {
-            c0773.f4437.setPressed(false);
-            this.f4396.f4433.f4581 = false;
-            this.f4396 = null;
-        }
-        VelocityTracker velocityTracker = this.f4392;
-        if (velocityTracker != null) {
-            velocityTracker.recycle();
-            this.f4392 = null;
-        }
-        this.f4399 = -1;
-        this.f4413 = false;
-        this.f4400 = false;
-        if (getParent() != null) {
-            getParent().requestDisallowInterceptTouchEvent(false);
-        }
+    @Override
+    public void setBounds(float left, float right, float cy, boolean animated, int maxExpandY) {
+        this.maxExpandY = maxExpandY + cy;
+        super.setBounds(left, right, cy, animated, maxExpandY);
     }
 
-    public void dispatchDraw(Canvas canvas) {
-        float f = 0.0f;
-        boolean z = false;
-        int i = 0;
-        if (!m4751()) {
-            this.f4414 = 0L;
-            ArrayList arrayList = this.f4421;
-            int size = arrayList.size();
-            while (i < size) {
-                Object obj = arrayList.get(i);
-                i++;
-                CarouselGift c0773 = (CarouselGift) obj;
-                c0773.f4444 = 0.0f;
-                c0773.f4440.setEmpty();
-            }
-            return;
-        }
-        float x = this.f4406.getX();
-        float y = this.f4406.getY();
-        float width = this.f4406.getWidth() * this.f4406.getScaleX();
-        float height = this.f4406.getHeight() * this.f4406.getScaleY();
-        float f2 = AndroidUtilities.dpf2(96.0f);
-        float fMin = Math.min(x, (getWidth() - f2) / 2.0f);
-        float fMax = Math.max(y, (this.f4417 - f2) / 2.0f);
-        float fMax2 = Math.max(width, f2);
-        float fMax3 = Math.max(height, f2);
-        float f3 = fMin + (fMax2 / 2.0f);
-        float f4 = fMax + (fMax3 / 2.0f);
-        float f5 = (width / 2.0f) + x;
-        float f6 = (height / 2.0f) + y;
-        this.f4416.set(x, y, width + x, height + y);
-        this.f4426 = f3;
-        this.f4412 = f4;
-        float f7 = Utilities.clamp01((this.f4403 - (AndroidUtilities.statusBarHeight + ActionBar.getCurrentActionBarHeight())) / AndroidUtilities.dp(50.0f));
-        long jUptimeMillis = SystemClock.uptimeMillis();
-        long j = this.f4414;
-        float fMin2 = j == 0 ? 0.0f : Math.min(0.05f, (jUptimeMillis - j) / 1000.0f);
-        this.f4414 = jUptimeMillis;
-        this.f4410 += fMin2;
-        if (!this.f4400) {
-            float f8 = this.f4428;
-            float f9 = this.f4427;
-            this.f4428 = f8 + (f9 * fMin2);
-            float fExp = f9 * ((float) Math.exp((-fMin2) / 0.7f));
-            this.f4427 = fExp;
-            if (Math.abs(fExp) < 0.01f) {
-                this.f4427 = 0.0f;
-            }
-        }
-        float f10 = AndroidUtilities.dp(25.0f);
-        float fMax4 = Math.max(f10, Math.min(AndroidUtilities.dp(125.0f), (Math.min(f3, getWidth() - f3) - f10) - AndroidUtilities.dp(8.0f)));
-        float fMin3 = Math.min(AndroidUtilities.dp(56.0f), (fMax3 * 0.52f) + AndroidUtilities.dp(8.0f));
-        this.f4425 = fMax4;
-        this.f4423 = fMin3;
-        float f11 = AndroidUtilities.dp(1800.0f);
-        ArrayList arrayList2 = this.f4421;
-        int size2 = arrayList2.size();
-        int i2 = 0;
-        while (i2 < size2) {
-            Object obj2 = arrayList2.get(i2);
-            i2++;
-            CarouselGift c0774 = (CarouselGift) obj2;
-            c0774.f4433.m4875(fMin2, z);
-            c0774.f4433.m4863(this.f4410, this.f4428, fMax4, fMin3);
-            c0774.f4433.m4861();
-            c0774.f4433.m4870(0.0f, f10, false);
-            z = false;
-            f7 = f7;
-            f = 0.0f;
-            fMin2 = fMin2;
-        }
-        float f12 = f7;
-        float f13 = fMin2;
-        boolean z2 = this.f4400 || this.f4427 != f;
-        boolean z3 = m4764() && !z2;
-        float f14 = f13;
-        while (f14 > 1.0E-6f) {
-            float fMin4 = Math.min(f14, 0.004166667f);
-            f14 -= fMin4;
-            ArrayList arrayList3 = this.f4421;
-            int size3 = arrayList3.size();
-            int i3 = 0;
-            while (i3 < size3) {
-                Object obj3 = arrayList3.get(i3);
-                i3++;
-                CarouselGift c0775 = (CarouselGift) obj3;
-                c0775.f4433.m4870(fMin4, f10, z2);
-                c0775.f4433.m4861();
-                c0775.f4433.m4862(f11);
-            }
-            if (z3) {
-                int i4 = 0;
-                while (i4 < this.f4421.size()) {
-                    CGProfileGiftPhysics c0817 = ((CarouselGift) this.f4421.get(i4)).f4433;
-                    i4++;
-                    int i5 = i4;
-                    while (i5 < this.f4421.size()) {
-                        CGProfileGiftPhysics c0818 = ((CarouselGift) this.f4421.get(i5)).f4433;
-                        c0817.m4867(c0818, c0817.f4572 * f10 * c0817.f4550, c0818.f4572 * f10 * c0818.f4550, f11);
-                        i5++;
-                        z2 = z2;
-                    }
-                }
-            }
-            boolean z4 = z2;
-            ArrayList arrayList4 = this.f4421;
-            int size4 = arrayList4.size();
-            int i6 = 0;
-            while (i6 < size4) {
-                Object obj4 = arrayList4.get(i6);
-                i6++;
-                CGProfileGiftPhysics c0819 = ((CarouselGift) obj4).f4433;
-                float f15 = c0819.f4572 * f10 * c0819.f4550 * 1.3f;
-                c0819.m4872(f15 - f3, (getWidth() - f15) - f3, Math.min(f15, this.f4403 / 2.0f) - f4, (this.f4403 - f15) - f4);
-                arrayList4 = arrayList4;
-                f14 = f14;
-            }
-            z2 = z4;
-        }
-        float f16 = 1.0f;
-        float musicVisibility = (this.f4419 * 0.15f * getMusicVisibility()) + 1.0f;
-        float f17 = Utilities.clamp01((collapseProgress - 0.25f) / 0.25f) * (1.0f - expandProgress);
-        this.f4405.clear();
-        ArrayList arrayList5 = this.f4421;
-        int size5 = arrayList5.size();
-        int i7 = 0;
-        while (i7 < size5) {
-            Object obj5 = arrayList5.get(i7);
-            i7++;
-            CarouselGift c0776 = (CarouselGift) obj5;
-            CGProfileGiftPhysics c08110 = c0776.f4433;
-            float f18 = c0776.f4439.set(f16);
-            boolean z5 = isOpening;
-            float fMin5 = collapseProgress;
-            if (!z5) {
-                fMin5 = Math.min(f18, fMin5);
-            }
-            float interpolation = CubicBezierInterpolator.EASE_OUT_QUINT.getInterpolation(fMin5);
-            c0776.f4448 = AndroidUtilities.lerp(f5, c08110.f4565 + f3, interpolation);
-            c0776.f4446 = AndroidUtilities.lerp(f6, c08110.f4563 + f4, interpolation);
-            float f19 = musicVisibility;
-            float f20 = AndroidUtilities.lerp(0.3f, 1.0f, interpolation) * AndroidUtilities.lerp(0.5f, 1.0f, f18) * c08110.f4572 * f19;
-            c0776.f4445 = f20;
-            c0776.f4444 = f18 * (1.0f - expandProgress) * (1.0f - this.f4418) * f12;
-            c0776.f4438 = c08110.f4562 >= 0.0f ? f17 : 0.0f;
-            float f21 = f20 * f10 * c08110.f4550 * (c08110.f4576 + 1.0f) * 1.07f;
-            RectF rectF = c0776.f4440;
-            float f22 = c0776.f4448;
-            float f23 = f22 - f21;
-            float f24 = c0776.f4446;
-            float f25 = f10;
-            rectF.set(f23, f24 - f21, f22 + f21, f24 + f21);
-            int i8 = 0;
-            while (i8 < this.f4405.size() && ((CarouselGift) this.f4405.get(i8)).f4433.f4562 < c08110.f4562) {
-                i8++;
-            }
-            this.f4405.add(i8, c0776);
-            f16 = 1.0f;
-            musicVisibility = f19;
-            f10 = f25;
-        }
-        m4763(canvas, false);
-        if (f12 > 0.0f) {
-            postInvalidateOnAnimation();
-        }
+    @Override
+    public void setExpandCoords(float y) {
+        expandY = y;
+        super.setExpandCoords(y);
     }
 
-    public float getMusicVisibility() {
-        if (this.f4395 && isShown()) {
-            return Utilities.clamp01((collapseProgress - 0.5f) / 0.4f) * (1.0f - expandProgress) * (1.0f - this.f4418);
-        }
-        return 0.0f;
-    }
-
+    @Override
     public void invalidate() {
         super.invalidate();
-        if (getParent() instanceof View) {
-            ((View) getParent()).invalidate();
-        }
+        if (getParent() instanceof View) ((View) getParent()).invalidate();
     }
 
-    public void onAttachedToWindow() {
-        ArrayList arrayList = this.f4421;
-        int size = arrayList.size();
-        int i = 0;
-        while (i < size) {
-            Object obj = arrayList.get(i);
-            i++;
-            ((CarouselGift) obj).f4441.addView(this);
+    void setMusicLevel(float level, float presence) {
+        if (musicLevel == level && musicPresence == presence) return;
+        musicLevel = level;
+        musicPresence = presence;
+        invalidate();
+    }
+
+    void onMusicBeat(float strength) {
+        final float visibility = getMusicVisibility();
+        if (visibility <= 0f || !isSettled()) return;
+        final float speed = dp(150) * strength * visibility;
+        for (GiftItem gift : gifts) {
+            final CGGiftBubble bubble = gift.bubble;
+            if (bubble.dragging) continue;
+            final float distance = (float) Math.hypot(bubble.x, bubble.y);
+            bubble.kick(distance > 1f ? bubble.x / distance : 0f, distance > 1f ? bubble.y / distance : -1f, speed, strength);
+        }
+        invalidate();
+    }
+
+    float getMusicVisibility() {
+        if (!active || !isShown()) return 0f;
+        return Utilities.clamp01((collapseProgress - 0.5f) / 0.4f) * (1f - expandProgress) * (1f - actionBarProgress);
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        for (GiftItem gift : gifts) {
+            gift.emojiDrawable.addView(this);
         }
         super.onAttachedToWindow();
     }
 
-    public void onDetachedFromWindow() {
+    @Override
+    protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
-        m4745();
-        this.f4414 = 0L;
-        ArrayList arrayList = this.f4421;
-        int size = arrayList.size();
-        int i = 0;
-        while (i < size) {
-            Object obj = arrayList.get(i);
-            i++;
-            CarouselGift c0773 = (CarouselGift) obj;
-            c0773.f4441.removeView(this);
-            c0773.f4433.m4864();
+        cancelTouch();
+        lastFrameTime = 0;
+        for (GiftItem gift : gifts) {
+            gift.emojiDrawable.removeView(this);
+            gift.bubble.reset();
         }
     }
 
-    public boolean onTouchEvent(MotionEvent motionEvent) {
-        int actionMasked = motionEvent.getActionMasked();
-        if (actionMasked == 0) {
-            m4745();
-            CarouselGift c0773M4759 = m4759(motionEvent.getX(), motionEvent.getY());
-            this.f4396 = c0773M4759;
-            if (c0773M4759 == null) {
-                return false;
-            }
-            this.f4399 = motionEvent.getPointerId(0);
-            this.f4390 = motionEvent.getX();
-            float y = motionEvent.getY();
-            this.f4409 = y;
-            float f = this.f4390;
-            CarouselGift c0773 = this.f4396;
-            this.f4401 = f - c0773.f4448;
-            this.f4394 = y - c0773.f4446;
-            c0773.f4437.setPressed(true);
-            VelocityTracker velocityTrackerObtain = VelocityTracker.obtain();
-            this.f4392 = velocityTrackerObtain;
-            velocityTrackerObtain.addMovement(motionEvent);
-            getParent().requestDisallowInterceptTouchEvent(true);
-            invalidate();
-            return true;
-        }
-        if (this.f4396 == null) {
-            return false;
-        }
-        if (!m4751() || expandProgress > 0.1f || collapseProgress < 0.8f) {
-            m4745();
-            return true;
-        }
-        this.f4392.addMovement(motionEvent);
-        int iFindPointerIndex = motionEvent.findPointerIndex(this.f4399);
-        if (actionMasked == 3 || iFindPointerIndex < 0 || (actionMasked == 6 && motionEvent.getPointerId(motionEvent.getActionIndex()) == this.f4399)) {
-            m4745();
-        } else if (actionMasked == 2) {
-            float x = motionEvent.getX(iFindPointerIndex);
-            float y2 = motionEvent.getY(iFindPointerIndex);
-            if (!this.f4413 && Math.hypot(x - this.f4390, y2 - this.f4409) > ViewConfiguration.get(getContext()).getScaledTouchSlop()) {
-                this.f4413 = true;
-                this.f4396.f4437.setPressed(false);
-            }
-            if (this.f4413) {
-                this.f4396.f4433.m4868((x - this.f4426) - this.f4401, (y2 - this.f4412) - this.f4394);
-            }
-            invalidate();
-        } else if (actionMasked == 1) {
-            CarouselGift c0774 = this.f4396;
-            boolean z = this.f4413;
-            if (z) {
-                this.f4392.computeCurrentVelocity(1000, AndroidUtilities.dp(1400.0f));
-                c0774.f4433.m4866(this.f4392.getXVelocity(this.f4399), this.f4392.getYVelocity(this.f4399), AndroidUtilities.dp(1400.0f));
-            }
-            m4745();
-            if (!z) {
-                performClick();
-                Browser.openUrl(getContext(), "https://t.me/nft/" + c0774.f4443);
-            }
-            invalidate();
-        }
-        return true;
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        lastFrameTime = 0;
+        if (visibility != VISIBLE) cancelTouch();
+        else invalidate();
     }
 
-    public void onWindowVisibilityChanged(int i) {
-        super.onWindowVisibilityChanged(i);
-        this.f4414 = 0L;
-        if (i != 0) {
-            m4745();
-        } else {
-            invalidate();
-        }
-    }
-
-    public void setActionBarActionMode(float f) {
-        this.f4418 = f;
-        super.setActionBarActionMode(f);
-    }
-
-    public void setActive(boolean z) {
-        super.setActive(z);
-        this.f4395 = z;
-        this.f4414 = 0L;
-        if (!z) {
-            m4745();
-        }
-        invalidate();
-    }
-
-    public void setExpandCoords(float f) {
-        this.f4403 = f;
-        super.setExpandCoords(f);
-    }
-
+    @Override
     public void update() {
-        int i = 0;
-        if (CherrygramAppearanceConfig.INSTANCE.getDisablePremiumStatuses() || !MessagesController.getInstance(this.f4430).config.enableGiftsInProfile.get()) {
-            m4745();
-            ArrayList arrayList = this.f4421;
-            int size = arrayList.size();
-            while (i < size) {
-                Object obj = arrayList.get(i);
-                i++;
-                ((CarouselGift) obj).f4441.removeView(this);
+        if (CherrygramAppearanceConfig.INSTANCE.getDisablePremiumStatuses() || !MessagesController.getInstance(currentAccount).config.enableGiftsInProfile.get()) {
+            cancelTouch();
+            for (GiftItem gift : gifts) {
+                gift.emojiDrawable.removeView(this);
             }
-            this.f4421.clear();
+            gifts.clear();
             invalidate();
             return;
         }
-        int iMax = Math.max(0, Math.min(12, MessagesController.getInstance(this.f4430).config.stargiftsPinnedToTopLimit.get()));
-        ArrayList arrayList2 = new ArrayList(this.f4421);
-        this.f4421.clear();
-        long j = this.f4393;
-        int i2 = this.f4430;
-        TLRPC.EmojiStatus emojiStatus = null;
-        if (j >= 0) {
-            TLRPC.User user = MessagesController.getInstance(i2).getUser(Long.valueOf(this.f4393));
-            if (user != null) {
-                emojiStatus = user.emoji_status;
-            }
+
+        final int maxCount = Math.max(0, Math.min(12, MessagesController.getInstance(currentAccount).config.stargiftsPinnedToTopLimit.get()));
+        final ArrayList<GiftItem> oldGifts = new ArrayList<>(gifts);
+        gifts.clear();
+
+        final TLRPC.EmojiStatus emojiStatus;
+        if (dialogId >= 0) {
+            final TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(dialogId);
+            emojiStatus = user == null ? null : user.emoji_status;
         } else {
-            TLRPC.Chat chat = MessagesController.getInstance(i2).getChat(Long.valueOf(-this.f4393));
-            if (chat != null) {
-                emojiStatus = chat.emoji_status;
-            }
+            final TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-dialogId);
+            emojiStatus = chat == null ? null : chat.emoji_status;
         }
-        long j2 = emojiStatus instanceof TLRPC.TL_emojiStatusCollectible ? ((TLRPC.TL_emojiStatusCollectible) emojiStatus).collectible_id : 0L;
-        StarsController.GiftsList r2 = StarsController.getInstance(this.f4430).getProfileGiftsList(this.f4393);
-        if (r2 != null) {
-            for (int i3 = 0; i3 < r2.gifts.size() && this.f4421.size() < iMax; i3++) {
-                TL_stars.SavedStarGift savedStarGift = (TL_stars.SavedStarGift) r2.gifts.get(i3);
-                if (!savedStarGift.unsaved && savedStarGift.pinned_to_top) {
-                    TL_stars.StarGift tL_starGiftUnique = savedStarGift.gift;
-                    if (tL_starGiftUnique instanceof TL_stars.TL_starGiftUnique) {
-                        CarouselGift c0773 = new CarouselGift((TL_stars.TL_starGiftUnique) tL_starGiftUnique);
-                        long j3 = c0773.f4452;
-                        if (j3 != j2 && m4744(this.f4421, j3) == null) {
-                            this.f4421.add(c0773);
-                        }
+        final long statusGiftId = emojiStatus instanceof TLRPC.TL_emojiStatusCollectible ? ((TLRPC.TL_emojiStatusCollectible) emojiStatus).collectible_id : 0;
+        final StarsController.GiftsList list = StarsController.getInstance(currentAccount).getProfileGiftsList(dialogId);
+        if (list != null) {
+            for (int i = 0; i < list.gifts.size() && gifts.size() < maxCount; i++) {
+                final TL_stars.SavedStarGift savedGift = list.gifts.get(i);
+                if (!savedGift.unsaved && savedGift.pinned_to_top && savedGift.gift instanceof TL_stars.TL_starGiftUnique) {
+                    final GiftItem gift = new GiftItem((TL_stars.TL_starGiftUnique) savedGift.gift);
+                    if (gift.id != statusGiftId && findGift(gifts, gift.id) == null) {
+                        gifts.add(gift);
                     }
                 }
             }
         }
-        for (int i4 = 0; i4 < this.f4421.size(); i4++) {
-            CarouselGift c0774 = (CarouselGift) this.f4421.get(i4);
-            CarouselGift c0773M4744 = m4744(arrayList2, c0774.f4452);
-            if (c0773M4744 != null) {
-                c0774.m4768(c0773M4744);
-                c0774.f4433.m4873(c0774.f4452, i4, this.f4421.size());
+
+        for (int i = 0; i < gifts.size(); i++) {
+            final GiftItem g = gifts.get(i);
+            final GiftItem oldGift = findGift(oldGifts, g.id);
+            if (oldGift != null) {
+                g.copy(oldGift);
+                g.bubble.setSlot(g.id, i, gifts.size());
+                continue;
+            }
+            g.bubble = new CGGiftBubble(g.id, i, gifts.size());
+            g.gradientPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            g.gradientPaint.setShader(new RadialGradient(-0.25f, -0.35f, 1.45f,
+                    new int[]{Theme.multAlpha(g.color, 0.45f), Theme.multAlpha(g.color, 0.70f), Theme.multAlpha(g.color, 0.95f)},
+                    new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
+            g.glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            g.glowPaint.setShader(new RadialGradient(0f, 0f, 1.45f,
+                    new int[]{Theme.multAlpha(g.color, 0.35f), Theme.multAlpha(g.color, 0.12f), Theme.multAlpha(g.color, 0f)},
+                    new float[]{0f, 0.65f, 1f}, Shader.TileMode.CLAMP));
+            g.musicGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            g.musicGlowPaint.setShader(new RadialGradient(0f, 0f, 1f,
+                    new int[]{Theme.multAlpha(g.color, 0.65f), Theme.multAlpha(g.color, 0.30f), Theme.multAlpha(g.color, 0f)},
+                    new float[]{0f, 0.48f, 1f}, Shader.TileMode.CLAMP));
+            final int bright = Color.rgb(
+                    (Color.red(g.color) * 2 + 255) / 3,
+                    (Color.green(g.color) * 2 + 255) / 3,
+                    (Color.blue(g.color) * 2 + 255) / 3);
+            g.lightGradient = new LinearGradient(0f, 0f, 1f, 0f,
+                    new int[]{Theme.multAlpha(g.color, 0f), Theme.multAlpha(g.color, 0.8f), Theme.multAlpha(bright, 0.85f), Theme.multAlpha(g.color, 0f)},
+                    new float[]{0f, 0.35f, 0.65f, 1f}, Shader.TileMode.CLAMP);
+            if (g.document != null) {
+                g.emojiDrawable = AnimatedEmojiDrawable.make(currentAccount, AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, g.document);
             } else {
-                c0774.f4433 = new CGProfileGiftPhysics(c0774.f4452, i4, this.f4421.size());
-                Paint paint = new Paint(1);
-                c0774.f4451 = paint;
-                Shader.TileMode tileMode = Shader.TileMode.CLAMP;
-                paint.setShader(new RadialGradient(-0.25f, -0.35f, 1.45f, new int[]{Theme.multAlpha(c0774.f4447, 0.45f), Theme.multAlpha(c0774.f4447, 0.7f), Theme.multAlpha(c0774.f4447, 0.95f)}, new float[]{0.0f, 0.55f, 1.0f}, tileMode));
-                Paint paint2 = new Paint(1);
-                c0774.f4449 = paint2;
-                paint2.setShader(new RadialGradient(0.0f, 0.0f, 1.45f, new int[]{Theme.multAlpha(c0774.f4447, 0.35f), Theme.multAlpha(c0774.f4447, 0.12f), Theme.multAlpha(c0774.f4447, 0.0f)}, new float[]{0.0f, 0.65f, 1.0f}, tileMode));
-                Paint paint3 = new Paint(1);
-                c0774.f4435 = paint3;
-                paint3.setShader(new RadialGradient(0.0f, 0.0f, 1.0f, new int[]{Theme.multAlpha(c0774.f4447, 0.65f), Theme.multAlpha(c0774.f4447, 0.3f), Theme.multAlpha(c0774.f4447, 0.0f)}, new float[]{0.0f, 0.48f, 1.0f}, tileMode));
-                c0774.f4450 = new LinearGradient(0.0f, 0.0f, 1.0f, 0.0f, new int[]{Theme.multAlpha(c0774.f4447, 0.0f), Theme.multAlpha(c0774.f4447, 0.8f), Theme.multAlpha(Color.rgb(((Color.red(c0774.f4447) << 1) + 255) / 3, ((Color.green(c0774.f4447) << 1) + 255) / 3, ((Color.blue(c0774.f4447) << 1) + 255) / 3), 0.85f), Theme.multAlpha(c0774.f4447, 0.0f)}, new float[]{0.0f, 0.35f, 0.65f, 1.0f}, tileMode);
-                TLRPC.Document document = c0774.f4436;
-                int i5 = this.f4430;
-                if (document != null) {
-                    c0774.f4441 = AnimatedEmojiDrawable.make(i5, 0, document);
-                } else {
-                    c0774.f4441 = AnimatedEmojiDrawable.make(i5, 0, c0774.f4442);
-                }
-                AnimatedFloat r0 = new AnimatedFloat(this, 0L, 320L, (TimeInterpolator) null);
-                c0774.f4439 = r0;
-                r0.set(0.0f, true);
-                if (isAttachedToWindow()) {
-                    c0774.f4441.addView(this);
-                }
+                g.emojiDrawable = AnimatedEmojiDrawable.make(currentAccount, AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, g.documentId);
+            }
+            g.animatedFloat = new AnimatedFloat(this, 0, 320, null);
+            g.animatedFloat.force(0.0f);
+            if (isAttachedToWindow()) {
+                g.emojiDrawable.addView(this);
             }
         }
-        int size2 = arrayList2.size();
-        while (i < size2) {
-            Object obj2 = arrayList2.get(i);
-            i++;
-            CarouselGift c0775 = (CarouselGift) obj2;
-            if (m4744(this.f4421, c0775.f4452) == null) {
-                c0775.f4441.removeView(this);
+
+        for (GiftItem g : oldGifts) {
+            if (findGift(gifts, g.id) == null) {
+                g.emojiDrawable.removeView(this);
             }
         }
-        CarouselGift c0776 = this.f4396;
-        if (c0776 != null) {
-            CarouselGift c0773M4745 = m4744(this.f4421, c0776.f4452);
-            if (c0773M4745 == null) {
-                m4745();
+        if (pressedGift != null) {
+            final GiftItem pressed = findGift(gifts, pressedGift.id);
+            if (pressed == null) {
+                cancelTouch();
             } else {
-                c0773M4745.f4437.setPressed(this.f4396.f4437.isPressed());
-                this.f4396 = c0773M4745;
+                pressed.bounce.setPressed(pressedGift.bounce.isPressed());
+                pressedGift = pressed;
             }
         }
         invalidate();
     }
 
-    public final boolean m4751() {
-        return this.f4395 && isShown() && getAlpha() > 0.0f && !this.f4421.isEmpty() && expandProgress < 1.0f && collapseProgress > 0.0f && this.f4403 > 0.0f;
-    }
-
-    public void drawForeground(Canvas canvas, float f) {
-        if (m4751()) {
-            int iSave = canvas.save();
-            canvas.scale(f, f, this.f4416.centerX(), this.f4416.centerY());
-            m4755(canvas);
-            canvas.restoreToCount(iSave);
-            m4763(canvas, true);
-        }
-    }
-
-    public void pulseMusic(float f) {
-        float musicVisibility = getMusicVisibility();
-        if (musicVisibility <= 0.0f || !m4764()) {
-            return;
-        }
-        float f2 = AndroidUtilities.dp(150.0f) * f * musicVisibility;
-        ArrayList arrayList = this.f4421;
-        int size = arrayList.size();
-        int i = 0;
-        while (i < size) {
-            Object obj = arrayList.get(i);
-            i++;
-            CGProfileGiftPhysics c0817 = ((CarouselGift) obj).f4433;
-            if (!c0817.f4581) {
-                float fHypot = (float) Math.hypot(c0817.f4565, c0817.f4563);
-                c0817.m4874(fHypot > 1.0f ? c0817.f4565 / fHypot : 0.0f, fHypot > 1.0f ? c0817.f4563 / fHypot : -1.0f, f2, f);
-            }
-        }
-        invalidate();
-    }
-
-    public final boolean m4754(float f, float f2) {
-        if (m4751() && m4764() && f2 <= this.f4403 && this.f4425 > 0.0f && this.f4423 > 0.0f) {
-            if (m4759(f, f2) != null) {
-                return true;
-            }
-            if (!this.f4416.contains(f, f2) && ((float) Math.hypot((f - this.f4426) / this.f4425, (f2 - this.f4412) / this.f4423)) < 2.6f) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public final void m4755(Canvas canvas) {
-        if (expandProgress > 0.1f || collapseProgress < 0.8f) {
-            return;
-        }
-        float scaleX = this.f4406.getScaleX();
-        float width = this.f4406.getWidth() * scaleX;
-        float height = this.f4406.getHeight() * this.f4406.getScaleY();
-        if (width <= 0.0f || height <= 0.0f) {
-            return;
-        }
-        float f = width / 2.0f;
-        float x = this.f4406.getX() + f;
-        float y = this.f4406.getY() + (height / 2.0f);
-        boolean z = this.f4431.hasStories;
-        float f2 = f - (z ? AndroidUtilities.dpf2(3.5f) * scaleX : 0.0f);
-        float f3 = (f - (AndroidUtilities.dpf2(4.0f) * scaleX)) + AndroidUtilities.dpf2(3.775f);
-        int iSave = canvas.save();
-        canvas.clipRect(0.0f, 0.0f, getWidth(), this.f4403);
-        this.f4420.rewind();
-        this.f4420.addCircle(x, y, f2, Path.Direction.CW);
-        canvas.save();
-        canvas.clipPath(this.f4420);
-        m4766(canvas, x, y, f2, false);
-        canvas.restore();
-        if (z) {
-            m4766(canvas, x, y, f3, true);
-        }
-        this.f4432.setShader(null);
-        canvas.restoreToCount(iSave);
-    }
-
-    public void setBounds(float f, float f2, float f3, boolean z, int i) {
-        this.f4417 = i + f3;
-        super.setBounds(f, f2, f3, z, i);
-    }
-
-    public boolean isInCarouselZoneOnScreen(float f, float f2) {
-        getLocationOnScreen(this.f4408);
-        int[] iArr = this.f4408;
-        return m4754(f - iArr[0], f2 - iArr[1]);
-    }
-
-    public final float m4758(float f, float f2) {
-        return (float) Math.atan2((f2 - this.f4412) / this.f4423, (f - this.f4426) / this.f4425);
-    }
-
-    public final CarouselGift m4759(float f, float f2) {
-        if (m4751() && m4764() && f2 <= this.f4403) {
-            for (int size = this.f4405.size() - 1; size >= 0; size--) {
-                CarouselGift c0773 = (CarouselGift) this.f4405.get(size);
-                if (c0773.f4444 >= 0.1f && c0773.f4440.contains(f, f2) && ((c0773.f4438 >= 0.5f || !this.f4416.contains(f, f2)) && Math.hypot(f - c0773.f4448, f2 - c0773.f4446) <= c0773.f4440.width() / 2.0f)) {
-                    return c0773;
-                }
-            }
+    private static GiftItem findGift(ArrayList<GiftItem> items, long id) {
+        for (int i = 0; i < items.size(); i++) {
+            if (items.get(i).id == id) return items.get(i);
         }
         return null;
     }
 
-    public void setMusicState(float f, float f2) {
-        if (this.f4419 == f && this.f4422 == f2) {
-            return;
-        }
-        this.f4419 = f;
-        this.f4422 = f2;
-        invalidate();
+    private boolean canDrawBubbles() {
+        return active && isShown() && getAlpha() > 0f && !gifts.isEmpty()
+                && expandProgress < 1f && collapseProgress > 0f && expandY > 0f;
     }
 
-    public boolean beginCarouselTouch(MotionEvent motionEvent) {
-        if (!m4754(motionEvent.getX(), motionEvent.getY())) {
-            return false;
+    private boolean isSettled() {
+        return collapseProgress >= 0.8f && expandProgress <= 0.1f && actionBarProgress <= 0.1f;
+    }
+
+    @Override
+    protected void dispatchDraw(@NonNull Canvas canvas) {
+        if (!canDrawBubbles()) {
+            lastFrameTime = 0;
+            for (GiftItem gift : gifts) {
+                gift.drawAlpha = 0f;
+                gift.bounds.setEmpty();
+            }
+            return;
         }
-        this.f4424 = motionEvent.getX();
-        this.f4415 = motionEvent.getY();
+
+        final float realX = avatarContainer.getX();
+        final float realY = avatarContainer.getY();
+        final float realW = avatarContainer.getWidth() * avatarContainer.getScaleX();
+        final float realH = avatarContainer.getHeight() * avatarContainer.getScaleY();
+
+        final float sz = dpf2(96);
+        final float ax = Math.min(realX, (getWidth() - sz) / 2f);
+        final float ay = Math.max(realY, (maxExpandY - sz) / 2f);
+        final float aw = Math.max(realW, sz);
+        final float ah = Math.max(realH, sz);
+
+        final float acx = ax + aw / 2.0f;
+        final float acy = ay + ah / 2.0f;
+        final float realCX = realX + realW / 2.0f;
+        final float realCY = realY + realH / 2.0f;
+        avatarBounds.set(realX, realY, realX + realW, realY + realH);
+        drawCenterX = acx;
+        drawCenterY = acy;
+
+        final float closedAlpha = Utilities.clamp01((expandY - (AndroidUtilities.statusBarHeight + ActionBar.getCurrentActionBarHeight())) / dp(50));
+        final long now = SystemClock.uptimeMillis();
+        final float dt = lastFrameTime == 0 ? 0f : Math.min(0.05f, (now - lastFrameTime) / 1000f);
+        lastFrameTime = now;
+        orbitTime += dt;
+        if (!carouselDragging) {
+            spinAngle += spinVelocity * dt;
+            spinVelocity *= (float) Math.exp(-dt / 0.7f);
+            if (Math.abs(spinVelocity) < 0.01f) spinVelocity = 0f;
+        }
+        final float radius = dp(BUBBLE_RADIUS_DP);
+        final float orbitX = Math.max(radius, Math.min(dp(125), Math.min(acx, getWidth() - acx) - radius - dp(8)));
+        final float orbitY = Math.min(dp(56), ah * 0.52f + dp(8));
+        carouselRadiusX = orbitX;
+        carouselRadiusY = orbitY;
+        final float maxVelocity = dp(1800);
+
+        for (GiftItem gift : gifts) {
+            gift.bubble.approachSlot(dt, false);
+            gift.bubble.sampleOrbit(orbitTime, spinAngle, orbitX, orbitY);
+            gift.bubble.resolveDepth();
+            gift.bubble.update(0f, radius, false);
+        }
+        final boolean spinning = carouselDragging || spinVelocity != 0f;
+        final boolean collide = isSettled() && !spinning;
+        float remaining = dt;
+        while (remaining > 0.000001f) {
+            final float step = Math.min(remaining, 1f / 240f);
+            remaining -= step;
+            for (GiftItem gift : gifts) {
+                gift.bubble.update(step, radius, spinning);
+                gift.bubble.resolveDepth();
+                gift.bubble.limitVelocity(maxVelocity);
+            }
+            if (collide) {
+                for (int i = 0; i < gifts.size(); i++) {
+                    final CGGiftBubble a = gifts.get(i).bubble;
+                    for (int j = i + 1; j < gifts.size(); j++) {
+                        final CGGiftBubble b = gifts.get(j).bubble;
+                        a.collideWith(b, radius * a.orbitScale * a.scale, radius * b.orbitScale * b.scale, maxVelocity);
+                    }
+                }
+            }
+            for (GiftItem gift : gifts) {
+                final float edge = radius * gift.bubble.orbitScale * gift.bubble.scale * 1.3f;
+                gift.bubble.constrain(edge - acx, getWidth() - edge - acx, Math.min(edge, expandY / 2f) - acy, expandY - edge - acy);
+            }
+        }
+
+        final float musicScale = 1f + 0.15f * musicLevel * getMusicVisibility();
+        final float frontness = Utilities.clamp01((collapseProgress - 0.25f) / 0.25f) * (1f - expandProgress);
+        drawOrder.clear();
+        for (GiftItem gift : gifts) {
+            final CGGiftBubble bubble = gift.bubble;
+            final float enter = gift.animatedFloat.set(1.0f);
+
+            final float collapse = isOpening ? collapseProgress : Math.min(enter, collapseProgress);
+            final float spread = CubicBezierInterpolator.EASE_OUT_QUINT.getInterpolation(collapse);
+            gift.drawX = lerp(realCX, acx + bubble.x, spread);
+            gift.drawY = lerp(realCY, acy + bubble.y, spread);
+            gift.drawScale = lerp(0.3f, 1f, spread) * lerp(0.5f, 1f, enter) * bubble.orbitScale * musicScale;
+            gift.drawAlpha = enter * (1f - expandProgress) * (1f - actionBarProgress) * closedAlpha;
+            gift.front = bubble.depth >= 0f ? frontness : 0f;
+            final float hitRadius = radius * gift.drawScale * bubble.scale * (1f + bubble.stretch) * CGGiftBubble.HIT_RADIUS;
+            gift.bounds.set(gift.drawX - hitRadius, gift.drawY - hitRadius, gift.drawX + hitRadius, gift.drawY + hitRadius);
+            int index = 0;
+            while (index < drawOrder.size() && drawOrder.get(index).bubble.depth < bubble.depth) index++;
+            drawOrder.add(index, gift);
+        }
+
+        drawLayer(canvas, false);
+        if (closedAlpha > 0f) {
+            postInvalidateOnAnimation();
+        }
+    }
+
+    public void drawForeground(Canvas canvas, float avatarScale) {
+        if (!canDrawBubbles()) return;
+        final int save = canvas.save();
+        canvas.scale(avatarScale, avatarScale, avatarBounds.centerX(), avatarBounds.centerY());
+        drawAvatarLight(canvas);
+        canvas.restoreToCount(save);
+        drawLayer(canvas, true);
+    }
+
+    private void drawAvatarLight(Canvas canvas) {
+        if (expandProgress > 0.1f || collapseProgress < 0.8f) return;
+        final float scale = avatarContainer.getScaleX();
+        final float width = avatarContainer.getWidth() * scale;
+        final float height = avatarContainer.getHeight() * avatarContainer.getScaleY();
+        if (width <= 0f || height <= 0f) return;
+        final float cx = avatarContainer.getX() + width / 2f;
+        final float cy = avatarContainer.getY() + height / 2f;
+        final boolean hasStories = avatarImage.hasStories;
+        final float photoRadius = width / 2f - (hasStories ? dpf2(3.5f) * scale : 0f);
+        final float ringRadius = width / 2f - dpf2(4f) * scale + dpf2(2.66f + 2.23f / 2);
+
+        final int save = canvas.save();
+        canvas.clipRect(0f, 0f, getWidth(), expandY);
+        lightClipPath.rewind();
+        lightClipPath.addCircle(cx, cy, photoRadius, Path.Direction.CW);
+        canvas.save();
+        canvas.clipPath(lightClipPath);
+        drawRimLight(canvas, cx, cy, photoRadius, false);
+        canvas.restore();
+        if (hasStories) {
+            drawRimLight(canvas, cx, cy, ringRadius, true);
+        }
+        lightPaint.setShader(null);
+        canvas.restoreToCount(save);
+    }
+
+    private void drawRimLight(Canvas canvas, float cx, float cy, float radius, boolean ring) {
+        final float reach = dp(45);
+        final float baseAlpha = getAlpha() * avatarContainer.getAlpha();
+        lightOval.set(cx - radius, cy - radius, cx + radius, cy + radius);
+        for (GiftItem gift : drawOrder) {
+            final float dx = gift.drawX - cx;
+            final float dy = gift.drawY - cy;
+            final float bubbleRadius = dp(BUBBLE_RADIUS_DP) * gift.drawScale * gift.bubble.scale;
+            final float edgeDistance = (float) Math.hypot(dx, dy) - radius - bubbleRadius;
+            if (edgeDistance > reach) continue;
+            float proximity = 1f - Math.max(0f, edgeDistance) / reach;
+            proximity *= proximity;
+            final float opacity = gift.drawAlpha * baseAlpha * proximity;
+            if (opacity <= 0.01f) continue;
+
+            final float angle = (float) Math.atan2(dy, dx);
+            final float halfSweep = 36f + 8f * proximity;
+            final float radians = (float) Math.toRadians(halfSweep);
+            final float start = (float) Math.toDegrees(angle) - halfSweep;
+            final float x1 = cx + radius * (float) Math.cos(angle - radians);
+            final float y1 = cy + radius * (float) Math.sin(angle - radians);
+            final float x2 = cx + radius * (float) Math.cos(angle + radians);
+            final float y2 = cy + radius * (float) Math.sin(angle + radians);
+            lightTransform[0] = x2 - x1;
+            lightTransform[1] = y1 - y2;
+            lightTransform[2] = x1;
+            lightTransform[3] = y2 - y1;
+            lightTransform[4] = x2 - x1;
+            lightTransform[5] = y1;
+            lightMatrix.setValues(lightTransform);
+            gift.lightGradient.setLocalMatrix(lightMatrix);
+            lightPaint.setShader(gift.lightGradient);
+
+            if (ring) {
+                lightPaint.setStrokeWidth(dpf2(6f));
+                lightPaint.setAlpha((int) (255 * 0.3f * opacity));
+                canvas.drawArc(lightOval, start, halfSweep * 2f, false, lightPaint);
+                lightPaint.setStrokeWidth(dpf2(2.5f));
+                lightPaint.setAlpha((int) (255 * 0.9f * opacity));
+                canvas.drawArc(lightOval, start, halfSweep * 2f, false, lightPaint);
+                lightPaint.setStrokeWidth(dpf2(1f));
+                lightPaint.setAlpha((int) (255 * 0.6f * opacity));
+                canvas.drawArc(lightOval, start, halfSweep * 2f, false, lightPaint);
+            } else {
+                lightPaint.setStrokeWidth(dpf2(4.5f));
+                lightPaint.setAlpha((int) (255 * 0.35f * opacity));
+                canvas.drawArc(lightOval, start, halfSweep * 2f, false, lightPaint);
+                lightPaint.setStrokeWidth(dpf2(2.4f));
+                lightPaint.setAlpha((int) (255 * 0.7f * opacity));
+                canvas.drawArc(lightOval, start, halfSweep * 2f, false, lightPaint);
+                lightPaint.setStrokeWidth(dpf2(1f));
+                lightPaint.setAlpha((int) (255 * 0.5f * opacity));
+                canvas.drawArc(lightOval, start, halfSweep * 2f, false, lightPaint);
+            }
+        }
+    }
+
+    private void drawLayer(Canvas canvas, boolean foreground) {
+        canvas.save();
+        canvas.clipRect(0, 0, getWidth(), expandY);
+        for (GiftItem gift : drawOrder) {
+            final float share = foreground ? gift.front : 1f - gift.front;
+            if (share > 0f) {
+                gift.draw(canvas, gift.drawAlpha * share * (foreground ? getAlpha() : 1f));
+            }
+        }
+        canvas.restore();
+    }
+
+    private GiftItem findGiftUnder(float x, float y) {
+        if (!canDrawBubbles() || !isSettled() || y > expandY) return null;
+        for (int i = drawOrder.size() - 1; i >= 0; --i) {
+            final GiftItem gift = drawOrder.get(i);
+            if (gift.drawAlpha < 0.1f || !gift.bounds.contains(x, y)) continue;
+            if (gift.front < 0.5f && avatarBounds.contains(x, y)) continue;
+            if (Math.hypot(x - gift.drawX, y - gift.drawY) <= gift.bounds.width() / 2f) return gift;
+        }
+        return null;
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        final int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            cancelTouch();
+            pressedGift = findGiftUnder(event.getX(), event.getY());
+            if (pressedGift == null) return false;
+            pointerId = event.getPointerId(0);
+            downX = event.getX();
+            downY = event.getY();
+            grabX = downX - pressedGift.drawX;
+            grabY = downY - pressedGift.drawY;
+            pressedGift.bounce.setPressed(true);
+            velocityTracker = VelocityTracker.obtain();
+            velocityTracker.addMovement(event);
+            getParent().requestDisallowInterceptTouchEvent(true);
+            invalidate();
+            return true;
+        }
+        if (pressedGift == null) return false;
+        if (!canDrawBubbles() || expandProgress > 0.1f || collapseProgress < 0.8f) {
+            cancelTouch();
+            return true;
+        }
+        velocityTracker.addMovement(event);
+        final int pointerIndex = event.findPointerIndex(pointerId);
+        if (action == MotionEvent.ACTION_CANCEL || pointerIndex < 0 ||
+                action == MotionEvent.ACTION_POINTER_UP && event.getPointerId(event.getActionIndex()) == pointerId) {
+            cancelTouch();
+        } else if (action == MotionEvent.ACTION_MOVE) {
+            final float x = event.getX(pointerIndex);
+            final float y = event.getY(pointerIndex);
+            if (!dragging && Math.hypot(x - downX, y - downY) > ViewConfiguration.get(getContext()).getScaledTouchSlop()) {
+                dragging = true;
+                pressedGift.bounce.setPressed(false);
+            }
+            if (dragging) pressedGift.bubble.dragTo(x - drawCenterX - grabX, y - drawCenterY - grabY);
+            invalidate();
+        } else if (action == MotionEvent.ACTION_UP) {
+            final GiftItem gift = pressedGift;
+            final boolean clicked = !dragging;
+            if (!clicked) {
+                velocityTracker.computeCurrentVelocity(1000, dp(1400));
+                gift.bubble.release(velocityTracker.getXVelocity(pointerId), velocityTracker.getYVelocity(pointerId), dp(1400));
+            }
+            cancelTouch();
+            if (clicked) {
+                performClick();
+                Browser.openUrl(getContext(), "https://t.me/nft/" + gift.slug);
+            }
+            invalidate();
+        }
         return true;
     }
 
-    public void dispatchCarouselTouch(MotionEvent motionEvent) {
-        int actionMasked = motionEvent.getActionMasked();
-        if (actionMasked == 2) {
-            float fM4758 = m4758(motionEvent.getX(), motionEvent.getY());
-            float fAtan2 = (float) Math.atan2(Math.sin(fM4758 - this.f4407), Math.cos(fM4758 - this.f4407));
-            this.f4428 += fAtan2;
-            float eventTime = (motionEvent.getEventTime() - this.f4402) / 1000.0f;
-            if (eventTime > 0.0f) {
-                this.f4427 = AndroidUtilities.lerp(this.f4427, fAtan2 / eventTime, 0.5f);
+    private boolean isInCarouselZone(float x, float y) {
+        if (!canDrawBubbles() || !isSettled() || y > expandY || carouselRadiusX <= 0f || carouselRadiusY <= 0f) return false;
+        if (findGiftUnder(x, y) != null) return true;
+        if (avatarBounds.contains(x, y)) return false;
+        final float r = (float) Math.hypot((x - drawCenterX) / carouselRadiusX, (y - drawCenterY) / carouselRadiusY);
+        return r < 2.6f;
+    }
+
+    public boolean isInCarouselZoneOnScreen(float rawX, float rawY) {
+        getLocationOnScreen(locationOnScreen);
+        return isInCarouselZone(rawX - locationOnScreen[0], rawY - locationOnScreen[1]);
+    }
+
+    private float carouselTouchAngle(float x, float y) {
+        return (float) Math.atan2((y - drawCenterY) / carouselRadiusY, (x - drawCenterX) / carouselRadiusX);
+    }
+
+    boolean onCarouselDown(MotionEvent event) {
+        if (!isInCarouselZone(event.getX(), event.getY())) return false;
+        carouselDownX = event.getX();
+        carouselDownY = event.getY();
+        return true;
+    }
+
+    int checkCarouselStart(MotionEvent event) {
+        final float dx = event.getX() - carouselDownX;
+        final float dy = event.getY() - carouselDownY;
+        if (Math.hypot(dx, dy) < ViewConfiguration.get(getContext()).getScaledTouchSlop()) return 0;
+        if (Math.abs(dx) <= Math.abs(dy)) return -1;
+        carouselDragging = true;
+        spinVelocity = 0f;
+        carouselLastAngle = carouselTouchAngle(carouselDownX, carouselDownY);
+        carouselLastTime = event.getEventTime();
+        getParent().requestDisallowInterceptTouchEvent(true);
+        return 1;
+    }
+
+    void onCarouselTouch(MotionEvent event) {
+        final int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_MOVE) {
+            final float angle = carouselTouchAngle(event.getX(), event.getY());
+            final float delta = (float) Math.atan2(Math.sin(angle - carouselLastAngle), Math.cos(angle - carouselLastAngle));
+            spinAngle += delta;
+            final float dt = (event.getEventTime() - carouselLastTime) / 1000f;
+            if (dt > 0f) {
+                spinVelocity = lerp(spinVelocity, delta / dt, 0.5f);
             }
-            this.f4407 = fM4758;
-            this.f4402 = motionEvent.getEventTime();
+            carouselLastAngle = angle;
+            carouselLastTime = event.getEventTime();
             invalidate();
-            return;
-        }
-        if (actionMasked == 1 || actionMasked == 3) {
-            this.f4400 = false;
-            if (motionEvent.getEventTime() - this.f4402 > 80) {
-                this.f4427 = 0.0f;
-            }
-            this.f4427 = Math.max(-12.0f, Math.min(12.0f, this.f4427));
+        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            carouselDragging = false;
+            if (event.getEventTime() - carouselLastTime > 80) spinVelocity = 0f;
+            spinVelocity = Math.max(-12f, Math.min(12f, spinVelocity));
             getParent().requestDisallowInterceptTouchEvent(false);
             invalidate();
         }
     }
 
-    public final void m4763(Canvas canvas, boolean z) {
-        canvas.save();
-        canvas.clipRect(0.0f, 0.0f, getWidth(), this.f4403);
-        ArrayList arrayList = this.f4405;
-        int size = arrayList.size();
-        int i = 0;
-        while (i < size) {
-            Object obj = arrayList.get(i);
-            i++;
-            CarouselGift c0773 = (CarouselGift) obj;
-            float f = c0773.f4438;
-            if (!z) {
-                f = 1.0f - f;
+    private void cancelTouch() {
+        if (pressedGift != null) {
+            pressedGift.bounce.setPressed(false);
+            pressedGift.bubble.dragging = false;
+            pressedGift = null;
+        }
+        if (velocityTracker != null) {
+            velocityTracker.recycle();
+            velocityTracker = null;
+        }
+        pointerId = -1;
+        dragging = false;
+        carouselDragging = false;
+        if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+    }
+
+    private final class GiftItem {
+        final long id;
+        final TLRPC.Document document;
+        final long documentId;
+        final int color;
+        final String slug;
+
+        Paint gradientPaint, glowPaint, musicGlowPaint;
+        LinearGradient lightGradient;
+        AnimatedEmojiDrawable emojiDrawable;
+        AnimatedFloat animatedFloat;
+        CGGiftBubble bubble;
+
+        final RectF bounds = new RectF();
+        final ButtonBounce bounce = new ButtonBounce(CGProfileGiftsView.this);
+        float drawX, drawY, drawScale, drawAlpha;
+        float front;
+
+        GiftItem(TL_stars.TL_starGiftUnique gift) {
+            id = gift.id;
+            document = gift.getDocument();
+            documentId = document == null ? 0 : document.id;
+            final TL_stars.starGiftAttributeBackdrop backdrop = findAttribute(gift.attributes, TL_stars.starGiftAttributeBackdrop.class);
+            color = backdrop == null ? 0xFF8E7BCE : backdrop.center_color | 0xFF000000;
+            slug = gift.slug;
+        }
+
+        GiftItem(TLRPC.TL_emojiStatusCollectible status) {
+            id = status.collectible_id;
+            document = null;
+            documentId = status.document_id;
+            color = status.center_color | 0xFF000000;
+            slug = status.slug;
+        }
+
+        void copy(GiftItem b) {
+            gradientPaint = b.gradientPaint;
+            glowPaint = b.glowPaint;
+            musicGlowPaint = b.musicGlowPaint;
+            lightGradient = b.lightGradient;
+            emojiDrawable = b.emojiDrawable;
+            animatedFloat = b.animatedFloat;
+            bubble = b.bubble;
+        }
+
+        void draw(Canvas canvas, float alpha) {
+            if (alpha <= 0.0f) return;
+            final float radius = dp(BUBBLE_RADIUS_DP);
+            canvas.save();
+            canvas.translate(drawX, drawY);
+            final float scale = drawScale * bubble.scale * bounce.getScale(0.06f);
+            canvas.scale(scale, scale);
+
+            if (musicPresence > 0f) {
+                final float glowRadius = radius * (1.65f + 0.6f * musicLevel);
+                musicGlowPaint.setAlpha(Math.round(255f * alpha * getMusicVisibility() * musicPresence * (0.25f + 0.75f * musicLevel)));
+                canvas.save();
+                canvas.scale(glowRadius, glowRadius);
+                canvas.drawCircle(0f, 0f, 1f, musicGlowPaint);
+                canvas.restore();
             }
-            if (f > 0.0f) {
-                c0773.m4767(canvas, c0773.f4444 * f * (z ? getAlpha() : 1.0f));
+
+            canvas.save();
+            bubble.updateShape(orbitTime);
+            canvas.rotate(bubble.shapeRotation(orbitTime));
+            final float stretch = bubble.stretch * 0.12f;
+            canvas.scale(radius / (1f + stretch * 0.65f), radius * (1f + stretch));
+            glowPaint.setAlpha((int) (255 * alpha));
+            canvas.drawCircle(0f, 0f, 1.45f, glowPaint);
+
+            final float[] px = bubble.shapeX, py = bubble.shapeY;
+            final int n = CGGiftBubble.POINT_COUNT;
+            bubblePath.rewind();
+            bubblePath.moveTo(px[0], py[0]);
+            for (int i = 0; i < n; i++) {
+                final int previous = (i + n - 1) % n, next = (i + 1) % n, after = (i + 2) % n;
+                bubblePath.cubicTo(
+                        px[i] + (px[next] - px[previous]) / 6f, py[i] + (py[next] - py[previous]) / 6f,
+                        px[next] - (px[after] - px[i]) / 6f, py[next] - (py[after] - py[i]) / 6f,
+                        px[next], py[next]);
             }
-        }
-        canvas.restore();
-    }
+            bubblePath.close();
+            gradientPaint.setAlpha((int) (255 * alpha));
+            canvas.drawPath(bubblePath, gradientPaint);
+            glassPaint.setAlpha((int) (255 * alpha));
+            canvas.drawPath(bubblePath, glassPaint);
 
-    public final boolean m4764() {
-        return collapseProgress >= 0.8f && expandProgress <= 0.1f && this.f4418 <= 0.1f;
-    }
-
-    public int checkCarouselDrag(MotionEvent motionEvent) {
-        float x = motionEvent.getX() - this.f4424;
-        float y = motionEvent.getY() - this.f4415;
-        if (Math.hypot(x, y) < ViewConfiguration.get(getContext()).getScaledTouchSlop()) {
-            return 0;
-        }
-        if (Math.abs(x) <= Math.abs(y)) {
-            return -1;
-        }
-        this.f4400 = true;
-        this.f4427 = 0.0f;
-        this.f4407 = m4758(this.f4424, this.f4415);
-        this.f4402 = motionEvent.getEventTime();
-        getParent().requestDisallowInterceptTouchEvent(true);
-        return 1;
-    }
-
-    public final void m4766(Canvas canvas, float f, float f2, float f3, boolean z) {
-        float f4 = AndroidUtilities.dp(45.0f);
-        float alpha = getAlpha() * this.f4406.getAlpha();
-        this.f4411.set(f - f3, f2 - f3, f + f3, f2 + f3);
-        ArrayList arrayList = this.f4405;
-        int size = arrayList.size();
-        int i = 0;
-        while (i < size) {
-            Object obj = arrayList.get(i);
-            i++;
-            CarouselGift c0773 = (CarouselGift) obj;
-            float f5 = c0773.f4448 - f;
-            double d = f5;
-            double d2 = c0773.f4446 - f2;
-            float fHypot = (((float) Math.hypot(d, d2)) - f3) - ((AndroidUtilities.dp(25.0f) * c0773.f4445) * c0773.f4433.f4550);
-            if (fHypot <= f4) {
-                float fMax = 1.0f - (Math.max(0.0f, fHypot) / f4);
-                float f6 = fMax * fMax;
-                float f7 = c0773.f4444 * alpha * f6;
-                if (f7 > 0.01f) {
-                    float fAtan2 = (float) Math.atan2(d2, d);
-                    float f8 = (f6 * 8.0f) + 36.0f;
-                    float radians = (float) Math.toRadians(f8);
-                    float degrees = ((float) Math.toDegrees(fAtan2)) - f8;
-                    double d3 = fAtan2 - radians;
-                    float fCos = f + (((float) Math.cos(d3)) * f3);
-                    float fSin = f2 + (((float) Math.sin(d3)) * f3);
-                    double d4 = fAtan2 + radians;
-                    float fCos2 = f + (((float) Math.cos(d4)) * f3);
-                    float fSin2 = f2 + (((float) Math.sin(d4)) * f3);
-                    float[] fArr = this.f4429;
-                    float f9 = fCos2 - fCos;
-                    fArr[0] = f9;
-                    fArr[1] = fSin - fSin2;
-                    fArr[2] = fCos;
-                    fArr[3] = fSin2 - fSin;
-                    fArr[4] = f9;
-                    fArr[5] = fSin;
-                    this.f4397.setValues(fArr);
-                    c0773.f4450.setLocalMatrix(this.f4397);
-                    this.f4432.setShader(c0773.f4450);
-                    Paint paint = this.f4432;
-                    if (z) {
-                        paint.setStrokeWidth(AndroidUtilities.dpf2(6.0f));
-                        this.f4432.setAlpha((int) (76.5f * f7));
-                        float f10 = f8 * 2.0f;
-                        canvas.drawArc(this.f4411, degrees, f10, false, this.f4432);
-                        this.f4432.setStrokeWidth(AndroidUtilities.dpf2(2.5f));
-                        this.f4432.setAlpha((int) (229.5f * f7));
-                        canvas.drawArc(this.f4411, degrees, f10, false, this.f4432);
-                        this.f4432.setStrokeWidth(AndroidUtilities.dpf2(1.0f));
-                        this.f4432.setAlpha((int) (f7 * 153.0f));
-                        canvas.drawArc(this.f4411, degrees, f10, false, this.f4432);
-                    } else {
-                        paint.setStrokeWidth(AndroidUtilities.dpf2(4.5f));
-                        this.f4432.setAlpha((int) (89.25f * f7));
-                        float f11 = f8 * 2.0f;
-                        canvas.drawArc(this.f4411, degrees, f11, false, this.f4432);
-                        this.f4432.setStrokeWidth(AndroidUtilities.dpf2(2.4f));
-                        this.f4432.setAlpha((int) (178.5f * f7));
-                        canvas.drawArc(this.f4411, degrees, f11, false, this.f4432);
-                        this.f4432.setStrokeWidth(AndroidUtilities.dpf2(1.0f));
-                        this.f4432.setAlpha((int) (f7 * 127.5f));
-                        canvas.drawArc(this.f4411, degrees, f11, false, this.f4432);
-                    }
-                    i = i;
+            canvas.save();
+            canvas.clipPath(bubblePath);
+            final float time = orbitTime;
+            final float seed = (id & 1023) * 0.017f;
+            for (int i = 0; i < 16; i++) {
+                final float phase = seed + i * 2.399963f;
+                final float angle = phase + time * (i % 2 == 0 ? 0.18f : -0.13f);
+                final float distance = 0.62f + 0.23f * (0.5f + 0.5f * (float) Math.sin(phase * 1.7f + time * 0.45f));
+                final float x = (float) Math.cos(angle) * distance;
+                final float y = (float) Math.sin(angle) * distance;
+                final float twinkle = 0.45f + 0.55f * (0.5f + 0.5f * (float) Math.sin(time * 1.9f + phase * 2f));
+                final float size = (i % 4 == 0 ? 0.043f : 0.026f) * (0.8f + twinkle * 0.2f);
+                sparklePaint.setAlpha((int) (45 * alpha * twinkle));
+                canvas.drawCircle(x, y, size * 2.8f, sparklePaint);
+                sparklePaint.setAlpha((int) (245 * alpha * twinkle));
+                canvas.drawCircle(x, y, size, sparklePaint);
+                if (i % 4 == 0) {
+                    canvas.drawLine(x - size * 1.9f, y, x + size * 1.9f, y, sparklePaint);
+                    canvas.drawLine(x, y - size * 1.9f, x, y + size * 1.9f, sparklePaint);
                 }
             }
+            canvas.restore();
+
+            rimPaint.setAlpha((int) ((210f + 45f * musicLevel) * alpha));
+            canvas.drawPath(bubblePath, rimPaint);
+            canvas.restore();
+
+            if (emojiDrawable != null) {
+                canvas.translate(bubble.giftX, bubble.giftY);
+                canvas.rotate(bubble.giftRotation);
+                final int sz = dp(31);
+                emojiDrawable.setBounds(-sz / 2, -sz / 2, sz / 2, sz / 2);
+                emojiDrawable.setAlpha((int) (0xFF * alpha));
+                emojiDrawable.draw(canvas);
+            }
+            canvas.restore();
         }
     }
+
 }

@@ -1,8 +1,18 @@
-/* Cherrygram 2022-2026, github.com/arsLan4k1390 and contributors.
- * APK reconstruction for KiraXgram. GPL-3.0-or-later; see ADDITIONAL_TERMS.md.
- * Original class: ዶ, classes6.dex. Dependency bindings: docs/recovery/profile-effects.md.
+/**
+ * This is the source code of Cherrygram for Android.
+ *
+ * We do not and cannot prevent the use of our code,
+ * but be respectful and credit the original author.
+ *
+ * Copyright github.com/arsLan4k1390, 2022-2026.
+ *
+ * Licensed under the GNU GPL v. 3 or later, with the additional terms
+ * in ADDITIONAL_TERMS.md at the root of the repository.
  */
+
 package uz.unnarsx.cherrygram.profile;
+
+import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.content.Context;
 import android.graphics.Canvas;
@@ -16,319 +26,262 @@ import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.FrameLayout;
-import org.telegram.messenger.MediaController;
-import org.telegram.messenger.Utilities;
-import org.telegram.messenger.NotificationCenter;
-import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.MessageObject;
-import org.telegram.ui.Stars.ProfileGiftsView;
 
-public abstract class CGProfileAvatarEffectsLayout extends FrameLayout implements CGProfileMusicBeat.Listener, NotificationCenter.NotificationCenterDelegate {
-    private static final int[] PLAYER_EVENTS = {NotificationCenter.messagePlayingDidStart, NotificationCenter.messagePlayingPlayStateChanged, NotificationCenter.messagePlayingDidReset};
-    private boolean active;
-    private float amplitude;
-    private final RectF avatarBounds;
-    private View avatarContainer;
-    private View avatarView;
-    private boolean cancellingProfileTouch;
+import org.telegram.messenger.MediaController;
+import org.telegram.messenger.MessageObject;
+import org.telegram.messenger.NotificationCenter;
+import org.telegram.messenger.Utilities;
+
+public class CGProfileAvatarEffectsLayout extends FrameLayout implements CGProfileMusicBeat.Listener, NotificationCenter.NotificationCenterDelegate {
+
+    private static final int[] PLAYER_EVENTS = {
+            NotificationCenter.messagePlayingDidStart,
+            NotificationCenter.messagePlayingPlayStateChanged,
+            NotificationCenter.messagePlayingDidReset
+    };
+
+    private static final int TOUCH_NONE = 0, TOUCH_BUBBLE = 1, TOUCH_CAROUSEL_MAYBE = 2, TOUCH_CAROUSEL = 3;
+
     private int currentAccount;
-    private View foregroundAnchor;
     private CGProfileGiftsView giftsView;
-    private final Paint haloPaint;
-    private float heldPeak;
-    private float holdTime;
-    private long lastFrameTime;
-    private long lastSampleTime;
-    private float level;
+    private View avatarView, storyView, avatarContainer, patternView;
     private Utilities.Callback<Boolean> onPlayingChanged;
-    private View patternView;
-    private boolean playing;
-    private float presence;
-    private final Paint storyDimPaint;
+    private View foregroundAnchor;
+
+    private int touchMode = TOUCH_NONE;
+    private boolean cancellingProfileTouch;
+
+    private final Paint haloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint storyDimPaint = new Paint();
     private float storyRingDim;
-    private View storyView;
-    private int touchMode;
+    private final RectF avatarBounds = new RectF();
+
+    private boolean active, playing;
+    private float amplitude;
+    private long lastSampleTime, lastFrameTime;
+    private float level, heldPeak, holdTime, presence;
 
     public CGProfileAvatarEffectsLayout(Context context) {
         super(context);
-        this.touchMode = 0;
-        Paint paint = new Paint(1);
-        this.haloPaint = paint;
-        this.storyDimPaint = new Paint();
-        this.avatarBounds = new RectF();
-        paint.setShader(new RadialGradient(0.0f, 0.0f, 1.0f, new int[]{1977807103, 1172500735, 383379967, 14281215}, new float[]{0.0f, 0.45f, 0.72f, 1.0f}, Shader.TileMode.CLAMP));
+        haloPaint.setShader(new RadialGradient(0f, 0f, 1f,
+                new int[]{0x75E2F0FF, 0x45E2F0FF, 0x16D9E9FF, 0x00D9E9FF},
+                new float[]{0f, 0.45f, 0.72f, 1f}, Shader.TileMode.CLAMP));
     }
 
-    private void setActive(boolean z) {
-        boolean z2 = z & (this.giftsView != null);
-        if (this.active == z2) {
-            return;
+    public void setGiftsView(int currentAccount, CGProfileGiftsView giftsView, View avatarView, View avatarContainer, View storyView, View patternView, Utilities.Callback<Boolean> onPlayingChanged) {
+        this.currentAccount = currentAccount;
+        this.giftsView = giftsView;
+        this.avatarView = avatarView;
+        this.avatarContainer = avatarContainer;
+        this.storyView = storyView;
+        this.patternView = patternView;
+        this.onPlayingChanged = onPlayingChanged;
+        setActive(isAttachedToWindow() && getWindowVisibility() == VISIBLE);
+    }
+
+    public void applyPatternPulse(Canvas canvas, View target) {
+        if (giftsView == null || level <= 0f || presence <= 0f) return;
+        final float scale = 1f + 0.08f * level * presence;
+        canvas.scale(scale, scale, getX() + avatarBounds.centerX() - target.getX(), getY() + avatarBounds.centerY() - target.getY());
+    }
+
+    public void setStoryRingDim(float dim) {
+        if (storyRingDim == dim) return;
+        storyRingDim = dim;
+        final int channel = Math.round(255 * (1f - dim));
+        storyDimPaint.setColorFilter(dim > 0 ? new LightingColorFilter(Color.rgb(channel, channel, channel), 0) : null);
+        invalidate();
+    }
+
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        setActive(visibility == VISIBLE);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        touchMode = TOUCH_NONE;
+        super.onDetachedFromWindow();
+    }
+
+    private void setActive(boolean active) {
+        active &= giftsView != null;
+        if (this.active == active) return;
+        this.active = active;
+        final NotificationCenter center = NotificationCenter.getInstance(currentAccount);
+        for (int event : PLAYER_EVENTS) {
+            if (active) center.addObserver(this, event);
+            else center.removeObserver(this, event);
         }
-        this.active = z2;
-        NotificationCenter r0 = NotificationCenter.getInstance(this.currentAccount);
-        for (int i : PLAYER_EVENTS) {
-            if (z2) {
-                r0.addObserver(this, i);
-            } else {
-                r0.removeObserver(this, i);
-            }
+        if (!active) {
+            level = heldPeak = holdTime = presence = amplitude = 0f;
+            lastSampleTime = lastFrameTime = 0;
+            giftsView.setMusicLevel(0f, 0f);
         }
-        if (!z2) {
-            this.amplitude = 0.0f;
-            this.presence = 0.0f;
-            this.holdTime = 0.0f;
-            this.heldPeak = 0.0f;
-            this.level = 0.0f;
-            this.lastFrameTime = 0L;
-            this.lastSampleTime = 0L;
-            this.giftsView.setMusicState(0.0f, 0.0f);
-        }
-        updatePlaying();
-        if (z2) {
-            this.onPlayingChanged.run(Boolean.valueOf(this.playing));
+        updatePlayback();
+        if (active) {
+            onPlayingChanged.run(playing);
         }
         invalidate();
     }
 
-    public void didReceivedNotification(int i, int i2, Object... objArr) {
-        updatePlaying();
+    private void updatePlayback() {
+        final MediaController player = MediaController.getInstance();
+        final MessageObject message = player.getPlayingMessageObject();
+        final boolean playing = active && message != null && message.currentAccount == currentAccount && message.isMusic()
+                && !player.isMessagePaused() && !player.isDownloadingCurrentMessage();
+        if (this.playing == playing) return;
+        this.playing = playing;
+        if (playing) {
+            CGProfileMusicBeat.addListener(this);
+        } else {
+            CGProfileMusicBeat.removeListener(this);
+            amplitude = 0f;
+            lastSampleTime = 0;
+        }
+        if (active) onPlayingChanged.run(playing);
+    }
+
+    @Override
+    public void didReceivedNotification(int id, int account, Object... args) {
+        updatePlayback();
         postInvalidateOnAnimation();
     }
 
-    @Override // android.view.ViewGroup, android.view.View
+    @Override
+    public void onMusicBeat(float level) {
+        if (!playing) return;
+        if (level > amplitude + 0.25f) giftsView.onMusicBeat(level);
+        amplitude = level;
+        lastSampleTime = SystemClock.uptimeMillis();
+        postInvalidateOnAnimation();
+    }
+
+    private void updateMusicFrame() {
+        updatePlayback();
+        final long now = SystemClock.uptimeMillis();
+        final float dt = lastFrameTime == 0 ? 1f / 60f : Math.min((now - lastFrameTime) / 1000f, 0.05f);
+        lastFrameTime = now;
+
+        final float target = playing ? 1f : 0f;
+        presence += (target - presence) * (1f - (float) Math.exp(-dt / (playing ? 0.22f : 0.28f)));
+        if (Math.abs(target - presence) < 0.001f) presence = target;
+
+        final float sample = playing && now - lastSampleTime < 350 ? amplitude : 0f;
+        if (!playing) {
+            heldPeak = holdTime = 0f;
+        } else if (sample > heldPeak) {
+            heldPeak = sample;
+            holdTime = 0.07f;
+        } else {
+            holdTime = Math.max(0f, holdTime - dt);
+            if (holdTime == 0f) heldPeak = sample;
+        }
+        final float previousLevel = level;
+        level += (heldPeak - level) * (1f - (float) Math.exp(-dt / (heldPeak > level ? 0.045f : 0.20f)));
+        if (heldPeak == 0f && level < 0.001f) level = 0f;
+        if (level != previousLevel) patternView.invalidate();
+
+        giftsView.setMusicLevel(level, presence);
+        if (presence != target || level > 0f || playing) postInvalidateOnAnimation();
+    }
+
+    @Override
     protected void dispatchDraw(Canvas canvas) {
-        if (this.giftsView != null) {
-            if (this.active) {
-                updateMusicAnimation();
-            }
-            float x = this.avatarView.getX() + this.avatarContainer.getX();
-            float y = this.avatarView.getY() + this.avatarContainer.getY();
-            float width = this.avatarContainer.getWidth() * this.avatarContainer.getScaleX();
-            float height = this.avatarContainer.getHeight() * this.avatarContainer.getScaleY();
-            this.avatarBounds.set(x, y, x + width, y + height);
-            View view = this.storyView;
-            this.foregroundAnchor = (view == null || indexOfChild(view) <= indexOfChild(this.avatarView)) ? this.avatarView : this.storyView;
-            float musicVisibility = this.presence * this.giftsView.getMusicVisibility() * this.avatarView.getAlpha() * ((this.level * 0.88f) + 0.12f);
-            float fMin = Math.min(width, height) / 2.0f;
-            if (musicVisibility > 0.001f && fMin > 0.0f) {
-                float f = fMin * ((this.level * 0.95f) + 1.35f);
-                this.haloPaint.setAlpha(Math.round(musicVisibility * 255.0f));
+        if (giftsView != null) {
+            if (active) updateMusicFrame();
+            final float x = avatarView.getX() + avatarContainer.getX();
+            final float y = avatarView.getY() + avatarContainer.getY();
+            final float width = avatarContainer.getWidth() * avatarContainer.getScaleX();
+            final float height = avatarContainer.getHeight() * avatarContainer.getScaleY();
+            avatarBounds.set(x, y, x + width, y + height);
+            foregroundAnchor = storyView != null && indexOfChild(storyView) > indexOfChild(avatarView) ? storyView : avatarView;
+
+            final float alpha = presence * giftsView.getMusicVisibility() * avatarView.getAlpha() * (0.12f + 0.88f * level);
+            final float radius = Math.min(width, height) / 2f;
+            if (alpha > 0.001f && radius > 0f) {
+                final float size = radius * (1.35f + 0.95f * level);
+                haloPaint.setAlpha(Math.round(255f * alpha));
                 canvas.save();
-                canvas.translate(this.avatarBounds.centerX(), this.avatarBounds.centerY());
-                canvas.scale(f, f);
-                canvas.drawCircle(0.0f, 0.0f, 1.0f, this.haloPaint);
+                canvas.translate(avatarBounds.centerX(), avatarBounds.centerY());
+                canvas.scale(size, size);
+                canvas.drawCircle(0f, 0f, 1f, haloPaint);
                 canvas.restore();
             }
         }
         super.dispatchDraw(canvas);
     }
 
-    @Override // android.view.ViewGroup
-    public boolean drawChild(Canvas canvas, View view, long j) {
-        Canvas canvas2;
-        CGProfileGiftsView c0772 = this.giftsView;
-        if (c0772 == null || !(view == this.avatarView || view == this.storyView)) {
-            return super.drawChild(canvas, view, j);
+    @Override
+    protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
+        if (giftsView == null || child != avatarView && child != storyView) {
+            return super.drawChild(canvas, child, drawingTime);
         }
-        float musicVisibility = (this.level * 0.09f * c0772.getMusicVisibility()) + 1.0f;
-        int iSave = canvas.save();
-        canvas.scale(musicVisibility, musicVisibility, this.avatarBounds.centerX(), this.avatarBounds.centerY());
-        if (view != this.storyView || this.storyRingDim <= 0.0f || ((ProfileGiftsView) this.giftsView).expandProgress > 0.0f) {
-            canvas2 = canvas;
-        } else {
-            float f = AndroidUtilities.dp(12.0f);
-            RectF rectF = this.avatarBounds;
-            canvas2 = canvas;
-            canvas2.saveLayer(rectF.left - f, rectF.top - f, rectF.right + f, rectF.bottom + f, this.storyDimPaint);
+        final float scale = 1f + 0.09f * level * giftsView.getMusicVisibility();
+        final int save = canvas.save();
+        canvas.scale(scale, scale, avatarBounds.centerX(), avatarBounds.centerY());
+        if (child == storyView && storyRingDim > 0 && giftsView.expandProgress <= 0f) {
+            final float pad = dp(12);
+            canvas.saveLayer(avatarBounds.left - pad, avatarBounds.top - pad, avatarBounds.right + pad, avatarBounds.bottom + pad, storyDimPaint);
         }
-        boolean zDrawChild = super.drawChild(canvas2, view, j);
-        canvas2.restoreToCount(iSave);
-        if (view == this.foregroundAnchor) {
-            this.giftsView.drawForeground(canvas2, musicVisibility);
+        final boolean result = super.drawChild(canvas, child, drawingTime);
+        canvas.restoreToCount(save);
+        if (child == foregroundAnchor) {
+            giftsView.drawForeground(canvas, scale);
         }
-        return zDrawChild;
+        return result;
     }
 
-    @Override // android.view.ViewGroup, android.view.View
-    public void onDetachedFromWindow() {
-        this.touchMode = 0;
-        super.onDetachedFromWindow();
-    }
-
-    @Override // android.view.View
-    public void onWindowVisibilityChanged(int i) {
-        super.onWindowVisibilityChanged(i);
-        setActive(i == 0);
-    }
-
-    public void setStoryRingDim(float f) {
-        if (this.storyRingDim == f) {
-            return;
-        }
-        this.storyRingDim = f;
-        int iRound = Math.round((1.0f - f) * 255.0f);
-        this.storyDimPaint.setColorFilter(f > 0.0f ? new LightingColorFilter(Color.rgb(iRound, iRound, iRound), 0) : null);
-        invalidate();
-    }
-
-    public void applyPatternPulse(Canvas canvas, View view) {
-        if (this.giftsView != null) {
-            float f = this.level;
-            if (f > 0.0f) {
-                float f2 = this.presence;
-                if (f2 > 0.0f) {
-                    float f3 = (f * 0.08f * f2) + 1.0f;
-                    canvas.scale(f3, f3, (getX() + this.avatarBounds.centerX()) - view.getX(), (getY() + this.avatarBounds.centerY()) - view.getY());
-                }
-            }
-        }
-    }
-
-    public final void cancelProfileTouch(MotionEvent motionEvent) {
-        MotionEvent motionEventObtain = MotionEvent.obtain(motionEvent);
-        motionEventObtain.setAction(3);
-        this.cancellingProfileTouch = true;
-        ((View) getParent()).dispatchTouchEvent(motionEventObtain);
-        this.cancellingProfileTouch = false;
-        motionEventObtain.recycle();
-    }
-
-    public void setGiftsView(int i, CGProfileGiftsView c0772, View view, View view2, View view3, View view4, Utilities.Callback<Boolean> r7) {
-        this.currentAccount = i;
-        this.giftsView = c0772;
-        this.avatarView = view;
-        this.avatarContainer = view2;
-        this.storyView = view3;
-        this.patternView = view4;
-        this.onPlayingChanged = r7;
-        setActive(isAttachedToWindow() && getWindowVisibility() == 0);
-    }
-
-    public boolean dispatchGiftTouch(MotionEvent motionEvent) {
-        boolean z;
-        if (this.giftsView == null || this.cancellingProfileTouch) {
-            return false;
-        }
-        int actionMasked = motionEvent.getActionMasked();
-        if (actionMasked != 0 && this.touchMode == 0) {
-            return false;
-        }
-        float scrollX = getScrollX() - getX();
-        float scrollY = getScrollY() - getY();
-        motionEvent.offsetLocation(scrollX, scrollY);
-        if (actionMasked != 0) {
-            int i = this.touchMode;
-            if (i == 1) {
-                this.giftsView.onTouchEvent(motionEvent);
+    public boolean dispatchGiftTouch(MotionEvent event) {
+        if (giftsView == null || cancellingProfileTouch) return false;
+        final int action = event.getActionMasked();
+        if (action != MotionEvent.ACTION_DOWN && touchMode == TOUCH_NONE) return false;
+        final float dx = getScrollX() - getX();
+        final float dy = getScrollY() - getY();
+        event.offsetLocation(dx, dy);
+        boolean consumed = false;
+        if (action == MotionEvent.ACTION_DOWN) {
+            if (giftsView.onTouchEvent(event)) {
+                touchMode = TOUCH_BUBBLE;
+                consumed = true;
             } else {
-                if (i == 2 && actionMasked == 2) {
-                    int iM4765 = this.giftsView.checkCarouselDrag(motionEvent);
-                    if (iM4765 > 0) {
-                        this.touchMode = 3;
-                        motionEvent.offsetLocation(-scrollX, -scrollY);
-                        cancelProfileTouch(motionEvent);
-                        motionEvent.offsetLocation(scrollX, scrollY);
-                    } else if (iM4765 < 0) {
-                        this.touchMode = 0;
-                    }
-                }
-                if (this.touchMode == 3) {
-                    this.giftsView.dispatchCarouselTouch(motionEvent);
-                } else {
-                    motionEvent.offsetLocation(-scrollX, -scrollY);
-                    if (actionMasked == MotionEvent.ACTION_UP || actionMasked == MotionEvent.ACTION_CANCEL) touchMode = 0;
-                    return false;
+                touchMode = giftsView.onCarouselDown(event) ? TOUCH_CAROUSEL_MAYBE : TOUCH_NONE;
+            }
+        } else if (touchMode == TOUCH_BUBBLE) {
+            giftsView.onTouchEvent(event);
+            consumed = true;
+        } else {
+            if (touchMode == TOUCH_CAROUSEL_MAYBE && action == MotionEvent.ACTION_MOVE) {
+                final int start = giftsView.checkCarouselStart(event);
+                if (start > 0) {
+                    touchMode = TOUCH_CAROUSEL;
+                    event.offsetLocation(-dx, -dy);
+                    cancelProfileTouch(event);
+                    event.offsetLocation(dx, dy);
+                } else if (start < 0) {
+                    touchMode = TOUCH_NONE;
                 }
             }
-            z = true;
-        } else if (this.giftsView.onTouchEvent(motionEvent)) {
-            this.touchMode = 1;
-            z = true;
-        } else {
-            this.touchMode = this.giftsView.beginCarouselTouch(motionEvent) ? 2 : 0;
-            z = false;
+            if (touchMode == TOUCH_CAROUSEL) {
+                giftsView.onCarouselTouch(event);
+                consumed = true;
+            }
         }
-        if (actionMasked == 1 || actionMasked == 3) {
-            this.touchMode = 0;
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            touchMode = TOUCH_NONE;
         }
-        motionEvent.offsetLocation(-scrollX, -scrollY);
-        return z;
+        event.offsetLocation(-dx, -dy);
+        return consumed;
     }
 
-    public final void updatePlaying() {
-        MediaController mediaController = MediaController.getInstance();
-        MessageObject r1 = mediaController.getPlayingMessageObject();
-        boolean z = this.active && r1 != null && r1.currentAccount == this.currentAccount && r1.isMusic() && !mediaController.isMessagePaused() && !mediaController.isDownloadingCurrentMessage();
-        if (this.playing != z) {
-            this.playing = z;
-            if (z) {
-                CGProfileMusicBeat.addListener(this);
-            } else {
-                CGProfileMusicBeat.removeListener(this);
-                this.amplitude = 0.0f;
-                this.lastSampleTime = 0L;
-            }
-            if (this.active) {
-                this.onPlayingChanged.run(Boolean.valueOf(z));
-            }
-        }
+    private void cancelProfileTouch(MotionEvent event) {
+        final MotionEvent cancel = MotionEvent.obtain(event);
+        cancel.setAction(MotionEvent.ACTION_CANCEL);
+        cancellingProfileTouch = true;
+        ((View) getParent()).dispatchTouchEvent(cancel);
+        cancellingProfileTouch = false;
+        cancel.recycle();
     }
 
-    public final void updateMusicAnimation() {
-        updatePlaying();
-        long jUptimeMillis = SystemClock.uptimeMillis();
-        long j = this.lastFrameTime;
-        float fMin = j == 0 ? 0.016666668f : Math.min((jUptimeMillis - j) / 1000.0f, 0.05f);
-        this.lastFrameTime = jUptimeMillis;
-        boolean z = this.playing;
-        float f = z ? 1.0f : 0.0f;
-        float f2 = this.presence;
-        float f3 = -fMin;
-        float fExp = f2 + ((f - f2) * (1.0f - ((float) Math.exp(f3 / (z ? 0.22f : 0.28f)))));
-        this.presence = fExp;
-        if (Math.abs(f - fExp) < 0.001f) {
-            this.presence = f;
-        }
-        boolean z2 = this.playing;
-        float f4 = (!z2 || jUptimeMillis - this.lastSampleTime >= 350) ? 0.0f : this.amplitude;
-        if (!z2) {
-            this.holdTime = 0.0f;
-            this.heldPeak = 0.0f;
-        } else if (f4 > this.heldPeak) {
-            this.heldPeak = f4;
-            this.holdTime = 0.07f;
-        } else {
-            float fMax = Math.max(0.0f, this.holdTime - fMin);
-            this.holdTime = fMax;
-            if (fMax == 0.0f) {
-                this.heldPeak = f4;
-            }
-        }
-        float f5 = this.level;
-        float f6 = this.heldPeak;
-        float fExp2 = ((f6 - f5) * (1.0f - ((float) Math.exp(f3 / (f6 > f5 ? 0.045f : 0.2f))))) + f5;
-        this.level = fExp2;
-        if (this.heldPeak == 0.0f && fExp2 < 0.001f) {
-            this.level = 0.0f;
-            fExp2 = 0.0f;
-        }
-        if (fExp2 != f5) {
-            this.patternView.invalidate();
-        }
-        this.giftsView.setMusicState(this.level, this.presence);
-        if (this.presence != f || this.level > 0.0f || this.playing) {
-            postInvalidateOnAnimation();
-        }
-    }
-
-    public void onBeat(float f) {
-        if (this.playing) {
-            if (f > this.amplitude + 0.25f) {
-                this.giftsView.pulseMusic(f);
-            }
-            this.amplitude = f;
-            this.lastSampleTime = SystemClock.uptimeMillis();
-            postInvalidateOnAnimation();
-        }
-    }
 }
