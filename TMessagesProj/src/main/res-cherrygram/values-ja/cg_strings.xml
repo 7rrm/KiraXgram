@@ -386,4 +386,23 @@
     <string name="CP_BubbleStroke_Info">\"自動\" モードでは、枠線の色が現在のテーマの吹き出しの色に合わせて変わります。</string>
     <string name="CP_BubbleTail">吹き出しのしっぽ</string>
     <string name="CP_MessageBubbles">メッセージの外観</string>
+    <string name="CP_MsgMenuItems_CompactHint">コンパクトメニューが有効です: \"返信\"、\"コピー\"、\"転送\"、JSON がメニュー下部にアイコンで表示されます。</string>
+    <string name="CP_MsgMenuItems_PreviewHint">変更はすぐにプレビューに反映されます。</string>
+    <string name="CP_MsgMenuItems_ResetDone">メニュー項目をリセットしました</string>
+    <string name="CP_MsgMenuPreview_Hold">メッセージを長押ししてメニューを開きます</string>
+    <string name="CP_MsgMenuPreview_ItemsMessage">メニューはこのように表示されます</string>
+    <string name="CP_MsgMenuPreview_LikeIt">気に入りましたか？</string>
+    <string name="CP_MsgMenuPreview_Message">こんにちは！メッセージメニューはこんな感じです 👋</string>
+    <string name="CP_MsgMenuPreview_Tap">メッセージをタップしてメニューを開きます</string>
+    <string name="CP_MsgMenuPro_Banner">使い方</string>
+    <string name="CP_MsgMenuPro_BannerAction">見る</string>
+    <string name="CP_MsgMenuPro_BannerDesc">iOS 風メニュー、長押しで開く、コンパクト表示</string>
+    <string name="CP_MsgMenuPro_CompactDesc">主な操作がメニュー下部のアイコン列になります。点の付いたアイコンを長押しすると 2 つ目の操作ができます。</string>
+    <string name="CP_MsgMenuPro_IosDesc">チャットがぼかされ、メッセージが中央に浮かび上がり、その上にリアクションが表示されます。iOS 版 Telegram と同じです。</string>
+    <string name="CP_MsgMenuPro_PressDesc">タップでメニューを開くか、メッセージを長押ししたまま指を離さずに操作までスライドします。</string>
+    <string name="CP_MsgMenuPro_PressTitle">タップまたは長押しで開く</string>
+    <string name="CP_MsgMenuPro_SceneMessage">今夜会える？ 🍒</string>
+    <string name="CP_MsgMenuPro_Support">プロジェクトを支援</string>
+    <string name="CP_MsgMenuPro_SupportShort">支援する</string>
+    <string name="CP_MsgMenuPro_Try">メッセージで試す</string>
 </resources>

@@ -264,4 +264,23 @@
     <string name="CP_BubbleStroke_Info">Im Modus \"Auto\" folgt die Konturfarbe der Blasenfarbe des aktuellen Designs.</string>
     <string name="CP_BubbleTail">Blasenspitze</string>
     <string name="CP_MessageBubbles">Darstellung der Nachrichten</string>
+    <string name="CP_MsgMenuItems_CompactHint">Das kompakte Menü ist aktiv: \"Antworten\", \"Kopieren\", \"Weiterleiten\" und JSON werden als Symbole unten im Menü angezeigt.</string>
+    <string name="CP_MsgMenuItems_PreviewHint">Änderungen sind sofort in der Vorschau sichtbar.</string>
+    <string name="CP_MsgMenuItems_ResetDone">Menüelemente wurden zurückgesetzt</string>
+    <string name="CP_MsgMenuPreview_Hold">Halte die Nachricht gedrückt, um das Menü zu öffnen</string>
+    <string name="CP_MsgMenuPreview_ItemsMessage">So wird dein Menü aussehen</string>
+    <string name="CP_MsgMenuPreview_LikeIt">Gefällt es dir?</string>
+    <string name="CP_MsgMenuPreview_Message">Hallo! So sieht das Nachrichtenmenü aus 👋</string>
+    <string name="CP_MsgMenuPreview_Tap">Tippe auf die Nachricht, um das Menü zu öffnen</string>
+    <string name="CP_MsgMenuPro_Banner">So funktioniert es</string>
+    <string name="CP_MsgMenuPro_BannerAction">Ansehen</string>
+    <string name="CP_MsgMenuPro_BannerDesc">Menü im iOS-Stil, Öffnen durch Halten, kompakte Ansicht</string>
+    <string name="CP_MsgMenuPro_CompactDesc">Die wichtigsten Aktionen werden zu einer Symbolleiste am unteren Rand des Menüs. Halte ein Symbol mit Punkt gedrückt für eine zweite Aktion.</string>
+    <string name="CP_MsgMenuPro_IosDesc">Der Chat wird unscharf, die Nachricht steigt in die Mitte und die Reaktionen erscheinen darüber, genau wie bei Telegram auf iOS.</string>
+    <string name="CP_MsgMenuPro_PressDesc">Öffne das Menü mit einem Tippen oder halte die Nachricht gedrückt und gleite zu einer Aktion, ohne den Finger anzuheben.</string>
+    <string name="CP_MsgMenuPro_PressTitle">Durch Tippen oder Halten öffnen</string>
+    <string name="CP_MsgMenuPro_SceneMessage">Sehen wir uns heute Abend? 🍒</string>
+    <string name="CP_MsgMenuPro_Support">Projekt unterstützen</string>
+    <string name="CP_MsgMenuPro_SupportShort">Unterstützen</string>
+    <string name="CP_MsgMenuPro_Try">An einer Nachricht ausprobieren</string>
 </resources>

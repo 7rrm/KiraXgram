@@ -15,9 +15,9 @@ import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundProvider
 import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
 
 /** APK factories ᛉ.ኤ and ᛉ.ࢽ; theme field names recovered from czf's key registry. */
-final class RecoveredMenuProviders {
+public final class RecoveredMenuProviders {
     private RecoveredMenuProviders() {}
-    static BlurredBackgroundProvider reactions(Theme.ResourcesProvider provider) {
+    public static BlurredBackgroundProvider reactions(Theme.ResourcesProvider provider) {
         return new BlurredBackgroundProviderBuilder(provider) {
             private int stroke(int value) {
                 return Theme.isCompactMode(provider) && Color.alpha(Theme.getColor(Theme.key_chat_compact_glassOutline, provider)) != 0 ? 0 : value;

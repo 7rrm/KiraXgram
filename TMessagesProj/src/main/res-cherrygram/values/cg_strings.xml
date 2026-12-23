@@ -1093,4 +1093,23 @@
     <string name="CP_BubbleStroke_Info">In Auto mode the stroke color follows the bubble color of the current theme.</string>
     <string name="CP_BubbleTail">Bubble tail</string>
     <string name="CP_MessageBubbles">Message appearance</string>
+    <string name="CP_MsgMenuItems_CompactHint">Compact menu is on: Reply, Copy, Forward and JSON are shown as icons at the bottom of the menu.</string>
+    <string name="CP_MsgMenuItems_PreviewHint">Changes show up in the preview right away.</string>
+    <string name="CP_MsgMenuItems_ResetDone">Menu items have been reset</string>
+    <string name="CP_MsgMenuPreview_Hold">Hold the message to open the menu</string>
+    <string name="CP_MsgMenuPreview_ItemsMessage">Your menu will look like this</string>
+    <string name="CP_MsgMenuPreview_LikeIt">Liked it?</string>
+    <string name="CP_MsgMenuPreview_Message">Hi! This is how the message menu looks 👋</string>
+    <string name="CP_MsgMenuPreview_Tap">Tap the message to open the menu</string>
+    <string name="CP_MsgMenuPro_Banner">How it works</string>
+    <string name="CP_MsgMenuPro_BannerAction">Watch</string>
+    <string name="CP_MsgMenuPro_BannerDesc">iOS-styled menu, hold to open, compact view</string>
+    <string name="CP_MsgMenuPro_CompactDesc">Main actions become a row of icons at the bottom of the menu. Hold an icon with a dot for a second action.</string>
+    <string name="CP_MsgMenuPro_IosDesc">The chat is blurred, the message rises to the center, and reactions appear above it, just like Telegram on iOS.</string>
+    <string name="CP_MsgMenuPro_PressDesc">Open the menu with a tap, or hold the message and slide to an action without lifting your finger.</string>
+    <string name="CP_MsgMenuPro_PressTitle">Open by tap or hold</string>
+    <string name="CP_MsgMenuPro_SceneMessage">See you tonight? 🍒</string>
+    <string name="CP_MsgMenuPro_Support">Support the project</string>
+    <string name="CP_MsgMenuPro_SupportShort">Support</string>
+    <string name="CP_MsgMenuPro_Try">Try it on a message</string>
 </resources>

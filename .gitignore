@@ -59,3 +59,4 @@ google-services.json
 !/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/profile/CGProfileGiftsView.java
 !/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/profile/CGProfileGiftPhysics.java
 !/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/profile/CGGiftBubble.java
+!/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/chats/ui/AnimUtils.java

@@ -613,4 +613,23 @@
     <string name="CP_BubbleStroke_Info">В режиме \"Авто\" цвет обводки подстраивается под цвет пузырей текущей темы.</string>
     <string name="CP_BubbleTail">Хвостик пузыря</string>
     <string name="CP_MessageBubbles">Внешний вид сообщений</string>
+    <string name="CP_MsgMenuItems_CompactHint">Включено компактное меню: \"Ответить\", \"Копировать\", \"Переслать\" и JSON - иконками внизу меню.</string>
+    <string name="CP_MsgMenuItems_PreviewHint">Изменения сразу видны в превью.</string>
+    <string name="CP_MsgMenuItems_ResetDone">Элементы меню сброшены</string>
+    <string name="CP_MsgMenuPreview_Hold">Зажмите сообщение, чтобы открыть меню</string>
+    <string name="CP_MsgMenuPreview_ItemsMessage">Так будет выглядеть ваше меню</string>
+    <string name="CP_MsgMenuPreview_LikeIt">Понравилось?</string>
+    <string name="CP_MsgMenuPreview_Message">Привет! Так выглядит меню сообщения 👋</string>
+    <string name="CP_MsgMenuPreview_Tap">Нажмите на сообщение, чтобы открыть меню</string>
+    <string name="CP_MsgMenuPro_Banner">Как это работает</string>
+    <string name="CP_MsgMenuPro_BannerAction">Смотреть</string>
+    <string name="CP_MsgMenuPro_BannerDesc">iOS-меню, открытие зажатием, компактный вид</string>
+    <string name="CP_MsgMenuPro_CompactDesc">Основные действия - рядом иконок внизу меню. Зажмите иконку с точкой для второго действия.</string>
+    <string name="CP_MsgMenuPro_IosDesc">Чат размывается, сообщение поднимается к центру, а реакции появляются над ним - как в Telegram на iOS.</string>
+    <string name="CP_MsgMenuPro_PressDesc">Открывайте меню нажатием или зажмите сообщение и ведите к действию, не отпуская палец.</string>
+    <string name="CP_MsgMenuPro_PressTitle">Нажатие или зажатие</string>
+    <string name="CP_MsgMenuPro_SceneMessage">Увидимся вечером? 🍒</string>
+    <string name="CP_MsgMenuPro_Support">Поддержать проект</string>
+    <string name="CP_MsgMenuPro_SupportShort">Поддержать</string>
+    <string name="CP_MsgMenuPro_Try">Попробовать на сообщении</string>
 </resources>

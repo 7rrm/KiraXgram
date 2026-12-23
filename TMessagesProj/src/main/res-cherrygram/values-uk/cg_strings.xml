@@ -513,4 +513,23 @@
     <string name="CP_BubbleStroke_Info">У режимі \"Авто\" колір обведення підлаштовується під колір бульбашок поточної теми.</string>
     <string name="CP_BubbleTail">Хвостик бульбашки</string>
     <string name="CP_MessageBubbles">Вигляд повідомлень</string>
+    <string name="CP_MsgMenuItems_CompactHint">Увімкнено компактне меню: \"Відповісти\", \"Копіювати\", \"Переслати\" і JSON - іконками внизу меню.</string>
+    <string name="CP_MsgMenuItems_PreviewHint">Зміни одразу видно в прев\'ю.</string>
+    <string name="CP_MsgMenuItems_ResetDone">Елементи меню скинуто</string>
+    <string name="CP_MsgMenuPreview_Hold">Затисніть повідомлення, щоб відкрити меню</string>
+    <string name="CP_MsgMenuPreview_ItemsMessage">Так виглядатиме ваше меню</string>
+    <string name="CP_MsgMenuPreview_LikeIt">Сподобалося?</string>
+    <string name="CP_MsgMenuPreview_Message">Привіт! Так виглядає меню повідомлення 👋</string>
+    <string name="CP_MsgMenuPreview_Tap">Натисніть на повідомлення, щоб відкрити меню</string>
+    <string name="CP_MsgMenuPro_Banner">Як це працює</string>
+    <string name="CP_MsgMenuPro_BannerAction">Дивитися</string>
+    <string name="CP_MsgMenuPro_BannerDesc">Меню в стилі iOS, відкриття затисканням, компактний вигляд</string>
+    <string name="CP_MsgMenuPro_CompactDesc">Основні дії - рядком іконок унизу меню. Затисніть іконку з крапкою для другої дії.</string>
+    <string name="CP_MsgMenuPro_IosDesc">Чат розмивається, повідомлення піднімається до центру, а реакції з\'являються над ним - як у Telegram на iOS.</string>
+    <string name="CP_MsgMenuPro_PressDesc">Відкривайте меню натисканням або затисніть повідомлення і ведіть до дії, не відпускаючи палець.</string>
+    <string name="CP_MsgMenuPro_PressTitle">Натискання або затискання</string>
+    <string name="CP_MsgMenuPro_SceneMessage">Побачимося ввечері? 🍒</string>
+    <string name="CP_MsgMenuPro_Support">Підтримати проєкт</string>
+    <string name="CP_MsgMenuPro_SupportShort">Підтримати</string>
+    <string name="CP_MsgMenuPro_Try">Спробувати на повідомленні</string>
 </resources>

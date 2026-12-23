@@ -382,4 +382,23 @@ Si se encuentra una coincidencia dentro del enlace, el mensaje completo se ocult
     <string name="CP_BubbleStroke_Info">En el modo \"Auto\", el color del contorno sigue el color de las burbujas del tema actual.</string>
     <string name="CP_BubbleTail">Cola de la burbuja</string>
     <string name="CP_MessageBubbles">Apariencia de los mensajes</string>
+    <string name="CP_MsgMenuItems_CompactHint">El menú compacto está activado: \"Responder\", \"Copiar\", \"Reenviar\" y JSON se muestran como iconos en la parte inferior del menú.</string>
+    <string name="CP_MsgMenuItems_PreviewHint">Los cambios se ven al instante en la vista previa.</string>
+    <string name="CP_MsgMenuItems_ResetDone">Se restablecieron los elementos del menú</string>
+    <string name="CP_MsgMenuPreview_Hold">Mantén pulsado el mensaje para abrir el menú</string>
+    <string name="CP_MsgMenuPreview_ItemsMessage">Así se verá tu menú</string>
+    <string name="CP_MsgMenuPreview_LikeIt">¿Te gusta?</string>
+    <string name="CP_MsgMenuPreview_Message">¡Hola! Así se ve el menú de mensajes 👋</string>
+    <string name="CP_MsgMenuPreview_Tap">Toca el mensaje para abrir el menú</string>
+    <string name="CP_MsgMenuPro_Banner">Cómo funciona</string>
+    <string name="CP_MsgMenuPro_BannerAction">Ver</string>
+    <string name="CP_MsgMenuPro_BannerDesc">Menú estilo iOS, abrir manteniendo pulsado, vista compacta</string>
+    <string name="CP_MsgMenuPro_CompactDesc">Las acciones principales se convierten en una fila de iconos en la parte inferior del menú. Mantén pulsado un icono con punto para una segunda acción.</string>
+    <string name="CP_MsgMenuPro_IosDesc">El chat se difumina, el mensaje sube al centro y las reacciones aparecen encima, igual que en Telegram para iOS.</string>
+    <string name="CP_MsgMenuPro_PressDesc">Abre el menú con un toque o mantén pulsado el mensaje y desliza hasta una acción sin levantar el dedo.</string>
+    <string name="CP_MsgMenuPro_PressTitle">Abrir con un toque o manteniendo pulsado</string>
+    <string name="CP_MsgMenuPro_SceneMessage">¿Nos vemos esta noche? 🍒</string>
+    <string name="CP_MsgMenuPro_Support">Apoyar el proyecto</string>
+    <string name="CP_MsgMenuPro_SupportShort">Apoyar</string>
+    <string name="CP_MsgMenuPro_Try">Probar en un mensaje</string>
 </resources>

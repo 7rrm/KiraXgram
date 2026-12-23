@@ -28,7 +28,7 @@ import org.telegram.ui.ActionBar.Theme;
  * Provider factory and theme keys were subsequently recovered from DEX.
  * Visual parity still requires Android rendering/device tests.
  */
-final class RecoveredMenuMaterial extends Drawable {
+public final class RecoveredMenuMaterial extends Drawable {
 
     public int f16239;
 

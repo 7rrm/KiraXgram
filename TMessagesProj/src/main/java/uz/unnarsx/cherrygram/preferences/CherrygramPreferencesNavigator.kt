@@ -14,6 +14,7 @@ package uz.unnarsx.cherrygram.preferences
 
 import org.telegram.ui.ActionBar.BaseFragment
 import uz.unnarsx.cherrygram.preferences.folders.FoldersPreferencesEntry
+import uz.unnarsx.cherrygram.preferences.messagemenu.MessageMenuItemsPreferencesEntry
 import uz.unnarsx.cherrygram.preferences.tabs.MainTabsPreferencesEntry
 
 object CherrygramPreferencesNavigator {
@@ -53,6 +54,9 @@ object CherrygramPreferencesNavigator {
 
     fun createMessageMenu(fragment: BaseFragment): BaseFragment =
         MessageMenuPreferencesEntry().also(fragment::presentFragment)
+
+    fun createMessageMenuItems(fragment: BaseFragment): BaseFragment =
+        MessageMenuItemsPreferencesEntry().also(fragment::presentFragment)
 
     fun createMessageBubbles(fragment: BaseFragment): BaseFragment =
         MessageBubblesPreferencesEntry().also(fragment::presentFragment)

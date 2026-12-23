@@ -435,4 +435,23 @@
     <string name="CP_BubbleStroke_Info">在 \"自动\" 模式下，描边颜色会跟随当前主题的气泡颜色。</string>
     <string name="CP_BubbleTail">气泡尾巴</string>
     <string name="CP_MessageBubbles">消息外观</string>
+    <string name="CP_MsgMenuItems_CompactHint">紧凑菜单已开启: \"回复\"、\"复制\"、\"转发\" 和 JSON 以图标形式显示在菜单底部。</string>
+    <string name="CP_MsgMenuItems_PreviewHint">更改会立即显示在预览中。</string>
+    <string name="CP_MsgMenuItems_ResetDone">菜单项已重置</string>
+    <string name="CP_MsgMenuPreview_Hold">长按消息打开菜单</string>
+    <string name="CP_MsgMenuPreview_ItemsMessage">你的菜单将会是这样</string>
+    <string name="CP_MsgMenuPreview_LikeIt">喜欢吗？</string>
+    <string name="CP_MsgMenuPreview_Message">你好！消息菜单就是这样的 👋</string>
+    <string name="CP_MsgMenuPreview_Tap">点击消息打开菜单</string>
+    <string name="CP_MsgMenuPro_Banner">使用方法</string>
+    <string name="CP_MsgMenuPro_BannerAction">观看</string>
+    <string name="CP_MsgMenuPro_BannerDesc">iOS 风格菜单、长按打开、紧凑视图</string>
+    <string name="CP_MsgMenuPro_CompactDesc">主要操作会变成菜单底部的一排图标。长按带圆点的图标可执行第二个操作。</string>
+    <string name="CP_MsgMenuPro_IosDesc">聊天背景变得模糊，消息上移到中间，表情回应显示在其上方，就像 iOS 版 Telegram 一样。</string>
+    <string name="CP_MsgMenuPro_PressDesc">点击打开菜单，或长按消息并在不松开手指的情况下滑动到某个操作。</string>
+    <string name="CP_MsgMenuPro_PressTitle">点击或长按打开</string>
+    <string name="CP_MsgMenuPro_SceneMessage">今晚见？ 🍒</string>
+    <string name="CP_MsgMenuPro_Support">支持项目</string>
+    <string name="CP_MsgMenuPro_SupportShort">支持</string>
+    <string name="CP_MsgMenuPro_Try">在消息上试试</string>
 </resources>

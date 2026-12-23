@@ -269,4 +269,23 @@
     <string name="CP_BubbleStroke_Info">У рэжыме \"Аўта\" колер абводкі падладжваецца пад колер бурбалак бягучай тэмы.</string>
     <string name="CP_BubbleTail">Хвосцік бурбалкі</string>
     <string name="CP_MessageBubbles">Знешні выгляд паведамленняў</string>
+    <string name="CP_MsgMenuItems_CompactHint">Уключана кампактнае меню: \"Адказаць\", \"Капіяваць\", \"Пераслаць\" і JSON - значкамі ўнізе меню.</string>
+    <string name="CP_MsgMenuItems_PreviewHint">Змены адразу відаць у папярэднім праглядзе.</string>
+    <string name="CP_MsgMenuItems_ResetDone">Элементы меню скінуты</string>
+    <string name="CP_MsgMenuPreview_Hold">Утрымлівайце паведамленне, каб адкрыць меню</string>
+    <string name="CP_MsgMenuPreview_ItemsMessage">Так будзе выглядаць ваша меню</string>
+    <string name="CP_MsgMenuPreview_LikeIt">Спадабалася?</string>
+    <string name="CP_MsgMenuPreview_Message">Прывітанне! Вось так выглядае меню паведамлення 👋</string>
+    <string name="CP_MsgMenuPreview_Tap">Націсніце на паведамленне, каб адкрыць меню</string>
+    <string name="CP_MsgMenuPro_Banner">Як гэта працуе</string>
+    <string name="CP_MsgMenuPro_BannerAction">Глядзець</string>
+    <string name="CP_MsgMenuPro_BannerDesc">Меню ў стылі iOS, адкрыццё ўтрыманнем, кампактны выгляд</string>
+    <string name="CP_MsgMenuPro_CompactDesc">Асноўныя дзеянні - радком значкоў унізе меню. Утрымлівайце значок з кропкай для другога дзеяння.</string>
+    <string name="CP_MsgMenuPro_IosDesc">Чат размываецца, паведамленне падымаецца да цэнтра, а рэакцыі з\'яўляюцца над ім - як у Telegram на iOS.</string>
+    <string name="CP_MsgMenuPro_PressDesc">Адкрывайце меню націсканнем або ўтрымлівайце паведамленне і вядзіце да дзеяння, не адпускаючы палец.</string>
+    <string name="CP_MsgMenuPro_PressTitle">Націсканне або ўтрыманне</string>
+    <string name="CP_MsgMenuPro_SceneMessage">Убачымся ўвечары? 🍒</string>
+    <string name="CP_MsgMenuPro_Support">Падтрымаць праект</string>
+    <string name="CP_MsgMenuPro_SupportShort">Падтрымаць</string>
+    <string name="CP_MsgMenuPro_Try">Паспрабаваць на паведамленні</string>
 </resources>

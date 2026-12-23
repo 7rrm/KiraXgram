@@ -449,4 +449,23 @@ Se uma correspondência for encontrada dentro do link, toda a mensagem será aut
     <string name="CP_BubbleStroke_Info">No modo \"Auto\", a cor do contorno acompanha a cor dos balões do tema atual.</string>
     <string name="CP_BubbleTail">Ponta do balão</string>
     <string name="CP_MessageBubbles">Aparência das mensagens</string>
+    <string name="CP_MsgMenuItems_CompactHint">O menu compacto está ativado: \"Responder\", \"Copiar\", \"Encaminhar\" e JSON aparecem como ícones na parte de baixo do menu.</string>
+    <string name="CP_MsgMenuItems_PreviewHint">As alterações aparecem na prévia na hora.</string>
+    <string name="CP_MsgMenuItems_ResetDone">Os itens do menu foram redefinidos</string>
+    <string name="CP_MsgMenuPreview_Hold">Segure a mensagem para abrir o menu</string>
+    <string name="CP_MsgMenuPreview_ItemsMessage">Seu menu ficará assim</string>
+    <string name="CP_MsgMenuPreview_LikeIt">Gostou?</string>
+    <string name="CP_MsgMenuPreview_Message">Oi! É assim que o menu de mensagens fica 👋</string>
+    <string name="CP_MsgMenuPreview_Tap">Toque na mensagem para abrir o menu</string>
+    <string name="CP_MsgMenuPro_Banner">Como funciona</string>
+    <string name="CP_MsgMenuPro_BannerAction">Assistir</string>
+    <string name="CP_MsgMenuPro_BannerDesc">Menu estilo iOS, abrir segurando, visualização compacta</string>
+    <string name="CP_MsgMenuPro_CompactDesc">As ações principais viram uma fileira de ícones na parte de baixo do menu. Segure um ícone com ponto para uma segunda ação.</string>
+    <string name="CP_MsgMenuPro_IosDesc">O chat fica desfocado, a mensagem sobe para o centro e as reações aparecem acima dela, como no Telegram para iOS.</string>
+    <string name="CP_MsgMenuPro_PressDesc">Abra o menu com um toque ou segure a mensagem e deslize até uma ação sem tirar o dedo.</string>
+    <string name="CP_MsgMenuPro_PressTitle">Abrir com toque ou segurando</string>
+    <string name="CP_MsgMenuPro_SceneMessage">Nos vemos hoje à noite? 🍒</string>
+    <string name="CP_MsgMenuPro_Support">Apoiar o projeto</string>
+    <string name="CP_MsgMenuPro_SupportShort">Apoiar</string>
+    <string name="CP_MsgMenuPro_Try">Experimentar em uma mensagem</string>
 </resources>

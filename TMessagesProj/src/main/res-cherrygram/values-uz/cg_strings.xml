@@ -612,4 +612,23 @@
     <string name="CP_BubbleStroke_Info">\"Avto\" rejimida chegara rangi joriy mavzudagi pufak rangiga moslashadi.</string>
     <string name="CP_BubbleTail">Pufak dumi</string>
     <string name="CP_MessageBubbles">Xabarlar koʻrinishi</string>
+    <string name="CP_MsgMenuItems_CompactHint">Ixcham menyu yoqilgan: \"Javob berish\", \"Nusxalash\", \"Uzatish\" va JSON menyu pastida piktogrammalar ko\'rinishida.</string>
+    <string name="CP_MsgMenuItems_PreviewHint">O\'zgarishlar darhol oldindan ko\'rishda aks etadi.</string>
+    <string name="CP_MsgMenuItems_ResetDone">Menyu elementlari tiklandi</string>
+    <string name="CP_MsgMenuPreview_Hold">Menyuni ochish uchun xabarni bosib turing</string>
+    <string name="CP_MsgMenuPreview_ItemsMessage">Menyuingiz shunday ko\'rinadi</string>
+    <string name="CP_MsgMenuPreview_LikeIt">Yoqdimi?</string>
+    <string name="CP_MsgMenuPreview_Message">Salom! Xabar menyusi shunday ko\'rinadi 👋</string>
+    <string name="CP_MsgMenuPreview_Tap">Menyuni ochish uchun xabarga bosing</string>
+    <string name="CP_MsgMenuPro_Banner">Bu qanday ishlaydi</string>
+    <string name="CP_MsgMenuPro_BannerAction">Ko\'rish</string>
+    <string name="CP_MsgMenuPro_BannerDesc">iOS uslubidagi menyu, bosib turib ochish, ixcham ko\'rinish</string>
+    <string name="CP_MsgMenuPro_CompactDesc">Asosiy amallar menyu pastida piktogrammalar qatoriga aylanadi. Ikkinchi amal uchun nuqtali piktogrammani bosib turing.</string>
+    <string name="CP_MsgMenuPro_IosDesc">Chat xiralashadi, xabar markazga ko\'tariladi va reaksiyalar uning ustida paydo bo\'ladi - xuddi iOS\'dagi Telegram kabi.</string>
+    <string name="CP_MsgMenuPro_PressDesc">Menyuni bosish bilan oching yoki xabarni bosib turib, barmog\'ingizni uzmasdan amalga suring.</string>
+    <string name="CP_MsgMenuPro_PressTitle">Bosish yoki bosib turish</string>
+    <string name="CP_MsgMenuPro_SceneMessage">Kechqurun ko\'rishamizmi? 🍒</string>
+    <string name="CP_MsgMenuPro_Support">Loyihani qo\'llab-quvvatlash</string>
+    <string name="CP_MsgMenuPro_SupportShort">Qo\'llab-quvvatlash</string>
+    <string name="CP_MsgMenuPro_Try">Xabarda sinab ko\'rish</string>
 </resources>

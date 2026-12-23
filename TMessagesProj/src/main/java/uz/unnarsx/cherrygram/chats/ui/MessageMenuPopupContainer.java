@@ -22,7 +22,7 @@ import org.telegram.ui.Components.PopupSwipeBackLayout;
 /** APK popup material, clipping and swipe-back background coordination.
  * Not yet wired into MessageMenuHelper; device rendering parity remains untested.
  */
-final class MessageMenuPopupContainer extends FrameLayout {
+public final class MessageMenuPopupContainer extends FrameLayout {
     private final RectF bounds = new RectF();
     private final RectF drawnBounds = new RectF();
     private final RectF pendingBounds = new RectF();
@@ -37,7 +37,7 @@ final class MessageMenuPopupContainer extends FrameLayout {
         return true;
     };
 
-    MessageMenuPopupContainer(Context context, ActionBarPopupWindowLayout popup,
+    public MessageMenuPopupContainer(Context context, ActionBarPopupWindowLayout popup,
                               boolean alignRight, Theme.ResourcesProvider resourcesProvider) {
         super(context);
         this.popup = popup;

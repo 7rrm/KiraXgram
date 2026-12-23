@@ -169,7 +169,6 @@ public class CGSettingsSearch {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) row("openByLongPress", R.string.CG_MsgMenuOpenByLongPress, R.string.AP_Header_Appearance);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) row("showWholeAlbum", R.string.CG_MsgMenuShowWholeAlbum, R.string.AP_Header_Appearance);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) row("rememberKbdState", R.string.CP_RememberKeyboardState, R.string.AP_Header_Appearance);
-        row("menuItems", R.string.CP_MessageMenuItems, R.string.LocalMiscellaneousCache);
         row("compactMsgMenu", R.string.CP_MessageMenuCompactLayout, R.string.LocalMiscellaneousCache);
 
         screen(DeepLinksRepo.CG_Message_Bubbles, R.string.CP_MessageBubbles, R.drawable.settings_chats_filled_solar);
@@ -184,6 +183,8 @@ public class CGSettingsSearch {
         row("replyColors", R.string.CP_ReplyCustomColors, R.string.CP_CustomizeMessage);
         row("replyEmoji", R.string.CP_ReplyBackgroundEmoji, R.string.CP_CustomizeMessage);
         row("bubbleSize", R.string.CP_Messages_Size, null);
+
+        screen(DeepLinksRepo.CG_Message_Menu_Items, R.string.CP_MessageMenuItems, R.drawable.settings_chats_filled_solar);
 
         screen(DeepLinksRepo.CG_Message_Filters, R.string.CP_Message_Filtering, R.drawable.settings_chats_filled_solar);
         row("enableMessageFilter", R.string.CP_Message_Filtering_Filter, R.string.General);
