@@ -14056,20 +14056,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 presentFragment(new ProxyListActivity());
             });
 
-            final SharedPreferences preferences = ApplicationLoader.applicationContext
-                    .getSharedPreferences("mainconfig", Activity.MODE_PRIVATE);
-
-            final String proxyAddress = preferences.getString("proxy_ip", "");
-            final boolean proxyEnabled = preferences.getBoolean("proxy_enabled", false);
-            final boolean proxyVisible = proxyEnabled && !TextUtils.isEmpty(proxyAddress)
-                    || getMessagesController().blockedCountry && !SharedConfig.proxyList.isEmpty();
-
-            if (proxyVisible) {
-                io.addGap();
-                io.add(proxyMenuSubItem);
-            } else {
-                CGChatMenuInjector.INSTANCE.injectProxySettings(io, this);
-            }
+            // always listed: a disabled proxy only changes its subtitle (see updateProxyButton)
+            io.addGap();
+            io.add(proxyMenuSubItem);
         }
 
         io.show();
