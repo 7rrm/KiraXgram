@@ -1056,7 +1056,7 @@
     <string name="CP_MsgMenuPro_IosDesc">تُموَّه المحادثة، وترتفع الرسالة إلى الوسط، وتظهر التفاعلات فوقها، كما في تيليجرام على iOS.</string>
     <string name="CP_MsgMenuPro_PressDesc">افتح القائمة بنقرة، أو اضغط مطوّلاً على الرسالة واسحب إلى الإجراء دون رفع إصبعك.</string>
     <string name="CP_MsgMenuPro_PressTitle">الفتح بالنقر أو الضغط المطوّل</string>
-    <string name="CP_MsgMenuPro_SceneMessage">نلتقي الليلة؟ 🍒</string>
+    <string name="CP_MsgMenuPro_SceneMessage">نلتقي الليلة؟</string>
     <string name="CP_MsgMenuPro_Support">ادعم المشروع</string>
     <string name="CP_MsgMenuPro_SupportShort">ادعم</string>
     <string name="CP_MsgMenuPro_Try">جرّبها على رسالة</string>

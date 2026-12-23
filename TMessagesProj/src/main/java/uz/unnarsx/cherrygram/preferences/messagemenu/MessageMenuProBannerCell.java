@@ -26,6 +26,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.LayoutHelper;
@@ -43,7 +44,12 @@ public class MessageMenuProBannerCell extends FrameLayout {
         final int accent = Theme.getColor(Theme.key_cgGradient2, resourcesProvider);
         setBackground(Theme.getSelectorDrawable(false));
 
+        // mirrored by hand: the star leads and the action trails in the reading direction of the app language
+        final boolean rtl = LocaleController.isRTL;
+        final int textGravity = rtl ? Gravity.RIGHT : Gravity.LEFT;
+
         final LinearLayout row = new LinearLayout(context);
+        row.setLayoutDirection(LAYOUT_DIRECTION_LTR);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         addView(row, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
@@ -51,11 +57,9 @@ public class MessageMenuProBannerCell extends FrameLayout {
         star = new RLottieImageView(context);
         star.setScaleType(ImageView.ScaleType.CENTER);
         star.setAnimation(R.raw.cg_star_reaction, 36, 36);
-        row.addView(star, LayoutHelper.createLinear(36, 36, 0, Gravity.CENTER_VERTICAL, 18, 0, 14, 0));
 
         final LinearLayout texts = new LinearLayout(context);
         texts.setOrientation(LinearLayout.VERTICAL);
-        row.addView(texts, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f, Gravity.CENTER_VERTICAL));
 
         final TextView title = new TextView(context);
         title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
@@ -64,16 +68,17 @@ public class MessageMenuProBannerCell extends FrameLayout {
         title.setEllipsize(TextUtils.TruncateAt.END);
         title.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider));
         title.setText(getString(R.string.CP_MsgMenuPro_Banner));
-        texts.addView(title);
+        texts.addView(title, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, textGravity));
 
         final TextView subtitle = new TextView(context);
         subtitle.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
+        subtitle.setGravity(textGravity);
         subtitle.setMaxLines(2);
         subtitle.setLineSpacing(dp(1), 1f);
         subtitle.setEllipsize(TextUtils.TruncateAt.END);
         subtitle.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, resourcesProvider));
         subtitle.setText(getString(R.string.CP_MsgMenuPro_BannerDesc));
-        texts.addView(subtitle, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, 0, 2, 0, 0));
+        texts.addView(subtitle, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, textGravity, 0, 2, 0, 0));
 
         final TextView action = new TextView(context);
         action.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
@@ -84,7 +89,17 @@ public class MessageMenuProBannerCell extends FrameLayout {
         action.setGravity(Gravity.CENTER);
         action.setPadding(dp(14), 0, dp(14), 0);
         action.setBackground(Theme.createRoundRectDrawable(dp(14), accent));
-        row.addView(action, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 28, 0, Gravity.CENTER_VERTICAL, 12, 0, 16, 0));
+
+        final LinearLayout.LayoutParams textsParams = LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f, Gravity.CENTER_VERTICAL);
+        if (rtl) {
+            row.addView(action, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 28, 0, Gravity.CENTER_VERTICAL, 16, 0, 12, 0));
+            row.addView(texts, textsParams);
+            row.addView(star, LayoutHelper.createLinear(36, 36, 0, Gravity.CENTER_VERTICAL, 14, 0, 18, 0));
+        } else {
+            row.addView(star, LayoutHelper.createLinear(36, 36, 0, Gravity.CENTER_VERTICAL, 18, 0, 14, 0));
+            row.addView(texts, textsParams);
+            row.addView(action, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 28, 0, Gravity.CENTER_VERTICAL, 12, 0, 16, 0));
+        }
         action.setClickable(false);
         action.setFocusable(false);
     }

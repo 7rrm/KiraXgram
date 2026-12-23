@@ -628,7 +628,7 @@
     <string name="CP_MsgMenuPro_IosDesc">Чат размывается, сообщение поднимается к центру, а реакции появляются над ним - как в Telegram на iOS.</string>
     <string name="CP_MsgMenuPro_PressDesc">Открывайте меню нажатием или зажмите сообщение и ведите к действию, не отпуская палец.</string>
     <string name="CP_MsgMenuPro_PressTitle">Нажатие или зажатие</string>
-    <string name="CP_MsgMenuPro_SceneMessage">Увидимся вечером? 🍒</string>
+    <string name="CP_MsgMenuPro_SceneMessage">Увидимся вечером?</string>
     <string name="CP_MsgMenuPro_Support">Поддержать проект</string>
     <string name="CP_MsgMenuPro_SupportShort">Поддержать</string>
     <string name="CP_MsgMenuPro_Try">Попробовать на сообщении</string>

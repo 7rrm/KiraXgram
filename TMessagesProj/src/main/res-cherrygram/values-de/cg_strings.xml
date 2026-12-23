@@ -279,7 +279,7 @@
     <string name="CP_MsgMenuPro_IosDesc">Der Chat wird unscharf, die Nachricht steigt in die Mitte und die Reaktionen erscheinen darüber, genau wie bei Telegram auf iOS.</string>
     <string name="CP_MsgMenuPro_PressDesc">Öffne das Menü mit einem Tippen oder halte die Nachricht gedrückt und gleite zu einer Aktion, ohne den Finger anzuheben.</string>
     <string name="CP_MsgMenuPro_PressTitle">Durch Tippen oder Halten öffnen</string>
-    <string name="CP_MsgMenuPro_SceneMessage">Sehen wir uns heute Abend? 🍒</string>
+    <string name="CP_MsgMenuPro_SceneMessage">Sehen wir uns heute Abend?</string>
     <string name="CP_MsgMenuPro_Support">Projekt unterstützen</string>
     <string name="CP_MsgMenuPro_SupportShort">Unterstützen</string>
     <string name="CP_MsgMenuPro_Try">An einer Nachricht ausprobieren</string>

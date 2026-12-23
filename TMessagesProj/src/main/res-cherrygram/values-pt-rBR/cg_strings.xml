@@ -464,7 +464,7 @@ Se uma correspondência for encontrada dentro do link, toda a mensagem será aut
     <string name="CP_MsgMenuPro_IosDesc">O chat fica desfocado, a mensagem sobe para o centro e as reações aparecem acima dela, como no Telegram para iOS.</string>
     <string name="CP_MsgMenuPro_PressDesc">Abra o menu com um toque ou segure a mensagem e deslize até uma ação sem tirar o dedo.</string>
     <string name="CP_MsgMenuPro_PressTitle">Abrir com toque ou segurando</string>
-    <string name="CP_MsgMenuPro_SceneMessage">Nos vemos hoje à noite? 🍒</string>
+    <string name="CP_MsgMenuPro_SceneMessage">Nos vemos hoje à noite?</string>
     <string name="CP_MsgMenuPro_Support">Apoiar o projeto</string>
     <string name="CP_MsgMenuPro_SupportShort">Apoiar</string>
     <string name="CP_MsgMenuPro_Try">Experimentar em uma mensagem</string>

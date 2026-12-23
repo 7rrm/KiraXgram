@@ -519,7 +519,7 @@
     <string name="CP_MsgMenuPro_IosDesc">聊天背景變得模糊，訊息上移到中間，心情回應顯示在其上方，就像 iOS 版 Telegram 一樣。</string>
     <string name="CP_MsgMenuPro_PressDesc">點擊開啟選單，或長按訊息並在不放開手指的情況下滑動到某個操作。</string>
     <string name="CP_MsgMenuPro_PressTitle">點擊或長按開啟</string>
-    <string name="CP_MsgMenuPro_SceneMessage">今晚見？ 🍒</string>
+    <string name="CP_MsgMenuPro_SceneMessage">今晚見？</string>
     <string name="CP_MsgMenuPro_Support">支持專案</string>
     <string name="CP_MsgMenuPro_SupportShort">支持</string>
     <string name="CP_MsgMenuPro_Try">在訊息上試試</string>

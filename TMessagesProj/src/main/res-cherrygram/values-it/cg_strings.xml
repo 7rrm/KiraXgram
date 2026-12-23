@@ -466,7 +466,7 @@
     <string name="CP_MsgMenuPro_IosDesc">La chat si sfoca, il messaggio sale al centro e le reazioni compaiono sopra, proprio come Telegram su iOS.</string>
     <string name="CP_MsgMenuPro_PressDesc">Apri il menu con un tocco oppure tieni premuto il messaggio e scorri fino a un\'azione senza sollevare il dito.</string>
     <string name="CP_MsgMenuPro_PressTitle">Apri con un tocco o tenendo premuto</string>
-    <string name="CP_MsgMenuPro_SceneMessage">Ci vediamo stasera? 🍒</string>
+    <string name="CP_MsgMenuPro_SceneMessage">Ci vediamo stasera?</string>
     <string name="CP_MsgMenuPro_Support">Sostieni il progetto</string>
     <string name="CP_MsgMenuPro_SupportShort">Sostieni</string>
     <string name="CP_MsgMenuPro_Try">Prova su un messaggio</string>

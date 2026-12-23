@@ -284,7 +284,7 @@
     <string name="CP_MsgMenuPro_IosDesc">Чат размываецца, паведамленне падымаецца да цэнтра, а рэакцыі з\'яўляюцца над ім - як у Telegram на iOS.</string>
     <string name="CP_MsgMenuPro_PressDesc">Адкрывайце меню націсканнем або ўтрымлівайце паведамленне і вядзіце да дзеяння, не адпускаючы палец.</string>
     <string name="CP_MsgMenuPro_PressTitle">Націсканне або ўтрыманне</string>
-    <string name="CP_MsgMenuPro_SceneMessage">Убачымся ўвечары? 🍒</string>
+    <string name="CP_MsgMenuPro_SceneMessage">Убачымся ўвечары?</string>
     <string name="CP_MsgMenuPro_Support">Падтрымаць праект</string>
     <string name="CP_MsgMenuPro_SupportShort">Падтрымаць</string>
     <string name="CP_MsgMenuPro_Try">Паспрабаваць на паведамленні</string>

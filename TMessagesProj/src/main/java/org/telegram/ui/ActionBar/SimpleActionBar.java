@@ -479,13 +479,18 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
         return getTitlePillRight(titleLayout.titleViews[0]);
     }
 
+    // Where the title is seen. Not SimpleTextView.getTextStartX(): in a LEFT title it includes the shift that brings
+    // an RTL line (laid out from the right of the view) back to the start, which put the pill off to the left
+    private float getTitleContentLeft(@Nullable SimpleTextView title) {
+        return titleLayout.getX() + (title != null ? title.getX() + title.getPaddingLeft() : titleLayout.getWidth() / 2f);
+    }
+
     private float getTitlePillLeft(@Nullable SimpleTextView title) {
-        return titleLayout.getX() + (title != null ? title.getTextStartX() : titleLayout.getWidth() / 2f) - dp(TITLE_PILL_PADDING);
+        return getTitleContentLeft(title) - dp(TITLE_PILL_PADDING);
     }
 
     private float getTitlePillRight(@Nullable SimpleTextView title) {
-        final float textLeft = titleLayout.getX() + (title != null ? title.getTextStartX() : titleLayout.getWidth() / 2f);
-        return textLeft + (title != null ? title.getTextWidth() + title.getSideDrawablesSize() : 0) + dp(TITLE_PILL_PADDING);
+        return getTitleContentLeft(title) + (title != null ? title.getTextWidth() + title.getSideDrawablesSize() : 0) + dp(TITLE_PILL_PADDING);
     }
 
     /**

@@ -401,7 +401,7 @@
     <string name="CP_MsgMenuPro_IosDesc">チャットがぼかされ、メッセージが中央に浮かび上がり、その上にリアクションが表示されます。iOS 版 Telegram と同じです。</string>
     <string name="CP_MsgMenuPro_PressDesc">タップでメニューを開くか、メッセージを長押ししたまま指を離さずに操作までスライドします。</string>
     <string name="CP_MsgMenuPro_PressTitle">タップまたは長押しで開く</string>
-    <string name="CP_MsgMenuPro_SceneMessage">今夜会える？ 🍒</string>
+    <string name="CP_MsgMenuPro_SceneMessage">今夜会える？</string>
     <string name="CP_MsgMenuPro_Support">プロジェクトを支援</string>
     <string name="CP_MsgMenuPro_SupportShort">支援する</string>
     <string name="CP_MsgMenuPro_Try">メッセージで試す</string>

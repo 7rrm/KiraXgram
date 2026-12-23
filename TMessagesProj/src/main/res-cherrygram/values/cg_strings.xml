@@ -1108,7 +1108,7 @@
     <string name="CP_MsgMenuPro_IosDesc">The chat is blurred, the message rises to the center, and reactions appear above it, just like Telegram on iOS.</string>
     <string name="CP_MsgMenuPro_PressDesc">Open the menu with a tap, or hold the message and slide to an action without lifting your finger.</string>
     <string name="CP_MsgMenuPro_PressTitle">Open by tap or hold</string>
-    <string name="CP_MsgMenuPro_SceneMessage">See you tonight? 🍒</string>
+    <string name="CP_MsgMenuPro_SceneMessage">See you tonight?</string>
     <string name="CP_MsgMenuPro_Support">Support the project</string>
     <string name="CP_MsgMenuPro_SupportShort">Support</string>
     <string name="CP_MsgMenuPro_Try">Try it on a message</string>

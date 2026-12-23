@@ -98,18 +98,28 @@ public class MessageMenuDemoBubbleView extends View implements NotificationCente
                 ? maxWidth : Math.min(maxWidth, MeasureSpec.getSize(widthMeasureSpec) - dp(PAD + TAIL));
         final int padH = dp(11);
         final int textMax = Math.max(dp(40), available - padH * 2);
-        if (layout == null || layout.getWidth() != textMax) {
-            layout = new StaticLayout(text == null ? "" : text, textPaint, textMax, Layout.Alignment.ALIGN_NORMAL, 1f, 0f, false);
-        }
+        layout = createLayout(textMax);
         float lineMax = 0;
         for (int i = 0; i < layout.getLineCount(); i++) {
             lineMax = Math.max(lineMax, layout.getLineWidth(i));
         }
         final float lastLine = layout.getLineWidth(layout.getLineCount() - 1);
-        final boolean timeFits = lastLine + timeWidth() + dp(6) <= textMax;
+        // the time stays at the right, where an RTL line starts: such a line gets the time below it
+        final boolean lastLineRtl = layout.getParagraphDirection(layout.getLineCount() - 1) == Layout.DIR_RIGHT_TO_LEFT;
+        final boolean timeFits = !lastLineRtl && lastLine + timeWidth() + dp(6) <= textMax;
         int width = (int) Math.ceil(Math.max(lineMax, timeFits ? lastLine + timeWidth() + dp(6) : timeWidth())) + padH * 2;
+        width = Math.min(width, available);
+        // an RTL line is aligned to the right of the layout: the layout has to be exactly as wide as the bubble's content
+        final int contentWidth = Math.max(1, width - padH * 2);
+        if (contentWidth != layout.getWidth()) {
+            layout = createLayout(contentWidth);
+        }
         int height = layout.getHeight() + dp(7) + dp(8) + (timeFits ? 0 : dp(16));
-        setMeasuredDimension(Math.min(width, available) + dp(PAD + TAIL), height + dp(PAD * 2));
+        setMeasuredDimension(width + dp(PAD + TAIL), height + dp(PAD * 2));
+    }
+
+    private StaticLayout createLayout(int width) {
+        return new StaticLayout(text == null ? "" : text, textPaint, width, Layout.Alignment.ALIGN_NORMAL, 1f, 0f, false);
     }
 
     @Override

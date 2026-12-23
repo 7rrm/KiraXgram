@@ -627,7 +627,7 @@
     <string name="CP_MsgMenuPro_IosDesc">Chat xiralashadi, xabar markazga ko\'tariladi va reaksiyalar uning ustida paydo bo\'ladi - xuddi iOS\'dagi Telegram kabi.</string>
     <string name="CP_MsgMenuPro_PressDesc">Menyuni bosish bilan oching yoki xabarni bosib turib, barmog\'ingizni uzmasdan amalga suring.</string>
     <string name="CP_MsgMenuPro_PressTitle">Bosish yoki bosib turish</string>
-    <string name="CP_MsgMenuPro_SceneMessage">Kechqurun ko\'rishamizmi? 🍒</string>
+    <string name="CP_MsgMenuPro_SceneMessage">Kechqurun ko\'rishamizmi?</string>
     <string name="CP_MsgMenuPro_Support">Loyihani qo\'llab-quvvatlash</string>
     <string name="CP_MsgMenuPro_SupportShort">Qo\'llab-quvvatlash</string>
     <string name="CP_MsgMenuPro_Try">Xabarda sinab ko\'rish</string>

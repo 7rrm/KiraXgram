@@ -528,7 +528,7 @@
     <string name="CP_MsgMenuPro_IosDesc">Чат розмивається, повідомлення піднімається до центру, а реакції з\'являються над ним - як у Telegram на iOS.</string>
     <string name="CP_MsgMenuPro_PressDesc">Відкривайте меню натисканням або затисніть повідомлення і ведіть до дії, не відпускаючи палець.</string>
     <string name="CP_MsgMenuPro_PressTitle">Натискання або затискання</string>
-    <string name="CP_MsgMenuPro_SceneMessage">Побачимося ввечері? 🍒</string>
+    <string name="CP_MsgMenuPro_SceneMessage">Побачимося ввечері?</string>
     <string name="CP_MsgMenuPro_Support">Підтримати проєкт</string>
     <string name="CP_MsgMenuPro_SupportShort">Підтримати</string>
     <string name="CP_MsgMenuPro_Try">Спробувати на повідомленні</string>
