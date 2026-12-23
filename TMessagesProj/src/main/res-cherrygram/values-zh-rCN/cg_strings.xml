@@ -426,4 +426,5 @@
     <!--Cherrygram screens-->
     <string name="X5_SubscriptionPrice">价格</string>
     <string name="X5_SubscriptionBenefits">权益</string>
+    <string name="CG_SendAsRoundVideo">作为视频消息发送</string>
 </resources>

@@ -504,4 +504,5 @@
     <!--Cherrygram screens-->
     <string name="X5_SubscriptionPrice">Ціна</string>
     <string name="X5_SubscriptionBenefits">Можливості</string>
+    <string name="CG_SendAsRoundVideo">Надіслати як відеоповідомлення</string>
 </resources>

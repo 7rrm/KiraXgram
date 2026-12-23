@@ -255,4 +255,5 @@
     <string name="DP_Support">Abonnements</string>
     <string name="X5_SubscriptionPrice">Preis</string>
     <string name="X5_SubscriptionBenefits">Vorteile</string>
+    <string name="CG_SendAsRoundVideo">Als Videonachricht senden</string>
 </resources>

@@ -377,4 +377,5 @@
     <string name="DP_Donate_Terms">支払い前に有効化と返金を含む**サブスクリプション規約**をお読みください。</string>
     <string name="X5_SubscriptionPrice">価格</string>
     <string name="X5_SubscriptionBenefits">特典</string>
+    <string name="CG_SendAsRoundVideo">ビデオメッセージとして送信</string>
 </resources>

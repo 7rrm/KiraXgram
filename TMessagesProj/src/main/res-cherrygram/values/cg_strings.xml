@@ -1084,4 +1084,5 @@
     <string name="X5PillsInfinite">Infinite scrolling</string>
     <string name="X5PillsLocationNotSet">Not set</string>
     <string name="X5PillsWeatherInterval">Shows weather at the selected location. Updates at most once every 15 minutes.</string>
+    <string name="CG_SendAsRoundVideo">Send as video message</string>
 </resources>

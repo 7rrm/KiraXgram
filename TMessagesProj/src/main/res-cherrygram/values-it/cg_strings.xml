@@ -442,4 +442,5 @@
     <!--Cherrygram screens-->
     <string name="X5_SubscriptionPrice">Prezzo</string>
     <string name="X5_SubscriptionBenefits">Vantaggi</string>
+    <string name="CG_SendAsRoundVideo">Invia come videomessaggio</string>
 </resources>

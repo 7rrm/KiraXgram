@@ -440,4 +440,5 @@ Se uma correspondência for encontrada dentro do link, toda a mensagem será aut
     <!--Cherrygram screens-->
     <string name="X5_SubscriptionPrice">Preço</string>
     <string name="X5_SubscriptionBenefits">Benefícios</string>
+    <string name="CG_SendAsRoundVideo">Enviar como mensagem de vídeo</string>
 </resources>

@@ -495,4 +495,5 @@
     <!--Cherrygram screens-->
     <string name="X5_SubscriptionPrice">價格</string>
     <string name="X5_SubscriptionBenefits">權益</string>
+    <string name="CG_SendAsRoundVideo">以影片訊息傳送</string>
 </resources>

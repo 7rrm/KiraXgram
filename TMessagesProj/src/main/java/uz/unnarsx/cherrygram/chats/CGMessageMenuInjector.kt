@@ -237,11 +237,12 @@ object CGMessageMenuInjector {
     }
 
     fun injectClearFromCache(
+        selectedObject: MessageObject,
         items: ArrayList<CharSequence?>,
         options: ArrayList<Int?>,
         icons: ArrayList<Int?>
     ) {
-        if (CherrygramMessagesConfig.showClearFromCache) {
+        if (CherrygramMessagesConfig.showClearFromCache && ChatActivityHelper.hasCachedMedia(selectedObject)) {
             items.add(getString(R.string.CG_ClearFromCache))
             options.add(ChatActivityHelper.OPTION_CLEAR_FROM_CACHE)
             icons.add(R.drawable.msg_clear)
@@ -274,7 +275,7 @@ object CGMessageMenuInjector {
         chatActivity: ChatActivity,
         message: MessageObject?
     ): Boolean {
-        if (!CherrygramMessagesConfig.showReplyDirectly || message == null || message.isSponsored || chatActivity.isPeerNoForwards) return false
+        if (!CherrygramMessagesConfig.showReplyDirectly || message == null || message.isSponsored || chatActivity.isPeerNoForwards || chatActivity.currentChat == null) return false
 
         val action = message.messageOwner.action
         return message.id > 0 && !message.scheduled && (action == null || action is TLRPC.TL_messageActionEmpty)

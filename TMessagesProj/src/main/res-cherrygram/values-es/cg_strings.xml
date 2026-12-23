@@ -373,4 +373,5 @@ Si se encuentra una coincidencia dentro del enlace, el mensaje completo se ocult
     <string name="DP_Donate_Terms">Lee las **Condiciones de suscripción** antes de pagar, incluidos la activación y los reembolsos.</string>
     <string name="X5_SubscriptionPrice">Precio</string>
     <string name="X5_SubscriptionBenefits">Ventajas</string>
+    <string name="CG_SendAsRoundVideo">Enviar como videomensaje</string>
 </resources>
