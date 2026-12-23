@@ -1,49 +1,48 @@
-/*
- * Cherrygram for Android — github.com/arsLan4k1390 and contributors, 2022-2026.
- * KiraXgram reconstruction of APK class ଔ. GPL-3.0-or-later.
- * See LICENSE, ADDITIONAL_TERMS.md and docs/recovery/camera-controller.md.
- * Internal obfuscated member labels remain until separately validated renaming.
+/**
+ * This is the source code of Cherrygram for Android.
+ *
+ * We do not and cannot prevent the use of our code,
+ * but be respectful and credit the original author.
+ *
+ * Copyright github.com/arsLan4k1390, 2022-2026.
+ *
+ * Licensed under the GNU GPL v. 3 or later, with the additional terms
+ * in ADDITIONAL_TERMS.md at the root of the repository.
  */
+
 package uz.unnarsx.cherrygram.camera;
-import androidx.core.content.ContextCompat;
-import androidx.camera.lifecycle.ProcessCameraProvider;
-import androidx.annotation.IntDef;
-import androidx.lifecycle.Lifecycle;
-import org.telegram.messenger.ApplicationLoader;
-import org.telegram.messenger.FileLoader;
-import org.telegram.messenger.FileLog;
-import org.telegram.messenger.ImageLoader;
-import org.telegram.messenger.MediaController;
-import org.telegram.messenger.SendMessagesHelper;
-import org.telegram.messenger.NotificationCenter;
-import org.telegram.messenger.SharedConfig;
-import org.telegram.messenger.UserConfig;
-import uz.unnarsx.cherrygram.camera.roundvideo.VideoMessagesHelper;
-import uz.unnarsx.cherrygram.core.configs.CherrygramCameraConfig;
-import uz.unnarsx.cherrygram.core.CherrygramLogger;
 
-
+import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.Rect;
 import android.graphics.drawable.BitmapDrawable;
 import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraManager;
+import android.hardware.camera2.CameraMetadata;
 import android.hardware.camera2.CaptureRequest;
 import android.media.MediaMetadataRetriever;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.MediaStore;
 import android.util.Range;
-import android.util.Size;
 import android.util.SizeF;
+import android.view.Display;
 import android.view.WindowManager;
 import android.widget.Toast;
+
+import androidx.annotation.IntDef;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.OptIn;
+import androidx.annotation.RestrictTo;
 import androidx.camera.camera2.interop.Camera2CameraControl;
 import androidx.camera.camera2.interop.Camera2CameraInfo;
 import androidx.camera.camera2.interop.CaptureRequestOptions;
+import androidx.camera.camera2.interop.ExperimentalCamera2Interop;
+import androidx.camera.core.AspectRatio;
 import androidx.camera.core.Camera;
 import androidx.camera.core.CameraInfo;
 import androidx.camera.core.CameraInfoUnavailableException;
@@ -51,16 +50,21 @@ import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ConcurrentCamera;
 import androidx.camera.core.FocusMeteringAction;
 import androidx.camera.core.ImageCapture;
+import androidx.camera.core.ImageCaptureException;
+import androidx.camera.core.ImageProxy;
+import androidx.camera.core.MeteringPoint;
 import androidx.camera.core.MeteringPointFactory;
 import androidx.camera.core.Preview;
-import androidx.camera.core.UseCase;
 import androidx.camera.core.UseCaseGroup;
 import androidx.camera.core.ZoomState;
+import androidx.camera.core.impl.utils.Exif;
+import androidx.camera.core.internal.compat.workaround.ExifRotationAvailability;
 import androidx.camera.core.resolutionselector.AspectRatioStrategy;
-import androidx.camera.core.resolutionselector.ResolutionFilter;
 import androidx.camera.core.resolutionselector.ResolutionSelector;
 import androidx.camera.core.resolutionselector.ResolutionStrategy;
+import androidx.camera.extensions.ExtensionMode;
 import androidx.camera.extensions.ExtensionsManager;
+import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.video.FallbackStrategy;
 import androidx.camera.video.FileOutputOptions;
 import androidx.camera.video.Quality;
@@ -70,2018 +74,1977 @@ import androidx.camera.video.Recording;
 import androidx.camera.video.VideoCapture;
 import androidx.camera.video.VideoRecordEvent;
 import androidx.camera.video.internal.muxer.MediaMuxerImpl;
-import androidx.camera.video.internal.muxer.Muxer;
-import androidx.camera.video.internal.muxer.MuxerFactory;
+import androidx.core.content.ContextCompat;
+import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LifecycleOwner;
+import androidx.lifecycle.LifecycleRegistry;
 
 import com.google.common.util.concurrent.ListenableFuture;
+
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.FileLoader;
+import org.telegram.messenger.ImageLoader;
+import org.telegram.messenger.NotificationCenter;
+import org.telegram.messenger.SendMessagesHelper;
+import org.telegram.messenger.SharedConfig;
+import org.telegram.messenger.UserConfig;
+import org.telegram.messenger.Utilities;
+import org.telegram.messenger.camera.Size;
+
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
-import org.telegram.messenger.Utilities;
 
-
-
-
-
-
-
-import org.telegram.messenger.AndroidUtilities;
+import uz.unnarsx.cherrygram.camera.roundvideo.VideoMessagesHelper;
+import uz.unnarsx.cherrygram.core.CherrygramLogger;
+import uz.unnarsx.cherrygram.core.configs.CherrygramCameraConfig;
 import uz.unnarsx.cherrygram.core.firebase.crashlytics.FirebaseCrashlyticsHelper;
-import uz.unnarsx.cherrygram.core.helpers.DeeplinkHelper;
 
 public class CameraXController implements CherryZoomSliderView.ZoomController {
-    public static final int CAMERA_NONE=0, CAMERA_HDR=1, CAMERA_NIGHT=2, CAMERA_AUTO=3, CAMERA_WIDE=4, CAMERA_ASPECT_RATIO_SELECTOR=5;
-    @IntDef({CAMERA_NONE,CAMERA_HDR,CAMERA_NIGHT,CAMERA_AUTO,CAMERA_WIDE,CAMERA_ASPECT_RATIO_SELECTOR})
-    @java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.SOURCE)
-    public @interface EffectFacing {}
-    public static class CameraLifecycle extends CameraXLifecycle {}
-
-
-    public static final Executor f3573 = Executors.newCachedThreadPool();
-
-    public Camera f3574;
-
-    public Runnable f3575;
-
-    public CameraXUtils.UltraWideInfo f3576;
-
-    public Recording f3577;
-
-    public VideoCapture<Recorder> f3581;
-
-    public boolean f3584;
-
-    public boolean f3585;
-
-    public String f3587;
-
-    public final Preview.SurfaceProvider f3588;
-
-    public Camera f3590;
-
-    public Range f3591;
-
-    public Runnable f3592;
-
-    public Runnable f3593;
-
-    public VideoCapture<Recorder> f3594;
-
-    public MeteringPointFactory f3595;
-
-    public boolean f3596;
-
-    public Camera f3597;
-
-    public boolean f3598;
-
-    public Preview f3599;
-
-    public Boolean f3600;
-
-    public int f3604;
-
-    public boolean f3605;
-
-    public Consumer f3607;
-
-    public final CameraXLifecycle f3609;
-
-    public ExternalLensSwitchDelegate f3610;
-
-    public float[] f3612;
-
-    public Camera f3613;
-
-    public boolean f3614;
-
-    public float[] f3615;
-
-    public float f3616;
-
-    public boolean f3617;
-
-    public boolean f3621;
-
-    public VideoCapture<Recorder> f3622;
-
-    public boolean f3623;
-
-    public ProcessCameraProvider f3624;
-
-    public Runnable f3626;
-
-    public ExtensionsManager f3627;
-
-    public CameraXView.VideoSavedCallback f3628;
-
-    public CameraManager.TorchCallback f3629;
-
-    public boolean f3630;
-
-    public ImageCapture f3632;
-
-    public Camera f3633;
-
-    public CameraSelector f3634;
-
-    public float f3636;
-
-    public float f3637;
-
-    public Context f3638;
-
-    public boolean f3640;
-
-    public boolean f3583 = false;
-
-    public boolean f3582 = false;
-
-    public boolean f3619 = false;
-
-    public boolean f3580 = false;
-
-    public int f3579 = 0;
-
-    public int f3611 = 0;
-
-    public boolean f3631 = true;
-
-    public float f3618 = -1.0f;
-
-    public float f3589 = Float.NaN;
-
-    public float f3620 = 1.0f;
-
-    public float f3578 = Float.NaN;
-
-    public float f3603 = Float.NaN;
-
-    public int f3586 = -1;
-
-    public final ArrayList f3602 = new ArrayList();
-
-    public final Runnable f3625 = new Runnable() { // from class: 㑗
-        @Override // java.lang.Runnable
-        public final void run() {
-            CameraXController.this.m3726();
+    private static final Executor CAMERA_IO_EXECUTOR = Executors.newCachedThreadPool();
+
+    public static final int CAMERA_NONE = 0;
+    public static final int CAMERA_NIGHT = 1;
+    public static final int CAMERA_HDR = 2;
+    public static final int CAMERA_AUTO = 3;
+    public static final int CAMERA_WIDE = 4;
+    public static final int CAMERA_ASPECT_RATIO_SELECTOR = 5;
+
+    private static final long LENS_SWITCH_TIMEOUT_MS = 2500L;
+    private static final float UW_ENTER_RATIO = 0.96f;
+
+    private static final long TORCH_FLASH_PRECAPTURE_MS = 600L;
+
+    private static final long LENS_SETTLE_QUIET_MS = 120L;
+    private static final long LENS_SETTLE_MAX_MS = 1500L;
+
+    private boolean isFrontface;
+    private boolean isInitiated = false;
+    private final CameraLifecycle lifecycle;
+    private ProcessCameraProvider provider;
+    private Camera camera;
+
+    private CameraSelector cameraSelector;
+    private CameraXView.VideoSavedCallback videoSavedCallback;
+    private boolean abandonCurrentVideo = false;
+    private ImageCapture iCapture;
+    private Preview previewUseCase;
+    private VideoCapture<Recorder> vCapture;
+    private Recording recording;
+    private MeteringPointFactory meteringPointFactory;
+    private final Preview.SurfaceProvider surfaceProvider;
+    private ExtensionsManager extensionsManager;
+    private boolean stableFPSPreviewOnly = false;
+    private boolean photoCaptureOptions;
+    private boolean safeCaptureOptions;
+    private Range<Integer> fpsRangeOverride;
+    private boolean noSupportedSurfaceCombinationWorkaround = false;
+
+    private int selectedEffect = CAMERA_NONE;
+
+    private final Preview.SurfaceProvider frontProvider;
+    private final Preview.SurfaceProvider backProvider;
+    private Camera frontConcurrentCamera;
+    private Camera backConcurrentCamera;
+    private VideoCapture<Recorder> vCaptureFront;
+    private VideoCapture<Recorder> vCaptureBack;
+    private Context appContext;
+    private Consumer<Float> zoomAppliedListener;
+    private int zoomRequestGeneration = 0;
+    private Runnable zoomSettledListener;
+
+    private boolean baselineSettledOnce;
+
+    private boolean ultraWideStartAllowed = true;
+
+    private float keptZoomRatio = -1f;
+
+    private boolean torchStrengthApplied;
+    private Camera breakpointsCamera;
+    private float[] lensBreakpoints;
+    private Camera switchRatiosCamera;
+    private float[] lensSwitchRatios;
+    private boolean breakpointsSmart;
+    private boolean switchRatiosSmart;
+
+    private float zoomTarget = Float.NaN;
+    private CameraXUtils.UltraWideInfo virtualUw;
+    private float mainMaxZoom = 1f;
+    private boolean onUltraWide;
+    private boolean lensSwitching;
+    private float pendingVirtualZoom = Float.NaN;
+    private Runnable onLensSwitchStarted;
+    private LensSwitcher lensSwitcher;
+    private float lastRearFlashIntensity;
+    private float lastExposureValue = Float.NaN;
+    private Boolean forcedStartUltraWide;
+    private String externalTorchCameraId;
+    private int pendingExternalTorchLevel = -1;
+    private CameraManager.TorchCallback externalTorchCallback;
+
+    private Runnable onLensSwitchFinished;
+    private boolean lensBound;
+
+    private Runnable onLensSettled;
+    private final ArrayList<LensSwitchListener> lensSwitchListeners = new ArrayList<>();
+    private boolean awaitingLensSettle;
+    private int lensSettleGeneration;
+    private final Runnable lensSettleCap = this::fireLensSettled;
+    private final Runnable lensSwitchTimeout = () -> {
+        if (lensSwitching) {
+            CherrygramLogger.d("CherryCam", () -> "Lens switch timed out");
+            finishLensSwitch();
         }
     };
 
-    public final Runnable f3601 = new Runnable() { // from class: ც
-        @Override // java.lang.Runnable
-        public final void run() {
-            CameraXController.this.m3727();
-        }
-    };
+    public float oldZoomSelection = 0F;
+    private float currentZoom;
+    private float targetZoom;
 
-    public float f3639 = 0.0f;
-
-    public final Runnable f3635 = new RunnableC0428();
-
-    public final Preview.SurfaceProvider f3608 = null;
-
-    public final Preview.SurfaceProvider f3606 = null;
-
-    public class C0426 extends CameraManager.TorchCallback {
-        public C0426() {
-        }
-
-        public static String m3825() {
-            return "Main-module torch is free again, lighting it";
-        }
-
-        @Override // android.hardware.camera2.CameraManager.TorchCallback
-        public void onTorchModeChanged(String str, boolean z) {
-            int i = CameraXController.this.f3586;
-            if (i < 0 || z || CameraXController.this.f3576 == null || !str.equals(CameraXController.this.f3576.mainCameraId)) {
-                return;
-            }
-            if (!CameraXController.this.m3767()) {
-                CameraXController.this.f3586 = -1;
-            } else {
-                CherrygramLogger.d("CherryCam", new kotlin.jvm.functions.Function0<String>() { // from class: ဖ
-                    public final String invoke() {
-                        return CameraXController.C0426.m3825();
-                    }
-                });
-                CameraXController.this.m3755(true, i);
-            }
-        }
-    }
-
-    public class RunnableC0428 implements Runnable {
-        public RunnableC0428() {
-        }
-
-        @Override // java.lang.Runnable
+    private final Runnable zoomUpdater = new Runnable() {
+        @Override
         public void run() {
-            if (CameraXController.this.f3613 != null) {
-                CameraXController.this.f3636 += (CameraXController.this.f3616 - CameraXController.this.f3636) * 0.1f;
-                if (Math.abs(CameraXController.this.f3616 - CameraXController.this.f3636) < 0.001f) {
-                    CameraXController c0425 = CameraXController.this;
-                    c0425.f3636 = c0425.f3616;
-                }
-                CameraXController.this.f3613.getCameraControl().setLinearZoom(CameraXController.this.f3636);
-                if (CameraXController.this.f3636 != CameraXController.this.f3616) {
-                    AndroidUtilities.runOnUIThread(this, 16L);
-                }
-            }
-        }
-    }
-
-    public interface ExternalLensSwitchDelegate {
-        boolean canSwitchLens();
-
-        void switchLens(boolean z);
-    }
-
-    public CameraXController(CameraXLifecycle r3, MeteringPointFactory meteringPointFactory, Preview.SurfaceProvider surfaceProvider) {
-        this.f3609 = r3;
-        this.f3595 = meteringPointFactory;
-        this.f3588 = surfaceProvider;
-    }
-
-    public static void m3678(String str) {
-        Toast.makeText(ApplicationLoader.applicationContext, str, 1).show();
-        NotificationCenter.getInstance(UserConfig.selectedAccount).postNotificationName(NotificationCenter.cgDestroyCameraX, new Object[0]);
-    }
-
-    public static String m3679() {
-        return "Lens switch timed out";
-    }
-
-    public static float[] m3681(Context context, CameraInfo cameraInfo, float f, boolean z) {
-        if (context == null || cameraInfo == null || Build.VERSION.SDK_INT < 28) return null;
-        try {
-            String id = Camera2CameraInfo.from(cameraInfo).getCameraId();
-            CameraManager manager = (CameraManager) context.getSystemService(Context.CAMERA_SERVICE);
-            Set<String> physicalIds = manager.getCameraCharacteristics(id).getPhysicalCameraIds();
-            if (physicalIds == null || physicalIds.size() < 2) return null;
-            boolean fix = CherrygramCameraConfig.INSTANCE.getFixZoomSlider();
-            ArrayList<Float> factors = new ArrayList<>();
-            for (String physicalId : physicalIds) {
-                try {
-                    CameraCharacteristics info = manager.getCameraCharacteristics(physicalId);
-                    float[] focal = info.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS);
-                    SizeF sensor = info.get(CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE);
-                    if (focal == null || focal.length == 0 || sensor == null) continue;
-                    if (!fix) { factors.add(sensor.getWidth() / focal[0]); continue; }
-                    if (focal[0] <= 0) continue;
-                    Integer orientation = info.get(CameraCharacteristics.SENSOR_ORIENTATION);
-                    boolean rotated = orientation != null && orientation % 180 == 90;
-                    float sensorSize = rotated ? sensor.getHeight() : sensor.getWidth();
-                    Rect active = info.get(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE);
-                    Size pixels = info.get(CameraCharacteristics.SENSOR_INFO_PIXEL_ARRAY_SIZE);
-                    if (active != null && pixels != null) {
-                        float activeSize = rotated ? active.height() : active.width();
-                        float pixelSize = rotated ? pixels.getHeight() : pixels.getWidth();
-                        if (activeSize > 0 && pixelSize > 0) sensorSize *= Math.min(1f, activeSize/pixelSize);
-                    }
-                    factors.add(sensorSize/focal[0]);
-                } catch (Exception error) { FileLog.e(error); }
-            }
-            if (factors.size() < 2) return null;
-            factors.sort(Collections.reverseOrder());
-            if (fix) return CameraZoomMath.lensSwitchRatios(factors, f, z);
-            float[] ratios = new float[factors.size()]; ratios[0] = f;
-            for (int i=1;i<ratios.length;i++) ratios[i]=ratios[i-1]*(factors.get(i-1)/factors.get(i));
-            if (z) for (int i=0;i<ratios.length;i++) {
-                float rounded=Math.round(ratios[i]);
-                if (Math.abs(ratios[i]-rounded)<.15f*rounded) ratios[i]=rounded;
-            }
-            return ratios;
-        } catch (Exception error) { FileLog.e(error); return null; }
-    }
-
-    public static String m3682(float f) {
-        return "Applying Zoom: " + f;
-    }
-
-    public static List m3687(List list, int i) {
-        ArrayList arrayList = new ArrayList();
-        Iterator it = list.iterator();
-        while (it.hasNext()) {
-            Size size = (Size) it.next();
-            if (size.getWidth() == size.getHeight()) {
-                arrayList.add(size);
-            }
-        }
-        return arrayList.isEmpty() ? list : arrayList;
-    }
-
-    public static String m3689(boolean z) {
-        return "Lens switch: ultraWide=" + z;
-    }
-
-    public static String m3693(String str, Exception exc) {
-        return str + exc;
-    }
-
-    public static VideoCapture m3695(Quality quality) {
-        return VideoCapture.withOutput(new Recorder.Builder().setQualitySelector(QualitySelector.from(quality, FallbackStrategy.higherQualityOrLowerThan(quality))).build());
-    }
-
-    public static String m3696(boolean z, int i) {
-        return "Main-module torch on the ultra-wide: on=" + z + ", level=" + i;
-    }
-
-    public static boolean hasGoodCamera(Context context) {
-        return context.getPackageManager().hasSystemFeature("android.hardware.camera.any");
-    }
-
-    public static String m3700(Exception exc) {
-        return "Main-module torch failed: " + exc;
-    }
-
-    public static String m3703(Exception exc) {
-        return "Ultra-wide bind failed, using the main camera: " + exc;
-    }
-
-    public static String m3706(String str, float[] fArr) {
-        return "Lens switch ratios of " + str + ": " + Arrays.toString(fArr);
-    }
-
-    public static Range getZoomRatioRange(CameraInfo cameraInfo) {
-        if (cameraInfo == null || Build.VERSION.SDK_INT < 30) {
-            return null;
-        }
-        return (Range) Camera2CameraInfo.from(cameraInfo).getCameraCharacteristic(CameraCharacteristics.CONTROL_ZOOM_RATIO_RANGE);
-    }
-
-    public static Muxer m3710(int i) {
-        return new MediaMuxerImpl();
-    }
-
-    public static int m3711(CameraInfo cameraInfo) {
-        if (cameraInfo != null && Build.VERSION.SDK_INT >= 35) {
-            try {
-                Integer num = (Integer) Camera2CameraInfo.from(cameraInfo).getCameraCharacteristic(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL);
-                if (num != null) {
-                    return num.intValue();
-                }
-                return 1;
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-        }
-        return 1;
-    }
-
-    public static float[] m3714(ArrayList arrayList, float f, boolean z, final String str) {
-        double d = Double.MAX_VALUE;
-        int i = 0;
-        for (int i2 = 0; i2 < arrayList.size(); i2++) {
-            double dAbs = Math.abs(Math.log((((Float) arrayList.get(0)).floatValue() * f) / ((Float) arrayList.get(i2)).floatValue()));
-            if (dAbs < d) {
-                i = i2;
-                d = dAbs;
-            }
-        }
-        float fFloatValue = ((Float) arrayList.get(i)).floatValue();
-        int size = arrayList.size();
-        final float[] fArr = new float[size];
-        for (int i3 = 0; i3 < size; i3++) {
-            fArr[i3] = fFloatValue / ((Float) arrayList.get(i3)).floatValue();
-        }
-        if (i <= 0) {
-            f = 1.0f;
-        }
-        fArr[0] = f;
-        for (int i4 = i > 0 ? 1 : 0; i4 < size; i4++) {
-            float fM3507 = CameraZoomMath.roundLensRatio(fArr[i4]);
-            if (z || fM3507 < fArr[i4]) {
-                fArr[i4] = fM3507;
-            }
-        }
-        if (!z) {
-            CherrygramLogger.d("CherryCam", new kotlin.jvm.functions.Function0<String>() { // from class: ハ
-                public final String invoke() {
-                    return CameraXController.m3706(str, fArr);
-                }
-            });
-        }
-        return fArr;
-    }
-
-    public static List m3715(List list, int i) {
-        ArrayList arrayList = new ArrayList();
-        Iterator it = list.iterator();
-        while (it.hasNext()) {
-            Size size = (Size) it.next();
-            if (size.getWidth() == size.getHeight()) {
-                arrayList.add(size);
-            }
-        }
-        return arrayList.isEmpty() ? list : arrayList;
-    }
-
-    public static String m3717(boolean z, Exception exc) {
-        return "Camera torch " + z + " failed: " + exc;
-    }
-
-    public static float getInitialZoomRatio(CameraInfo cameraInfo, boolean z) {
-        if (!CherrygramCameraConfig.INSTANCE.getStartFromUltraWideCam() || z) return 1f;
-        try {
-            Range<Float> range = getZoomRatioRange(cameraInfo);
-            return Math.min(range != null ? range.getLower() : 1f, 1f);
-        } catch (Exception error) { FileLog.e(error); return 1f; }
-    }
-
-    public static void m3719(ListenableFuture listenableFuture, final boolean z) {
-        try {
-            listenableFuture.get();
-        } catch (Exception e) {
-            CherrygramLogger.e(new kotlin.jvm.functions.Function0<String>() { // from class: ـ
-                public final String invoke() {
-                    return CameraXController.m3717(z, e);
-                }
-            });
-        }
-    }
-
-    public static float[] m3720(Context context, CameraInfo cameraInfo, float f) {
-        return m3681(context, cameraInfo, f, true);
-    }
-
-    @Override // defpackage.CherryZoomSliderView.ZoomController
-    public float getMaxZoomRatio() {
-        if (m3775()) {
-            return Math.max(1.0f, this.f3620);
-        }
-        Camera camera = this.f3613;
-        ZoomState zoomState = camera != null ? (ZoomState) camera.getCameraInfo().getZoomState().getValue() : null;
-        if (zoomState != null) {
-            return zoomState.getMaxZoomRatio();
-        }
-        return 1.0f;
-    }
-
-    @Override // defpackage.CherryZoomSliderView.ZoomController
-    public float getMinZoomRatio() {
-        if (m3775()) {
-            return this.f3576.factor;
-        }
-        Camera camera = this.f3613;
-        ZoomState zoomState = camera != null ? (ZoomState) camera.getCameraInfo().getZoomState().getValue() : null;
-        if (zoomState != null) {
-            return zoomState.getMinZoomRatio();
-        }
-        return 1.0f;
-    }
-
-    @Override // defpackage.CherryZoomSliderView.ZoomController
-    public float getZoomRatio() {
-        float fM3763 = m3763();
-        return (m3775() && this.f3630) ? fM3763 * this.f3576.factor : fM3763;
-    }
-
-    @Override // defpackage.CherryZoomSliderView.ZoomController
-    public void setZoomRatio(float f) {
-        if (this.f3585) {
-            this.f3578 = f;
-            m3816(f);
-            return;
-        }
-        if (this.f3613 == null) {
-            return;
-        }
-        if (!m3775()) {
-            this.f3613.getCameraControl().setZoomRatio(f);
-            return;
-        }
-        boolean zM3797 = m3797(f);
-        if (zM3797 == this.f3630 || !m3724()) {
-            m3802(m3823(f));
-        } else {
-            this.f3578 = f;
-            m3811(zM3797);
-        }
-    }
-
-    public void setMeteringPointFactory(MeteringPointFactory meteringPointFactory) {
-        this.f3595 = meteringPointFactory;
-    }
-
-    public final Integer m3722() {
-        int iM4815 = CherrygramCameraConfig.INSTANCE.getCameraAspectRatio();
-        if (iM4815 == 2) {
-            return null;
-        }
-        if (iM4815 == 1) {
-            return 0;
-        }
-        return iM4815 == 0 ? 1 : -1;
-    }
-
-    public void setCameraEffect(int i) {
-        this.f3579 = i;
-        this.f3630 = m3729();
-        m3805();
-    }
-
-    public final boolean m3724() {
-        ExternalLensSwitchDelegate interfaceC0429 = this.f3610;
-        if (interfaceC0429 != null) {
-            return interfaceC0429.canSwitchLens();
-        }
-        return (this.f3577 != null || this.f3624 == null || this.f3609.isDestroyed()) ? false : true;
-    }
-
-    public final void m3725(File file, boolean z, VideoRecordEvent videoRecordEvent)  {
-        if (videoRecordEvent instanceof VideoRecordEvent.Finalize) {
-            final VideoRecordEvent.Finalize finalize = (VideoRecordEvent.Finalize) videoRecordEvent;
-            this.f3577 = null;
-            if (this.f3580 && this.f3624 != null && this.f3609 != null) {
-                AndroidUtilities.runOnUIThread(new Runnable() { // from class: ㅴ
-                    @Override // java.lang.Runnable
-                    public final void run() {
-                        CameraXController.this.m3750();
-                    }
-                });
-            }
-            if (finalize.hasError()) {
-                CherrygramLogger.e(new kotlin.jvm.functions.Function0<String>() { // from class: Ϟ
-                    public final String invoke() {
-                        return finalize.toString();
-                    }
-                });
-                if (finalize.getCause() != null) {
-                    FileLog.e(finalize.getCause());
-                    return;
-                }
+            if (camera == null) {
                 return;
             }
-            if (this.f3582) {
-                this.f3582 = false;
-                return;
-            }
-            m3822(file, z);
-            if (this.f3632.getFlashMode() != 1 || this.f3613 == null) {
-                return;
-            }
-            try {
-                m3801(false);
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-        }
-    }
 
-    public final void m3726() {
-        if (!this.f3596 || this.f3585) {
-            return;
-        }
-        int i = 0;
-        this.f3596 = false;
-        this.f3604++;
-        AndroidUtilities.cancelRunOnUIThread(this.f3625);
-        CherrygramLogger.d("CherryCam", new kotlin.jvm.functions.Function0<String>() { // from class: ㄓ
-            public final String invoke() {
-                return CameraXController.this.m3810();
-            }
-        });
-        m3747();
-        Runnable runnable = this.f3575;
-        if (runnable != null) {
-            runnable.run();
-        }
-        ArrayList arrayList = new ArrayList(this.f3602);
-        int size = arrayList.size();
-        while (i < size) {
-            Object obj = arrayList.get(i);
-            i++;
-            ((LensSwitchListener) obj).onLensSettled();
-        }
-    }
+            currentZoom += (targetZoom - currentZoom) * 0.10f;
 
-    public final void m3727() {
-        if (this.f3585) {
-            CherrygramLogger.d("CherryCam", new kotlin.jvm.functions.Function0<String>() { // from class: ࢫ
-                public final String invoke() {
-                    return CameraXController.m3679();
-                }
-            });
-            m3766();
-        }
-    }
+            if (Math.abs(targetZoom - currentZoom) < 0.001f) {
+                currentZoom = targetZoom;
+            }
 
-    public void setOnLensSettled(Runnable runnable) {
-        this.f3575 = runnable;
-    }
+            camera.getCameraControl().setLinearZoom(currentZoom);
 
-    public final boolean m3729() {
-        return this.f3576 != null && this.f3631 && CherrygramCameraConfig.INSTANCE.getStartFromUltraWideCam();
-    }
-
-    public final void m3730(final String str, final Exception exc) {
-        CherrygramLogger.e(new kotlin.jvm.functions.Function0<String>() { // from class: ᐗ
-            public final String invoke() {
-                return CameraXController.m3693(str, exc);
-            }
-        });
-        CherrygramCameraConfig.INSTANCE.setUseDualCamera(false);
-        AndroidUtilities.runOnUIThread(new Runnable() { // from class: అ
-            @Override // java.lang.Runnable
-            public final void run() {
-                CameraXController.m3678(str);
-            }
-        });
-    }
-
-    public final void m3731(File file, Runnable runnable) {
-        m3758(file, runnable, new Runnable() { // from class: ἷ
-            @Override // java.lang.Runnable
-            public final void run() {
-                CameraXController.this.m3756();
-            }
-        });
-    }
-
-    public final void m3732(final Camera camera, boolean z, boolean z2) {
-        float initial;
-        Consumer consumer;
-        if (camera != null) {
-            if (!z2 || this.f3618 <= 0.0f) {
-                initial = this.f3631 ? getInitialZoomRatio(camera.getCameraInfo(), z) : 1.0f;
-            } else {
-                boolean zM3775 = m3775();
-                initial = this.f3618;
-                if (zM3775) {
-                    initial = m3823(initial);
-                }
-                Range rangeM3708 = getZoomRatioRange(camera.getCameraInfo());
-                if (rangeM3708 != null) {
-                    initial = Math.max(((Float) rangeM3708.getLower()).floatValue(), Math.min(((Float) rangeM3708.getUpper()).floatValue(), initial));
-                }
-            }
-            final float fM3718=initial;
-            ZoomState zoomState = (ZoomState) camera.getCameraInfo().getZoomState().getValue();
-            if (Math.abs((zoomState != null ? zoomState.getZoomRatio() : fM3718) - fM3718) >= 0.01f) {
-                CherrygramLogger.d("CherryCam", new kotlin.jvm.functions.Function0<String>() { // from class: ᅢ
-                    public final String invoke() {
-                        return CameraXController.m3682(fM3718);
-                    }
-                });
-                final int i = this.f3611 + 1;
-                this.f3611 = i;
-                ListenableFuture zoomRatio = camera.getCameraControl().setZoomRatio(fM3718);
-                if (z2) {
-                    Runnable runnable = new Runnable() { // from class: ץ
-                        @Override // java.lang.Runnable
-                        public final void run() {
-                            CameraXController.this.m3792(camera, i);
-                        }
-                    };
-                    Context context = this.f3638;
-                    zoomRatio.addListener(runnable, context != null ? ContextCompat.getMainExecutor(context) : (Executor) Runnable::run);
-                    return;
-                }
-                return;
-            }
-            if (this.f3585) {
-                if (z2) {
-                    m3766();
-                    return;
-                }
-                return;
-            }
-            if (z2 && (consumer = this.f3607) != null && zoomState != null) {
-                consumer.accept(Float.valueOf(zoomState.getLinearZoom()));
-            }
-            this.f3605 = true;
-            Runnable runnable2 = this.f3593;
-            if (runnable2 != null) {
-                runnable2.run();
+            if (currentZoom != targetZoom) {
+                AndroidUtilities.runOnUIThread(this, 16);
             }
         }
+    };
+
+    public CameraXController(CameraLifecycle lifecycle, MeteringPointFactory factory, Preview.SurfaceProvider surfaceProvider) {
+        this.lifecycle = lifecycle;
+        this.meteringPointFactory = factory;
+        this.surfaceProvider = surfaceProvider;
+        this.frontProvider = null;
+        this.backProvider = null;
     }
 
-    public void setOnLensSwitchStarted(Runnable runnable) {
-        this.f3592 = runnable;
+    public CameraXController(
+            CameraLifecycle lifecycle,
+            MeteringPointFactory factory,
+            Preview.SurfaceProvider frontProvider,
+            Preview.SurfaceProvider backProvider
+    ) {
+        this.lifecycle = lifecycle;
+        this.meteringPointFactory = factory;
+        this.frontProvider = frontProvider;
+        this.backProvider = backProvider;
+        this.surfaceProvider = isFrontface ? frontProvider : backProvider;
     }
 
-    public final void m3734() {
-        AndroidUtilities.cancelRunOnUIThread(this.f3635);
-        this.f3636 = 0.0f;
-        this.f3616 = 0.0f;
-        this.f3639 = 0.0f;
-    }
-
-    // Source-call-site aliases for the recovered controller's actual operations.
-    public void setUltraWideStartAllowed(boolean allowed) {
-        setUseInitialZoom(allowed);
-    }
-
-    public boolean isCameraReady() {
-        return f3605;
-    }
-
-    public boolean isFlashAvailable() {
-        return hasFlashUnit();
-    }
-
-    public void setTorchEnabled(boolean enabled) {
-        m3801(enabled);
-    }
-
-    public void setUseInitialZoom(boolean z) {
-        this.f3631 = z;
-    }
-
-    public boolean m3736() {
-        return CherrygramCameraConfig.INSTANCE.getUseDualCamera();
-    }
-
-    public org.telegram.messenger.camera.Size getPreviewSize() {
-        Size attachedSurfaceResolution;
-        org.telegram.messenger.camera.Size vhdVar = new org.telegram.messenger.camera.Size(0, 0);
-        Preview preview = this.f3599;
-        return (preview == null || (attachedSurfaceResolution = preview.getAttachedSurfaceResolution()) == null) ? vhdVar : new org.telegram.messenger.camera.Size(attachedSurfaceResolution.getWidth(), attachedSurfaceResolution.getHeight());
-    }
-
-    public final void m3738(int i) {
-        if (this.f3613 == null || Build.VERSION.SDK_INT < 35 || m3817() <= 1) {
-            return;
-        }
-        try {
-            m3753(i);
-            this.f3621 = true;
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-    }
-
-    public final void m3739(ListenableFuture listenableFuture, Context context, final Runnable runnable) {
-        try {
-            ProcessCameraProvider ur9Var = (ProcessCameraProvider) listenableFuture.get();
-            this.f3624 = ur9Var;
-            final ListenableFuture instanceAsync = ExtensionsManager.getInstanceAsync(context, ur9Var);
-            instanceAsync.addListener(new Runnable() { // from class: 㚝
-                @Override // java.lang.Runnable
-                public final void run() {
-                    CameraXController.this.m3781(instanceAsync, runnable);
-                }
-            }, ContextCompat.getMainExecutor(context));
-        } catch (InterruptedException | ExecutionException e) {
-            FileLog.e(e);
-        }
-    }
-
-    public void setExposureCompensation(float f) {
-        this.f3603 = f;
-        Camera camera = this.f3613;
-        if (camera == null || !camera.getCameraInfo().getExposureState().isExposureCompensationSupported()) {
-            return;
-        }
-        Range exposureCompensationRange = this.f3613.getCameraInfo().getExposureState().getExposureCompensationRange();
-        this.f3613.getCameraControl().setExposureCompensationIndex(Math.round(m3757(Float.valueOf(((Integer) exposureCompensationRange.getLower()).floatValue()), Float.valueOf(((Integer) exposureCompensationRange.getUpper()).floatValue()), Float.valueOf(Math.max(0.0f, Math.min(1.0f, f))))));
-    }
-
-    public void setCaptureRotation(int i) {
-        ImageCapture imageCapture = this.f3632;
-        if (imageCapture != null) {
-            imageCapture.setTargetRotation(i);
-        }
-        VideoCapture videoCapture = this.f3594;
-        if (videoCapture != null) {
-            videoCapture.setTargetRotation(i);
-        }
-    }
-
-    public void setRoundVideoConfig(boolean z, Range range) {
-        this.f3614 = z;
-        this.f3591 = range;
-    }
-
-    @Override // defpackage.CherryZoomSliderView.ZoomController
-    public float[] getLensRatios() {
-        if (m3775()) {
-            return new float[]{this.f3576.factor, 1.0f, 2.0f};
-        }
-        if (this.f3613 == null || this.f3638 == null) {
-            return null;
-        }
-        boolean zM3489 = CherrygramCameraConfig.INSTANCE.getFixZoomSlider();
-        Camera camera = this.f3590;
-        Camera camera2 = this.f3613;
-        if (camera != camera2 || this.f3598 != zM3489) {
-            this.f3590 = camera2;
-            this.f3598 = zM3489;
-            Range rangeM3708 = getZoomRatioRange(camera2.getCameraInfo());
-            this.f3612 = m3720(this.f3638, this.f3613.getCameraInfo(), rangeM3708 != null ? ((Float) rangeM3708.getLower()).floatValue() : getMinZoomRatio());
-        }
-        return this.f3612;
-    }
-
-    public CaptureRequestOptions m3743(boolean z) {
-        return m3774(z).build();
-    }
-
-    public void addLensSwitchListener(LensSwitchListener interfaceC0427) {
-        if (this.f3602.contains(interfaceC0427)) {
-            return;
-        }
-        this.f3602.add(interfaceC0427);
-    }
-
-    public final void m3745(float f) {
-        if (f <= 0.05f) {
-            m3755(false, 0);
-        } else {
-            int i = this.f3576.mainMaxTorchStrength;
-            m3755(true, i > 1 ? Math.max(1, (int) (f * i)) : 0);
-        }
-    }
-
-    public void focusToPoint(float f, float f2, boolean z) {
-        FocusMeteringAction.Builder builder = new FocusMeteringAction.Builder(this.f3595.createPoint(f, f2), 7);
-        if (z) {
-            builder.disableAutoCancel();
-        }
-        Camera camera = this.f3613;
-        if (camera == null || camera.getCameraControl() == null) {
-            return;
-        }
-        this.f3613.getCameraControl().startFocusAndMetering(builder.build());
-    }
-
-    public final void m3747() {
-        Camera camera = this.f3613;
-        if (camera == null || this.f3640 || this.f3637 <= 0.05f) {
-            return;
-        }
-        final boolean zHasFlashUnit = camera.getCameraInfo().hasFlashUnit();
-        final boolean zM3767 = m3767();
-        CherrygramLogger.d("CherryCam", new kotlin.jvm.functions.Function0<String>() { // from class: 㐆
-            public final String invoke() {
-                return CameraXController.this.m3776(zHasFlashUnit, zM3767);
-            }
-        });
-        setTorchIntensity(this.f3637);
-    }
-
-    public void m3748() {
-        int i;
-        if (this.f3624 != null) {
-            boolean z = true;
-            this.f3617 = !this.f3619;
-            int iM3778 = m3778();
-            Preview.Builder builder = new Preview.Builder();
-            builder.setTargetRotation(iM3778);
-            Integer numM3722 = m3722();
-            ResolutionSelector resolutionSelectorBuild = numM3722 != null ? new ResolutionSelector.Builder().setAspectRatioStrategy(new AspectRatioStrategy(numM3722.intValue(), 0)).build() : new ResolutionSelector.Builder().setResolutionStrategy(ResolutionStrategy.HIGHEST_AVAILABLE_STRATEGY).setResolutionFilter(new ResolutionFilter() { // from class: Რ
-                public final List filter(List list, int i2) {
-                    return CameraXController.m3687(list, i2);
-                }
-            }).build();
-            builder.setResolutionSelector(resolutionSelectorBuild);
-            builder.setTargetFrameRate(VideoMessagesHelper.getFpsRange());
-            if (!this.f3640 && this.f3579 == 4) {
-                this.f3634 = CameraXUtils.getDefaultWideAngleCamera(this.f3624);
-            } else if (m3775() && this.f3630) {
-                this.f3634 = CameraXUtils.selectorForId(this.f3576.cameraId);
-            } else {
-                this.f3634 = this.f3640 ? CameraSelector.DEFAULT_FRONT_CAMERA : CameraSelector.DEFAULT_BACK_CAMERA;
-            }
-            if (!this.f3640) {
-                int i2 = this.f3579;
-                if (i2 == 1) {
-                    i = 3;
-                } else if (i2 == 2) {
-                    i = 2;
-                } else if (i2 != 3) {
-                    i = 0;
-                } else {
-                    i = 5;
-                }
-            } else if (CherrygramCameraConfig.INSTANCE.getBokehEffect()) {
-                i = 1;
-            } else {
-                i = 0;
-            }
-            try {
-                this.f3634 = this.f3627.getExtensionEnabledCameraSelector(this.f3634, i);
-            } catch (Exception e) {
-                CherrygramCameraConfig.INSTANCE.setBokehEffect(false);
-                FirebaseCrashlyticsHelper.INSTANCE.logAsNonFatal(e);
-                this.f3634 = this.f3627.getExtensionEnabledCameraSelector(this.f3634, 0);
-            }
-            Quality qualityM4707 = CameraXUtils.getVideoQuality();
-            Recorder.Builder qualitySelector = new Recorder.Builder().setMuxerFactory(new MuxerFactory() { // from class: 㘎
-                public final Muxer create(int i3) {
-                    return CameraXController.m3710(i3);
-                }
-            }).setQualitySelector(QualitySelector.from(qualityM4707, FallbackStrategy.higherQualityOrLowerThan(qualityM4707)));
-            if (numM3722 != null) {
-                qualitySelector.setAspectRatio(numM3722.intValue());
-            }
-            this.f3594 = VideoCapture.withOutput(qualitySelector.build());
-            ImageCapture.Builder resolutionSelector = new ImageCapture.Builder().setCaptureMode(0).setTargetRotation(m3778()).setResolutionSelector(resolutionSelectorBuild);
-            this.f3624.unbindAll();
-            Preview previewBuild = builder.build();
-            this.f3599 = previewBuild;
-            previewBuild.setSurfaceProvider(this.f3588);
-            if (this.f3609.getLifecycle().getCurrentState() != Lifecycle.State.DESTROYED) {
-                if (this.f3619) {
-                    try {
-                        this.f3613 = this.f3624.bindToLifecycle(this.f3609, this.f3634, new UseCase[]{this.f3599, this.f3594});
-                    } catch (Exception e2) {
-                        if (m3791(e2)) {
-                            return;
-                        }
-                        CherrygramCameraConfig.INSTANCE.setBokehEffect(false);
-                        FirebaseCrashlyticsHelper.INSTANCE.logAsNonFatal(e2);
-                    }
-                    if (usesCaptureRequestOptions()) {
-                        Camera2CameraControl.from(this.f3613.getCameraControl()).setCaptureRequestOptions(m3743(this.f3640));
-                    }
-                } else {
-                    ImageCapture imageCapture = this.f3632;
-                    if (imageCapture != null) {
-                        resolutionSelector.setFlashMode(imageCapture.getFlashMode());
-                    }
-                    Exception bindFailure;
-                    ImageCapture useCaseBuild = resolutionSelector.build();
-                    this.f3632 = useCaseBuild;
-                    try {
-                        this.f3613 = this.f3624.bindToLifecycle(this.f3609, this.f3634, new UseCase[]{this.f3599, this.f3594, useCaseBuild});
-                        this.f3580 = false;
-                        bindFailure = null;
-                    } catch (IllegalArgumentException e3) {
-                        bindFailure = e3;
-                        FirebaseCrashlyticsHelper.INSTANCE.logAsNonFatal(bindFailure);
-                        this.f3580 = true;
-                        try {
-                            this.f3613 = this.f3624.bindToLifecycle(this.f3609, this.f3634, new UseCase[]{this.f3599, this.f3632});
-                        } catch (IllegalArgumentException e4) {
-                            bindFailure = e4;
-                            z = false;
-                        }
-                    }
-                    if (!z && m3791(bindFailure)) {
-                        return;
-                    }
-                    if (this.f3613 != null && i == 0 && usesCaptureRequestOptions()) {
-                        try {
-                            Camera2CameraControl.from(this.f3613.getCameraControl()).setCaptureRequestOptions(m3743(this.f3640));
-                        } catch (Exception e5) {
-                            FileLog.e(e5);
-                        }
-                    }
-                }
-                m3770();
-            }
-        }
-    }
-
-    public final void m3749() {
-        Camera camera;
-        this.f3617 = false;
-        this.f3624.unbindAll();
-        this.f3633 = null;
-        this.f3597 = null;
-        this.f3581 = null;
-        this.f3622 = null;
-        this.f3632 = null;
-        try {
-            Preview previewM3782 = m3782();
-            VideoCapture videoCaptureM3814 = m3814();
-            previewM3782.setSurfaceProvider(this.f3608);
-            ConcurrentCamera.SingleCameraConfig singleCameraConfig = new ConcurrentCamera.SingleCameraConfig(CameraSelector.DEFAULT_FRONT_CAMERA, new UseCaseGroup.Builder().addUseCase(previewM3782).addUseCase(videoCaptureM3814).build(), this.f3609);
-            Preview previewM3783 = m3782();
-            VideoCapture videoCaptureM3815 = m3814();
-            previewM3783.setSurfaceProvider(this.f3606);
-            for (Camera camera2 : this.f3624.bindToLifecycle(Arrays.asList(singleCameraConfig, new ConcurrentCamera.SingleCameraConfig(CameraSelector.DEFAULT_BACK_CAMERA, new UseCaseGroup.Builder().addUseCase(previewM3783).addUseCase(videoCaptureM3815).build(), this.f3609))).getCameras()) {
-                Integer num = (Integer) Camera2CameraInfo.from(camera2.getCameraInfo()).getCameraCharacteristic(CameraCharacteristics.LENS_FACING);
-                if (num == null || num.intValue() != 0) {
-                    this.f3597 = camera2;
-                } else {
-                    this.f3633 = camera2;
-                }
-            }
-            Camera camera3 = this.f3633;
-            if (camera3 == null || (camera = this.f3597) == null) {
-                throw new UnsupportedOperationException("Could not resolve front/back cameras from ConcurrentCamera by LENS_FACING");
-            }
-            this.f3581 = videoCaptureM3814;
-            this.f3622 = videoCaptureM3815;
-            boolean z = this.f3640;
-            if (!z) {
-                camera3 = camera;
-            }
-            this.f3613 = camera3;
-            if (!z) {
-                videoCaptureM3814 = videoCaptureM3815;
-            }
-            this.f3594 = videoCaptureM3814;
-            if (usesCaptureRequestOptions()) {
-                Camera2CameraControl.from(this.f3613.getCameraControl()).setCaptureRequestOptions(m3743(this.f3640));
-            }
-            m3732(this.f3633, true, this.f3640);
-            m3732(this.f3597, false, !this.f3640);
-        } catch (UnsupportedOperationException e) {
-            m3730("Concurrent camera is not supported on this device. ", e);
-        } catch (Exception e2) {
-            m3730("Unknown error during binding concurrent camera: ", e2);
-        }
-    }
-
-    public final void m3750() {
-        try {
-            this.f3624.unbindAll();
-            this.f3624.bindToLifecycle(this.f3609, this.f3634, new UseCase[]{this.f3599, this.f3632});
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-    }
-
-    public boolean m3751() {
-        return this.f3630;
-    }
-
-    public final void m3752() {
-        this.f3596 = true;
-        this.f3585 = false;
-        m3726();
-    }
-
-    public void m3753(int i) {
-        Camera camera = this.f3613;
-        if (camera == null) {
-            return;
-        }
-        applyCaptureRequestOptions(camera, this.f3640, i);
-    }
-
-    public void switchCamera() {
-        this.f3640 = !this.f3640;
-        this.f3630 = m3729();
-        m3805();
-    }
-
-    public final void m3755(final boolean z, final int i) {
-        String str;
-        int i2;
-        Context context = this.f3638;
-        if (context != null) {
-            if (z) {
-                CameraXUtils.UltraWideInfo c0769 = this.f3576;
-                str = c0769 != null ? c0769.mainCameraId : null;
-            } else {
-                str = this.f3587;
-            }
-            this.f3586 = -1;
-            if (str != null) {
-                try {
-                    CameraManager cameraManager = (CameraManager) context.getSystemService(DeeplinkHelper.DeepLinksRepo.CG_Camera);
-                    if (!z || i <= 1 || Build.VERSION.SDK_INT < 33 || (i2 = this.f3576.mainMaxTorchStrength) <= 1) {
-                        cameraManager.setTorchMode(str, z);
-                    } else {
-                        cameraManager.turnOnTorchWithStrengthLevel(str, Math.min(i, i2));
-                    }
-                    if (!z) {
-                        str = null;
-                    }
-                    this.f3587 = str;
-                    CherrygramLogger.d("CherryCam", new kotlin.jvm.functions.Function0<String>() { // from class: ඎ
-                        public final String invoke() {
-                            return CameraXController.m3696(z, i);
-                        }
-                    });
-                } catch (Exception e) {
-                    CherrygramLogger.e(new kotlin.jvm.functions.Function0<String>() { // from class: 㘚
-                        public final String invoke() {
-                            return CameraXController.m3700(e);
-                        }
-                    });
-                    if (z) {
-                        m3785(i);
-                    } else {
-                        this.f3587 = null;
-                    }
-                }
-            }
-        }
-    }
-
-    public final void m3756() {
-        AndroidUtilities.runOnUIThread(new Runnable() { // from class: ມ
-            @Override // java.lang.Runnable
-            public final void run() {
-                CameraXController.this.m3820();
-            }
-        });
-    }
-
-    public final float m3757(Float f, Float f2, Float f3) {
-        return (f.floatValue() * (1.0f - f3.floatValue())) + (f2.floatValue() * f3.floatValue());
-    }
-
-    public final void m3758(File file, Runnable runnable, Runnable runnable2) {
-        ImageCapture imageCapture = this.f3632;
-        if (imageCapture != null) {
-            imageCapture.takePicture(f3573, new CameraXImageCaptureCallback(file, this::isFrontface, runnable2, runnable));
-        } else if (runnable2 != null) {
-            runnable2.run();
-        }
+    public void setOnZoomAppliedListener(Consumer<Float> listener) {
+        this.zoomAppliedListener = listener;
     }
 
     public boolean isInitiated() {
-        return this.f3583;
+        return isInitiated;
     }
 
-    public final void m3760() {
-        this.f3587 = null;
-        this.f3586 = -1;
-    }
+    public void setFrontFace(boolean isFrontFace) {
+        Camera outgoingCamera = camera;
+        boolean outgoingWasFront = this.isFrontface;
+        this.isFrontface = isFrontFace;
+        if (frontConcurrentCamera != null && backConcurrentCamera != null) {
+            camera = isFrontface ? frontConcurrentCamera : backConcurrentCamera;
+            vCapture = isFrontface ? vCaptureFront : vCaptureBack;
 
-    public final void m3761() {
-        this.f3596 = true;
-        AndroidUtilities.cancelRunOnUIThread(this.f3625);
-        AndroidUtilities.runOnUIThread(this.f3625, 1500L);
-    }
+            resetZoomAnimation();
 
-    public void focusToPoint(int i, int i2, boolean z) {
-        focusToPoint((float)i, (float)i2, z);
-    }
-
-    public float m3763() {
-        Camera camera = this.f3613;
-        ZoomState zoomState = camera != null ? (ZoomState) camera.getCameraInfo().getZoomState().getValue() : null;
-        if (zoomState != null) {
-            return zoomState.getZoomRatio();
-        }
-        return 1.0f;
-    }
-
-    public boolean usesCaptureRequestOptions() {
-        if (this.f3614) {
-            return false;
-        }
-        CherrygramCameraConfig c0791 = CherrygramCameraConfig.INSTANCE;
-        if (c0791.getOpticalStabilisation() || c0791.getVideoStabilisation() || c0791.getContinuousAutofocus() || c0791.getNoiceReduction() || c0791.getFaceDetection()) {
-            return true;
-        }
-        return !this.f3617 && VideoMessagesHelper.isCamera60Fps();
-    }
-
-    public void m3765() {
-        if (this.f3613 == null || !this.f3621 || Build.VERSION.SDK_INT < 35) {
-            return;
-        }
-        try {
-            m3753(0);
-            this.f3621 = false;
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-    }
-
-    public final void m3766() {
-        AndroidUtilities.cancelRunOnUIThread(this.f3601);
-        this.f3585 = false;
-        this.f3605 = true;
-        float f = this.f3578;
-        this.f3578 = Float.NaN;
-        if (this.f3613 != null && !Float.isNaN(this.f3603)) {
-            setExposureCompensation(this.f3603);
-        }
-        Runnable runnable = this.f3626;
-        if (runnable != null) {
-            runnable.run();
-        }
-        this.f3584 = false;
-        m3761();
-        int i = this.f3604;
-        if (this.f3613 != null && !Float.isNaN(f)) {
-            setZoomRatio(f);
-        }
-        if (i != this.f3604 || this.f3585) {
-            return;
-        }
-        m3786(null);
-    }
-
-    public final boolean m3767() {
-        return this.f3613 != null && !this.f3640 && m3775() && this.f3630 && this.f3576.mainHasFlash && !this.f3613.getCameraInfo().hasFlashUnit();
-    }
-
-    public void attachExternalCamera(Context context, Camera camera, boolean z) {
-        this.f3638 = context;
-        this.f3613 = camera;
-        this.f3640 = z;
-        this.f3617 = false;
-        m3734();
-        this.f3605 = false;
-        this.f3621 = false;
-        if (this.f3614) {
-            m3794(camera);
-        } else if (usesCaptureRequestOptions()) {
-            try {
-                m3753(0);
-            } catch (Exception e) {
-                FileLog.e(e);
+            if (outgoingCamera != null) {
+                applyBaselineZoom(outgoingCamera, outgoingWasFront, false);
             }
-        }
-        if (this.f3585) {
-            this.f3584 = true;
-            m3816(this.f3578);
+
+            applyBaselineZoom(camera, isFrontface, true);
         }
     }
 
-    public boolean hasFlashUnit() {
-        Camera camera = this.f3613;
-        if (camera == null) {
-            return false;
-        }
-        return camera.getCameraInfo().hasFlashUnit() || m3767();
+    public boolean isFrontface() {
+        return isFrontface;
     }
 
-    public final void m3770() {
-        Camera camera = this.f3613;
-        if (camera == null) {
-            return;
-        }
-        m3732(camera, this.f3640, true);
+    public void setUltraWideStartAllowed(boolean allowed) {
+        ultraWideStartAllowed = allowed;
     }
 
-    public void m3771(CameraXUtils.UltraWideInfo c0769, float f) {
-        this.f3576 = c0769;
-        this.f3620 = f;
-        if (c0769 == null) {
-            this.f3630 = false;
-            if (this.f3585) {
-                AndroidUtilities.cancelRunOnUIThread(this.f3601);
-                this.f3585 = false;
-                this.f3578 = Float.NaN;
-                m3752();
-            }
-        }
+    public void setStableFPSPreviewOnly(boolean isEnabled) {
+        stableFPSPreviewOnly = isEnabled;
     }
 
-    public void setExternalLensSwitchDelegate(ExternalLensSwitchDelegate interfaceC0429) {
-        this.f3610 = interfaceC0429;
+    public void initCamera(Context context, boolean isInitialFrontface, Runnable onPreInit) {
+        this.appContext = context;
+        this.isFrontface = isInitialFrontface;
+        ListenableFuture<ProcessCameraProvider> providerFtr = ProcessCameraProvider.getInstance(context);
+        providerFtr.addListener(
+                () -> {
+                    try {
+                        provider = providerFtr.get();
+                        ListenableFuture<ExtensionsManager> extensionFuture = ExtensionsManager.getInstanceAsync(context, provider);
+                        extensionFuture.addListener(() -> {
+                            try {
+                                extensionsManager = extensionFuture.get();
+                                detectVirtualUltraWide();
+                                bindUseCases();
+                                keptZoomRatio = -1f;
+                                if (lensSwitching) {
+                                    lensBound = true;
+                                    applyZoomToBoundLens(pendingVirtualZoom);
+                                }
+                                lifecycle.start();
+                                onPreInit.run();
+                                isInitiated = true;
+                            } catch (ExecutionException | InterruptedException e) {
+                                CherrygramLogger.e(e);
+                            }
+                        }, ContextCompat.getMainExecutor(context));
+                    } catch (ExecutionException | InterruptedException e) {
+                        CherrygramLogger.e(e);
+                    }
+                }, ContextCompat.getMainExecutor(context)
+        );
     }
 
-    public float resetZoom() {
-        if (this.f3613 == null) {
-            return 0.0f;
-        }
-        m3734();
-        this.f3613.getCameraControl().setLinearZoom(0.0f);
-        return 0.0f;
-    }
-
-    public CaptureRequestOptions.Builder m3774(boolean z) {
-        int i = 1;
-        CaptureRequestOptions.Builder builder = new CaptureRequestOptions.Builder();
-        if (!this.f3614) {
-            CherrygramCameraConfig c0791 = CherrygramCameraConfig.INSTANCE;
-            if (c0791.getOpticalStabilisation()) {
-                builder.setCaptureRequestOption(CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE, 1);
-            }
-            if (c0791.getVideoStabilisation()) {
-                builder.setCaptureRequestOption(CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE, 1);
-            }
-            if (c0791.getContinuousAutofocus()) {
-                builder.setCaptureRequestOption(CaptureRequest.CONTROL_AF_MODE, Integer.valueOf(this.f3617 ? 4 : 3));
-            }
-            if (c0791.getNoiceReduction()) {
-                builder.setCaptureRequestOption(CaptureRequest.NOISE_REDUCTION_MODE, 1);
-            }
-            if (c0791.getFaceDetection()) {
-                CaptureRequest.Key key = CaptureRequest.STATISTICS_FACE_DETECT_MODE;
-                if (SharedConfig.getDevicePerformanceClass() >= 1 && z) {
-                    i = 2;
-                }
-                builder.setCaptureRequestOption(key, Integer.valueOf(i));
-            }
-            if (!this.f3617) {
-                CaptureRequest.Key key2 = CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE;
-                Range range = this.f3591;
-                if (range == null) {
-                    range = VideoMessagesHelper.getFpsRange();
-                }
-                builder.setCaptureRequestOption(key2, range);
-            }
-        }
-        return builder;
-    }
-
-    public final boolean m3775() {
-        return this.f3576 != null && !this.f3640 && this.f3579 == 0 && this.f3633 == null;
-    }
-
-    @Override // defpackage.CherryZoomSliderView.ZoomController
-    public void setSelectedPreset(float f) {
-        this.f3589 = f;
-    }
-
-    public final String m3776(boolean z, boolean z2) {
-        return "Torch restore on the settled lens: ultraWide=" + this.f3630 + ", hasFlashUnit=" + z + ", mainModuleTorch=" + z2 + ", intensity=" + this.f3637;
-    }
-
-    public void applyCaptureRequestOptions(Camera camera, boolean z, int i) {
-        CaptureRequestOptions.Builder builderM3774 = m3774(z);
-        if (i > 0 && Build.VERSION.SDK_INT >= 35) {
-            builderM3774.setCaptureRequestOption(CaptureRequest.FLASH_MODE, 2);
-            builderM3774.setCaptureRequestOption(CaptureRequest.FLASH_STRENGTH_LEVEL, Integer.valueOf(i));
-        }
-        Camera2CameraControl.from(camera.getCameraControl()).setCaptureRequestOptions(builderM3774.build());
-    }
-
-    public int m3778() {
-        Context context;
-        if (Build.VERSION.SDK_INT >= 30 && (context = this.f3638) != null) {
-            try {
-                return context.getDisplay().getRotation();
-            } catch (UnsupportedOperationException e) {
-                FileLog.e(e);
-            }
-        }
-        return ((WindowManager) ApplicationLoader.applicationContext.getSystemService("window")).getDefaultDisplay().getRotation();
-    }
-
-    @Override // defpackage.CherryZoomSliderView.ZoomController
-    public boolean isLensSwitching() {
-        return this.f3613 != null;
-    }
-
-    public void setPreviewRotation(int i) {
-        Preview preview = this.f3599;
-        if (preview != null) {
-            preview.setTargetRotation(i);
-        }
-    }
-
-    public void setZoom(float f) {
-        Camera camera = this.f3613;
-        if (camera == null) {
-            return;
-        }
-        ZoomState zoomState = (ZoomState) camera.getCameraInfo().getZoomState().getValue();
-        if (Math.abs(this.f3636 - this.f3616) < 0.001f && zoomState != null) {
-            this.f3636 = zoomState.getLinearZoom();
-        }
-        this.f3616 = f;
-        AndroidUtilities.cancelRunOnUIThread(this.f3635);
-        AndroidUtilities.runOnUIThread(this.f3635);
-    }
-
-    public final void m3781(ListenableFuture listenableFuture, Runnable runnable) {
-        try {
-            this.f3627 = (ExtensionsManager) listenableFuture.get();
-            m3818();
-            m3805();
-            this.f3618 = -1.0f;
-            if (this.f3585) {
-                this.f3584 = true;
-                m3816(this.f3578);
-            }
-            this.f3609.start();
-            runnable.run();
-            this.f3583 = true;
-        } catch (InterruptedException | ExecutionException e) {
-            FileLog.e(e);
-        }
-    }
-
-    public final Preview m3782() {
-        Preview.Builder builder = new Preview.Builder();
-        builder.setTargetRotation(m3778());
-        int iM4815 = CherrygramCameraConfig.INSTANCE.getCameraAspectRatio();
-        ResolutionSelector.Builder builder2 = new ResolutionSelector.Builder();
-        if (iM4815 == 2) {
-            builder.setResolutionSelector(new ResolutionSelector.Builder().setResolutionStrategy(ResolutionStrategy.HIGHEST_AVAILABLE_STRATEGY).setResolutionFilter(new ResolutionFilter() { // from class: ᵋ
-                public final List filter(List list, int i) {
-                    return CameraXController.m3715(list, i);
-                }
-            }).build());
-        } else {
-            int i = 1;
-            if (iM4815 == 1) {
-                i = 0;
-            } else if (iM4815 != 0) {
-                i = -1;
-            }
-            builder2.setAspectRatioStrategy(new AspectRatioStrategy(i, 0));
-            builder.setResolutionSelector(builder2.build());
-        }
-        builder.setTargetFrameRate(VideoMessagesHelper.getFpsRange());
-        return builder.build();
-    }
-
-    public void setFrontFace(boolean z) {
-        Camera camera;
-        Camera camera2 = this.f3613;
-        boolean z2 = this.f3640;
-        this.f3640 = z;
-        Camera camera3 = this.f3633;
-        if (camera3 == null || (camera = this.f3597) == null) {
-            return;
-        }
-        if (!z) {
-            camera3 = camera;
-        }
-        this.f3613 = camera3;
-        this.f3594 = z ? this.f3581 : this.f3622;
-        m3734();
-        if (camera2 != null) {
-            m3732(camera2, z2, false);
-        }
-        m3732(this.f3613, this.f3640, true);
-    }
-
-    public final void m3784(int i) {
-        if (i == this.f3604 && this.f3596 && !this.f3585) {
-            m3726();
-        }
-    }
-
-    public final void m3785(int i) {
-        this.f3586 = i;
-        if (this.f3629 != null || this.f3638 == null) {
-            return;
-        }
-        this.f3629 = new C0426();
-        try {
-            ((CameraManager) this.f3638.getSystemService(DeeplinkHelper.DeepLinksRepo.CG_Camera)).registerTorchCallback(this.f3629, new Handler(Looper.getMainLooper()));
-        } catch (Exception e) {
-            FileLog.e(e);
-            this.f3629 = null;
-        }
-    }
-
-    public final void m3786(ListenableFuture listenableFuture) {
-        final int i = this.f3604 + 1;
-        this.f3604 = i;
-        Runnable runnable = new Runnable() { // from class: ฤ
-            @Override // java.lang.Runnable
-            public final void run() {
-                CameraXController.this.m3819(i);
-            }
-        };
-        if (listenableFuture == null) {
-            runnable.run();
-        } else {
-            Context context = this.f3638;
-            listenableFuture.addListener(runnable, context != null ? ContextCompat.getMainExecutor(context) : (Executor) Runnable::run);
-        }
-    }
-
-    public int setNextFlashMode() {
-        ImageCapture imageCapture = this.f3632;
-        int i = 2;
-        if (imageCapture == null) {
-            return 2;
-        }
-        int flashMode = imageCapture.getFlashMode();
-        if (flashMode == 0) {
-            i = 1;
-        } else if (flashMode != 1) {
-            i = 0;
-        }
-        this.f3632.setFlashMode(i);
-        return i;
-    }
-
-    public boolean hasFrontFaceCamera() {
-        ProcessCameraProvider ur9Var = this.f3624;
-        if (ur9Var == null) {
-            return false;
-        }
-        try {
-            return ur9Var.hasCamera(new CameraSelector.Builder().requireLensFacing(0).build());
-        } catch (CameraInfoUnavailableException unused) {
-            return false;
-        }
-    }
-
-    public boolean isExposureCompensationSupported() {
-        Camera camera = this.f3613;
-        if (camera == null) {
-            return false;
-        }
-        return camera.getCameraInfo().getExposureState().isExposureCompensationSupported();
+    public void setCameraEffect(@EffectFacing int effect) {
+        selectedEffect = effect;
+        onUltraWide = startsOnUltraWide();
+        bindUseCases();
     }
 
     public int getCameraEffect() {
-        return this.f3579;
+        return selectedEffect;
     }
 
-    public final boolean m3791(final Exception exc) {
-        if (!this.f3630 || !m3775()) {
+    public void switchCamera() {
+        isFrontface = !isFrontface;
+        onUltraWide = startsOnUltraWide();
+        bindUseCases();
+    }
+
+    public void closeCamera() {
+        turnOffExternalTorch();
+        unregisterExternalTorchCallback();
+        if (provider != null) provider.unbindAll();
+        if (lifecycle != null) lifecycle.stop();
+    }
+
+    public void clearConcurrentCameras() {
+        this.frontConcurrentCamera = null;
+        this.backConcurrentCamera = null;
+        this.vCaptureFront = null;
+        this.vCaptureBack = null;
+        this.isInitiated = false;
+    }
+
+    public void attachCamera(Context context, Camera boundCamera, boolean isFrontFace) {
+        this.appContext = context;
+        this.camera = boundCamera;
+        this.isFrontface = isFrontFace;
+        photoCaptureOptions = false;
+        resetZoomAnimation();
+        baselineSettledOnce = false;
+        torchStrengthApplied = false;
+        if (safeCaptureOptions) {
+            clearCaptureOptions(boundCamera);
+        } else if (useCaptureRequestOptions()) {
+            try {
+                applyCaptureRequestOptions(0);
+            } catch (Exception e) {
+                CherrygramLogger.e(e);
+            }
+        }
+        if (lensSwitching) {
+            lensBound = true;
+            applyZoomToBoundLens(pendingVirtualZoom);
+        }
+    }
+
+    public void setCaptureOptionsPolicy(boolean safe, @Nullable Range<Integer> fpsRange) {
+        safeCaptureOptions = safe;
+        fpsRangeOverride = fpsRange;
+    }
+
+    @OptIn(markerClass = ExperimentalCamera2Interop.class)
+    private void clearCaptureOptions(Camera target) {
+        try {
+            Camera2CameraControl.from(target.getCameraControl()).clearCaptureRequestOptions();
+        } catch (Exception e) {
+            CherrygramLogger.e(e);
+        }
+    }
+
+    public void detachCamera() {
+        turnOffExternalTorch();
+        unregisterExternalTorchCallback();
+        this.camera = null;
+        resetZoomAnimation();
+        baselineSettledOnce = false;
+        torchStrengthApplied = false;
+    }
+
+    public void notifyZoomSettled() {
+        if (lensSwitching) {
+            finishLensSwitch();
+            return;
+        }
+        baselineSettledOnce = true;
+        if (zoomSettledListener != null) zoomSettledListener.run();
+    }
+
+    private void resetZoomAnimation() {
+        AndroidUtilities.cancelRunOnUIThread(zoomUpdater);
+        currentZoom = 0f;
+        targetZoom = 0f;
+        oldZoomSelection = 0f;
+    }
+
+    public void setMeteringPointFactory(MeteringPointFactory factory) {
+        this.meteringPointFactory = factory;
+    }
+
+    @SuppressLint("RestrictedApi")
+    public boolean hasFrontFaceCamera() {
+        if (provider == null) {
             return false;
         }
-        CherrygramLogger.e(new kotlin.jvm.functions.Function0<String>() { // from class: ᬨ
-            public final String invoke() {
-                return CameraXController.m3703(exc);
-            }
-        });
-        this.f3576 = null;
-        this.f3630 = false;
-        AndroidUtilities.cancelRunOnUIThread(this.f3601);
-        this.f3585 = false;
-        this.f3578 = Float.NaN;
-        this.f3618 = -1.0f;
-        m3805();
-        m3752();
-        return true;
-    }
-
-    public final void m3792(Camera camera, int i) {
-        if (camera == this.f3613 && i == this.f3611) {
-            if (this.f3585) {
-                m3766();
-                return;
-            }
-            if (this.f3607 != null) {
-                ZoomState zoomState = (ZoomState) camera.getCameraInfo().getZoomState().getValue();
-                this.f3607.accept(Float.valueOf(zoomState != null ? zoomState.getLinearZoom() : 0.0f));
-            }
-            this.f3605 = true;
-            Runnable runnable = this.f3593;
-            if (runnable != null) {
-                runnable.run();
-            }
-        }
-    }
-
-    public void updateInitialLensChoice() {
-        this.f3630 = m3729();
-    }
-
-    @Override // defpackage.CherryZoomSliderView.ZoomController
-    public void setOnZoomStateChanged(Runnable runnable) {
-        this.f3593 = runnable;
-        if (!this.f3605 || runnable == null) {
-            return;
-        }
-        runnable.run();
-    }
-
-    public final void m3794(Camera camera) {
         try {
-            Camera2CameraControl.from(camera.getCameraControl()).clearCaptureRequestOptions();
-        } catch (Exception e) {
-            FileLog.e(e);
+            return provider.hasCamera(new CameraSelector.Builder().requireLensFacing(CameraSelector.LENS_FACING_FRONT).build());
+        } catch (CameraInfoUnavailableException e) {
+            return false;
         }
     }
 
-    public void bindUseCasesKeepingZoom() {
-        this.f3618 = this.f3613 != null ? getZoomRatio() : -1.0f;
-        try {
-            m3805();
-        } finally {
-            this.f3618 = -1.0f;
-        }
+    @SuppressLint("RestrictedApi")
+    public static boolean hasGoodCamera(Context context) {
+        return context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY);
     }
 
-    public void setTorchIntensity(float f) {
-        this.f3637 = f;
-        if (this.f3613 == null) {
-            return;
+    public int setNextFlashMode() {
+        if (iCapture == null) {
+            return ImageCapture.FLASH_MODE_OFF;
         }
-        if (m3767()) {
-            m3745(f);
-            return;
-        }
-        if (Build.VERSION.SDK_INT < 35) {
-            m3801(f >= 0.05f);
-            return;
-        }
-        if (f <= 0.05f) {
-            m3765();
-            m3801(false);
+
+        int currentMode = iCapture.getFlashMode();
+        int nextMode;
+
+        if (currentMode == ImageCapture.FLASH_MODE_AUTO) {
+            nextMode = ImageCapture.FLASH_MODE_ON;
+        } else if (currentMode == ImageCapture.FLASH_MODE_ON) {
+            nextMode = ImageCapture.FLASH_MODE_OFF;
         } else {
-            int iMax = Math.max(1, (int) (f * m3817()));
-            m3801(true);
-            m3738(iMax);
+            nextMode = ImageCapture.FLASH_MODE_AUTO;
         }
-    }
 
-    public final boolean m3797(float f) {
-        if (!Float.isNaN(this.f3589)) {
-            f = this.f3589;
-        }
-        if (this.f3630) {
-            return f < 0.999f;
-        }
-        return f < 0.96f;
+        iCapture.setFlashMode(nextMode);
+        return nextMode;
     }
 
     public int getCurrentFlashMode() {
-        ImageCapture imageCapture = this.f3632;
-        if (imageCapture != null) {
-            return imageCapture.getFlashMode();
-        }
-        return 2;
+        return iCapture != null ? iCapture.getFlashMode() : ImageCapture.FLASH_MODE_OFF;
     }
 
-    public void recordVideo(final File file, final boolean z, CameraXView.VideoSavedCallback interfaceC0328) {
-        ProcessCameraProvider ur9Var;
-        if (this.f3632 == null || this.f3594 == null) {
+    public boolean isFlashAvailable() {
+        if (camera == null) return false;
+        return camera.getCameraInfo().hasFlashUnit() || canUseExternalTorch();
+    }
+
+    public void setTorchEnabled(boolean enabled) {
+        if (canUseExternalTorch()) {
+            setExternalTorch(enabled, 0);
             return;
         }
-        Recording recording = this.f3577;
-        if (recording != null) {
-            try {
-                recording.stop();
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-            this.f3577 = null;
+        if (isFlashAvailable()) {
+            final ListenableFuture<Void> future = camera.getCameraControl().enableTorch(enabled);
+            future.addListener(() -> {
+                try {
+                    future.get();
+                } catch (Exception e) {
+                    CherrygramLogger.e(() -> "Camera torch " + enabled + " failed: " + e);
+                }
+            }, CAMERA_IO_EXECUTOR);
         }
-        if (this.f3580 && (ur9Var = this.f3624) != null && this.f3609 != null) {
-            try {
-                ur9Var.unbindAll();
-                this.f3624.bindToLifecycle(this.f3609, this.f3634, new UseCase[]{this.f3599, this.f3594});
-            } catch (Exception e2) {
-                FileLog.e(e2);
-            }
-        }
-        this.f3628 = interfaceC0328;
-        FileOutputOptions fileOutputOptionsBuild = new FileOutputOptions.Builder(file).build();
-        if (this.f3632.getFlashMode() == 1 && this.f3613 != null) {
-            try {
-                m3801(true);
-            } catch (Exception e3) {
-                FileLog.e(e3);
-            }
-        }
+    }
+
+    private boolean canUseExternalTorch() {
+        return camera != null && !isFrontface && isVirtualUwActive() && onUltraWide
+                && virtualUw.mainHasFlash && !camera.getCameraInfo().hasFlashUnit();
+    }
+
+    private void setExternalTorch(boolean on, int level) {
+        if (appContext == null) return;
+        final String id = on ? (virtualUw != null ? virtualUw.mainCameraId : null) : externalTorchCameraId;
+        pendingExternalTorchLevel = -1;
+        if (id == null) return;
         try {
-            this.f3577 = this.f3594.getOutput().prepareRecording(ApplicationLoader.applicationContext, fileOutputOptionsBuild).withAudioEnabled().start(f3573, new androidx.core.util.Consumer<VideoRecordEvent>() { // from class: 㫓
-                public final void accept(VideoRecordEvent obj)  {
-                    CameraXController.this.m3725(file, z, (VideoRecordEvent) obj);
-                }
-            });
-        } catch (Exception e4) {
-            FileLog.e(e4);
-            this.f3577 = null;
+            CameraManager manager = (CameraManager) appContext.getSystemService(Context.CAMERA_SERVICE);
+            if (on && level > 1 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                    && virtualUw.mainMaxTorchStrength > 1) {
+                manager.turnOnTorchWithStrengthLevel(id, Math.min(level, virtualUw.mainMaxTorchStrength));
+            } else {
+                manager.setTorchMode(id, on);
+            }
+            externalTorchCameraId = on ? id : null;
+            CherrygramLogger.d("CherryCam", () -> "Main-module torch on the ultra-wide: on=" + on + ", level=" + level);
+        } catch (Exception e) {
+            CherrygramLogger.e(() -> "Main-module torch failed: " + e);
+            if (on) {
+                retryExternalTorchWhenFree(level);
+            } else {
+                externalTorchCameraId = null;
+            }
         }
     }
 
-    public void takePicture(final File file, final Runnable runnable) {
-        if (this.f3619 || this.f3632 == null) {
+    private void retryExternalTorchWhenFree(int level) {
+        pendingExternalTorchLevel = level;
+        if (externalTorchCallback != null || appContext == null) return;
+        externalTorchCallback = new CameraManager.TorchCallback() {
+            @Override
+            public void onTorchModeChanged(@NonNull String cameraId, boolean enabled) {
+                final int pending = pendingExternalTorchLevel;
+                if (pending < 0 || enabled || virtualUw == null || !cameraId.equals(virtualUw.mainCameraId)) return;
+                if (!canUseExternalTorch()) {
+                    pendingExternalTorchLevel = -1;
+                    return;
+                }
+                CherrygramLogger.d("CherryCam", () -> "Main-module torch is free again, lighting it");
+                setExternalTorch(true, pending);
+            }
+        };
+        try {
+            CameraManager manager = (CameraManager) appContext.getSystemService(Context.CAMERA_SERVICE);
+            manager.registerTorchCallback(externalTorchCallback, new Handler(Looper.getMainLooper()));
+        } catch (Exception e) {
+            CherrygramLogger.e(e);
+            externalTorchCallback = null;
+        }
+    }
+
+    private void unregisterExternalTorchCallback() {
+        pendingExternalTorchLevel = -1;
+        if (externalTorchCallback == null || appContext == null) return;
+        try {
+            CameraManager manager = (CameraManager) appContext.getSystemService(Context.CAMERA_SERVICE);
+            manager.unregisterTorchCallback(externalTorchCallback);
+        } catch (Exception e) {
+            CherrygramLogger.e(e);
+        }
+        externalTorchCallback = null;
+    }
+
+    private void handOverExternalTorchToMain() {
+        externalTorchCameraId = null;
+        pendingExternalTorchLevel = -1;
+    }
+
+    private void setExternalTorchIntensity(float value) {
+        if (value <= 0.05f) {
+            setExternalTorch(false, 0);
             return;
         }
-        if (!m3767() || this.f3632.getFlashMode() != 1) {
-            m3758(file, runnable, null);
-        } else {
-            m3755(true, 0);
-            AndroidUtilities.runOnUIThread(new Runnable() { // from class: ᖢ
-                @Override // java.lang.Runnable
-                public final void run() {
-                    CameraXController.this.m3731(file, runnable);
-                }
-            }, 600L);
+        final int max = virtualUw.mainMaxTorchStrength;
+        setExternalTorch(true, max > 1 ? Math.max(1, (int) (value * max)) : 0);
+    }
+
+    private void turnOffExternalTorch() {
+        pendingExternalTorchLevel = -1;
+        if (externalTorchCameraId != null) setExternalTorch(false, 0);
+    }
+
+    @OptIn(markerClass = ExperimentalCamera2Interop.class)
+    public int getMaxTorchStrength() {
+        if (canUseExternalTorch()) return Math.max(1, virtualUw.mainMaxTorchStrength);
+        return camera == null ? 1 : getMaxTorchStrength(camera.getCameraInfo());
+    }
+
+    @OptIn(markerClass = ExperimentalCamera2Interop.class)
+    public static int getMaxTorchStrength(CameraInfo cameraInfo) {
+        if (cameraInfo == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return 1;
+
+        try {
+            Camera2CameraInfo info = Camera2CameraInfo.from(cameraInfo);
+
+            Integer max = info.getCameraCharacteristic(
+                    CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL
+            );
+
+            return max != null ? max : 1;
+        } catch (Exception e) {
+            CherrygramLogger.e(e);
+            return 1;
         }
     }
 
-    public void m3801(final boolean z) {
-        if (m3767()) {
-            m3755(z, 0);
-        } else if (hasFlashUnit()) {
-            final ListenableFuture listenableFutureEnableTorch = this.f3613.getCameraControl().enableTorch(z);
-            listenableFutureEnableTorch.addListener(new Runnable() { // from class: ᾝ
-                @Override // java.lang.Runnable
-                public final void run() {
-                    CameraXController.m3719(listenableFutureEnableTorch, z);
-                }
-            }, f3573);
+    public void setRearFlashIntensity(float value) {
+        lastRearFlashIntensity = value;
+        if (camera == null) return;
+
+        if (canUseExternalTorch()) {
+            setExternalTorchIntensity(value);
+            return;
+        }
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            setTorchEnabled(value >= 0.05f);
+            return;
+        }
+
+        if (value <= 0.05f) {
+            clearTorchStrength();
+            setTorchEnabled(false);
+            return;
+        }
+
+        int max = getMaxTorchStrength();
+        int level = Math.max(1, (int) (value * max));
+
+        setTorchEnabled(true);
+        setTorchStrength(level);
+    }
+
+    @OptIn(markerClass = ExperimentalCamera2Interop.class)
+    private void setTorchStrength(int level) {
+        if (camera == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return;
+        if (getMaxTorchStrength() <= 1) return;
+
+        try {
+            applyCaptureRequestOptions(level);
+            torchStrengthApplied = true;
+        } catch (Exception e) {
+            CherrygramLogger.e(e);
         }
     }
 
-    public void m3802(float f) {
-        Camera camera = this.f3613;
-        if (camera != null) {
-            Range rangeM3708 = getZoomRatioRange(camera.getCameraInfo());
-            if (rangeM3708 != null) {
-                f = Math.max(((Float) rangeM3708.getLower()).floatValue(), Math.min(((Float) rangeM3708.getUpper()).floatValue(), f));
-            }
-            ListenableFuture zoomRatio = this.f3613.getCameraControl().setZoomRatio(f);
-            if (this.f3596) {
-                m3786(zoomRatio);
-            }
-        }
-    }
+    @OptIn(markerClass = ExperimentalCamera2Interop.class)
+    public void clearTorchStrength() {
+        if (camera == null || !torchStrengthApplied || Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return;
 
-    public final void m3803(File file, Bitmap bitmap, long j) {
-        if (this.f3628 != null) {
-            String absolutePath = file.getAbsolutePath();
-            if (bitmap != null) {
-                ImageLoader.getInstance().putImageToCache(new BitmapDrawable(ApplicationLoader.applicationContext.getResources(), bitmap), Utilities.MD5(absolutePath), false);
-            }
-            this.f3628.onFinishVideoRecording(absolutePath, j);
-            this.f3628 = null;
+        try {
+            applyCaptureRequestOptions(0);
+            torchStrengthApplied = false;
+        } catch (Exception e) {
+            CherrygramLogger.e(e);
         }
     }
 
     public boolean isAvailableHdrMode() {
-        ExtensionsManager extensionsManager = this.f3627;
         if (extensionsManager != null) {
             try {
-                return extensionsManager.isExtensionAvailable(this.f3634, 3);
+                return extensionsManager.isExtensionAvailable(cameraSelector, ExtensionMode.HDR);
             } catch (Exception e) {
-                FileLog.e(e);
+                CherrygramLogger.e(e);
+                return false;
+            }
+        } else {
+            return false;
+        }
+    }
+
+    public boolean isAvailableNightMode() {
+        if (extensionsManager != null) {
+            try {
+                return extensionsManager.isExtensionAvailable(cameraSelector, ExtensionMode.NIGHT);
+            } catch (Exception e) {
+                CherrygramLogger.e(e);
+                return false;
+            }
+        } else {
+            return false;
+        }
+    }
+
+    public boolean isAvailableWideMode() {
+        if (provider != null && virtualUw == null) {
+            return CameraXUtils.isWideAngleAvailable(provider);
+        } else {
+            return false;
+        }
+    }
+
+    public boolean isAvailableAutoMode() {
+        if (extensionsManager != null) {
+            try {
+                return extensionsManager.isExtensionAvailable(cameraSelector, ExtensionMode.AUTO);
+            } catch (Exception e) {
+                CherrygramLogger.e(e);
+                return false;
+            }
+        } else {
+            return false;
+        }
+    }
+
+    @Nullable
+    private static Integer getAspectRatio() {
+        int cfg = CherrygramCameraConfig.INSTANCE.getCameraAspectRatio();
+
+        if (cfg == CherrygramCameraConfig.Camera1to1) {
+            return null;
+        } else if (cfg == CherrygramCameraConfig.Camera4to3) {
+            return AspectRatio.RATIO_4_3;
+        } else if (cfg == CherrygramCameraConfig.Camera16to9) {
+            return AspectRatio.RATIO_16_9;
+        } else {
+            return AspectRatio.RATIO_DEFAULT;
+        }
+    }
+
+    public static ResolutionSelector createPreviewResolutionSelector() {
+        Integer aspect = getAspectRatio();
+        if (aspect != null) {
+            return new ResolutionSelector.Builder()
+                    .setAspectRatioStrategy(new AspectRatioStrategy(aspect, AspectRatioStrategy.FALLBACK_RULE_NONE))
+                    .build();
+        }
+        return new ResolutionSelector.Builder()
+                .setResolutionStrategy(ResolutionStrategy.HIGHEST_AVAILABLE_STRATEGY)
+                .setResolutionFilter((sizes, rotationDegrees) -> {
+                    List<android.util.Size> out = new ArrayList<>();
+                    for (android.util.Size s : sizes) {
+                        if (s.getWidth() == s.getHeight()) {
+                            out.add(s);
+                        }
+                    }
+                    return out.isEmpty() ? sizes : out;
+                }).build();
+    }
+
+    @SuppressLint("RestrictedApi")
+    public static VideoCapture<Recorder> createSettingsVideoCapture() {
+        Quality quality = CameraXUtils.getVideoQuality();
+        QualitySelector selector = QualitySelector.from(quality, FallbackStrategy.higherQualityOrLowerThan(quality));
+        Recorder.Builder recorder = new Recorder.Builder()
+                .setMuxerFactory(format -> new MediaMuxerImpl())
+                .setQualitySelector(selector);
+
+        Integer aspect = getAspectRatio();
+        if (aspect != null) {
+            recorder.setAspectRatio(aspect);
+        }
+
+        return VideoCapture.withOutput(recorder.build());
+    }
+
+    public void bindUseCasesKeepingZoom() {
+        keptZoomRatio = camera != null ? getZoomRatio() : -1f;
+        try {
+            bindUseCases();
+        } finally {
+            keptZoomRatio = -1f;
+        }
+    }
+
+    @SuppressLint({"RestrictedApi", "UnsafeExperimentalUsageError", "UnsafeOptInUsageError"})
+    public void bindUseCases() {
+        if (provider == null) return;
+        if (externalTorchCameraId != null && !(isVirtualUwActive() && onUltraWide)) {
+            turnOffExternalTorch();
+        }
+
+        if (useDualCameraX() && stableFPSPreviewOnly) {
+            bindDualCameraUseCases();
+        } else {
+            bindSingleCameraUseCase();
+        }
+    }
+
+    @OptIn(markerClass = ExperimentalCamera2Interop.class)
+    @SuppressLint("UnsafeOptInUsageError")
+    private void bindDualCameraUseCases() {
+        photoCaptureOptions = false;
+        provider.unbindAll();
+        frontConcurrentCamera = null;
+        backConcurrentCamera = null;
+        vCaptureFront = null;
+        vCaptureBack = null;
+        iCapture = null;
+
+        try {
+            Preview previewFront = createPreview();
+            VideoCapture<Recorder> newVCaptureFront = createVideoCapture();
+            previewFront.setSurfaceProvider(frontProvider);
+
+            ConcurrentCamera.SingleCameraConfig frontConfig = new ConcurrentCamera.SingleCameraConfig(
+                    CameraSelector.DEFAULT_FRONT_CAMERA,
+                    new UseCaseGroup.Builder().addUseCase(previewFront).addUseCase(newVCaptureFront).build(),
+                    lifecycle
+            );
+
+            Preview previewBack = createPreview();
+            VideoCapture<Recorder> newVCaptureBack = createVideoCapture();
+            previewBack.setSurfaceProvider(backProvider);
+
+            ConcurrentCamera.SingleCameraConfig backConfig = new ConcurrentCamera.SingleCameraConfig(
+                    CameraSelector.DEFAULT_BACK_CAMERA,
+                    new UseCaseGroup.Builder().addUseCase(previewBack).addUseCase(newVCaptureBack).build(),
+                    lifecycle
+            );
+
+            ConcurrentCamera concurrent = provider.bindToLifecycle(Arrays.asList(frontConfig, backConfig));
+            List<Camera> boundCameras = concurrent.getCameras();
+
+            for (Camera cam : boundCameras) {
+                Integer lensFacing = Camera2CameraInfo.from(cam.getCameraInfo()).getCameraCharacteristic(CameraCharacteristics.LENS_FACING);
+                if (lensFacing != null && lensFacing == CameraMetadata.LENS_FACING_FRONT) {
+                    frontConcurrentCamera = cam;
+                } else {
+                    backConcurrentCamera = cam;
+                }
+            }
+
+            if (frontConcurrentCamera == null || backConcurrentCamera == null) {
+                throw new UnsupportedOperationException("Could not resolve front/back cameras from ConcurrentCamera by LENS_FACING");
+            }
+
+            vCaptureFront = newVCaptureFront;
+            vCaptureBack = newVCaptureBack;
+
+            camera = isFrontface ? frontConcurrentCamera : backConcurrentCamera;
+            vCapture = isFrontface ? vCaptureFront : vCaptureBack;
+
+            if (useCaptureRequestOptions()) {
+                Camera2CameraControl cameraControl = Camera2CameraControl.from(camera.getCameraControl());
+                cameraControl.setCaptureRequestOptions(buildCaptureRequestOptions(isFrontface));
+            }
+
+            applyBaselineZoom(frontConcurrentCamera, true, isFrontface);
+            applyBaselineZoom(backConcurrentCamera, false, !isFrontface);
+            if (false) throw new UnsupportedOperationException("Manual test: Concurrent camera is not supported");
+        } catch (UnsupportedOperationException e) {
+            fallbackToSingleCamera("Concurrent camera is not supported on this device. ", e);
+        } catch (Exception e) {
+            fallbackToSingleCamera("Unknown error during binding concurrent camera: ", e);
+        }
+    }
+
+    private void fallbackToSingleCamera(String errorText, Exception e) {
+        CherrygramLogger.e(() -> errorText + e);
+        CherrygramCameraConfig.INSTANCE.setUseDualCamera(false);
+
+        AndroidUtilities.runOnUIThread(() -> {
+            Toast.makeText(ApplicationLoader.applicationContext, errorText, Toast.LENGTH_LONG).show();
+            NotificationCenter.getInstance(UserConfig.selectedAccount).postNotificationName(NotificationCenter.cgDestroyCameraX);
+        });
+    }
+
+    private Preview createPreview() {
+        Preview.Builder builder = new Preview.Builder();
+        builder.setTargetRotation(getDisplayOrientation());
+
+        int cfg = CherrygramCameraConfig.INSTANCE.getCameraAspectRatio();
+
+        ResolutionSelector.Builder selectorBuilder = new ResolutionSelector.Builder();
+
+        if (cfg == CherrygramCameraConfig.Camera1to1) {
+            ResolutionSelector selector = new ResolutionSelector.Builder()
+                    .setResolutionStrategy(ResolutionStrategy.HIGHEST_AVAILABLE_STRATEGY)
+                    .setResolutionFilter((sizes, rotationDegrees) -> {
+                        List<android.util.Size> out = new ArrayList<>();
+                        for (android.util.Size s : sizes) {
+                            if (s.getWidth() == s.getHeight()) out.add(s);
+                        }
+                        return out.isEmpty() ? sizes : out;
+                    }).build();
+            builder.setResolutionSelector(selector);
+        } else {
+            int aspectInt = AspectRatio.RATIO_DEFAULT;
+            if (cfg == CherrygramCameraConfig.Camera4to3) {
+                aspectInt = AspectRatio.RATIO_4_3;
+            } else if (cfg == CherrygramCameraConfig.Camera16to9) {
+                aspectInt = AspectRatio.RATIO_16_9;
+            }
+
+            selectorBuilder.setAspectRatioStrategy(new AspectRatioStrategy(
+                    aspectInt,
+                    AspectRatioStrategy.FALLBACK_RULE_NONE
+            ));
+            builder.setResolutionSelector(selectorBuilder.build());
+        }
+
+        builder.setTargetFrameRate(VideoMessagesHelper.getCameraXFpsRange());
+
+        return builder.build();
+    }
+
+    private VideoCapture<Recorder> createVideoCapture() {
+        return createVideoCapture(CameraXUtils.getVideoQuality());
+    }
+
+    public static VideoCapture<Recorder> createVideoCapture(Quality quality) {
+        QualitySelector selector = QualitySelector.from(quality, FallbackStrategy.higherQualityOrLowerThan(quality));
+
+        Recorder recorder = new Recorder.Builder()
+                .setQualitySelector(selector)
+                .build();
+
+        return VideoCapture.withOutput(recorder);
+    }
+
+    @SuppressLint({"RestrictedApi", "UnsafeExperimentalUsageError", "UnsafeOptInUsageError"})
+    public void bindSingleCameraUseCase() {
+        if (provider == null) return;
+        photoCaptureOptions = !stableFPSPreviewOnly;
+
+        int targetRotation = getDisplayOrientation();
+
+        Preview.Builder previewBuilder = new Preview.Builder();
+        previewBuilder.setTargetRotation(targetRotation);
+        ResolutionSelector resolutionSelector = createPreviewResolutionSelector();
+        previewBuilder.setResolutionSelector(resolutionSelector);
+
+        previewBuilder.setTargetFrameRate(VideoMessagesHelper.getCameraXFpsRange());
+
+        if (!isFrontface && selectedEffect == CAMERA_WIDE) {
+            cameraSelector = CameraXUtils.getDefaultWideAngleCamera(provider);
+        } else if (isVirtualUwActive() && onUltraWide) {
+            cameraSelector = CameraXUtils.selectorForId(virtualUw.cameraId);
+        } else {
+            cameraSelector = isFrontface ? CameraSelector.DEFAULT_FRONT_CAMERA : CameraSelector.DEFAULT_BACK_CAMERA;
+        }
+
+        int extensionMode = isFrontface ? (CherrygramCameraConfig.INSTANCE.getBokehEffect() ? ExtensionMode.BOKEH : ExtensionMode.NONE) : switch (selectedEffect) {
+            case CAMERA_NIGHT -> ExtensionMode.NIGHT;
+            case CAMERA_HDR -> ExtensionMode.HDR;
+            case CAMERA_AUTO -> ExtensionMode.AUTO;
+            default -> ExtensionMode.NONE;
+        };
+
+        try {
+            cameraSelector = extensionsManager.getExtensionEnabledCameraSelector(cameraSelector, extensionMode);
+        } catch (Exception e) {
+            CherrygramCameraConfig.INSTANCE.setBokehEffect(false);
+            FirebaseCrashlyticsHelper.INSTANCE.logAsNonFatal(e);
+            cameraSelector = extensionsManager.getExtensionEnabledCameraSelector(cameraSelector, ExtensionMode.NONE);
+        }
+
+        vCapture = createSettingsVideoCapture();
+
+        ImageCapture.Builder iCaptureBuilder = new ImageCapture.Builder()
+                .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
+                .setTargetRotation(getDisplayOrientation())
+                .setResolutionSelector(resolutionSelector);
+
+        provider.unbindAll();
+        previewUseCase = previewBuilder.build();
+        previewUseCase.setSurfaceProvider(surfaceProvider);
+
+        if (lifecycle.getLifecycle().getCurrentState() == Lifecycle.State.DESTROYED) return;
+        if (stableFPSPreviewOnly) {
+            try {
+                camera = provider.bindToLifecycle(lifecycle, cameraSelector, previewUseCase, vCapture);
+            } catch (Exception e) {
+                if (handleUltraWideBindFailure(e)) return;
+                CherrygramCameraConfig.INSTANCE.setBokehEffect(false);
+                FirebaseCrashlyticsHelper.INSTANCE.logAsNonFatal(e);
+            }
+
+            if (useCaptureRequestOptions()) {
+                Camera2CameraControl cameraControl = Camera2CameraControl.from(camera.getCameraControl());
+                cameraControl.setCaptureRequestOptions(buildCaptureRequestOptions(isFrontface));
+            }
+        } else {
+            if (iCapture != null) {
+                iCaptureBuilder.setFlashMode(iCapture.getFlashMode());
+            }
+            iCapture = iCaptureBuilder.build();
+            boolean bound = false;
+            Exception bindError = null;
+            try {
+                camera = provider.bindToLifecycle(lifecycle, cameraSelector, previewUseCase, vCapture, iCapture);
+                noSupportedSurfaceCombinationWorkaround = false;
+                bound = true;
+            } catch (IllegalArgumentException e) {
+                FirebaseCrashlyticsHelper.INSTANCE.logAsNonFatal(e);
+                noSupportedSurfaceCombinationWorkaround = true;
+                bindError = e;
+                try {
+                    camera = provider.bindToLifecycle(lifecycle, cameraSelector, previewUseCase, iCapture);
+                    bound = true;
+                } catch (IllegalArgumentException e2) {
+                    bindError = e2;
+                }
+            }
+            if (!bound && handleUltraWideBindFailure(bindError)) return;
+            if (camera != null && extensionMode == ExtensionMode.NONE && useCaptureRequestOptions()) {
+                try {
+                    Camera2CameraControl.from(camera.getCameraControl()).setCaptureRequestOptions(buildCaptureRequestOptions(isFrontface));
+                } catch (Exception e) {
+                    CherrygramLogger.e(e);
+                }
             }
         }
-        return false;
+        checkUltraWideZoom();
     }
 
-    public void m3805() {
-        if (this.f3624 == null) {
+    private void checkUltraWideZoom() {
+        if (camera == null) return;
+        applyBaselineZoom(camera, isFrontface, true);
+    }
+
+    @OptIn(markerClass = ExperimentalCamera2Interop.class)
+    @SuppressLint("UnsafeOptInUsageError")
+    public static float computeBaselineZoomRatio(CameraInfo cameraInfo, boolean isFront) {
+        if (!CherrygramCameraConfig.INSTANCE.getStartFromUltraWideCam() || isFront) return 1.0f;
+
+        float minZoom = 1.0f;
+        try {
+            Range<Float> zoomRange = getZoomRatioRange(cameraInfo);
+            if (zoomRange != null) {
+                minZoom = zoomRange.getLower();
+            }
+        } catch (Exception e) {
+            CherrygramLogger.e(e);
+        }
+
+        return Math.min(minZoom, 1.0f);
+    }
+
+    @Nullable
+    @OptIn(markerClass = ExperimentalCamera2Interop.class)
+    @SuppressLint("UnsafeOptInUsageError")
+    public static Range<Float> getZoomRatioRange(CameraInfo cameraInfo) {
+        if (cameraInfo == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null;
+        return Camera2CameraInfo.from(cameraInfo)
+                .getCameraCharacteristic(CameraCharacteristics.CONTROL_ZOOM_RATIO_RANGE);
+    }
+
+    public void setOnZoomSettledListener(Runnable listener) {
+        this.zoomSettledListener = listener;
+        if (baselineSettledOnce && listener != null) {
+            listener.run();
+        }
+    }
+
+    private void applyBaselineZoom(Camera cam, boolean isFront, boolean notify) {
+        if (cam == null) return;
+
+        float target;
+        if (notify && keptZoomRatio > 0f) {
+            final float kept = isVirtualUwActive() ? toPhysical(keptZoomRatio) : keptZoomRatio;
+            final Range<Float> range = getZoomRatioRange(cam.getCameraInfo());
+            target = range != null ? Math.max(range.getLower(), Math.min(range.getUpper(), kept)) : kept;
+        } else {
+            target = ultraWideStartAllowed ? computeBaselineZoomRatio(cam.getCameraInfo(), isFront) : 1.0f;
+        }
+        ZoomState state = cam.getCameraInfo().getZoomState().getValue();
+        float currentRatio = state != null ? state.getZoomRatio() : target;
+
+        if (Math.abs(currentRatio - target) < 0.01f) {
+            if (lensSwitching) {
+                if (notify) finishLensSwitch();
+                return;
+            }
+            if (notify && zoomAppliedListener != null && state != null) {
+                zoomAppliedListener.accept(state.getLinearZoom());
+            }
+            baselineSettledOnce = true;
+            if (zoomSettledListener != null) zoomSettledListener.run();
             return;
         }
-        if (this.f3587 != null && (!m3775() || !this.f3630)) {
-            m3820();
+
+        CherrygramLogger.d("CherryCam", () -> "Applying Zoom: " + target);
+
+        final int requestId = ++zoomRequestGeneration;
+        final Camera boundCamera = cam;
+
+        ListenableFuture<Void> future = cam.getCameraControl().setZoomRatio(target);
+        if (!notify) return;
+
+        future.addListener(() -> {
+            if (boundCamera != camera || requestId != zoomRequestGeneration) return;
+            if (lensSwitching) {
+                finishLensSwitch();
+                return;
+            }
+            if (zoomAppliedListener != null) {
+                ZoomState finalState = boundCamera.getCameraInfo().getZoomState().getValue();
+                zoomAppliedListener.accept(finalState != null ? finalState.getLinearZoom() : 0f);
+            }
+            baselineSettledOnce = true;
+            if (zoomSettledListener != null) zoomSettledListener.run();
+        }, appContext != null ? ContextCompat.getMainExecutor(appContext) : Runnable::run);
+    }
+
+    @OptIn(markerClass = ExperimentalCamera2Interop.class)
+    @SuppressLint({"UnsafeExperimentalUsageError", "RestrictedApi"})
+    public CaptureRequestOptions buildCaptureRequestOptions(boolean isFrontface) {
+        return newCaptureRequestOptionsBuilder(isFrontface).build();
+    }
+
+    @OptIn(markerClass = ExperimentalCamera2Interop.class)
+    @SuppressLint({"UnsafeExperimentalUsageError", "RestrictedApi"})
+    public CaptureRequestOptions.Builder newCaptureRequestOptionsBuilder(boolean isFrontface) {
+        CaptureRequestOptions.Builder builder = new CaptureRequestOptions.Builder();
+        if (safeCaptureOptions) return builder;
+
+        if (CherrygramCameraConfig.INSTANCE.getOpticalStabilisation()) {
+            builder.setCaptureRequestOption(
+                    CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE,
+                    CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_ON
+            );
         }
-        if (m3736() && this.f3619) {
-            m3749();
-        } else {
-            m3748();
+
+        if (CherrygramCameraConfig.INSTANCE.getVideoStabilisation()) {
+            builder.setCaptureRequestOption(
+                    CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE,
+                    CameraMetadata.CONTROL_VIDEO_STABILIZATION_MODE_ON
+            );
+        }
+
+        if (CherrygramCameraConfig.INSTANCE.getContinuousAutofocus()) {
+            builder.setCaptureRequestOption(
+                    CaptureRequest.CONTROL_AF_MODE,
+                    photoCaptureOptions ? CameraMetadata.CONTROL_AF_MODE_CONTINUOUS_PICTURE : CameraMetadata.CONTROL_AF_MODE_CONTINUOUS_VIDEO
+            );
+        }
+
+        if (CherrygramCameraConfig.INSTANCE.getNoiceReduction()) {
+            builder.setCaptureRequestOption(
+                    CaptureRequest.NOISE_REDUCTION_MODE,
+                    CameraMetadata.NOISE_REDUCTION_MODE_FAST
+            );
+        }
+
+        if (CherrygramCameraConfig.INSTANCE.getFaceDetection()) {
+            builder.setCaptureRequestOption(
+                    CaptureRequest.STATISTICS_FACE_DETECT_MODE,
+                    SharedConfig.getDevicePerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_AVERAGE && isFrontface ? CaptureRequest.STATISTICS_FACE_DETECT_MODE_FULL : CaptureRequest.STATISTICS_FACE_DETECT_MODE_SIMPLE
+            );
+        }
+
+        if (!photoCaptureOptions) {
+            builder.setCaptureRequestOption(
+                    CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE,
+                    fpsRangeOverride != null ? fpsRangeOverride : VideoMessagesHelper.getCameraXFpsRange()
+            );
+        }
+
+        return builder;
+    }
+
+    @OptIn(markerClass = ExperimentalCamera2Interop.class)
+    @SuppressLint({"UnsafeExperimentalUsageError", "RestrictedApi"})
+    public void applyCaptureRequestOptions(int torchStrengthLevel) {
+        if (camera == null) return;
+        applyCaptureRequestOptions(camera, isFrontface, torchStrengthLevel);
+    }
+
+    @OptIn(markerClass = ExperimentalCamera2Interop.class)
+    @SuppressLint({"UnsafeExperimentalUsageError", "RestrictedApi"})
+    public void applyCaptureRequestOptions(Camera target, boolean isFront, int torchStrengthLevel) {
+        CaptureRequestOptions.Builder builder = newCaptureRequestOptionsBuilder(isFront);
+        if (torchStrengthLevel > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            builder.setCaptureRequestOption(CaptureRequest.FLASH_MODE, CameraMetadata.FLASH_MODE_TORCH);
+            builder.setCaptureRequestOption(CaptureRequest.FLASH_STRENGTH_LEVEL, torchStrengthLevel);
+        }
+        Camera2CameraControl.from(target.getCameraControl()).setCaptureRequestOptions(builder.build());
+    }
+
+    public boolean useCaptureRequestOptions() {
+        if (safeCaptureOptions) return false;
+        return CherrygramCameraConfig.INSTANCE.getOpticalStabilisation() || CherrygramCameraConfig.INSTANCE.getVideoStabilisation()
+                || CherrygramCameraConfig.INSTANCE.getContinuousAutofocus()
+                || CherrygramCameraConfig.INSTANCE.getNoiceReduction()
+                || CherrygramCameraConfig.INSTANCE.getFaceDetection()
+                || !photoCaptureOptions && VideoMessagesHelper.isCamera60Fps();
+    }
+
+    public boolean useDualCameraX() {
+        return CherrygramCameraConfig.INSTANCE.getUseDualCamera();
+    }
+
+    public void setZoom(float value) {
+        if (camera == null) {
+            return;
+        }
+
+        ZoomState zoomState = camera.getCameraInfo().getZoomState().getValue();
+
+        if (Math.abs(currentZoom - targetZoom) < 0.001f && zoomState != null) {
+            currentZoom = zoomState.getLinearZoom();
+        }
+
+        targetZoom = value;
+
+        AndroidUtilities.cancelRunOnUIThread(zoomUpdater);
+        AndroidUtilities.runOnUIThread(zoomUpdater);
+    }
+
+    public float resetZoom() {
+        if (camera == null) {
+            return 0.0f;
+        }
+
+        resetZoomAnimation();
+
+        camera.getCameraControl().setLinearZoom(0f);
+
+        return 0f;
+    }
+
+    public boolean isCameraReady() {
+        return camera != null;
+    }
+
+    public float getZoomRatio() {
+        final float ratio = getPhysicalZoomRatio();
+        return isVirtualUwActive() && onUltraWide ? ratio * virtualUw.factor : ratio;
+    }
+
+    public float getPhysicalZoomRatio() {
+        ZoomState state = camera != null ? camera.getCameraInfo().getZoomState().getValue() : null;
+        return state != null ? state.getZoomRatio() : 1f;
+    }
+
+    public float getMinZoomRatio() {
+        if (isVirtualUwActive()) return virtualUw.factor;
+        ZoomState state = camera != null ? camera.getCameraInfo().getZoomState().getValue() : null;
+        return state != null ? state.getMinZoomRatio() : 1f;
+    }
+
+    public float getMaxZoomRatio() {
+        if (isVirtualUwActive()) return Math.max(1f, mainMaxZoom);
+        ZoomState state = camera != null ? camera.getCameraInfo().getZoomState().getValue() : null;
+        return state != null ? state.getMaxZoomRatio() : 1f;
+    }
+
+    public void setZoomRatio(float ratio) {
+        if (lensSwitching) {
+            pendingVirtualZoom = ratio;
+            applyZoomToBoundLens(ratio);
+            return;
+        }
+        if (camera == null) return;
+        if (!isVirtualUwActive()) {
+            camera.getCameraControl().setZoomRatio(ratio);
+            return;
+        }
+        final boolean wantUltraWide = wantsUltraWide(ratio);
+        if (wantUltraWide != onUltraWide && canSwitchLens()) {
+            pendingVirtualZoom = ratio;
+            switchLens(wantUltraWide);
+            return;
+        }
+        setPhysicalZoomRatio(toPhysical(ratio));
+    }
+
+    public void setPhysicalZoomRatio(float ratio) {
+        if (camera == null) return;
+        final Range<Float> range = getZoomRatioRange(camera.getCameraInfo());
+        if (range != null) {
+            ratio = Math.max(range.getLower(), Math.min(range.getUpper(), ratio));
+        }
+        final ListenableFuture<Void> future = camera.getCameraControl().setZoomRatio(ratio);
+        if (awaitingLensSettle) {
+            watchLensSettle(future);
         }
     }
 
-    public void stopVideoRecording(boolean z) {
-        this.f3582 = z;
-        Recording recording = this.f3577;
+    public void setOnLensSettled(@Nullable Runnable listener) {
+        onLensSettled = listener;
+    }
+
+    public void addLensSwitchListener(@NonNull LensSwitchListener listener) {
+        if (!lensSwitchListeners.contains(listener)) lensSwitchListeners.add(listener);
+    }
+
+    public void removeLensSwitchListener(@NonNull LensSwitchListener listener) {
+        lensSwitchListeners.remove(listener);
+    }
+
+    @Override
+    public void setZoomTarget(float target) {
+        zoomTarget = target;
+    }
+
+    public float getZoomTarget() {
+        return zoomTarget;
+    }
+
+    private boolean wantsUltraWide(float ratio) {
+        final float target = Float.isNaN(zoomTarget) ? ratio : zoomTarget;
+        return onUltraWide ? target < 1f - 1.0E-3f : target < UW_ENTER_RATIO;
+    }
+
+    private void applyZoomToBoundLens(float virtualRatio) {
+        if (!lensBound || camera == null || Float.isNaN(virtualRatio) || !isVirtualUwActive()) return;
+        if (wantsUltraWide(virtualRatio) != onUltraWide) return;
+        setPhysicalZoomRatio(toPhysical(virtualRatio));
+    }
+
+    private void beginLensSettle() {
+        awaitingLensSettle = true;
+        AndroidUtilities.cancelRunOnUIThread(lensSettleCap);
+        AndroidUtilities.runOnUIThread(lensSettleCap, LENS_SETTLE_MAX_MS);
+    }
+
+    private void watchLensSettle(@Nullable ListenableFuture<Void> future) {
+        final int generation = ++lensSettleGeneration;
+        final Runnable check = () -> AndroidUtilities.runOnUIThread(() -> {
+            if (generation == lensSettleGeneration && awaitingLensSettle && !lensSwitching) {
+                fireLensSettled();
+            }
+        }, LENS_SETTLE_QUIET_MS);
+        if (future == null) {
+            check.run();
+        } else {
+            future.addListener(check, appContext != null ? ContextCompat.getMainExecutor(appContext) : Runnable::run);
+        }
+    }
+
+    private void fireLensSettled() {
+        if (!awaitingLensSettle || lensSwitching) return;
+        awaitingLensSettle = false;
+        lensSettleGeneration++;
+        AndroidUtilities.cancelRunOnUIThread(lensSettleCap);
+        CherrygramLogger.d("CherryCam", () -> "Lens settled: ultraWide=" + onUltraWide + ", zoom=" + getZoomRatio());
+        restoreTorchOnSettledLens();
+        if (onLensSettled != null) {
+            onLensSettled.run();
+        }
+        for (LensSwitchListener listener : new ArrayList<>(lensSwitchListeners)) {
+            listener.onLensSettled();
+        }
+    }
+
+    private void restoreTorchOnSettledLens() {
+        if (camera == null || isFrontface || lastRearFlashIntensity <= 0.05f) return;
+        final boolean flashUnit = camera.getCameraInfo().hasFlashUnit();
+        final boolean external = canUseExternalTorch();
+        CherrygramLogger.d("CherryCam", () -> "Torch restore on the settled lens: ultraWide=" + onUltraWide
+                + ", hasFlashUnit=" + flashUnit + ", mainModuleTorch=" + external
+                + ", intensity=" + lastRearFlashIntensity);
+        setRearFlashIntensity(lastRearFlashIntensity);
+    }
+
+    private void releaseLensSettle() {
+        awaitingLensSettle = true;
+        lensSwitching = false;
+        fireLensSettled();
+    }
+
+    public void setLensSwitcher(@Nullable LensSwitcher switcher) {
+        lensSwitcher = switcher;
+    }
+
+    public void setOnLensSwitchStarted(@Nullable Runnable listener) {
+        onLensSwitchStarted = listener;
+    }
+
+    public void setVirtualUltraWide(@Nullable CameraXUtils.UltraWideInfo info, float mainMax) {
+        virtualUw = info;
+        mainMaxZoom = mainMax;
+        if (info == null) {
+            onUltraWide = false;
+            if (lensSwitching) {
+                AndroidUtilities.cancelRunOnUIThread(lensSwitchTimeout);
+                lensSwitching = false;
+                pendingVirtualZoom = Float.NaN;
+                releaseLensSettle();
+            }
+        }
+    }
+
+    public void resetUltraWideToStart() {
+        onUltraWide = startsOnUltraWide();
+    }
+
+    public boolean isOnUltraWide() {
+        return onUltraWide;
+    }
+
+    @Nullable
+    public CameraXUtils.UltraWideInfo getVirtualUltraWide() {
+        return virtualUw;
+    }
+
+    public void prepareLensStart(boolean ultraWide, float virtualZoom, float rearFlashIntensity, float exposureValue) {
+        forcedStartUltraWide = ultraWide;
+        keptZoomRatio = virtualZoom > 0f ? virtualZoom : -1f;
+        lastRearFlashIntensity = rearFlashIntensity;
+        lastExposureValue = exposureValue;
+        lensSwitching = true;
+        pendingVirtualZoom = virtualZoom > 0f ? virtualZoom : Float.NaN;
+        AndroidUtilities.cancelRunOnUIThread(lensSwitchTimeout);
+        AndroidUtilities.runOnUIThread(lensSwitchTimeout, LENS_SWITCH_TIMEOUT_MS);
+    }
+
+    public float getRequestedZoomRatio() {
+        return lensSwitching && !Float.isNaN(pendingVirtualZoom) ? pendingVirtualZoom : getZoomRatio();
+    }
+
+    public float getLastRearFlashIntensity() {
+        return lastRearFlashIntensity;
+    }
+
+    public float getLastExposureValue() {
+        return lastExposureValue;
+    }
+
+    public void abandonLensSwitch() {
+        AndroidUtilities.cancelRunOnUIThread(lensSwitchTimeout);
+        AndroidUtilities.cancelRunOnUIThread(lensSettleCap);
+        lensSwitching = false;
+        lensBound = false;
+        awaitingLensSettle = false;
+        pendingVirtualZoom = Float.NaN;
+    }
+
+    private void detectVirtualUltraWide() {
+        virtualUw = null;
+        try {
+            List<CameraInfo> mains = CameraSelector.DEFAULT_BACK_CAMERA.filter(provider.getAvailableCameraInfos());
+            if (!mains.isEmpty()) {
+                CameraInfo main = mains.get(0);
+                virtualUw = CameraXUtils.findSeparateUltraWide(provider, main);
+                mainMaxZoom = CameraXUtils.getMaxZoomRatio(main);
+            }
+        } catch (Exception e) {
+            CherrygramLogger.e(e);
+        }
+        onUltraWide = forcedStartUltraWide != null
+                ? forcedStartUltraWide && virtualUw != null
+                : startsOnUltraWide();
+        forcedStartUltraWide = null;
+    }
+
+    private boolean isVirtualUwActive() {
+        return virtualUw != null
+                && !isFrontface
+                && selectedEffect == CAMERA_NONE
+                && frontConcurrentCamera == null;
+    }
+
+    private boolean startsOnUltraWide() {
+        return virtualUw != null && ultraWideStartAllowed
+                && CherrygramCameraConfig.INSTANCE.getStartFromUltraWideCam();
+    }
+
+    private boolean canSwitchLens() {
+        if (lensSwitcher != null) return lensSwitcher.canSwitchLens();
+        return recording == null && provider != null && !lifecycle.isDestroyed();
+    }
+
+    private float toPhysical(float virtualRatio) {
+        return onUltraWide ? virtualRatio / virtualUw.factor : Math.max(1f, virtualRatio);
+    }
+
+    private void switchLens(boolean toUltraWide) {
+        if (toUltraWide) {
+            turnOffExternalTorch();
+        } else {
+            handOverExternalTorchToMain();
+        }
+        lensSwitching = true;
+        lensBound = false;
+        onUltraWide = toUltraWide;
+        AndroidUtilities.cancelRunOnUIThread(lensSwitchTimeout);
+        AndroidUtilities.runOnUIThread(lensSwitchTimeout, LENS_SWITCH_TIMEOUT_MS);
+        CherrygramLogger.d("CherryCam", () -> "Lens switch: ultraWide=" + toUltraWide);
+        if (onLensSwitchStarted != null) {
+            onLensSwitchStarted.run();
+        }
+        for (LensSwitchListener listener : new ArrayList<>(lensSwitchListeners)) {
+            listener.onLensSwitchStarted(toUltraWide);
+        }
+        if (lensSwitcher != null) {
+            lensSwitcher.switchLens(toUltraWide);
+            return;
+        }
+        keptZoomRatio = pendingVirtualZoom;
+        try {
+            bindUseCases();
+        } finally {
+            keptZoomRatio = -1f;
+        }
+        if (lensSwitching) {
+            lensBound = true;
+        }
+    }
+
+    public void setOnLensSwitchFinished(@Nullable Runnable listener) {
+        onLensSwitchFinished = listener;
+    }
+
+    private void finishLensSwitch() {
+        AndroidUtilities.cancelRunOnUIThread(lensSwitchTimeout);
+        lensSwitching = false;
+        baselineSettledOnce = true;
+        final float pending = pendingVirtualZoom;
+        pendingVirtualZoom = Float.NaN;
+        if (camera != null) {
+            if (!Float.isNaN(lastExposureValue)) {
+                setExposureCompensation(lastExposureValue);
+            }
+        }
+        if (onLensSwitchFinished != null) {
+            onLensSwitchFinished.run();
+        }
+        lensBound = false;
+        beginLensSettle();
+        final int generation = lensSettleGeneration;
+        if (camera != null && !Float.isNaN(pending)) {
+            setZoomRatio(pending);
+        }
+        if (generation == lensSettleGeneration && !lensSwitching) {
+            watchLensSettle(null);
+        }
+    }
+
+    private boolean handleUltraWideBindFailure(@Nullable Exception e) {
+        if (!onUltraWide || !isVirtualUwActive()) return false;
+        CherrygramLogger.e(() -> "Ultra-wide bind failed, using the main camera: " + e);
+        virtualUw = null;
+        onUltraWide = false;
+        AndroidUtilities.cancelRunOnUIThread(lensSwitchTimeout);
+        lensSwitching = false;
+        pendingVirtualZoom = Float.NaN;
+        keptZoomRatio = -1f;
+        bindUseCases();
+        releaseLensSettle();
+        return true;
+    }
+
+    public float[] getLensZoomBreakpoints() {
+        if (isVirtualUwActive()) {
+            return new float[]{virtualUw.factor, 1f, 2f};
+        }
+        if (camera == null || appContext == null) {
+            return null;
+        }
+        final boolean smart = CherryZoomSliderView.useSmartZoomPresets();
+        if (breakpointsCamera != camera || breakpointsSmart != smart) {
+            breakpointsCamera = camera;
+            breakpointsSmart = smart;
+            Range<Float> range = getZoomRatioRange(camera.getCameraInfo());
+            lensBreakpoints = getLensZoomBreakpoints(
+                    appContext,
+                    camera.getCameraInfo(),
+                    range != null ? range.getLower() : getMinZoomRatio()
+            );
+        }
+        return lensBreakpoints;
+    }
+
+    @Override
+    public float[] getLensSwitchRatios() {
+        if (isVirtualUwActive()) {
+            return new float[]{virtualUw.factor};
+        }
+        if (camera == null || appContext == null) {
+            return null;
+        }
+        final boolean smart = CherryZoomSliderView.useSmartZoomPresets();
+        if (switchRatiosCamera != camera || switchRatiosSmart != smart) {
+            switchRatiosCamera = camera;
+            switchRatiosSmart = smart;
+            Range<Float> range = getZoomRatioRange(camera.getCameraInfo());
+            lensSwitchRatios = getLensZoomBreakpoints(
+                    appContext,
+                    camera.getCameraInfo(),
+                    range != null ? range.getLower() : getMinZoomRatio(),
+                    false
+            );
+        }
+        return lensSwitchRatios;
+    }
+
+    public static float[] getLensZoomBreakpoints(Context appContext, CameraInfo cameraInfo, float minZoom) {
+        return getLensZoomBreakpoints(appContext, cameraInfo, minZoom, true);
+    }
+
+    @OptIn(markerClass = ExperimentalCamera2Interop.class)
+    @SuppressLint("UnsafeOptInUsageError")
+    public static float[] getLensZoomBreakpoints(Context appContext, CameraInfo cameraInfo, float minZoom, boolean roundToIntegers) {
+        if (cameraInfo == null || appContext == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            return null;
+        }
+        try {
+            Camera2CameraInfo info = Camera2CameraInfo.from(cameraInfo);
+            String logicalId = info.getCameraId();
+            CameraManager manager = (CameraManager) appContext.getSystemService(Context.CAMERA_SERVICE);
+            CameraCharacteristics logicalChars = manager.getCameraCharacteristics(logicalId);
+            Set<String> physicalIds = logicalChars.getPhysicalCameraIds();
+            if (physicalIds == null || physicalIds.size() < 2) return null;
+
+            final boolean smartPresets = CherryZoomSliderView.useSmartZoomPresets();
+            ArrayList<Float> fovFactors = new ArrayList<>();
+            for (String physId : physicalIds) {
+                try {
+                    CameraCharacteristics physChars = manager.getCameraCharacteristics(physId);
+                    float[] focals = physChars.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS);
+                    SizeF sensorSize = physChars.get(CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE);
+                    if (focals == null || focals.length == 0 || sensorSize == null) continue;
+                    if (!smartPresets) {
+                        fovFactors.add(sensorSize.getWidth() / focals[0]);
+                        continue;
+                    }
+                    if (focals[0] <= 0f) continue;
+                    final Integer orientation = physChars.get(CameraCharacteristics.SENSOR_ORIENTATION);
+                    final boolean rotated = orientation != null && orientation % 180 == 90;
+                    float width = rotated ? sensorSize.getHeight() : sensorSize.getWidth();
+                    final android.graphics.Rect active = physChars.get(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE);
+                    final android.util.Size pixels = physChars.get(CameraCharacteristics.SENSOR_INFO_PIXEL_ARRAY_SIZE);
+                    if (active != null && pixels != null) {
+                        final float activeSide = rotated ? active.height() : active.width();
+                        final float pixelSide = rotated ? pixels.getHeight() : pixels.getWidth();
+                        if (activeSide > 0f && pixelSide > 0f) width *= Math.min(1f, activeSide / pixelSide);
+                    }
+                    fovFactors.add(width / focals[0]);
+                } catch (Exception e) {
+                    CherrygramLogger.e(e);
+                }
+            }
+            if (fovFactors.size() < 2) return null;
+
+            fovFactors.sort(Collections.reverseOrder());
+
+            if (smartPresets) {
+                return smartLensRatios(fovFactors, minZoom, roundToIntegers, logicalId);
+            }
+
+            final float[] ratios = new float[fovFactors.size()];
+            ratios[0] = minZoom;
+            for (int i = 1; i < fovFactors.size(); i++) {
+                ratios[i] = ratios[i - 1] * (fovFactors.get(i - 1) / fovFactors.get(i));
+            }
+
+            if (roundToIntegers) {
+                for (int i = 0; i < ratios.length; i++) {
+                    float rounded = Math.round(ratios[i]);
+                    if (Math.abs(ratios[i] - rounded) < 0.15f * rounded) ratios[i] = rounded;
+                }
+            }
+
+            return ratios;
+        } catch (Exception e) {
+            CherrygramLogger.e(e);
+            return null;
+        }
+    }
+
+    private static float[] smartLensRatios(ArrayList<Float> fovFactors, float minZoom, boolean roundToIntegers, String logicalId) {
+        int mainIndex = 0;
+        double bestDistance = Double.MAX_VALUE;
+        for (int i = 0; i < fovFactors.size(); i++) {
+            final double distance = Math.abs(Math.log(minZoom * fovFactors.get(0) / fovFactors.get(i)));
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                mainIndex = i;
+            }
+        }
+        final float mainFov = fovFactors.get(mainIndex);
+
+        final float[] ratios = new float[fovFactors.size()];
+        for (int i = 0; i < ratios.length; i++) {
+            ratios[i] = mainFov / fovFactors.get(i);
+        }
+        ratios[0] = mainIndex > 0 ? minZoom : 1f;
+
+        for (int i = mainIndex > 0 ? 1 : 0; i < ratios.length; i++) {
+            final float label = CherryZoomSliderView.niceLensRatio(ratios[i]);
+            if (roundToIntegers || label < ratios[i]) ratios[i] = label;
+        }
+        if (!roundToIntegers) {
+            CherrygramLogger.d("CherryCam", () -> "Lens switch ratios of " + logicalId + ": " + Arrays.toString(ratios));
+        }
+        return ratios;
+    }
+
+    @SuppressLint("UnsafeExperimentalUsageError")
+    public boolean isExposureCompensationSupported() {
+        if (camera == null) return false;
+        return camera.getCameraInfo().getExposureState().isExposureCompensationSupported();
+    }
+
+    @SuppressLint("UnsafeExperimentalUsageError")
+    public void setExposureCompensation(float value) {
+        lastExposureValue = value;
+        if (camera == null) return;
+        if (!camera.getCameraInfo().getExposureState().isExposureCompensationSupported()) return;
+        Range<Integer> evRange = camera.getCameraInfo().getExposureState().getExposureCompensationRange();
+        float clamped = Math.max(0f, Math.min(1f, value));
+        int index = Math.round(mix(evRange.getLower().floatValue(), evRange.getUpper().floatValue(), clamped));
+        camera.getCameraControl().setExposureCompensationIndex(index);
+    }
+
+    public void setPreviewRotation(int rotation) {
+        if (previewUseCase != null) {
+            previewUseCase.setTargetRotation(rotation);
+        }
+    }
+
+    public void setCaptureRotation(int rotation) {
+        if (iCapture != null) {
+            iCapture.setTargetRotation(rotation);
+        }
+        if (vCapture != null) {
+            vCapture.setTargetRotation(rotation);
+        }
+    }
+
+    @SuppressLint({"UnsafeExperimentalUsageError", "RestrictedApi"})
+    public void focusToPoint(int x, int y, boolean disableAutoCancel) {
+        focusToPoint((float) x, (float) y, disableAutoCancel);
+    }
+
+    @SuppressLint({"UnsafeExperimentalUsageError", "RestrictedApi"})
+    public void focusToPoint(float x, float y, boolean disableAutoCancel) {
+        MeteringPoint point = meteringPointFactory.createPoint(x, y);
+        FocusMeteringAction.Builder actionBuilder = new FocusMeteringAction.Builder(
+                point, FocusMeteringAction.FLAG_AE | FocusMeteringAction.FLAG_AF | FocusMeteringAction.FLAG_AWB
+        );
+
+        if (disableAutoCancel) actionBuilder.disableAutoCancel();
+
+        if (camera != null && camera.getCameraControl() != null) {
+            camera.getCameraControl().startFocusAndMetering(actionBuilder.build());
+        }
+    }
+
+    @SuppressLint({"RestrictedApi", "MissingPermission"})
+    public void recordVideo(final File path, boolean mirror, CameraXView.VideoSavedCallback onStop) {
+        if (iCapture == null || vCapture == null) return;
+
+        if (recording != null) {
+            try {
+                recording.stop();
+            } catch (Exception e) {
+                CherrygramLogger.e(e);
+            }
+            recording = null;
+        }
+
+        if (noSupportedSurfaceCombinationWorkaround && provider != null && lifecycle != null) {
+            try {
+                provider.unbindAll();
+                provider.bindToLifecycle(lifecycle, cameraSelector, previewUseCase, vCapture);
+            } catch (Exception e) {
+                CherrygramLogger.e(e);
+            }
+        }
+
+        videoSavedCallback = onStop;
+        FileOutputOptions fileOpt = new FileOutputOptions
+                .Builder(path)
+                .build();
+
+        if (iCapture.getFlashMode() == ImageCapture.FLASH_MODE_ON && camera != null) {
+            try {
+                setTorchEnabled(true);
+            } catch (Exception e) {
+                CherrygramLogger.e(e);
+            }
+        }
+
+        try {
+            recording = vCapture.getOutput()
+                    .prepareRecording(ApplicationLoader.applicationContext, fileOpt)
+                    .withAudioEnabled()
+                    .start(CAMERA_IO_EXECUTOR, videoRecordEvent -> {
+                        if (videoRecordEvent instanceof VideoRecordEvent.Finalize finalize) {
+                            recording = null;
+
+                            if (noSupportedSurfaceCombinationWorkaround && provider != null && lifecycle != null) {
+                                AndroidUtilities.runOnUIThread(() -> {
+                                    try {
+                                        provider.unbindAll();
+                                        provider.bindToLifecycle(lifecycle, cameraSelector, previewUseCase, iCapture);
+                                    } catch (Exception e) {
+                                        CherrygramLogger.e(e);
+                                    }
+                                });
+                            }
+
+                            if (finalize.hasError()) {
+                                CherrygramLogger.e(finalize::toString);
+                                if (finalize.getCause() != null) {
+                                    CherrygramLogger.e(finalize.getCause());
+                                }
+                            } else {
+                                if (abandonCurrentVideo) {
+                                    abandonCurrentVideo = false;
+                                } else {
+                                    finishRecordingVideo(path, mirror);
+                                    if (iCapture.getFlashMode() == ImageCapture.FLASH_MODE_ON && camera != null) {
+                                        try {
+                                            setTorchEnabled(false);
+                                        } catch (Exception e) {
+                                            CherrygramLogger.e(e);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+        } catch (Exception e) {
+            CherrygramLogger.e(e);
+            recording = null;
+        }
+    }
+
+    private void finishRecordingVideo(final File path, boolean mirror) {
+        MediaMetadataRetriever mediaMetadataRetriever = null;
+        long duration = 0;
+        try {
+            mediaMetadataRetriever = new MediaMetadataRetriever();
+            mediaMetadataRetriever.setDataSource(path.getAbsolutePath());
+            String d = mediaMetadataRetriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
+            if (d != null) {
+                duration = (int) Math.ceil(Long.parseLong(d) / 1000.0f);
+            }
+        } catch (Exception e) {
+            CherrygramLogger.e(e);
+        } finally {
+            try {
+                if (mediaMetadataRetriever != null) {
+                    mediaMetadataRetriever.release();
+                }
+            } catch (Exception e) {
+                CherrygramLogger.e(e);
+            }
+        }
+
+        Bitmap bitmap = SendMessagesHelper.createVideoThumbnail(path.getAbsolutePath(), MediaStore.Video.Thumbnails.MINI_KIND);
+        if (bitmap != null && mirror) {
+            Bitmap mirroredBitmap = Bitmap.createBitmap(bitmap.getWidth(), bitmap.getHeight(), Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(mirroredBitmap);
+            canvas.scale(-1, 1, mirroredBitmap.getWidth() / 2f, mirroredBitmap.getHeight() / 2f);
+            canvas.drawBitmap(bitmap, 0, 0, null);
+            bitmap.recycle();
+            bitmap = mirroredBitmap;
+        }
+
+        String fileName = Integer.MIN_VALUE + "_" + SharedConfig.getLastLocalId() + ".jpg";
+        final File cacheFile = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), fileName);
+        if (bitmap != null) {
+            try (FileOutputStream stream = new FileOutputStream(cacheFile)) {
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 87, stream);
+            } catch (IOException e) {
+                CherrygramLogger.e(e);
+            }
+        }
+        SharedConfig.saveConfig();
+        final long durationFinal = duration;
+        final Bitmap bitmapFinal = bitmap;
+        AndroidUtilities.runOnUIThread(() -> {
+            if (videoSavedCallback != null) {
+                String cachePath = cacheFile.getAbsolutePath();
+                if (bitmapFinal != null) {
+                    ImageLoader.getInstance().putImageToCache(new BitmapDrawable(ApplicationLoader.applicationContext.getResources(), bitmapFinal), Utilities.MD5(cachePath), false);
+                }
+                videoSavedCallback.onFinishVideoRecording(cachePath, durationFinal);
+                videoSavedCallback = null;
+            }
+        });
+    }
+
+    @SuppressLint("RestrictedApi")
+    public void stopVideoRecording(final boolean abandon) {
+        abandonCurrentVideo = abandon;
         if (recording != null) {
             recording.stop();
         }
     }
 
-    public boolean isAvailableWideMode() {
-        ProcessCameraProvider ur9Var = this.f3624;
-        if (ur9Var == null || this.f3576 != null) {
-            return false;
-        }
-        return CameraXUtils.isWideAngleAvailable(ur9Var);
-    }
-
-    public void notifyCameraReady() {
-        if (this.f3585) {
-            m3766();
+    public void takePicture(final File file, Runnable onTake) {
+        if (stableFPSPreviewOnly || iCapture == null) return;
+        if (canUseExternalTorch() && iCapture.getFlashMode() == ImageCapture.FLASH_MODE_ON) {
+            setExternalTorch(true, 0);
+            AndroidUtilities.runOnUIThread(() -> captureImage(file, onTake, () -> AndroidUtilities.runOnUIThread(this::turnOffExternalTorch)), TORCH_FLASH_PRECAPTURE_MS);
             return;
         }
-        this.f3605 = true;
-        Runnable runnable = this.f3593;
-        if (runnable != null) {
-            runnable.run();
-        }
+        captureImage(file, onTake, null);
     }
 
-    public boolean isAvailableNightMode() {
-        ExtensionsManager extensionsManager = this.f3627;
-        if (extensionsManager != null) {
-            try {
-                return extensionsManager.isExtensionAvailable(this.f3634, 2);
-            } catch (Exception e) {
-                FileLog.e(e);
+    private void captureImage(final File file, Runnable onTake, @Nullable Runnable afterCapture) {
+        if (iCapture == null) {
+            if (afterCapture != null) afterCapture.run();
+            return;
+        }
+        iCapture.takePicture(CAMERA_IO_EXECUTOR, new ImageCapture.OnImageCapturedCallback() {
+            @SuppressLint("RestrictedApi")
+            @Override
+            public void onCaptureSuccess(@NonNull ImageProxy image) {
+                try (image) {
+                    int orientation = image.getImageInfo().getRotationDegrees();
+
+                    Exif originalExif = null;
+                    try {
+                        if (new ExifRotationAvailability().shouldUseExifOrientation(image)) {
+                            ByteBuffer buffer = image.getPlanes()[0].getBuffer();
+                            buffer.rewind();
+                            byte[] data = new byte[buffer.remaining()];
+                            buffer.get(data);
+                            InputStream inputStream = new ByteArrayInputStream(data);
+                            originalExif = Exif.createFromInputStream(inputStream);
+                        }
+                    } catch (Throwable e) {
+                        CherrygramLogger.e(e);
+                    }
+
+                    int flipState = 0;
+                    if (isFrontface && (orientation == 90 || orientation == 270)) {
+                        flipState = JpegImageUtils.FLIP_Y;
+                    } else if (isFrontface && (orientation == 0 || orientation == 180)) {
+                        flipState = JpegImageUtils.FLIP_X;
+                    }
+
+                    byte[] jpegByteArray = JpegImageUtils.imageToJpegByteArray(image, flipState);
+
+                    try (FileOutputStream output = new FileOutputStream(file)) {
+                        output.write(jpegByteArray);
+                    }
+
+                    try {
+                        Exif exif = Exif.createFromFile(file);
+                        exif.attachTimestamp();
+
+                        if (originalExif != null) {
+                            exif.setOrientation(originalExif.getOrientation());
+                        } else {
+                            exif.rotate(orientation);
+                        }
+                        exif.save();
+                    } catch (Throwable e) {
+                        CherrygramLogger.e(e);
+                    }
+                } catch (JpegImageUtils.CodecFailedException | IOException e) {
+                    CherrygramLogger.e(e);
+                } finally {
+                    if (afterCapture != null) {
+                        afterCapture.run();
+                    }
+                    if (onTake != null) {
+                        AndroidUtilities.runOnUIThread(onTake);
+                    }
+                }
             }
-        }
-        return false;
-    }
 
-    public final String m3810() {
-        return "Lens settled: ultraWide=" + this.f3630 + ", zoom=" + getZoomRatio();
-    }
-
-    public final void m3811(final boolean z) {
-        if (z) {
-            m3820();
-        } else {
-            m3760();
-        }
-        this.f3585 = true;
-        int i = 0;
-        this.f3584 = false;
-        this.f3630 = z;
-        AndroidUtilities.cancelRunOnUIThread(this.f3601);
-        AndroidUtilities.runOnUIThread(this.f3601, 2500L);
-        CherrygramLogger.d("CherryCam", new kotlin.jvm.functions.Function0<String>() { // from class: ఆ
-            public final String invoke() {
-                return CameraXController.m3689(z);
+            @Override
+            public void onError(@NonNull ImageCaptureException exception) {
+                CherrygramLogger.e(exception);
+                if (afterCapture != null) {
+                    afterCapture.run();
+                }
             }
         });
-        Runnable runnable = this.f3592;
-        if (runnable != null) {
-            runnable.run();
-        }
-        ArrayList arrayList = new ArrayList(this.f3602);
-        int size = arrayList.size();
-        while (i < size) {
-            Object obj = arrayList.get(i);
-            i++;
-            ((LensSwitchListener) obj).onLensSwitchStarted(z);
-        }
-        ExternalLensSwitchDelegate interfaceC0429 = this.f3610;
-        if (interfaceC0429 != null) {
-            interfaceC0429.switchLens(z);
-            return;
-        }
-        this.f3618 = this.f3578;
-        try {
-            m3805();
-            this.f3618 = -1.0f;
-            if (this.f3585) {
-                this.f3584 = true;
-            }
-        } catch (Throwable th) {
-            this.f3618 = -1.0f;
-            throw th;
-        }
     }
 
-    public boolean isAvailableAutoMode() {
-        ExtensionsManager extensionsManager = this.f3627;
-        if (extensionsManager != null) {
+    @SuppressLint("RestrictedApi")
+    public Size getPreviewSize() {
+        Size size = new Size(0, 0);
+        if (previewUseCase != null) {
+            android.util.Size s = previewUseCase.getAttachedSurfaceResolution();
+            if (s != null) {
+                size = new Size(s.getWidth(), s.getHeight());
+            }
+        }
+        return size;
+    }
+
+    public int getDisplayOrientation() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && appContext != null) {
             try {
-                return extensionsManager.isExtensionAvailable(this.f3634, 5);
-            } catch (Exception e) {
-                FileLog.e(e);
+                Display display = appContext.getDisplay();
+                return display.getRotation();
+            } catch (UnsupportedOperationException e) {
+                CherrygramLogger.e(e);
             }
         }
-        return false;
+
+        WindowManager mgr = (WindowManager) ApplicationLoader.applicationContext.getSystemService(Context.WINDOW_SERVICE);
+        return mgr.getDefaultDisplay().getRotation();
     }
 
-    public final void m3813() {
-        Context context;
-        this.f3586 = -1;
-        if (this.f3629 == null || (context = this.f3638) == null) {
-            return;
-        }
-        try {
-            ((CameraManager) context.getSystemService(DeeplinkHelper.DeepLinksRepo.CG_Camera)).unregisterTorchCallback(this.f3629);
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-        this.f3629 = null;
-    }
-
-    @Override // defpackage.CherryZoomSliderView.ZoomController
-    public boolean isFrontface() {
-        return this.f3640;
-    }
-
-    public final VideoCapture m3814() {
-        return m3695(CameraXUtils.getVideoQuality());
-    }
-
-    public void initCamera(final Context context, boolean z, final Runnable runnable) {
-        this.f3638 = context;
-        this.f3640 = z;
-        final ListenableFuture listenableFuture = ProcessCameraProvider.getInstance(context);
-        listenableFuture.addListener(new Runnable() { // from class: ぶ
-            @Override // java.lang.Runnable
-            public final void run() {
-                CameraXController.this.m3739(listenableFuture, context, runnable);
-            }
-        }, ContextCompat.getMainExecutor(context));
-    }
-
-    public final void m3816(float f) {
-        if (this.f3584 && this.f3613 != null && !Float.isNaN(f) && m3775() && m3797(f) == this.f3630) {
-            m3802(m3823(f));
-        }
-    }
-
-    public int m3817() {
-        if (m3767()) {
-            return Math.max(1, this.f3576.mainMaxTorchStrength);
-        }
-        Camera camera = this.f3613;
-        if (camera == null) {
-            return 1;
-        }
-        return m3711(camera.getCameraInfo());
-    }
-
-    public final void m3818() {
-        this.f3576 = null;
-        boolean zM3729 = false;
-        try {
-            List listFilter = CameraSelector.DEFAULT_BACK_CAMERA.filter(this.f3624.getAvailableCameraInfos());
-            if (!listFilter.isEmpty()) {
-                CameraInfo cameraInfo = (CameraInfo) listFilter.get(0);
-                this.f3576 = CameraXUtils.findSeparateUltraWide(this.f3624, cameraInfo);
-                this.f3620 = CameraXUtils.getMaxZoomRatio(cameraInfo);
-            }
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-        Boolean bool = this.f3600;
-        if (bool == null) {
-            zM3729 = m3729();
-        } else if (bool.booleanValue() && this.f3576 != null) {
-            zM3729 = true;
-        }
-        this.f3630 = zM3729;
-        this.f3600 = null;
-    }
-
-    public final void m3819(final int i) {
-        AndroidUtilities.runOnUIThread(new Runnable() { // from class: 㞤
-            @Override // java.lang.Runnable
-            public final void run() {
-                CameraXController.this.m3784(i);
-            }
-        }, 120L);
-    }
-
-    public final void m3820() {
-        this.f3586 = -1;
-        if (this.f3587 != null) {
-            m3755(false, 0);
-        }
-    }
-
-    public void closeCamera() {
-        m3820();
-        m3813();
-        ProcessCameraProvider ur9Var = this.f3624;
-        if (ur9Var != null) {
-            ur9Var.unbindAll();
-        }
-        CameraXLifecycle r1 = this.f3609;
-        if (r1 != null) {
-            r1.destroy();
-        }
-    }
-
-    public final void m3822(File file, boolean z)  {
-        long seconds=0;
-        MediaMetadataRetriever retriever=null;
-        try {
-            retriever=new MediaMetadataRetriever(); retriever.setDataSource(file.getAbsolutePath());
-            String duration=retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
-            if(duration!=null) seconds=(int)Math.ceil(Long.parseLong(duration)/1000.0f);
-        } catch(Exception error) { FileLog.e(error); }
-        finally { if(retriever!=null) try { retriever.release(); } catch(Exception error) { FileLog.e(error); } }
-        Bitmap bitmap=SendMessagesHelper.createVideoThumbnail(file.getAbsolutePath(),1);
-        if(bitmap!=null && z) {
-            Bitmap mirrored=Bitmap.createBitmap(bitmap.getWidth(),bitmap.getHeight(),Bitmap.Config.ARGB_8888);
-            Canvas canvas=new Canvas(mirrored);
-            canvas.scale(-1f,1f,mirrored.getWidth()/2f,mirrored.getHeight()/2f);
-            canvas.drawBitmap(bitmap,0f,0f,(Paint)null); bitmap.recycle(); bitmap=mirrored;
-        }
-        final Bitmap thumb=bitmap;
-        final File thumbFile=new File(FileLoader.getDirectory(4),"-2147483648_"+SharedConfig.getLastLocalId()+".jpg");
-        if(thumb!=null) try(FileOutputStream stream=new FileOutputStream(thumbFile)) {
-            thumb.compress(Bitmap.CompressFormat.JPEG,87,stream);
-        } catch(IOException error) { FileLog.e(error); }
-        SharedConfig.saveConfig(); final long durationSeconds=seconds;
-        AndroidUtilities.runOnUIThread(()->m3803(thumbFile,thumb,durationSeconds));
-    }
-
-    @Override // defpackage.CherryZoomSliderView.ZoomController
-    public float[] getZoomPresets() {
-        if (m3775()) {
-            return new float[]{this.f3576.factor};
-        }
-        if (this.f3613 == null || this.f3638 == null) {
-            return null;
-        }
-        boolean zM3489 = CherrygramCameraConfig.INSTANCE.getFixZoomSlider();
-        Camera camera = this.f3574;
-        Camera camera2 = this.f3613;
-        if (camera != camera2 || this.f3623 != zM3489) {
-            this.f3574 = camera2;
-            this.f3623 = zM3489;
-            Range rangeM3708 = getZoomRatioRange(camera2.getCameraInfo());
-            this.f3615 = m3681(this.f3638, this.f3613.getCameraInfo(), rangeM3708 != null ? ((Float) rangeM3708.getLower()).floatValue() : getMinZoomRatio(), false);
-        }
-        return this.f3615;
-    }
-
-    public final float m3823(float f) {
-        return this.f3630 ? f / this.f3576.factor : Math.max(1.0f, f);
-    }
-
-    public void detachExternalCamera() {
-        m3820();
-        m3813();
-        this.f3613 = null;
-        m3734();
-        this.f3605 = false;
-        this.f3621 = false;
+    private float mix(Float x, Float y, Float f) {
+        return x * (1 - f) + y * f;
     }
 
     public interface LensSwitchListener {
-        void onLensSettled();
+        default void onLensSwitchStarted(boolean ultraWide) {
+        }
 
-        default void onLensSwitchStarted(boolean z) {
+        default void onLensSettled() {
         }
     }
+
+    public interface LensSwitcher {
+        boolean canSwitchLens();
+
+        void switchLens(boolean ultraWide);
+    }
+
+    public static class CameraLifecycle implements LifecycleOwner {
+        private final LifecycleRegistry lifecycleRegistry;
+
+        public CameraLifecycle() {
+            lifecycleRegistry = new LifecycleRegistry(this);
+            lifecycleRegistry.setCurrentState(Lifecycle.State.CREATED);
+        }
+
+        public void start() {
+            try {
+                lifecycleRegistry.setCurrentState(Lifecycle.State.RESUMED);
+            } catch (IllegalStateException ignored) {
+            }
+        }
+
+        public void stop() {
+            try {
+                lifecycleRegistry.setCurrentState(Lifecycle.State.DESTROYED);
+            } catch (IllegalStateException ignored) {
+            }
+        }
+
+        public void pause() {
+            if (isDestroyed()) {
+                return;
+            }
+            try {
+                lifecycleRegistry.setCurrentState(Lifecycle.State.CREATED);
+            } catch (IllegalStateException ignored) {
+            }
+        }
+
+        public boolean isDestroyed() {
+            return lifecycleRegistry.getCurrentState() == Lifecycle.State.DESTROYED;
+        }
+
+        @NonNull
+        public Lifecycle getLifecycle() {
+            return lifecycleRegistry;
+        }
+    }
+
+    @IntDef({CAMERA_NONE, CAMERA_AUTO, CAMERA_HDR, CAMERA_NIGHT})
+    @Retention(RetentionPolicy.SOURCE)
+    @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+    public @interface EffectFacing {
+    }
+
 }

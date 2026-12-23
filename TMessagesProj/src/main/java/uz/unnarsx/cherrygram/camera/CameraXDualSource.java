@@ -1,152 +1,119 @@
-/* Cherrygram 2022-2026, github.com/arsLan4k1390 and contributors.
- * KiraXgram APK reconstruction. GPL-3.0-or-later; see ADDITIONAL_TERMS.md.
- * Controller bindings documented in docs/recovery/dual-camera.md.
+/**
+ * This is the source code of Cherrygram for Android.
+ *
+ * We do not and cannot prevent the use of our code,
+ * but be respectful and credit the original author.
+ *
+ * Copyright github.com/arsLan4k1390, 2022-2026.
+ *
+ * Licensed under the GNU GPL v. 3 or later, with the additional terms
+ * in ADDITIONAL_TERMS.md at the root of the repository.
  */
-package uz.unnarsx.cherrygram.camera;
-import androidx.core.content.ContextCompat;
-import androidx.camera.lifecycle.ProcessCameraProvider;
-import org.telegram.messenger.camera.CameraSessionWrapper;
-import uz.unnarsx.cherrygram.core.configs.CherrygramCameraConfig;
 
+package uz.unnarsx.cherrygram.camera;
+
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Rect;
 import android.graphics.SurfaceTexture;
 import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraManager;
+import android.hardware.Camera;
 import android.os.Build;
 import android.util.Range;
-import android.util.Size;
 import android.view.Surface;
 import android.view.WindowManager;
+
+import androidx.annotation.OptIn;
 import androidx.camera.camera2.interop.Camera2CameraInfo;
-import androidx.camera.core.Camera;
+import androidx.camera.camera2.interop.ExperimentalCamera2Interop;
+import androidx.camera.core.AspectRatio;
 import androidx.camera.core.CameraInfo;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ConcurrentCamera;
 import androidx.camera.core.ExposureState;
 import androidx.camera.core.FocusMeteringAction;
+import androidx.camera.core.MeteringPoint;
 import androidx.camera.core.Preview;
 import androidx.camera.core.SurfaceOrientedMeteringPointFactory;
 import androidx.camera.core.SurfaceRequest;
-import androidx.camera.core.UseCase;
 import androidx.camera.core.UseCaseGroup;
 import androidx.camera.core.resolutionselector.AspectRatioStrategy;
 import androidx.camera.core.resolutionselector.ResolutionSelector;
 import androidx.camera.core.resolutionselector.ResolutionStrategy;
+import androidx.camera.lifecycle.ProcessCameraProvider;
+import androidx.core.content.ContextCompat;
+
 import com.google.common.util.concurrent.ListenableFuture;
+
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.FileLog;
+import org.telegram.messenger.camera.CameraSessionWrapper;
+import org.telegram.messenger.camera.Size;
+
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Executor;
-import org.telegram.messenger.FileLog;
-import org.telegram.messenger.AndroidUtilities;
-import uz.unnarsx.cherrygram.core.helpers.DeeplinkHelper;
+
+import uz.unnarsx.cherrygram.core.configs.CherrygramCameraConfig;
 
 public class CameraXDualSource {
 
-    public static Boolean f4108;
+    private static Boolean dualSupported;
 
-    public final Runnable f4109;
+    private final Context context;
+    private final Executor mainExecutor;
+    private final CameraXController.CameraLifecycle lifecycle = new CameraXController.CameraLifecycle();
+    private final CameraXController controller;
+    private final ArrayList<Session> sessions = new ArrayList<>();
+    private ProcessCameraProvider provider;
+    private boolean mainFront;
+    private boolean bindScheduled;
+    private boolean released;
+    private Runnable onMainCameraChanged;
+    private Runnable onError;
 
-    public boolean f4110;
+    private final Runnable bindRunnable = this::bind;
 
-    public final Executor f4111;
-
-    public Runnable f4112;
-
-    public Runnable f4113;
-
-    public final CameraXLifecycle f4114;
-
-    public final ArrayList f4115;
-
-    public final CameraXController f4116;
-
-    public boolean f4117;
-
-    public boolean f4118;
-
-    public ProcessCameraProvider f4119;
-
-    public final Context f4120;
-
-    public interface SessionCallback {
-        void onOpened(Session c0635);
-    }
-
-    public CameraXDualSource(Context context, boolean z) {
-        CameraXLifecycle r0 = new CameraXLifecycle();
-        this.f4114 = r0;
-        this.f4115 = new ArrayList();
-        this.f4109 = new Runnable() { // from class: ཞ
-            @Override // java.lang.Runnable
-            public final void run() {
-                CameraXDualSource.this.rebind();
+    public CameraXDualSource(Context context, boolean mainFront) {
+        this.context = context;
+        this.mainFront = mainFront;
+        mainExecutor = ContextCompat.getMainExecutor(context);
+        controller = new CameraXController(lifecycle, new SurfaceOrientedMeteringPointFactory(1f, 1f), (Preview.SurfaceProvider) null);
+        final ListenableFuture<ProcessCameraProvider> future = ProcessCameraProvider.getInstance(context);
+        future.addListener(() -> {
+            try {
+                provider = future.get();
+            } catch (Exception e) {
+                FileLog.e(e);
+                return;
             }
-        };
-        this.f4120 = context;
-        this.f4117 = z;
-        Executor executor = ContextCompat.getMainExecutor(context);
-        this.f4111 = executor;
-        this.f4116 = new CameraXController(r0, new SurfaceOrientedMeteringPointFactory(1.0f, 1.0f), null);
-        final ListenableFuture listenableFuture = ProcessCameraProvider.getInstance(context);
-        listenableFuture.addListener(new Runnable() { // from class: ᣐ
-            @Override // java.lang.Runnable
-            public final void run() {
-                CameraXDualSource.this.onProviderReady(listenableFuture);
+            if (!sessions.isEmpty()) {
+                scheduleBind();
             }
-        }, executor);
-    }
-
-    public static org.telegram.messenger.camera.Size estimateDisplaySize() {
-        return CherrygramCameraConfig.INSTANCE.getCameraAspectRatio() == 0 ? estimateDisplaySize(1920, 1080) : estimateDisplaySize(1440, 1080);
-    }
-
-    public static org.telegram.messenger.camera.Size estimateDisplaySize(int i, int i2) {
-        float f;
-        int iM4815 = CherrygramCameraConfig.INSTANCE.getCameraAspectRatio();
-        if (iM4815 == 2) {
-            f = 1.0f;
-        } else {
-            f = iM4815 == 0 ? 1.7777778f : 1.3333334f;
-        }
-        int iMax = Math.max(i, i2);
-        int iMin = Math.min(i, i2);
-        float f2 = iMax;
-        float f3 = iMin;
-        if (f2 / f3 > f) {
-            iMax = Math.round(f3 * f);
-        } else {
-            iMin = Math.round(f2 / f);
-        }
-        return new org.telegram.messenger.camera.Size(iMax & (-16), iMin & (-16));
+        }, mainExecutor);
     }
 
     public static boolean isDualSupported(Context context) {
-        Boolean boolValueOf = f4108;
-        if (boolValueOf == null) {
-            boolean z = false;
-            if (Build.VERSION.SDK_INT >= 30) {
+        if (dualSupported == null) {
+            boolean supported = false;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 try {
-                    CameraManager cameraManager = (CameraManager) context.getSystemService(DeeplinkHelper.DeepLinksRepo.CG_Camera);
-                    Iterator<Set<String>> it = cameraManager.getConcurrentCameraIds().iterator();
-                    while (it.hasNext()) {
-                        Iterator<String> it2 = it.next().iterator();
-                        boolean z2 = false;
-                        boolean z3 = false;
-                        while (it2.hasNext()) {
-                            Integer num = (Integer) cameraManager.getCameraCharacteristics(it2.next()).get(CameraCharacteristics.LENS_FACING);
-                            if (num != null) {
-                                if (num.intValue() == 0) {
-                                    z2 = true;
-                                } else if (num.intValue() == 1) {
-                                    z3 = true;
-                                }
+                    CameraManager manager = (CameraManager) context.getSystemService(Context.CAMERA_SERVICE);
+                    for (Set<String> ids : manager.getConcurrentCameraIds()) {
+                        boolean front = false, back = false;
+                        for (String id : ids) {
+                            Integer facing = manager.getCameraCharacteristics(id).get(CameraCharacteristics.LENS_FACING);
+                            if (facing == null) continue;
+                            if (facing == CameraCharacteristics.LENS_FACING_FRONT) {
+                                front = true;
+                            } else if (facing == CameraCharacteristics.LENS_FACING_BACK) {
+                                back = true;
                             }
                         }
-                        if (z2 && z3) {
-                            z = true;
+                        if (front && back) {
+                            supported = true;
                             break;
                         }
                     }
@@ -154,432 +121,435 @@ public class CameraXDualSource {
                     FileLog.e(e);
                 }
             }
-            boolValueOf = Boolean.valueOf(z);
-            f4108 = boolValueOf;
+            dualSupported = supported;
         }
-        return boolValueOf.booleanValue();
+        return dualSupported;
     }
 
-    public Session open(boolean z, SurfaceTexture surfaceTexture, SessionCallback interfaceC0634) {
-        if (this.f4118) {
+    public static Size estimateDisplaySize() {
+        return CherrygramCameraConfig.INSTANCE.getCameraAspectRatio() == CherrygramCameraConfig.Camera16to9
+                ? toDisplaySize(1920, 1080)
+                : toDisplaySize(1440, 1080);
+    }
+
+    private static Size toDisplaySize(int width, int height) {
+        final int ratio = CherrygramCameraConfig.INSTANCE.getCameraAspectRatio();
+        final float target = ratio == CherrygramCameraConfig.Camera1to1 ? 1f : ratio == CherrygramCameraConfig.Camera16to9 ? 16f / 9f : 4f / 3f;
+        int longSide = Math.max(width, height), shortSide = Math.min(width, height);
+        if (longSide / (float) shortSide > target) {
+            longSide = Math.round(shortSide * target);
+        } else {
+            shortSide = Math.round(longSide / target);
+        }
+        return new Size(longSide & ~15, shortSide & ~15);
+    }
+
+    public CameraXController getController() {
+        return controller;
+    }
+
+    public void setOnMainCameraChanged(Runnable listener) {
+        onMainCameraChanged = listener;
+    }
+
+    public void setOnError(Runnable listener) {
+        onError = listener;
+    }
+
+    public float getMainExposureValue() {
+        final Session main = findSession(mainFront);
+        if (main == null || main.camera == null) {
+            return .5f;
+        }
+        final ExposureState state = main.camera.getCameraInfo().getExposureState();
+        final Range<Integer> range = state.getExposureCompensationRange();
+        if (!state.isExposureCompensationSupported() || range.getUpper() <= range.getLower()) {
+            return .5f;
+        }
+        return (state.getExposureCompensationIndex() - range.getLower()) / (float) (range.getUpper() - range.getLower());
+    }
+
+    public void setMainFront(boolean front) {
+        if (mainFront == front) {
+            return;
+        }
+        mainFront = front;
+        if (onMainCameraChanged != null) {
+            onMainCameraChanged.run();
+        }
+        final Session main = findSession(front);
+        if (main != null && main.camera != null) {
+            controller.attachCamera(context, main.camera, front);
+            controller.notifyZoomSettled();
+        }
+    }
+
+    public Session open(boolean front, SurfaceTexture texture, OnConfigured onConfigured) {
+        if (released) {
             return null;
         }
-        Session c0635M4422 = findSession(z);
-        if (c0635M4422 != null) {
-            c0635M4422.f4128 = true;
-            this.f4115.remove(c0635M4422);
+        final Session previous = findSession(front);
+        if (previous != null) {
+            previous.destroyed = true;
+            sessions.remove(previous);
         }
-        Session c0635 = new Session(this, z, surfaceTexture, interfaceC0634);
-        this.f4115.add(c0635);
-        scheduleRebind();
-        return c0635;
+        final Session session = new Session(this, front, texture, onConfigured);
+        sessions.add(session);
+        scheduleBind();
+        return session;
     }
 
-    public final void onZoomReady(Session c0635, Camera camera) {
-        if (c0635.f4129 == camera && c0635.f4124 == this.f4117) {
-            this.f4116.notifyCameraReady();
+    private void close(Session session) {
+        session.destroyed = true;
+        if (!sessions.remove(session) || released) {
+            return;
+        }
+        if (sessions.isEmpty()) {
+            unbind();
+        } else {
+            scheduleBind();
         }
     }
 
-    public void setOnError(Runnable runnable) {
-        this.f4112 = runnable;
+    public void release() {
+        if (released) {
+            return;
+        }
+        released = true;
+        AndroidUtilities.cancelRunOnUIThread(bindRunnable);
+        for (Session session : sessions) {
+            session.destroyed = true;
+        }
+        sessions.clear();
+        unbind();
+        lifecycle.stop();
     }
 
-    public final Session findSession(boolean z) {
-        ArrayList arrayList = this.f4115;
-        int size = arrayList.size();
-        int i = 0;
-        while (i < size) {
-            Object obj = arrayList.get(i);
-            i++;
-            Session c0635 = (Session) obj;
-            if (c0635.f4124 == z) {
-                return c0635;
+    private Session findSession(boolean front) {
+        for (Session session : sessions) {
+            if (session.front == front) {
+                return session;
             }
         }
         return null;
     }
 
-    public final void onProviderReady(ListenableFuture listenableFuture) {
-        try {
-            this.f4119 = (ProcessCameraProvider) listenableFuture.get();
-            if (this.f4115.isEmpty()) {
-                return;
-            }
-            scheduleRebind();
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-    }
-
-    public final Preview createPreview(final Session c0635) {
-        int i = CherrygramCameraConfig.INSTANCE.getCameraAspectRatio() == 0 ? 1 : 0;
-        Preview previewBuild = new Preview.Builder().setResolutionSelector(new ResolutionSelector.Builder().setAspectRatioStrategy(new AspectRatioStrategy(i, 1)).setResolutionStrategy(new ResolutionStrategy(i != 0 ? new Size(1920, 1080) : new Size(1440, 1080), 3)).build()).build();
-        previewBuild.setSurfaceProvider(this.f4111, new Preview.SurfaceProvider() { // from class: ᬕ
-            public final void onSurfaceRequested(SurfaceRequest surfaceRequest) {
-                CameraXDualSource.this.onSurfaceRequested(c0635, surfaceRequest);
-            }
-        });
-        return previewBuild;
-    }
-
-    public final CameraInfo[] findConcurrentPair() {
-        Iterator it = this.f4119.getAvailableConcurrentCameraInfos().iterator();
-        while (true) {
-            CameraInfo cameraInfo = null;
-            if (!it.hasNext()) {
-                return null;
-            }
-            CameraInfo cameraInfo2 = null;
-            for (CameraInfo cameraInfo3 : (List<CameraInfo>) it.next()) {
-                if (cameraInfo3.getLensFacing() == 0) {
-                    if (cameraInfo == null) {
-                        cameraInfo = cameraInfo3;
-                    }
-                } else if (cameraInfo3.getLensFacing() == 1 && cameraInfo2 == null) {
-                    cameraInfo2 = cameraInfo3;
-                }
-            }
-            if (cameraInfo != null && cameraInfo2 != null) {
-                return new CameraInfo[]{cameraInfo, cameraInfo2};
-            }
-        }
-    }
-
-    public void setMainFront(boolean z) {
-        if (this.f4117 != z) {
-            this.f4117 = z;
-            Runnable runnable = this.f4113;
-            if (runnable != null) {
-                runnable.run();
-            }
-            Session c0635M4422 = findSession(z);
-            if (c0635M4422 == null || c0635M4422.f4129 == null) {
-                return;
-            }
-            this.f4116.attachExternalCamera(this.f4120, c0635M4422.f4129, z);
-            this.f4116.notifyCameraReady();
-        }
-    }
-
-    public final void closeSession(Session c0635) {
-        c0635.f4128 = true;
-        if (!this.f4115.remove(c0635) || this.f4118) {
+    private void scheduleBind() {
+        if (bindScheduled) {
             return;
         }
-        if (this.f4115.isEmpty()) {
-            unbind();
-        } else {
-            scheduleRebind();
-        }
+        bindScheduled = true;
+        AndroidUtilities.runOnUIThread(bindRunnable, 50);
     }
 
-    public void release() {
-        if (this.f4118) {
-            return;
-        }
-        this.f4118 = true;
-        AndroidUtilities.cancelRunOnUIThread(this.f4109);
-        ArrayList arrayList = this.f4115;
-        int size = arrayList.size();
-        int i = 0;
-        while (i < size) {
-            Object obj = arrayList.get(i);
-            i++;
-            ((Session) obj).f4128 = true;
-        }
-        this.f4115.clear();
-        unbind();
-        this.f4114.destroy();
-    }
-
-    public final void onSurfaceRequested(Session c0635, SurfaceRequest surfaceRequest) {
-        if (this.f4118 || c0635.f4128) {
-            surfaceRequest.willNotProvideSurface();
-            return;
-        }
-        Size resolution = surfaceRequest.getResolution();
-        try {
-            c0635.f4126.setDefaultBufferSize(resolution.getWidth(), resolution.getHeight());
-            final Surface surface = new Surface(c0635.f4126);
-            surfaceRequest.provideSurface(surface, this.f4111, new androidx.core.util.Consumer<SurfaceRequest.Result>() { // from class: 㯰
-                public final void accept(SurfaceRequest.Result obj) {
-                    surface.release();
-                }
-            });
-            c0635.f4127 = resolution;
-            c0635.f4121 = true;
-            c0635.f4125.onOpened(c0635);
-        } catch (Exception e) {
-            FileLog.e(e);
-            surfaceRequest.willNotProvideSurface();
-        }
-    }
-
-    public final void unbind() {
-        this.f4116.detachExternalCamera();
-        ProcessCameraProvider ProcessCameraProviderVar = this.f4119;
-        if (ProcessCameraProviderVar != null) {
+    private void unbind() {
+        controller.detachCamera();
+        if (provider != null) {
             try {
-                ProcessCameraProviderVar.unbindAll();
+                provider.unbindAll();
             } catch (Exception e) {
                 FileLog.e(e);
             }
         }
     }
 
-    public float getMainExposureValue() {
-        Session c0635M4422 = findSession(this.f4117);
-        if (c0635M4422 != null && c0635M4422.f4129 != null) {
-            ExposureState exposureState = c0635M4422.f4129.getCameraInfo().getExposureState();
-            Range exposureCompensationRange = exposureState.getExposureCompensationRange();
-            if (exposureState.isExposureCompensationSupported() && ((Integer) exposureCompensationRange.getUpper()).intValue() > ((Integer) exposureCompensationRange.getLower()).intValue()) {
-                return CameraZoomMath.normalizeExposure(exposureState.getExposureCompensationIndex(), ((Integer) exposureCompensationRange.getLower()).intValue(), ((Integer) exposureCompensationRange.getUpper()).intValue());
-            }
-        }
-        return 0.5f;
-    }
-
-    public void setOnMainCameraChanged(Runnable runnable) {
-        this.f4113 = runnable;
-    }
-
-    public CameraXController getController() {
-        return this.f4116;
-    }
-
-    public final void rebind() {
-        int i = 0;
-        this.f4110 = false;
-        if (this.f4118 || this.f4119 == null || this.f4115.isEmpty()) {
+    @SuppressLint({"RestrictedApi", "UnsafeOptInUsageError"})
+    private void bind() {
+        bindScheduled = false;
+        if (released || provider == null || sessions.isEmpty()) {
             return;
         }
         try {
             unbind();
-            ArrayList arrayList = this.f4115;
-            int size = arrayList.size();
-            int i2 = 0;
-            while (i2 < size) {
-                Object obj = arrayList.get(i2);
-                i2++;
-                ((Session) obj).f4129 = null;
+            for (Session session : sessions) {
+                session.camera = null;
             }
-            this.f4114.start();
-            if (this.f4115.size() > 1) {
-                CameraInfo[] cameraInfoArrM4425 = findConcurrentPair();
-                if (cameraInfoArrM4425 == null) {
+            lifecycle.start();
+            if (sessions.size() > 1) {
+                final CameraInfo[] pair = findConcurrentPair();
+                if (pair == null) {
                     throw new UnsupportedOperationException("No concurrent front + back camera pair");
                 }
-                ArrayList arrayList2 = new ArrayList();
-                ArrayList arrayList3 = this.f4115;
-                int size2 = arrayList3.size();
-                int i3 = 0;
-                while (i3 < size2) {
-                    Object obj2 = arrayList3.get(i3);
-                    i3++;
-                    Session c0635 = (Session) obj2;
-                    arrayList2.add(new ConcurrentCamera.SingleCameraConfig(cameraInfoArrM4425[!c0635.f4124 ? 1 : 0].getCameraSelector(), new UseCaseGroup.Builder().addUseCase(createPreview(c0635)).build(), this.f4114));
+                final List<ConcurrentCamera.SingleCameraConfig> configs = new ArrayList<>();
+                for (Session session : sessions) {
+                    configs.add(new ConcurrentCamera.SingleCameraConfig(
+                            pair[session.front ? 0 : 1].getCameraSelector(),
+                            new UseCaseGroup.Builder().addUseCase(createPreview(session)).build(),
+                            lifecycle
+                    ));
                 }
-                for (Camera camera : this.f4119.bindToLifecycle(arrayList2).getCameras()) {
-                    Session c0635M4422 = findSession(camera.getCameraInfo().getLensFacing() == 0);
-                    if (c0635M4422 != null) {
-                        c0635M4422.f4129 = camera;
+                final ConcurrentCamera concurrent = provider.bindToLifecycle(configs);
+                for (androidx.camera.core.Camera camera : concurrent.getCameras()) {
+                    final Session session = findSession(camera.getCameraInfo().getLensFacing() == CameraSelector.LENS_FACING_FRONT);
+                    if (session != null) {
+                        session.camera = camera;
                     }
                 }
             } else {
-                Session c0636 = (Session) this.f4115.get(0);
-                c0636.f4129 = this.f4119.bindToLifecycle(this.f4114, c0636.f4124 ? CameraSelector.DEFAULT_FRONT_CAMERA : CameraSelector.DEFAULT_BACK_CAMERA, new UseCase[]{createPreview(c0636)});
+                final Session session = sessions.get(0);
+                session.camera = provider.bindToLifecycle(
+                        lifecycle,
+                        session.front ? CameraSelector.DEFAULT_FRONT_CAMERA : CameraSelector.DEFAULT_BACK_CAMERA,
+                        createPreview(session)
+                );
             }
-            ArrayList arrayList4 = this.f4115;
-            int size3 = arrayList4.size();
-            while (i < size3) {
-                Object obj3 = arrayList4.get(i);
-                i++;
-                configureCamera((Session) obj3);
+            for (Session session : sessions) {
+                setupCamera(session);
             }
         } catch (Exception e) {
             FileLog.e(e);
             unbind();
-            Runnable runnable = this.f4112;
-            if (runnable != null) {
-                runnable.run();
+            if (onError != null) {
+                onError.run();
             }
         }
     }
 
-    public final void scheduleRebind() {
-        if (this.f4110) {
-            return;
+    private CameraInfo[] findConcurrentPair() {
+        for (List<CameraInfo> group : provider.getAvailableConcurrentCameraInfos()) {
+            CameraInfo front = null, back = null;
+            for (CameraInfo info : group) {
+                if (info.getLensFacing() == CameraSelector.LENS_FACING_FRONT) {
+                    if (front == null) front = info;
+                } else if (info.getLensFacing() == CameraSelector.LENS_FACING_BACK) {
+                    if (back == null) back = info;
+                }
+            }
+            if (front != null && back != null) {
+                return new CameraInfo[] { front, back };
+            }
         }
-        this.f4110 = true;
-        AndroidUtilities.runOnUIThread(this.f4109, 50L);
+        return null;
     }
 
-    public final void configureCamera(final Session c0635) {
-        final Camera camera = c0635.f4129;
-        if (camera != null) {
+    private Preview createPreview(Session session) {
+        final boolean wide = CherrygramCameraConfig.INSTANCE.getCameraAspectRatio() == CherrygramCameraConfig.Camera16to9;
+        final Preview preview = new Preview.Builder()
+                .setResolutionSelector(new ResolutionSelector.Builder()
+                        .setAspectRatioStrategy(new AspectRatioStrategy(
+                                wide ? AspectRatio.RATIO_16_9 : AspectRatio.RATIO_4_3,
+                                AspectRatioStrategy.FALLBACK_RULE_AUTO
+                        ))
+                        .setResolutionStrategy(new ResolutionStrategy(
+                                wide ? new android.util.Size(1920, 1080) : new android.util.Size(1440, 1080),
+                                ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER
+                        ))
+                        .build())
+                .build();
+        preview.setSurfaceProvider(mainExecutor, request -> provideSurface(session, request));
+        return preview;
+    }
+
+    private void provideSurface(Session session, SurfaceRequest request) {
+        if (released || session.destroyed) {
+            request.willNotProvideSurface();
+            return;
+        }
+        final android.util.Size resolution = request.getResolution();
+        final Surface surface;
+        try {
+            session.texture.setDefaultBufferSize(resolution.getWidth(), resolution.getHeight());
+            surface = new Surface(session.texture);
+        } catch (Exception e) {
+            FileLog.e(e);
+            request.willNotProvideSurface();
+            return;
+        }
+        request.provideSurface(surface, mainExecutor, result -> surface.release());
+        session.resolution = resolution;
+        session.initiated = true;
+        session.onConfigured.run(session);
+    }
+
+    @OptIn(markerClass = ExperimentalCamera2Interop.class)
+    private void setupCamera(Session session) {
+        final androidx.camera.core.Camera camera = session.camera;
+        if (camera == null) {
+            return;
+        }
+        try {
+            final Integer sensorOrientation = Camera2CameraInfo.from(camera.getCameraInfo()).getCameraCharacteristic(CameraCharacteristics.SENSOR_ORIENTATION);
+            if (sensorOrientation != null) {
+                session.sensorOrientation = sensorOrientation;
+            }
+        } catch (Exception e) {
+            FileLog.e(e);
+        }
+        final boolean main = session.front == mainFront;
+        if (!main && controller.useCaptureRequestOptions()) {
             try {
-                Integer num = (Integer) Camera2CameraInfo.from(camera.getCameraInfo()).getCameraCharacteristic(CameraCharacteristics.SENSOR_ORIENTATION);
-                if (num != null) {
-                    c0635.f4123 = num.intValue();
-                }
+                controller.applyCaptureRequestOptions(camera, session.front, 0);
             } catch (Exception e) {
                 FileLog.e(e);
             }
-            boolean z = c0635.f4124 == this.f4117;
-            if (!z && this.f4116.usesCaptureRequestOptions()) {
-                try {
-                    this.f4116.applyCaptureRequestOptions(camera, c0635.f4124, 0);
-                } catch (Exception e2) {
-                    FileLog.e(e2);
+        }
+        final ListenableFuture<Void> zoom = camera.getCameraControl().setZoomRatio(CameraXController.computeBaselineZoomRatio(camera.getCameraInfo(), session.front));
+        if (main) {
+            controller.attachCamera(context, camera, session.front);
+            zoom.addListener(() -> {
+                if (session.camera == camera && session.front == mainFront) {
+                    controller.notifyZoomSettled();
                 }
-            }
-            ListenableFuture zoomRatio = camera.getCameraControl().setZoomRatio(CameraXController.getInitialZoomRatio(camera.getCameraInfo(), c0635.f4124));
-            if (z) {
-                this.f4116.attachExternalCamera(this.f4120, camera, c0635.f4124);
-                zoomRatio.addListener(new Runnable() { // from class: ᴕ
-                    @Override // java.lang.Runnable
-                    public final void run() {
-                        CameraXDualSource.this.onZoomReady(c0635, camera);
-                    }
-                }, this.f4111);
-            }
+            }, mainExecutor);
         }
     }
 
+    public interface OnConfigured {
+        void run(Session session);
+    }
+
     public static class Session extends CameraSessionWrapper {
+        private final CameraXDualSource source;
+        public final boolean front;
+        private final SurfaceTexture texture;
+        private final OnConfigured onConfigured;
+        private androidx.camera.core.Camera camera;
+        private volatile android.util.Size resolution;
+        private volatile boolean initiated;
+        private boolean destroyed;
+        private int sensorOrientation;
 
-        public volatile boolean f4121;
-
-        public final CameraXDualSource f4122;
-
-        public int f4123;
-
-        public final boolean f4124;
-
-        public final SessionCallback f4125;
-
-        public final SurfaceTexture f4126;
-
-        public volatile Size f4127;
-
-        public boolean f4128;
-
-        public Camera f4129;
-
-        public Session(CameraXDualSource c0633, boolean z, SurfaceTexture surfaceTexture, SessionCallback interfaceC0634) {
-            this.f4122 = c0633;
-            this.f4124 = z;
-            this.f4126 = surfaceTexture;
-            this.f4125 = interfaceC0634;
-            this.f4123 = z ? 270 : 90;
+        private Session(CameraXDualSource source, boolean front, SurfaceTexture texture, OnConfigured onConfigured) {
+            this.source = source;
+            this.front = front;
+            this.texture = texture;
+            this.onConfigured = onConfigured;
+            sensorOrientation = front ? 270 : 90;
         }
 
-        public boolean equals(Object obj) {
-            return obj == this;
+        public android.util.Size getResolution() {
+            return resolution;
         }
 
-        public int hashCode() {
-            return System.identityHashCode(this);
+        public Size getDisplaySize() {
+            final android.util.Size resolution = this.resolution;
+            return resolution == null ? estimateDisplaySize() : toDisplaySize(resolution.getWidth(), resolution.getHeight());
         }
 
+        @Override
+        public boolean isInitiated() {
+            return initiated && !destroyed;
+        }
+
+        @Override
         public int getWorldAngle() {
             return 0;
         }
 
-        public void focusToRect(Rect rect, Rect rect2) {
-            if (this.f4129 == null) {
-                return;
-            }
-            this.f4129.getCameraControl().startFocusAndMetering(new FocusMeteringAction.Builder(new SurfaceOrientedMeteringPointFactory(1.0f, 1.0f).createPoint(Math.max(0.0f, Math.min(1.0f, (rect.centerX() + 1000) / 2000.0f)), Math.max(0.0f, Math.min(1.0f, (rect.centerY() + 1000) / 2000.0f))), 7).build());
-        }
-
-        public boolean isSameTakePictureOrientation() {
-            return true;
-        }
-
-        public boolean isInitiated() {
-            return this.f4121 && !this.f4128;
-        }
-
-        public Size getResolution() {
-            return this.f4127;
-        }
-
-        public int getCameraId() {
-            return this.f4124 ? 1 : 0;
-        }
-
+        @Override
         public int getCurrentOrientation() {
-            int i = 0;
+            return getDisplayOrientation();
+        }
+
+        @Override
+        public int getDisplayOrientation() {
+            int degrees = 0;
             try {
-                int rotation = ((WindowManager) this.f4122.f4120.getSystemService("window")).getDefaultDisplay().getRotation();
-                if (rotation == 1) {
-                    i = 90;
-                } else if (rotation == 2) {
-                    i = 180;
-                } else if (rotation == 3) {
-                    i = 270;
+                switch (((WindowManager) source.context.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRotation()) {
+                    case Surface.ROTATION_90: degrees = 90; break;
+                    case Surface.ROTATION_180: degrees = 180; break;
+                    case Surface.ROTATION_270: degrees = 270; break;
                 }
             } catch (Exception e) {
                 FileLog.e(e);
             }
-            boolean z = this.f4124;
-            int i2 = this.f4123;
-            return z ? (360 - ((i2 + i) % 360)) % 360 : ((i2 - i) + 360) % 360;
-        }
-
-        public void setZoom(float f) {
-            Camera camera = this.f4129;
-            if (camera != null) {
-                camera.getCameraControl().setLinearZoom(f);
+            if (front) {
+                return (360 - (sensorOrientation + degrees) % 360) % 360;
+            } else {
+                return (sensorOrientation - degrees + 360) % 360;
             }
         }
 
-        public String getCurrentFlashMode() {
-            return "off";
+        @Override
+        public int getCameraId() {
+            return front ? 1 : 0;
         }
 
+        @Override
+        public void stopVideoRecording() {
+        }
+
+        @Override
+        public void setOptimizeForBarcode(boolean optimize) {
+        }
+
+        @Override
+        public void setCurrentFlashMode(String flashMode) {
+        }
+
+        @Override
+        public String getCurrentFlashMode() {
+            return Camera.Parameters.FLASH_MODE_OFF;
+        }
+
+        @Override
+        public String getNextFlashMode() {
+            return Camera.Parameters.FLASH_MODE_OFF;
+        }
+
+        @Override
         public boolean hasFlashModes() {
             return false;
         }
 
-        public String getNextFlashMode() {
-            return "off";
+        @Override
+        public void setFlipFront(boolean flip) {
         }
 
-        public org.telegram.messenger.camera.Size getDisplaySize() {
-            Size size = this.f4127;
-            return size == null ? CameraXDualSource.estimateDisplaySize() : CameraXDualSource.estimateDisplaySize(size.getWidth(), size.getHeight());
+        @Override
+        public boolean isSameTakePictureOrientation() {
+            return true;
         }
 
-        public void destroy(boolean z, Runnable runnable, Runnable runnable2) {
-            if (runnable != null) {
-                runnable.run();
-            }
-            this.f4122.closeSession(this);
-            if (runnable2 != null) {
-                AndroidUtilities.runOnUIThread(runnable2);
-            }
-        }
-
-        public void stopVideoRecording() {
-        }
-
+        @Override
         public void updateRotation() {
         }
 
+        @Override
+        public void setZoom(float zoom) {
+            if (camera != null) {
+                camera.getCameraControl().setLinearZoom(zoom);
+            }
+        }
+
+        @Override
+        public void focusToRect(Rect focusRect, Rect meteringRect) {
+            if (camera == null) {
+                return;
+            }
+            final float x = Math.max(0f, Math.min(1f, (focusRect.centerX() + 1000) / 2000f));
+            final float y = Math.max(0f, Math.min(1f, (focusRect.centerY() + 1000) / 2000f));
+            final MeteringPoint point = new SurfaceOrientedMeteringPointFactory(1f, 1f).createPoint(x, y);
+            camera.getCameraControl().startFocusAndMetering(new FocusMeteringAction.Builder(
+                    point, FocusMeteringAction.FLAG_AF | FocusMeteringAction.FLAG_AE | FocusMeteringAction.FLAG_AWB
+            ).build());
+        }
+
+        @Override
+        public void destroy(boolean async, Runnable before, Runnable after) {
+            if (before != null) {
+                before.run();
+            }
+            source.close(this);
+            if (after != null) {
+                AndroidUtilities.runOnUIThread(after);
+            }
+        }
+
+        @Override
         public Object getObject() {
             return this;
         }
 
-        public void setOptimizeForBarcode(boolean z) {
+        @Override
+        public boolean equals(Object obj) {
+            return obj == this;
         }
 
-        public void setCurrentFlashMode(String str) {
-        }
-
-        public void setFlipFront(boolean z) {
+        @Override
+        public int hashCode() {
+            return System.identityHashCode(this);
         }
     }
+
 }
