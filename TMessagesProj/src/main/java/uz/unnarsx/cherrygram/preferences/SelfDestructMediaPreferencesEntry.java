@@ -20,6 +20,7 @@ import uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper;
 public class SelfDestructMediaPreferencesEntry extends BaseCGPreferencesEntry {
 
   private static final int MASTER_ROW = 1;
+  private static final int FREEZE_ROW = 2;
 
   @Override
   protected CharSequence getTitle() {
@@ -49,12 +50,24 @@ public class SelfDestructMediaPreferencesEntry extends BaseCGPreferencesEntry {
             .setLocked(!access)
             .slug("enabled"));
     items.add(UItem.asShadow(getString(R.string.X5BurnSettingsNote)));
+
+    // The counter freeze lives here, not in Ghost: it is part of what this feature does to a
+    // message, and it must be readable next to the explanation of the burn.
+    items.add(
+        SettingsHelper.asSwitchCG(
+                FREEZE_ROW,
+                getString(R.string.X5BurnFreezeTitle),
+                getString(R.string.X5BurnFreezeDescription))
+            .setChecked(X5BurnConfig.freezeSelected(currentAccount))
+            .setLocked(!access)
+            .slug("freeze"));
+    items.add(UItem.asShadow(getString(R.string.X5BurnFreezeNote)));
     items.add(UItem.asShadow(null));
   }
 
   @Override
   protected void onClick(UItem item, View view, int position, float x, float y) {
-    if (item.id != MASTER_ROW) return;
+    if (item.id != MASTER_ROW && item.id != FREEZE_ROW) return;
     if (!X5BurnConfig.hasAccess(currentAccount)) {
       // locked for this account: shake + the usual "learn more" bulletin, without storing anything
       AndroidUtilities.shakeViewSpring(view);
@@ -62,7 +75,11 @@ public class SelfDestructMediaPreferencesEntry extends BaseCGPreferencesEntry {
       showDonateBulletin();
       return;
     }
-    X5BurnConfig.set(currentAccount, !X5BurnConfig.selected(currentAccount));
+    if (item.id == FREEZE_ROW) {
+      X5BurnConfig.setFreeze(currentAccount, !X5BurnConfig.freezeSelected(currentAccount));
+    } else {
+      X5BurnConfig.set(currentAccount, !X5BurnConfig.selected(currentAccount));
+    }
     updateRows(true);
   }
 }

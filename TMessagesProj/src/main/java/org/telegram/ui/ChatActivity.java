@@ -17067,8 +17067,25 @@ public class ChatActivity extends BaseFragment implements
         }
     }
 
+    /**
+     * Whether the freeze switch keeps this media's countdown from ever starting. Only incoming
+     * self-destructing media, only while the feature is on for this account, and never for a burn
+     * the user asked for by name: x5BurnNow reports on purpose.
+     */
+    private boolean x5BurnFreezeApplies(MessageObject messageObject) {
+        if (messageObject == null || messageObject.isOut() || !messageObject.isSecretMedia()) {
+            return false;
+        }
+        return X5BurnConfig.freezeActive(currentAccount);
+    }
+
     public Runnable sendSecretMessageRead(MessageObject messageObject, boolean readNow) {
         if (messageObject == null || messageObject.isOut() || !messageObject.isSecretMedia() || messageObject.messageOwner.destroyTime != 0 || messageObject.messageOwner.ttl <= 0) {
+            return null;
+        }
+        if (x5BurnFreezeApplies(messageObject)) {
+            // frozen counter: opening the media sends nothing and schedules nothing, so neither the
+            // server nor this device starts counting down
             return null;
         }
         if (readNow) {
@@ -17099,6 +17116,9 @@ public class ChatActivity extends BaseFragment implements
     private Runnable sendSecretMediaDelete(MessageObject messageObject) {
         if (messageObject == null || messageObject.isOut() || !messageObject.isSecretMedia() || messageObject.messageOwner.ttl != 0x7FFFFFFF) {
             return null;
+        }
+        if (x5BurnFreezeApplies(messageObject)) {
+            return null; // frozen counter: closing the viewer must not consume the media either
         }
         final long taskId = getMessagesController().createDeleteShowOnceTask(dialog_id, messageObject.getId());
         messageObject.forceExpired = true;
@@ -36842,6 +36862,12 @@ public class ChatActivity extends BaseFragment implements
             messagesController.markMessageAsRead(dialogId, message.random_id, ttl);
         } else {
             messagesController.markMessageAsRead2(dialogId, mid, null, ttl, 0, !once);
+        }
+        if (uz.unnarsx.cherrygram.ghost.X5GhostConfig.suppressRead(op.account, dialogId)) {
+            // Ghost mode swallows readMessageContents before it reaches the socket, so the packet
+            // above was faked locally and the sender's copy is untouched. Say so instead of
+            // claiming a burn that only happened on this device.
+            x5BurnNotice(R.string.X5BurnGhostMuted, R.raw.chats_infotip);
         }
         if (once) {
             messageObject.forceExpired = true;

@@ -1118,6 +1118,13 @@
     <string name="X5BurnDescription">Subscription only • Save the media, then burn it</string>
     <string name="X5BurnSwitchDescription">Show the save-then-burn entry in the media menu</string>
     <string name="X5BurnSettingsNote">Nothing is downloaded or saved on its own. The entry only appears for a self-destructing photo, video or voice message that is already on this device, and a copy is always created before the original is burned. Turning this off hides the entry and cancels any run that has not finished, without burning anything.</string>
+    <string name="X5BurnFreezeTitle">Freeze self-destruct counter</string>
+    <string name="X5BurnFreezeDescription">Opening the media does not start the countdown</string>
+    <string name="X5BurnFreezeNote">While this is on: opening a self-destructing photo, video or voice message sends no report to the server, starts no countdown and deletes nothing. You can open the same media again in this build, and the sender keeps their copy.
+
+Choosing Burn from the menu is still a real burn: it tells the server you opened the media, so it is destroyed on both sides after its own timer, and the sender sees that you opened it. That report cannot be hidden.
+
+This switch works only while the save-then-burn switch is on, and only for this account; turning the feature off restores official Telegram behaviour.</string>
     <string name="X5BurnMenuEntry">Self-destruct media</string>
     <string name="X5BurnSaveGallery">Burn and save to Gallery</string>
     <string name="X5BurnSaveDevice">Burn and save to the device</string>
@@ -1142,6 +1149,7 @@
     <string name="X5BurnTimeoutGallery">Saving to the Gallery did not confirm in time. Nothing was burned.</string>
     <string name="X5BurnTimeoutDevice">Saving to the device did not confirm in time. Nothing was burned.</string>
     <string name="X5BurnCancelled">Operation cancelled. Nothing was burned.</string>
+    <string name="X5BurnGhostMuted">Ghost mode mutes the read report in this chat, so the media was removed from this device only and the sender's copy is untouched. Turn Ghost off for this chat, or add it as an exception, to make the burn real.</string>
     <string name="X5BurnCaptionTooLong">The sender data is too long for a Saved Messages caption. Nothing was burned.</string>
     <string name="X5BurnSavedGallery">Saved to the Gallery, then burned</string>
     <string name="X5BurnSavedDevice">Saved on the device, then burned</string>
