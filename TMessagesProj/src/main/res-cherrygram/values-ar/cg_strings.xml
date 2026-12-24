@@ -1090,7 +1090,10 @@
     <string name="X5BurnFailedDecrypt">تعذّر فك تشفير الوسائط على هذا الجهاز، ولم يتم حرق أي شيء.</string>
     <string name="X5BurnFailedGallery">فشل الحفظ في المعرض، ولم يتم حرق أي شيء.</string>
     <string name="X5BurnFailedSaved">فشل الحفظ في الرسائل المحفوظة، ولم يتم حرق أي شيء.</string>
-    <string name="X5BurnTimeoutSaved">لم تكتمل عملية الحفظ في الرسائل المحفوظة في الوقت المحدد، ولم يتم حرق أي شيء.</string>
+    <string name="X5BurnTimeoutSaved">لم يصل تأكيد الحفظ في الرسائل المحفوظة خلال المهلة، وقد تكتمل النسخة لاحقًا. لم يتم حرق أي شيء.</string>
+    <string name="X5BurnTimeoutGallery">لم يصل تأكيد الحفظ في المعرض خلال المهلة. لم يتم حرق أي شيء.</string>
+    <string name="X5BurnCancelled">تم إلغاء العملية. لم يتم حرق أي شيء.</string>
+    <string name="X5BurnCaptionTooLong">بيانات المرسل أطول من الحد المسموح لنص الرسائل المحفوظة. لم يتم حرق أي شيء.</string>
     <string name="X5BurnSavedGallery">تم الحفظ في المعرض ثم الحرق</string>
     <string name="X5BurnSavedSaved">تم الحفظ في الرسائل المحفوظة ثم الحرق</string>
     <string name="X5BurnDone">تم حرق الوسائط</string>

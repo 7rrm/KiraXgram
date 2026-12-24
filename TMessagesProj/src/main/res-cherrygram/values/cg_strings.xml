@@ -1131,7 +1131,10 @@
     <string name="X5BurnFailedDecrypt">The media could not be decrypted on this device. Nothing was burned.</string>
     <string name="X5BurnFailedGallery">Saving to the Gallery failed. Nothing was burned.</string>
     <string name="X5BurnFailedSaved">Saving to Saved Messages failed. Nothing was burned.</string>
-    <string name="X5BurnTimeoutSaved">Saving to Saved Messages did not finish in time. Nothing was burned.</string>
+    <string name="X5BurnTimeoutSaved">Saving to Saved Messages did not confirm in time; the copy may still arrive. Nothing was burned.</string>
+    <string name="X5BurnTimeoutGallery">Saving to the Gallery did not confirm in time. Nothing was burned.</string>
+    <string name="X5BurnCancelled">Operation cancelled. Nothing was burned.</string>
+    <string name="X5BurnCaptionTooLong">The sender data is too long for a Saved Messages caption. Nothing was burned.</string>
     <string name="X5BurnSavedGallery">Saved to the Gallery, then burned</string>
     <string name="X5BurnSavedSaved">Saved to Saved Messages, then burned</string>
     <string name="X5BurnDone">Media burned</string>

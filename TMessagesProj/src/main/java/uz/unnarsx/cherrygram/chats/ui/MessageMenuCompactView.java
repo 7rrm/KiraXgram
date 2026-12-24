@@ -30,12 +30,14 @@ import uz.unnarsx.cherrygram.donates.DonatesManager;
 /** APK wv5. Drawable resource IDs resolved using the APK's resources.arsc table. */
 public final class MessageMenuCompactView extends LinearLayout {
     private final ChatActivity chat;
+    private final MessageObject messageObject;
     private final LinearLayout row;
     public MessageMenuCompactView(ChatActivity chat, MessageObject message, int optionCount,
             boolean reply, boolean replyDirectly, boolean edit, boolean forward,
             boolean copy, boolean copyPhoto, boolean copyLink, boolean delete) {
         super(chat.getContext());
         this.chat=chat;
+        this.messageObject=message;
         setOrientation(VERTICAL);setGravity(Gravity.CENTER_HORIZONTAL);
         row=new LinearLayout(getContext());row.setOrientation(HORIZONTAL);row.setGravity(Gravity.CENTER);
         CherrygramMessagesConfig c=CherrygramMessagesConfig.INSTANCE;
@@ -53,6 +55,11 @@ public final class MessageMenuCompactView extends LinearLayout {
         else if(delete)actions.add(new Action(R.drawable.msg_delete,1));
         if(forward && (c.getShowForward() || c.getShowForwardWoAuthorship())) actions.add(new Action(R.drawable.msg_forward,2,2017,forward,forward && c.getShowForwardWoAuthorship()));
         if(c.getShowJSON() && chat.getMessageMenuHelper().allowNewMessageMenu())actions.add(new Action(R.drawable.icon_json_solar,2022));
+        // X5Gram: save-then-burn entry for self-destructing media; a plain press opens the three choices
+        if(chat.allowSelfDestructMediaEntry(message)) {
+            boolean unlocked=chat.isSelfDestructMediaUnlocked();
+            actions.add(new Action(R.drawable.filled_fire,ChatActivity.OPTION_X5_BURN_MEDIA,null,unlocked,false,!unlocked));
+        }
         if(!CherrygramAppearanceConfig.INSTANCE.ola() && !c.alo())actions.clear();
         for(Action action:actions)addAction(action);
         if(optionCount>0 && !actions.isEmpty())addView(chat.getMessageMenuHelper().createGap(getContext(),chat.getResourceProvider()),LayoutHelper.createLinear(-1,8));
@@ -77,7 +84,13 @@ public final class MessageMenuCompactView extends LinearLayout {
         }
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);int margin=AndroidUtilities.dp(6);lp.setMargins(margin,margin,margin,margin);
         row.addView(frame,lp);
-        if(!action.enabled){icon.setAlpha(0.4f);return;}
+        if(!action.enabled&&!action.locked){icon.setAlpha(0.4f);return;}
+        if(action.primary==ChatActivity.OPTION_X5_BURN_MEDIA){
+            // locked runs stay dimmed but still answer, so the subscription notice can be shown
+            if(action.locked)icon.setAlpha(0.4f);
+            icon.setOnClickListener(v->chat.openSelfDestructBurnMenu(messageObject));
+            return;
+        }
         icon.setOnClickListener(v->chat.processSelectedOption(action.primary));
         if(action.secondary!=null && action.secondaryEnabled){
             ScaleStateListAnimator.apply(icon,0.1f,1.5f);
@@ -85,9 +98,10 @@ public final class MessageMenuCompactView extends LinearLayout {
         }
     }
     private static final class Action {
-        final int icon,primary;final Integer secondary;final boolean enabled,secondaryEnabled;
-        Action(int icon,int primary){this(icon,primary,null,true,false);}
-        Action(int icon,int primary,int secondary){this(icon,primary,Integer.valueOf(secondary),true,true);}
-        Action(int icon,int primary,Integer secondary,boolean enabled,boolean secondaryEnabled){this.icon=icon;this.primary=primary;this.secondary=secondary;this.enabled=enabled;this.secondaryEnabled=secondaryEnabled;}
+        final int icon,primary;final Integer secondary;final boolean enabled,secondaryEnabled,locked;
+        Action(int icon,int primary){this(icon,primary,null,true,false,false);}
+        Action(int icon,int primary,int secondary){this(icon,primary,Integer.valueOf(secondary),true,true,false);}
+        Action(int icon,int primary,Integer secondary,boolean enabled,boolean secondaryEnabled){this(icon,primary,secondary,enabled,secondaryEnabled,false);}
+        Action(int icon,int primary,Integer secondary,boolean enabled,boolean secondaryEnabled,boolean locked){this.icon=icon;this.primary=primary;this.secondary=secondary;this.enabled=enabled;this.secondaryEnabled=secondaryEnabled;this.locked=locked;}
     }
 }
