@@ -35964,10 +35964,6 @@ public class ChatActivity extends BaseFragment implements
     private static final String X5_BURN_PARAM = "x5_burn_token";
     private static final String X5_BURN_TEMP_DIR = "x5_burn";
     private static final long X5_BURN_TIMEOUT_MS = 120000;
-    /** How often to look for the media while the loader fetches it after a burn was chosen. */
-    private static final long X5_BURN_DOWNLOAD_POLL_MS = 400;
-    /** A little over two minutes of waiting for the download, then the run reports and burns nothing. */
-    private static final int X5_BURN_DOWNLOAD_POLLS = 320;
     // An abandoned copy is only ever removed once it is older than this: after a timeout or a
     // cancellation the uploader may still be reading the file, and a file that is still needed
     // must never be deleted. The directory belongs to this feature alone, so nothing else is swept.
@@ -36514,93 +36510,6 @@ public class ChatActivity extends BaseFragment implements
         }
     }
 
-    /** Receives the prepared media file, after a download when the device did not have it. */
-    private interface X5SourceReady {
-        void onSource(X5BurnSource source); // may be called from the loader queue
-    }
-
-    /**
-     * Runs {@link #x5PrepareDecryptedFile} and, when the media is not on this device yet, asks the
-     * loader for it and keeps looking until it arrives or the wait budget runs out. Choosing the
-     * option is the consent: nothing is fetched before a press, but a press no longer needs the
-     * file to have been downloaded by hand first. Never waits on the calling thread.
-     */
-    private void x5PrepareSourceAsync(X5BurnOperation op, X5SourceReady ready) {
-        Utilities.globalQueue.postRunnable(() -> {
-            final X5BurnSource source = x5PrepareDecryptedFile(op);
-            if (source.file != null || !source.incomplete || op.finished()) {
-                ready.onSource(source);
-                return;
-            }
-            if (!x5StartBurnDownload(op)) {
-                ready.onSource(source); // nothing this client can fetch: report as before
-                return;
-            }
-            x5PollBurnSource(op, ready, 0);
-        });
-    }
-
-    private void x5PollBurnSource(X5BurnOperation op, X5SourceReady ready, int attempt) {
-        if (attempt >= X5_BURN_DOWNLOAD_POLLS) {
-            AndroidUtilities.runOnUIThread(() -> ready.onSource(new X5BurnSource(null, true, false)));
-            return;
-        }
-        x5Schedule(op, () -> Utilities.globalQueue.postRunnable(() -> {
-            if (op.finished()) {
-                ready.onSource(new X5BurnSource(null, false, false)); // aborted: the callers drop this
-                return;
-            }
-            final X5BurnSource source = x5PrepareDecryptedFile(op);
-            if (source.file != null || !source.incomplete) {
-                ready.onSource(source);
-                return;
-            }
-            if (!x5BurnDownloadInFlight(op)) {
-                ready.onSource(source); // the loader stopped: report instead of waiting for nothing
-                return;
-            }
-            x5PollBurnSource(op, ready, attempt + 1);
-        }), X5_BURN_DOWNLOAD_POLL_MS);
-    }
-
-    /**
-     * Starts the fetch. Parameters copied from ChatMessageCell.fileAttach for this exact media
-     * type, so the file lands in the same cache layout (encrypted or plain) that
-     * x5PrepareDecryptedFile already knows how to read.
-     */
-    private boolean x5StartBurnDownload(X5BurnOperation op) {
-        final MessageObject messageObject = op.target;
-        final FileLoader fileLoader = FileLoader.getInstance(op.account);
-        final TLRPC.Document document = messageObject.getDocument();
-        if (document != null) {
-            if (fileLoader.isLoadingFile(FileLoader.getAttachFileName(document))) {
-                return true; // already on its way
-            }
-            fileLoader.loadFile(document, messageObject, FileLoader.PRIORITY_NORMAL,
-                    (MessageObject.isVideoDocument(document) || messageObject.isVoiceOnce() || messageObject.isRoundOnce())
-                            && messageObject.shouldEncryptPhotoOrVideo() ? 2 : 0);
-            return true;
-        }
-        final TLRPC.PhotoSize photo = FileLoader.getClosestPhotoSizeWithSize(messageObject.photoThumbs, AndroidUtilities.getPhotoSize());
-        if (photo != null) {
-            fileLoader.loadFile(ImageLocation.getForObject(photo, messageObject.photoThumbsObject), messageObject, null,
-                    FileLoader.PRIORITY_NORMAL, messageObject.shouldEncryptPhotoOrVideo() ? 2 : 0);
-            return true;
-        }
-        return false;
-    }
-
-    private boolean x5BurnDownloadInFlight(X5BurnOperation op) {
-        final MessageObject messageObject = op.target;
-        final FileLoader fileLoader = FileLoader.getInstance(op.account);
-        final TLRPC.Document document = messageObject.getDocument();
-        if (document != null) {
-            return fileLoader.isLoadingFile(FileLoader.getAttachFileName(document));
-        }
-        final TLRPC.PhotoSize photo = FileLoader.getClosestPhotoSizeWithSize(messageObject.photoThumbs, AndroidUtilities.getPhotoSize());
-        return photo != null && fileLoader.isLoadingFile(FileLoader.getAttachFileName(photo));
-    }
-
     private boolean x5IsDecodableImage(String path) {
         try {
             android.graphics.BitmapFactory.Options options = new android.graphics.BitmapFactory.Options();
@@ -36644,7 +36553,9 @@ public class ChatActivity extends BaseFragment implements
         final int timeoutRes = toAudioFolder ? R.string.X5BurnTimeoutDevice : R.string.X5BurnTimeoutGallery;
         final int failedRes = toAudioFolder ? R.string.X5BurnFailedDevice : R.string.X5BurnFailedGallery;
         x5BurnNotice(workingRes, R.raw.chats_infotip);
-        x5PrepareSourceAsync(op, source -> AndroidUtilities.runOnUIThread(() -> {
+        Utilities.globalQueue.postRunnable(() -> {
+            final X5BurnSource source = x5PrepareDecryptedFile(op);
+            AndroidUtilities.runOnUIThread(() -> {
                 if (op.finished()) {
                     x5ReleaseOperation(op, false); // aborted while the media was being prepared
                     return;
@@ -36700,7 +36611,8 @@ public class ChatActivity extends BaseFragment implements
                     FileLog.e(e);
                     x5AbortOperation(op, failedRes, ownsFile);
                 }
-        }));
+            });
+        });
     }
 
     /** Save to Saved Messages first; burn only once Telegram acknowledged the sent message. */
@@ -36718,7 +36630,8 @@ public class ChatActivity extends BaseFragment implements
             return;
         }
         x5BurnNotice(R.string.X5BurnWorkingSaved, R.raw.chats_infotip);
-        x5PrepareSourceAsync(op, source -> {
+        Utilities.globalQueue.postRunnable(() -> {
+            final X5BurnSource source = x5PrepareDecryptedFile(op);
             File copy = null;
             TLRPC.TL_photo photo = null;
             TLRPC.TL_document documentCopy = null;

@@ -1117,7 +1117,7 @@
     <string name="X5BurnTitle">Save self-destructing media</string>
     <string name="X5BurnDescription">Subscription only • Save the media, then burn it</string>
     <string name="X5BurnSwitchDescription">Show the save-then-burn entry in the media menu</string>
-    <string name="X5BurnSettingsNote">Nothing is downloaded or saved on its own. The entry only appears for a self-destructing photo, video or voice message that is already on this device, and a copy is always created before the original is burned. Turning this off hides the entry and cancels any run that has not finished, without burning anything.</string>
+    <string name="X5BurnSettingsNote">Nothing is downloaded or saved on its own. The entry only appears for a self-destructing photo, video or voice message that is already on this device, and a copy is always created before the original is burned. The media has to be downloaded on this device already: if it is not, a message asks you to download it first and nothing is saved or burned. Turning this off hides the entry and cancels any run that has not finished, without burning anything.</string>
     <string name="X5BurnFreezeTitle">Freeze self-destruct counter</string>
     <string name="X5BurnFreezeDescription">Opening the media does not start the countdown</string>
     <string name="X5BurnFreezeNote">While this is on: opening a self-destructing photo, video or voice message sends no report to the server, starts no countdown and deletes nothing. You can open the same media again in this build, and the sender keeps their copy.
@@ -1140,7 +1140,7 @@ This switch works only while the save-then-burn switch is on, and only for this 
     <string name="X5BurnWorkingGallery">Saving to the Gallery…</string>
     <string name="X5BurnWorkingDevice">Saving to the audio folder on the device…</string>
     <string name="X5BurnWorkingSaved">Saving to Saved Messages…</string>
-    <string name="X5BurnNotDownloaded">The media is not fully downloaded on this device. Nothing was burned.</string>
+    <string name="X5BurnNotDownloaded">Please download the media first and try again. Nothing was saved and nothing was burned.</string>
     <string name="X5BurnFailedDecrypt">The media could not be decrypted on this device. Nothing was burned.</string>
     <string name="X5BurnFailedGallery">Saving to the Gallery failed. Nothing was burned.</string>
     <string name="X5BurnFailedDevice">Saving to the device failed. Nothing was burned.</string>

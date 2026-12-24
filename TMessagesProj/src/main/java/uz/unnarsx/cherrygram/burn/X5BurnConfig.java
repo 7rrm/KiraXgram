@@ -38,7 +38,8 @@ public final class X5BurnConfig {
         PremiumLicense.FEATURE_SELF_DESTRUCT_MEDIA, account);
   }
 
-  public static SharedPreferences prefs(int account) {
+  /** Backing file of this account alone; nothing outside the class needs to touch it. */
+  private static SharedPreferences prefs(int account) {
     return ApplicationLoader.applicationContext.getSharedPreferences(
         "x5_burn_" + UserConfig.getInstance(account).getClientUserId(), 0);
   }
