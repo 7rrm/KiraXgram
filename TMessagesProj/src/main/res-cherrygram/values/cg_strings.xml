@@ -1149,7 +1149,7 @@ This switch works only while the save-then-burn switch is on, and only for this 
     <string name="X5BurnTimeoutGallery">Saving to the Gallery did not confirm in time. Nothing was burned.</string>
     <string name="X5BurnTimeoutDevice">Saving to the device did not confirm in time. Nothing was burned.</string>
     <string name="X5BurnCancelled">Operation cancelled. Nothing was burned.</string>
-    <string name="X5BurnGhostMuted">Ghost mode mutes the read report in this chat, so the media was removed from this device only and the sender's copy is untouched. Turn Ghost off for this chat, or add it as an exception, to make the burn real.</string>
+    <string name="X5BurnGhostMuted">Ghost mode mutes the read report in this chat, so the media was removed from this device only and the sender\'s copy is untouched. Turn Ghost off for this chat, or add it as an exception, to make the burn real.</string>
     <string name="X5BurnCaptionTooLong">The sender data is too long for a Saved Messages caption. Nothing was burned.</string>
     <string name="X5BurnSavedGallery">Saved to the Gallery, then burned</string>
     <string name="X5BurnSavedDevice">Saved on the device, then burned</string>
