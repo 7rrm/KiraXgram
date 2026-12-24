@@ -60,6 +60,9 @@ public class SelfDestructMediaPreferencesEntry extends BaseCGPreferencesEntry {
                 getString(R.string.X5BurnFreezeDescription))
             .setChecked(X5BurnConfig.freezeSelected(currentAccount))
             .setLocked(!access)
+            // same shape as the ghost page: with the feature switch off the freeze keeps the value
+            // the user chose, shown dimmed and inert, instead of being silently reset
+            .setEnabled(X5BurnConfig.active(currentAccount))
             .slug("freeze"));
     items.add(UItem.asShadow(getString(R.string.X5BurnFreezeNote)));
     items.add(UItem.asShadow(null));
@@ -76,6 +79,9 @@ public class SelfDestructMediaPreferencesEntry extends BaseCGPreferencesEntry {
       return;
     }
     if (item.id == FREEZE_ROW) {
+      if (!X5BurnConfig.active(currentAccount)) {
+        return; // dimmed: the feature switch is off, so this choice stays as stored
+      }
       X5BurnConfig.setFreeze(currentAccount, !X5BurnConfig.freezeSelected(currentAccount));
     } else {
       X5BurnConfig.set(currentAccount, !X5BurnConfig.selected(currentAccount));

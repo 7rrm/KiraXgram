@@ -32,6 +32,15 @@ public final class X5GhostController {
 
   private X5GhostController() {}
 
+  /**
+   * Lets exactly this request reach the server even while ghost suppression covers its dialog.
+   * Consumed once by intercept(), so nothing else about ghost mode changes. Used by an explicit
+   * burn, whose whole point is that the server learns the media was opened.
+   */
+  public static void allowOnce(int account, TLObject request) {
+    if (request != null) bypass.put(request, account);
+  }
+
   /** Content receipts carry message IDs only; retain the caller-known signed dialog per request. */
   public static void bindDialog(int account, TLObject request, long dialogId) {
     dialogContexts.put(

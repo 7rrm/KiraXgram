@@ -1122,7 +1122,7 @@
     <string name="X5BurnFreezeDescription">Opening the media does not start the countdown</string>
     <string name="X5BurnFreezeNote">While this is on: opening a self-destructing photo, video or voice message sends no report to the server, starts no countdown and deletes nothing. You can open the same media again in this build, and the sender keeps their copy.
 
-Choosing Burn from the menu is still a real burn: it tells the server you opened the media, so it is destroyed on both sides after its own timer, and the sender sees that you opened it. That report cannot be hidden.
+Choosing Burn from the menu is still a real burn: it tells the server you opened the media even when Ghost mode mutes read reports, so it is destroyed on both sides after its own timer, and the sender sees that you opened it. That report cannot be hidden.
 
 This switch works only while the save-then-burn switch is on, and only for this account; turning the feature off restores official Telegram behaviour.</string>
     <string name="X5BurnMenuEntry">Self-destruct media</string>
@@ -1149,7 +1149,6 @@ This switch works only while the save-then-burn switch is on, and only for this 
     <string name="X5BurnTimeoutGallery">Saving to the Gallery did not confirm in time. Nothing was burned.</string>
     <string name="X5BurnTimeoutDevice">Saving to the device did not confirm in time. Nothing was burned.</string>
     <string name="X5BurnCancelled">Operation cancelled. Nothing was burned.</string>
-    <string name="X5BurnGhostMuted">Ghost mode mutes the read report in this chat, so the media was removed from this device only and the sender\'s copy is untouched. Turn Ghost off for this chat, or add it as an exception, to make the burn real.</string>
     <string name="X5BurnCaptionTooLong">The sender data is too long for a Saved Messages caption. Nothing was burned.</string>
     <string name="X5BurnSavedGallery">Saved to the Gallery, then burned</string>
     <string name="X5BurnSavedDevice">Saved on the device, then burned</string>

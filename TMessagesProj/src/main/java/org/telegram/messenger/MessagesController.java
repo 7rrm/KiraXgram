@@ -12669,6 +12669,15 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void markMessageAsRead2(long dialogId, int mid, TLRPC.InputChannel inputChannel, int ttl, long taskId, boolean createDeleteTask) {
+        markMessageAsRead2(dialogId, mid, inputChannel, ttl, taskId, createDeleteTask, false);
+    }
+
+    /**
+     * @param forceGhostBypass send the content receipt even when ghost mode suppresses read reports
+     *                         for this dialog. Only an explicit user action may ask for it, because
+     *                         this receipt is what tells the sender that their media was opened.
+     */
+    public void markMessageAsRead2(long dialogId, int mid, TLRPC.InputChannel inputChannel, int ttl, long taskId, boolean createDeleteTask, boolean forceGhostBypass) {
         if (mid == 0 || ttl < 0) {
             return;
         }
@@ -12705,6 +12714,9 @@ public class MessagesController extends BaseController implements NotificationCe
             TLRPC.TL_channels_readMessageContents req = new TLRPC.TL_channels_readMessageContents();
             req.channel = inputChannel;
             req.id.add(mid);
+            if (forceGhostBypass) {
+                uz.unnarsx.cherrygram.ghost.X5GhostController.allowOnce(currentAccount, req);
+            }
             getConnectionsManager().sendRequest(req, (response, error) -> {
                 if (newTaskId != 0) {
                     getMessagesStorage().removePendingTask(newTaskId);
@@ -12714,6 +12726,9 @@ public class MessagesController extends BaseController implements NotificationCe
             TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
             uz.unnarsx.cherrygram.ghost.X5GhostController.bindDialog(currentAccount, req, dialogId);
             req.id.add(mid);
+            if (forceGhostBypass) {
+                uz.unnarsx.cherrygram.ghost.X5GhostController.allowOnce(currentAccount, req);
+            }
             getConnectionsManager().sendRequest(req, (response, error) -> {
                 if (error == null) {
                     TLRPC.TL_messages_affectedMessages res = (TLRPC.TL_messages_affectedMessages) response;
