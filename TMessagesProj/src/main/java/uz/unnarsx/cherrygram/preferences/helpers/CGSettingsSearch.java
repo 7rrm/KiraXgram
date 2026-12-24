@@ -250,6 +250,10 @@ public class CGSettingsSearch {
         row("deleteAccount", R.string.SP_DeleteAccount, R.string.LocalMiscellaneousCache);
 
         screen(DeepLinksRepo.CG_About, R.string.CGP_Header_About, R.drawable.settings_info_filled_solar);
+
+        // X5Gram: the self-destructing media page is a screen of its own, so its name is searchable
+        screen("self_destruct_media", R.string.X5BurnTitle, R.drawable.burn_solar);
+        row("enabled", R.string.X5BurnSwitchDescription, R.string.X5BurnTitle);
     }
 
     private void screen(String key, int titleRes, int icon) {
