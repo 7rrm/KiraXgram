@@ -1071,4 +1071,33 @@
     <string name="Of">%1$d من %2$d</string>
     <string name="SaveForNotifications">حفظ للإشعارات</string>
     <string name="ProfileBotPreviewTab">معاينة</string>
+
+    <!-- X5Gram: save self-destructing media, then burn -->
+    <string name="X5BurnMenuEntry">الوسائط ذاتية الإتلاف</string>
+    <string name="X5BurnSaveGallery">حرق وحفظ في المعرض</string>
+    <string name="X5BurnSaveSaved">حرق وحفظ في الرسائل المحفوظة</string>
+    <string name="X5BurnOnly">حرق فقط</string>
+    <string name="X5BurnConfirmTitle">حرق هذه الوسائط؟</string>
+    <string name="X5BurnConfirmMessage">لن تُحفظ أي نسخة على هذا الجهاز وستُزال الوسائط من الطرفين. لا يمكن التراجع عن ذلك.</string>
+    <string name="X5BurnConfirmAction">حرق</string>
+    <string name="X5BurnLocked">يتطلب الاشتراك الكامل</string>
+    <string name="X5BurnLearnMore">معرفة المزيد</string>
+    <string name="X5BurnBenefit">8. ميزة **حفظ الوسائط ذاتية الإتلاف**.</string>
+    <string name="X5BurnPending">يتم تنفيذ العملية على هذه الوسائط، انتظر قليلًا</string>
+    <string name="X5BurnWorkingGallery">جارٍ الحفظ في المعرض…</string>
+    <string name="X5BurnWorkingSaved">جارٍ الحفظ في الرسائل المحفوظة…</string>
+    <string name="X5BurnNotDownloaded">لم يكتمل تنزيل الوسائط على هذا الجهاز، ولم يتم حرق أي شيء.</string>
+    <string name="X5BurnFailedDecrypt">تعذّر فك تشفير الوسائط على هذا الجهاز، ولم يتم حرق أي شيء.</string>
+    <string name="X5BurnFailedGallery">فشل الحفظ في المعرض، ولم يتم حرق أي شيء.</string>
+    <string name="X5BurnFailedSaved">فشل الحفظ في الرسائل المحفوظة، ولم يتم حرق أي شيء.</string>
+    <string name="X5BurnTimeoutSaved">لم تكتمل عملية الحفظ في الرسائل المحفوظة في الوقت المحدد، ولم يتم حرق أي شيء.</string>
+    <string name="X5BurnSavedGallery">تم الحفظ في المعرض ثم الحرق</string>
+    <string name="X5BurnSavedSaved">تم الحفظ في الرسائل المحفوظة ثم الحرق</string>
+    <string name="X5BurnDone">تم حرق الوسائط</string>
+    <string name="X5BurnUnknown">غير معروف</string>
+    <string name="X5BurnNoUsername">لا يوجد</string>
+    <string name="X5BurnCaptionPhoto">ᯓ X5GRAM - حفـظ الصوره الذاتيه 🖼️\n⋆─┄─┄─┄─┄─┄─┄─⋆\n⌔ مࢪحبـاً .. عـزيـزي 🫂\n⌔ تـم حفظ الصوره الذاتيه ... ☑️ ❝\n⌔ معلومـات المـرسـل :-\n• الاسم : %1$s\n• اليوزر : %2$s\n• الايدي : %3$s</string>
+    <string name="X5BurnCaptionVideo">ᯓ X5GRAM - حفـظ الفيديو الذاتي 🎥\n⋆─┄─┄─┄─┄─┄─┄─⋆\n⌔ مࢪحبـاً .. عـزيـزي 🫂\n⌔ تـم حفظ الفيديو الذاتي ... ☑️ ❝\n⌔ معلومـات المـرسـل :-\n• الاسم : %1$s\n• اليوزر : %2$s\n• الايدي : %3$s</string>
+    <string name="X5BurnCaptionVoice">ᯓ X5GRAM - حفـظ البصمه الذاتيه 🎙️\n⋆─┄─┄─┄─┄─┄─┄─⋆\n⌔ مࢪحبـاً .. عـزيـزي 🫂\n⌔ تـم حفظ البصمه الذاتيه ... ☑️ ❝\n⌔ معلومـات المـرسـل :-\n• الاسم : %1$s\n• اليوزر : %2$s\n• الايدي : %3$s</string>
+    <string name="X5BurnCaptionRound">ᯓ X5GRAM - حفـظ الفيديو الدائري الذاتي 🎥\n⋆─┄─┄─┄─┄─┄─┄─⋆\n⌔ مࢪحبـاً .. عـزيـزي 🫂\n⌔ تـم حفظ الفيديو الدائري الذاتي ... ☑️ ❝\n⌔ معلومـات المـرسـل :-\n• الاسم : %1$s\n• اليوزر : %2$s\n• الايدي : %3$s</string>
 </resources>

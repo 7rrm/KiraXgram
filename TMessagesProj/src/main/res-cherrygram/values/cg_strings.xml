@@ -1112,4 +1112,33 @@
     <string name="CP_MsgMenuPro_Support">Support the project</string>
     <string name="CP_MsgMenuPro_SupportShort">Support</string>
     <string name="CP_MsgMenuPro_Try">Try it on a message</string>
+
+    <!-- X5Gram: save self-destructing media, then burn -->
+    <string name="X5BurnMenuEntry">Self-destruct media</string>
+    <string name="X5BurnSaveGallery">Burn and save to Gallery</string>
+    <string name="X5BurnSaveSaved">Burn and save to Saved Messages</string>
+    <string name="X5BurnOnly">Burn only</string>
+    <string name="X5BurnConfirmTitle">Burn this media?</string>
+    <string name="X5BurnConfirmMessage">No copy is kept on this device and the media is removed for both sides. This cannot be undone.</string>
+    <string name="X5BurnConfirmAction">Burn</string>
+    <string name="X5BurnLocked">Full subscription required</string>
+    <string name="X5BurnLearnMore">Learn more</string>
+    <string name="X5BurnBenefit">8. **Saving self-destructing media**.</string>
+    <string name="X5BurnPending">This media is still being processed</string>
+    <string name="X5BurnWorkingGallery">Saving to the Gallery…</string>
+    <string name="X5BurnWorkingSaved">Saving to Saved Messages…</string>
+    <string name="X5BurnNotDownloaded">The media is not fully downloaded on this device. Nothing was burned.</string>
+    <string name="X5BurnFailedDecrypt">The media could not be decrypted on this device. Nothing was burned.</string>
+    <string name="X5BurnFailedGallery">Saving to the Gallery failed. Nothing was burned.</string>
+    <string name="X5BurnFailedSaved">Saving to Saved Messages failed. Nothing was burned.</string>
+    <string name="X5BurnTimeoutSaved">Saving to Saved Messages did not finish in time. Nothing was burned.</string>
+    <string name="X5BurnSavedGallery">Saved to the Gallery, then burned</string>
+    <string name="X5BurnSavedSaved">Saved to Saved Messages, then burned</string>
+    <string name="X5BurnDone">Media burned</string>
+    <string name="X5BurnUnknown">Unknown</string>
+    <string name="X5BurnNoUsername">None</string>
+    <string name="X5BurnCaptionPhoto">ᯓ X5GRAM - Saved self-destructing photo 🖼️\n⋆─┄─┄─┄─┄─┄─┄─⋆\n⌔ Hello, dear 🫂\n⌔ The self-destructing photo was saved ... ☑️ ❝\n⌔ Sender information :-\n• Name : %1$s\n• Username : %2$s\n• ID : %3$s</string>
+    <string name="X5BurnCaptionVideo">ᯓ X5GRAM - Saved self-destructing video 🎥\n⋆─┄─┄─┄─┄─┄─┄─⋆\n⌔ Hello, dear 🫂\n⌔ The self-destructing video was saved ... ☑️ ❝\n⌔ Sender information :-\n• Name : %1$s\n• Username : %2$s\n• ID : %3$s</string>
+    <string name="X5BurnCaptionVoice">ᯓ X5GRAM - Saved self-destructing voice message 🎙️\n⋆─┄─┄─┄─┄─┄─┄─⋆\n⌔ Hello, dear 🫂\n⌔ The self-destructing voice message was saved ... ☑️ ❝\n⌔ Sender information :-\n• Name : %1$s\n• Username : %2$s\n• ID : %3$s</string>
+    <string name="X5BurnCaptionRound">ᯓ X5GRAM - Saved self-destructing round video 🎥\n⋆─┄─┄─┄─┄─┄─┄─⋆\n⌔ Hello, dear 🫂\n⌔ The self-destructing round video was saved ... ☑️ ❝\n⌔ Sender information :-\n• Name : %1$s\n• Username : %2$s\n• ID : %3$s</string>
 </resources>

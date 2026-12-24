@@ -339,6 +339,12 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
                 AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
                 () -> presentFragment(new SavedMessagesPreferencesEntry())));
 
+        sb.append("\n");
+        sb.append(AndroidUtilities.replaceSingleTag(getString(R.string.X5BurnBenefit),
+                Theme.key_windowBackgroundWhiteLinkText,
+                AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
+                () -> CherrygramPreferencesNavigator.INSTANCE.createMessageMenu(DonatesPreferencesEntry.this)));
+
         return formatSubscriptionBenefits(sb);
     }
 

@@ -201,6 +201,7 @@ import org.telegram.messenger.Utilities;
 import org.telegram.messenger.VideoEditedInfo;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.messenger.camera.CameraView;
+import org.telegram.messenger.secretmedia.EncryptedFileInputStream;
 import org.telegram.messenger.support.LongSparseIntArray;
 import org.telegram.messenger.utils.FBool;
 import org.telegram.messenger.utils.PhotoUtilities;
@@ -353,7 +354,10 @@ import org.telegram.utils.glass.positions.GlassPositionsArray;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.FileWriter;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URLDecoder;
 import java.util.ArrayList;
@@ -368,6 +372,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Stack;
+import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -403,6 +408,7 @@ import uz.unnarsx.cherrygram.misc.CherrygramExtras;
 import uz.unnarsx.cherrygram.misc.Constants;
 import uz.unnarsx.cherrygram.core.PermissionsUtils;
 import uz.unnarsx.cherrygram.preferences.CherrygramPreferencesNavigator;
+import uz.unnarsx.cherrygram.premium.PremiumLicense;
 
 import me.vkryl.android.animator.BoolAnimator;
 import me.vkryl.android.animator.FactorAnimator;
@@ -1345,6 +1351,12 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_SEND_MONEY = 117;
     public final static int OPTION_STOP_LIVE_LOCATION = 118;
     public final static int OPTION_GIFT_ONCHAIN_OFFER_DECLINE = 119;
+
+    // X5Gram: save self-destructing media into a final destination, then burn the original.
+    public final static int OPTION_X5_BURN_MEDIA = 120;
+    public final static int OPTION_X5_BURN_SAVE_GALLERY = 121;
+    public final static int OPTION_X5_BURN_SAVE_SAVED = 122;
+    public final static int OPTION_X5_BURN_ONLY = 123;
 
     private final static int[] allowedNotificationsDuringChatListAnimations = new int[]{
             NotificationCenter.cgUnreadCounterChanged,
@@ -33479,7 +33491,7 @@ public class ChatActivity extends BaseFragment implements
             final boolean isReactionsAvailableFinal = !suggestEdit && isReactionsAvailable;
 
             int flags = 0;
-            if (isReactionsViewAvailable || showMessageSeen || showSponsorInfo || showGemini) {
+            if (isReactionsViewAvailable || showMessageSeen || showSponsorInfo || showGemini || x5IsBurnableMedia(selectedObject)) {
                 flags |= ActionBarPopupWindow.ActionBarPopupWindowLayout.FLAG_USE_SWIPEBACK;
             }
 
@@ -34345,6 +34357,21 @@ public class ChatActivity extends BaseFragment implements
                         }
                         processSelectedOption(options.get(i));
                     });
+                    if (option == OPTION_X5_BURN_MEDIA) {
+                        final boolean burnUnlocked = x5BurnAccessAllowed();
+                        x5BurnPopupLayout = popupLayout;
+                        cell.setRightIcon(burnUnlocked ? R.drawable.arrow_more : R.drawable.ic_lock_header);
+                        if (!burnUnlocked) {
+                            cell.setColorKeys(Theme.key_windowBackgroundWhiteGrayText, Theme.key_windowBackgroundWhiteGrayText);
+                        }
+                        cell.setOnClickListener(v12 -> {
+                            if (!burnUnlocked) {
+                                x5ShowBurnLockedBulletin();
+                                return;
+                            }
+                            x5OpenBurnSubmenu();
+                        });
+                    }
                     if (option == OPTION_TRANSLATE) {
                         final boolean translateEnabled = getMessagesController().getTranslateController().isContextTranslateEnabled();
                         String toLangDefault = LocaleController.getInstance().getCurrentLocale().getLanguage();
@@ -35274,6 +35301,7 @@ public class ChatActivity extends BaseFragment implements
         if (scrimPopupWindow != null) {
             scrimPopupWindow.dismiss();
         }
+        x5BurnPopupLayout = null;
 
         if (!hideDim) {
             if (scrimViewAlphaAnimator != null) {
@@ -35881,6 +35909,629 @@ public class ChatActivity extends BaseFragment implements
         MediaController.saveFile(path, getParentActivity(), messageObject.isVideo() ? 1 : 0, null, null);
     }
 
+    /*============================ X5Gram: self-destructing media ============================
+     *
+     * Manual action only, reachable from the message menu of an incoming view-once / expiring
+     * photo, video, round video or voice message. Three choices:
+     *   - burn and save to Gallery
+     *   - burn and save to Saved Messages
+     *   - burn only, behind an explicit confirmation
+     *
+     * The original is destroyed only after the copy reached its final destination: the gallery
+     * insert is confirmed by MediaController.saveFile's onSaved callback, and the Saved Messages
+     * copy is confirmed by NotificationCenter.messageReceivedByServer for the message that was
+     * sent to the acting account (starting an upload or having a temporary file is not enough).
+     * Missing, partially downloaded, undecryptable or failed copies never burn anything, and each
+     * of those cases reports its own notice. Nothing is downloaded automatically, the deleted
+     * messages archive is not involved, and only temporary copies created here are cleaned up.
+     *
+     * The feature belongs to the full subscription of the account that performs the action, and
+     * every asynchronous step is pinned to the account captured when the operation started, so a
+     * running operation cannot end up on another account.
+     */
+
+    private static final HashSet<String> x5BurnPending = new HashSet<>();
+    private static final String X5_BURN_PARAM = "x5_burn_token";
+    private static final long X5_BURN_TIMEOUT_MS = 120000;
+    private static final long X5_BURN_SWEEP_MS = 5 * 60000;
+
+    private ActionBarPopupWindow.ActionBarPopupWindowLayout x5BurnPopupLayout;
+
+    /** What {@link #x5PrepareDecryptedFile} found on this device. */
+    private static final class X5BurnSource {
+        final File file;            // file handed to the destination; null when nothing usable was found
+        final File tempFile;        // plaintext copy created by this feature, must be deleted afterwards
+        final boolean incomplete;   // media present but not fully downloaded
+        final boolean undecryptable;// encrypted media without a usable key, or decryption failed
+
+        X5BurnSource(File file, File tempFile, boolean incomplete, boolean undecryptable) {
+            this.file = file;
+            this.tempFile = tempFile;
+            this.incomplete = incomplete;
+            this.undecryptable = undecryptable;
+        }
+
+        int errorStringRes() {
+            if (undecryptable) return R.string.X5BurnFailedDecrypt;
+            return R.string.X5BurnNotDownloaded;
+        }
+    }
+
+    private boolean x5IsBurnableMedia(MessageObject messageObject) {
+        if (messageObject == null || messageObject.messageOwner == null) return false;
+        if (messageObject.isOut() || !messageObject.isSecretMedia()) return false;
+        if (messageObject.messageOwner.ttl <= 0 || messageObject.messageOwner.destroyTime != 0) return false;
+        if (!messageObject.isPhoto() && !messageObject.isVideo() && !messageObject.isVoiceOnce() && !messageObject.isRoundOnce()) return false;
+        if (messageObject.isHiddenSensitive() && !messageObject.isMediaSpoilersRevealed) return false;
+        return !isInScheduleMode() && !isQuickRepliesOrWelcomeMessagesMode() && chatMode != MODE_SAVED;
+    }
+
+    private static String x5BurnKey(int account, MessageObject messageObject) {
+        return account + ":" + messageObject.getDialogId() + ":" + messageObject.getId();
+    }
+
+    /** Entitlement of the account that performs the action, not of any other activated account. */
+    private boolean x5BurnAccessAllowed() {
+        return PremiumLicense.isFeatureUnlockedForAccount(PremiumLicense.FEATURE_SELF_DESTRUCT_MEDIA, currentAccount);
+    }
+
+    /** Claims the message: repeated taps while an operation is running do nothing but inform. */
+    private boolean x5BeginBurnOperation(MessageObject messageObject) {
+        if (!x5BurnAccessAllowed()) {
+            x5ShowBurnLockedBulletin();
+            return false;
+        }
+        if (!x5IsBurnableMedia(messageObject)) {
+            return false;
+        }
+        if (!x5BurnPending.add(x5BurnKey(currentAccount, messageObject))) {
+            x5BurnNotice(R.string.X5BurnPending, R.raw.chats_infotip);
+            return false;
+        }
+        return true;
+    }
+
+    private void x5EndBurnOperation(int account, MessageObject messageObject) {
+        if (messageObject != null) {
+            x5BurnPending.remove(x5BurnKey(account, messageObject));
+        }
+    }
+
+    private void x5BurnNotice(int textRes, int iconRaw) {
+        final String text = LocaleController.getString(textRes);
+        if (text == null) return;
+        AndroidUtilities.runOnUIThread(() -> {
+            if (getParentActivity() == null) return;
+            if (isVisible()) {
+                try {
+                    BulletinFactory.of(this).createSimpleBulletin(iconRaw, text).show();
+                    return;
+                } catch (Exception ignore) {}
+            }
+            android.widget.Toast.makeText(getParentActivity(), text, android.widget.Toast.LENGTH_LONG).show();
+        });
+    }
+
+    /** Locked entry for accounts without the full subscription: bulletin with "Learn more". */
+    private void x5ShowBurnLockedBulletin() {
+        if (getParentActivity() == null) return;
+        BulletinFactory.of(this).createSimpleBulletin(
+                R.raw.large_message_lock,
+                LocaleController.getString(R.string.X5BurnLocked),
+                LocaleController.getString(R.string.X5BurnLearnMore),
+                () -> CherrygramPreferencesNavigator.INSTANCE.createDonate(ChatActivity.this)
+        ).show();
+    }
+
+    private void x5AppendBurnMediaOption(MessageObject messageObject, ArrayList<Integer> icons, ArrayList<CharSequence> items, ArrayList<Integer> options) {
+        if (!x5IsBurnableMedia(messageObject)) return;
+        items.add(LocaleController.getString(R.string.X5BurnMenuEntry));
+        options.add(OPTION_X5_BURN_MEDIA);
+        icons.add(R.drawable.filled_fire);
+    }
+
+    private void x5OpenBurnSubmenu() {
+        final ActionBarPopupWindow.ActionBarPopupWindowLayout popupLayout = x5BurnPopupLayout;
+        final MessageObject original = selectedObject;
+        if (original == null || popupLayout == null || popupLayout.getSwipeBack() == null || getParentActivity() == null) {
+            return;
+        }
+        if (!x5BurnAccessAllowed()) {
+            x5ShowBurnLockedBulletin();
+            return;
+        }
+        final int account = currentAccount;
+        final LinearLayout page = new LinearLayout(getParentActivity());
+        page.setOrientation(LinearLayout.VERTICAL);
+
+        final ActionBarMenuSubItem backCell = new ActionBarMenuSubItem(getParentActivity(), true, false, themeDelegate);
+        backCell.setItemHeight(44);
+        backCell.setTextAndIcon(LocaleController.getString(R.string.Back), R.drawable.msg_arrow_back);
+        backCell.getTextView().setPadding(LocaleController.isRTL ? 0 : AndroidUtilities.dp(40), 0, LocaleController.isRTL ? AndroidUtilities.dp(40) : 0, 0);
+        backCell.setOnClickListener(v1 -> popupLayout.getSwipeBack().closeForeground());
+        page.addView(backCell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
+        final ActionBarMenuSubItem galleryItem = new ActionBarMenuSubItem(getParentActivity(), false, false, themeDelegate);
+        galleryItem.setTextAndIcon(LocaleController.getString(R.string.X5BurnSaveGallery), R.drawable.msg_gallery);
+        page.addView(galleryItem);
+
+        final ActionBarMenuSubItem savedItem = new ActionBarMenuSubItem(getParentActivity(), false, false, themeDelegate);
+        savedItem.setTextAndIcon(LocaleController.getString(R.string.X5BurnSaveSaved), R.drawable.msg_saved);
+        page.addView(savedItem);
+
+        final ActionBarMenuSubItem burnItem = new ActionBarMenuSubItem(getParentActivity(), false, true, themeDelegate);
+        burnItem.setTextAndIcon(LocaleController.getString(R.string.X5BurnOnly), R.drawable.filled_fire);
+        burnItem.setColorKeys(Theme.key_text_RedRegular, Theme.key_text_RedRegular);
+        page.addView(burnItem);
+
+        final int foregroundIndex = popupLayout.addViewToSwipeBack(page);
+
+        galleryItem.setOnClickListener(v1 -> {
+            closeMenu(false);
+            x5BurnSaveToGallery(account, original);
+        });
+        savedItem.setOnClickListener(v1 -> {
+            closeMenu(false);
+            x5BurnSaveToSavedMessages(account, original);
+        });
+        burnItem.setOnClickListener(v1 -> {
+            closeMenu(false);
+            x5BurnOnlyWithConfirmation(account, original);
+        });
+
+        popupLayout.getSwipeBack().openForeground(foregroundIndex);
+    }
+
+    /** Burn without keeping any copy, after an explicit confirmation. */
+    private void x5BurnOnlyWithConfirmation(final int account, final MessageObject original) {
+        if (!x5BurnAccessAllowed()) {
+            x5ShowBurnLockedBulletin();
+            return;
+        }
+        if (!x5IsBurnableMedia(original) || getParentActivity() == null) {
+            return;
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle(LocaleController.getString(R.string.X5BurnConfirmTitle));
+        builder.setMessage(LocaleController.getString(R.string.X5BurnConfirmMessage));
+        builder.setPositiveButton(LocaleController.getString(R.string.X5BurnConfirmAction), (dialog, which) -> {
+            if (x5BurnAccessAllowed() && x5BurnPending.add(x5BurnKey(account, original))) {
+                x5BurnNotice(R.string.X5BurnDone, R.raw.fire_once);
+                x5BurnNow(account, original);
+            } else {
+                x5BurnNotice(R.string.X5BurnPending, R.raw.chats_infotip);
+            }
+        });
+        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+        showDialog(builder.create());
+    }
+
+    /** Locates the media on this device and, when needed, decrypts it into a temporary file. */
+    private X5BurnSource x5PrepareDecryptedFile(int account, MessageObject messageObject) {
+        final FileLoader fileLoader = FileLoader.getInstance(account);
+        final TLRPC.Document document = messageObject.getDocument();
+        final long expected = document != null && document.size > 0 ? document.size : 0;
+
+        final ArrayList<File> candidates = new ArrayList<>();
+        if (!TextUtils.isEmpty(messageObject.messageOwner.attachPath)) {
+            candidates.add(new File(messageObject.messageOwner.attachPath));
+        }
+        if (messageObject.cachedQuality != null && messageObject.cachedQuality.uri != null
+                && "file".equals(messageObject.cachedQuality.uri.getScheme())) {
+            candidates.add(new File(messageObject.cachedQuality.uri.getPath()));
+        }
+        if (document != null) {
+            candidates.add(fileLoader.getPathToAttach(document, false));
+            candidates.add(fileLoader.getPathToAttach(document, true));
+        } else if (messageObject.isPhoto()) {
+            TLRPC.PhotoSize size = FileLoader.getClosestPhotoSizeWithSize(messageObject.photoThumbs, AndroidUtilities.getPhotoSize());
+            if (size != null) {
+                candidates.add(fileLoader.getPathToAttach(size, true));
+            }
+        }
+        candidates.add(fileLoader.getPathToMessage(messageObject.messageOwner));
+
+        File plain = null;
+        File encrypted = null;
+        for (int a = 0; a < candidates.size(); a++) {
+            final File base = candidates.get(a);
+            if (base == null) continue;
+            if (plain == null && base.isFile() && base.length() > 0 && !base.getName().endsWith(".enc")) {
+                plain = base;
+            }
+            if (encrypted == null) {
+                final File enc = base.getName().endsWith(".enc") ? base : new File(base.getAbsolutePath() + ".enc");
+                if (enc.isFile() && enc.length() > 0) {
+                    encrypted = enc;
+                }
+            }
+            if (plain != null && encrypted != null) break;
+        }
+
+        if (plain != null && (expected == 0 || plain.length() == expected)) {
+            return new X5BurnSource(plain, null, false, false);
+        }
+        if (encrypted == null) {
+            // nothing complete on this device: report it instead of starting a download
+            return new X5BurnSource(null, null, true, false);
+        }
+        if (expected > 0 && Math.abs(encrypted.length() - expected) > 64) {
+            return new X5BurnSource(null, null, true, false);
+        }
+        final File keyFile = new File(FileLoader.getInternalCacheDir(), encrypted.getName() + ".key");
+        if (!keyFile.isFile() || keyFile.length() < 48) {
+            return new X5BurnSource(null, null, false, true);
+        }
+
+        final String extension = messageObject.isPhoto() ? ".jpg" : (messageObject.isVoiceOnce() ? ".ogg" : ".mp4");
+        File tempFile = null;
+        try {
+            tempFile = File.createTempFile("x5_once_", extension, FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE));
+            try (EncryptedFileInputStream input = new EncryptedFileInputStream(encrypted, keyFile);
+                 FileOutputStream output = new FileOutputStream(tempFile)) {
+                byte[] buffer = new byte[32768];
+                int read;
+                while ((read = input.read(buffer)) != -1) {
+                    output.write(buffer, 0, read);
+                }
+            }
+            final long produced = tempFile.length();
+            if (produced <= 0 || (expected > 0 && Math.abs(produced - expected) > 64)
+                    || (messageObject.isPhoto() && !x5IsDecodableImage(tempFile.getAbsolutePath()))) {
+                throw new IOException("decrypted media incomplete");
+            }
+            return new X5BurnSource(tempFile, tempFile, false, false);
+        } catch (Exception e) {
+            FileLog.e(e);
+            return new X5BurnSource(null, tempFile, false, true);
+        }
+    }
+
+    private boolean x5IsDecodableImage(String path) {
+        try {
+            android.graphics.BitmapFactory.Options options = new android.graphics.BitmapFactory.Options();
+            options.inJustDecodeBounds = true;
+            android.graphics.BitmapFactory.decodeFile(path, options);
+            return options.outWidth > 0 && options.outHeight > 0;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static void x5DeleteQuietly(File file) {
+        if (file == null) return;
+        try {
+            if (!file.delete()) {
+                file.deleteOnExit();
+            }
+        } catch (Exception ignore) {}
+    }
+
+    private static void x5CopyFile(File from, File to) throws IOException {
+        try (FileInputStream input = new FileInputStream(from); FileOutputStream output = new FileOutputStream(to)) {
+            byte[] buffer = new byte[65536];
+            int read;
+            while ((read = input.read(buffer)) != -1) {
+                output.write(buffer, 0, read);
+            }
+        }
+    }
+
+    /** Save to the system gallery first; burn only when the gallery really took the file. */
+    private void x5BurnSaveToGallery(final int account, final MessageObject original) {
+        if (!x5BeginBurnOperation(original)) return;
+        if (Build.VERSION.SDK_INT >= 23 && (Build.VERSION.SDK_INT <= 28 || BuildVars.NO_SCOPED_STORAGE)
+                && getParentActivity().checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            getParentActivity().requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 4);
+            x5EndBurnOperation(account, original);
+            return;
+        }
+        x5BurnNotice(R.string.X5BurnWorkingGallery, R.raw.chats_infotip);
+        Utilities.globalQueue.postRunnable(() -> {
+            final X5BurnSource source = x5PrepareDecryptedFile(account, original);
+            if (source.file == null) {
+                final int errorRes = source.errorStringRes();
+                final File partial = source.tempFile;
+                AndroidUtilities.runOnUIThread(() -> {
+                    x5DeleteQuietly(partial);
+                    x5EndBurnOperation(account, original);
+                    x5BurnNotice(errorRes, R.raw.chats_infotip);
+                });
+                return;
+            }
+            final boolean ownsFile = source.tempFile != null;
+            final String path = source.file.getAbsolutePath();
+            final int type;
+            final String saveName;
+            final String saveMime;
+            if (original.isVoiceOnce()) {
+                // a voice message has no place in the picture collection: it goes to the audio folder
+                type = 3;
+                saveName = "x5_voice_" + original.getId() + ".ogg";
+                saveMime = "audio/ogg";
+            } else if (original.isVideo() || original.isRoundVideo() || original.isRoundOnce()) {
+                type = 1;
+                saveName = null;
+                saveMime = null;
+            } else {
+                type = 0;
+                saveName = null;
+                saveMime = null;
+            }
+            AndroidUtilities.runOnUIThread(() -> {
+                final boolean[] finished = new boolean[1];
+                final Runnable watchdog = () -> {
+                    if (finished[0]) return;
+                    finished[0] = true;
+                    if (ownsFile) x5DeleteQuietly(new File(path));
+                    x5EndBurnOperation(account, original);
+                    x5BurnNotice(R.string.X5BurnFailedGallery, R.raw.chats_infotip);
+                };
+                AndroidUtilities.runOnUIThread(watchdog, X5_BURN_TIMEOUT_MS);
+                MediaController.saveFile(path, getParentActivity(), type, saveName, saveMime, uri -> {
+                    if (finished[0]) return;
+                    finished[0] = true;
+                    AndroidUtilities.cancelRunOnUIThread(watchdog);
+                    if (ownsFile) x5DeleteQuietly(new File(path));
+                    x5BurnNotice(R.string.X5BurnSavedGallery, R.raw.contact_check);
+                    x5BurnNow(account, original);
+                }, false);
+            });
+        });
+    }
+
+    /** Save to Saved Messages first; burn only once Telegram acknowledged the sent message. */
+    private void x5BurnSaveToSavedMessages(final int account, final MessageObject original) {
+        if (!x5BeginBurnOperation(original)) return;
+        final long savedDialog = UserConfig.getInstance(account).getClientUserId();
+        if (savedDialog == 0) {
+            x5EndBurnOperation(account, original);
+            x5BurnNotice(R.string.X5BurnFailedSaved, R.raw.chats_infotip);
+            return;
+        }
+        final String caption = x5BurnCaption(account, original);
+        x5BurnNotice(R.string.X5BurnWorkingSaved, R.raw.chats_infotip);
+        Utilities.globalQueue.postRunnable(() -> {
+            final X5BurnSource source = x5PrepareDecryptedFile(account, original);
+            File copy = null;
+            TLRPC.TL_photo photo = null;
+            TLRPC.TL_document documentCopy = null;
+            boolean failed = source.file == null;
+            try {
+                if (!failed) {
+                    final String copyExtension = original.isPhoto() ? ".jpg" : (original.isVoiceOnce() ? ".ogg" : ".mp4");
+                    copy = File.createTempFile("x5_burn_", copyExtension,
+                            FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE));
+                    x5CopyFile(source.file, copy);
+                    if (copy.length() <= 0) {
+                        failed = true;
+                    }
+                }
+                if (!failed && original.isPhoto()) {
+                    photo = AccountInstance.getInstance(account).getSendMessagesHelper().generatePhotoSizes(copy.getAbsolutePath(), null);
+                    if (photo == null || photo.sizes == null || photo.sizes.isEmpty()) {
+                        failed = true;
+                    }
+                } else if (!failed) {
+                    final TLRPC.Document document = original.getDocument();
+                    if (document == null || TextUtils.isEmpty(document.mime_type)) {
+                        failed = true;
+                    } else {
+                        documentCopy = new TLRPC.TL_document();
+                        documentCopy.file_reference = new byte[0];
+                        documentCopy.date = AccountInstance.getInstance(account).getConnectionsManager().getCurrentTime();
+                        documentCopy.mime_type = document.mime_type;
+                        documentCopy.size = copy.length();
+                        documentCopy.attributes = new ArrayList<>(document.attributes);
+                    }
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+                failed = true;
+            }
+            final boolean failedFinal = failed;
+            final int errorRes = source.file == null ? source.errorStringRes() : R.string.X5BurnFailedSaved;
+            final File copyFinal = copy;
+            final File tempFinal = source.tempFile;
+            final TLRPC.TL_photo photoFinal = photo;
+            final TLRPC.TL_document documentFinal = documentCopy;
+            AndroidUtilities.runOnUIThread(() -> {
+                if (failedFinal || (photoFinal == null && documentFinal == null)) {
+                    x5DeleteQuietly(copyFinal);
+                    if (source.file == tempFinal) x5DeleteQuietly(tempFinal);
+                    x5EndBurnOperation(account, original);
+                    x5BurnNotice(errorRes, R.raw.chats_infotip);
+                    return;
+                }
+                final String token = UUID.randomUUID().toString();
+                final HashMap<String, String> params = new HashMap<>();
+                params.put(X5_BURN_PARAM, token);
+                final X5BurnSavedObserver observer = new X5BurnSavedObserver(account, original, copyFinal, tempFinal, savedDialog, token);
+                observer.start();
+                try {
+                    final SendMessagesHelper.SendMessageParams send = photoFinal != null
+                            ? SendMessagesHelper.SendMessageParams.of(photoFinal, copyFinal.getAbsolutePath(), savedDialog, null, null, caption, null, null, params, false, 0, 0, 0, null, false)
+                            : SendMessagesHelper.SendMessageParams.of(documentFinal, null, copyFinal.getAbsolutePath(), savedDialog, null, null, caption, null, null, params, false, 0, 0, 0, null, null, false);
+                    AccountInstance.getInstance(account).getSendMessagesHelper().sendMessage(send);
+                } catch (Exception e) {
+                    FileLog.e(e);
+                    observer.finish(false, false);
+                }
+            });
+        });
+    }
+
+    private final class X5BurnSavedObserver implements NotificationCenter.NotificationCenterDelegate {
+        private final int account;
+        private final MessageObject original;
+        private final File copyFile;
+        private final File tempFile;
+        private final long savedDialog;
+        private final String token;
+        private final NotificationCenter notifications;
+        private final Runnable watchdog;
+        private int outgoingId;
+        private boolean done;
+
+        X5BurnSavedObserver(int account, MessageObject original, File copyFile, File tempFile, long savedDialog, String token) {
+            this.account = account;
+            this.original = original;
+            this.copyFile = copyFile;
+            this.tempFile = tempFile;
+            this.savedDialog = savedDialog;
+            this.token = token;
+            this.notifications = NotificationCenter.getInstance(account);
+            this.watchdog = () -> finish(false, true);
+        }
+
+        void start() {
+            notifications.addObserver(this, NotificationCenter.didReceiveNewMessages);
+            notifications.addObserver(this, NotificationCenter.messageReceivedByServer);
+            notifications.addObserver(this, NotificationCenter.messageSendError);
+            AndroidUtilities.runOnUIThread(watchdog, X5_BURN_TIMEOUT_MS);
+        }
+
+        void finish(boolean success, boolean timedOut) {
+            if (done) return;
+            done = true;
+            AndroidUtilities.cancelRunOnUIThread(watchdog);
+            notifications.removeObserver(this, NotificationCenter.didReceiveNewMessages);
+            notifications.removeObserver(this, NotificationCenter.messageReceivedByServer);
+            notifications.removeObserver(this, NotificationCenter.messageSendError);
+            x5EndBurnOperation(account, original);
+            if (success) {
+                x5DeleteQuietly(copyFile);
+                x5DeleteQuietly(tempFile);
+                x5BurnNotice(R.string.X5BurnSavedSaved, R.raw.contact_check);
+                x5BurnNow(account, original);
+            } else {
+                x5BurnNotice(timedOut ? R.string.X5BurnTimeoutSaved : R.string.X5BurnFailedSaved, R.raw.chats_infotip);
+                // an upload that timed out may still be running; sweep the copies later instead of breaking it now
+                AndroidUtilities.runOnUIThread(() -> {
+                    x5DeleteQuietly(copyFile);
+                    x5DeleteQuietly(tempFile);
+                }, X5_BURN_SWEEP_MS);
+            }
+        }
+
+        @Override
+        public void didReceivedNotification(int id, int eventAccount, Object... args) {
+            if (done || eventAccount != account) return;
+            if (id == NotificationCenter.didReceiveNewMessages) {
+                if (outgoingId != 0 || args.length < 2 || !(args[0] instanceof Long) || (Long) args[0] != savedDialog || !(args[1] instanceof ArrayList)) {
+                    return;
+                }
+                for (Object item : (ArrayList<?>) args[1]) {
+                    if (!(item instanceof MessageObject)) continue;
+                    final MessageObject sent = (MessageObject) item;
+                    final HashMap<String, String> sentParams = sent.messageOwner != null ? sent.messageOwner.params : null;
+                    if (sentParams != null && token.equals(sentParams.get(X5_BURN_PARAM))) {
+                        outgoingId = sent.getId();
+                        break;
+                    }
+                }
+            } else if (id == NotificationCenter.messageReceivedByServer) {
+                if (outgoingId != 0 && args.length > 3 && args[0] instanceof Integer && (Integer) args[0] == outgoingId
+                        && args[3] instanceof Long && (Long) args[3] == savedDialog) {
+                    finish(true, false);
+                }
+            } else if (id == NotificationCenter.messageSendError) {
+                if (outgoingId != 0 && args.length > 0 && args[0] instanceof Integer && (Integer) args[0] == outgoingId) {
+                    finish(false, false);
+                }
+            }
+        }
+    }
+
+    /** The caption that documents the sender of the burned media, in the current app language. */
+    private String x5BurnCaption(int account, MessageObject messageObject) {
+        final MessagesController messagesController = MessagesController.getInstance(account);
+        final TLRPC.Message message = messageObject.messageOwner;
+        long senderId = 0;
+        if (message != null && message.from_id != null) {
+            senderId = DialogObject.getPeerDialogId(message.from_id);
+        }
+        if (senderId == 0 && messageObject.getDialogId() > 0) {
+            senderId = messageObject.getDialogId();
+        }
+        String name = LocaleController.getString(R.string.X5BurnUnknown);
+        String username = LocaleController.getString(R.string.X5BurnNoUsername);
+        if (senderId > 0) {
+            final TLRPC.User user = messagesController.getUser(senderId);
+            if (user != null) {
+                final String fullName = ContactsController.formatName(user.first_name, user.last_name);
+                if (!TextUtils.isEmpty(fullName)) name = fullName;
+                final String publicUsername = UserObject.getPublicUsername(user);
+                if (!TextUtils.isEmpty(publicUsername)) username = "@" + publicUsername;
+            }
+        } else if (senderId < 0) {
+            final TLRPC.Chat chat = messagesController.getChat(-senderId);
+            if (chat != null) {
+                if (!TextUtils.isEmpty(chat.title)) name = chat.title;
+                final String publicUsername = ChatObject.getPublicUsername(chat);
+                if (!TextUtils.isEmpty(publicUsername)) username = "@" + publicUsername;
+            }
+        }
+        final String id = senderId == 0 ? LocaleController.getString(R.string.X5BurnUnknown) : String.valueOf(Math.abs(senderId));
+        final int captionRes;
+        if (messageObject.isVoiceOnce()) {
+            captionRes = R.string.X5BurnCaptionVoice;
+        } else if (messageObject.isRoundOnce() || messageObject.isRoundVideo()) {
+            captionRes = R.string.X5BurnCaptionRound;
+        } else if (messageObject.isVideo()) {
+            captionRes = R.string.X5BurnCaptionVideo;
+        } else {
+            captionRes = R.string.X5BurnCaptionPhoto;
+        }
+        return LocaleController.formatString(captionRes, name, username, id);
+    }
+
+    /**
+     * Marks the media as viewed and lets the server delete it, on the account captured at the
+     * start of the operation, mirroring sendSecretMessageRead + sendSecretMediaDelete.
+     */
+    private void x5BurnNow(final int account, final MessageObject messageObject) {
+        final TLRPC.Message message = messageObject != null ? messageObject.messageOwner : null;
+        if (message == null || message.ttl <= 0 || message.destroyTime != 0 || messageObject.isOut() || !messageObject.isSecretMedia()) {
+            return;
+        }
+        final AccountInstance accountInstance = AccountInstance.getInstance(account);
+        final MessagesController messagesController = accountInstance.getMessagesController();
+        final long dialogId = messageObject.getDialogId();
+        final int mid = messageObject.getId();
+        final boolean once = message.ttl == 0x7FFFFFFF;
+        final int ttl = once ? 0 : message.ttl;
+        final long taskId = once ? messagesController.createDeleteShowOnceTask(dialogId, mid) : 0;
+        message.destroyTime = ttl + accountInstance.getConnectionsManager().getCurrentTime();
+        message.destroyTimeMillis = ttl * 1000L + accountInstance.getConnectionsManager().getCurrentTimeMillis();
+        if (messageObject.isSecret()) {
+            messagesController.markMessageAsRead(dialogId, message.random_id, ttl);
+        } else {
+            messagesController.markMessageAsRead2(dialogId, mid, null, ttl, 0, !once);
+        }
+        if (once) {
+            messageObject.forceExpired = true;
+            x5UpdateBurnedMessage(messageObject);
+            AndroidUtilities.runOnUIThread(() -> {
+                messagesController.doDeleteShowOnceTask(taskId, dialogId, mid);
+                x5UpdateBurnedMessage(messageObject);
+                x5EndBurnOperation(account, messageObject);
+            }, 1000);
+        } else {
+            x5UpdateBurnedMessage(messageObject);
+            x5EndBurnOperation(account, messageObject);
+        }
+    }
+
+    private void x5UpdateBurnedMessage(MessageObject messageObject) {
+        if (messageObject == null || currentAccount != messageObject.currentAccount || dialog_id != messageObject.getDialogId()) {
+            return;
+        }
+        final ArrayList<MessageObject> msgs = new ArrayList<>();
+        msgs.add(messageObject);
+        updateMessages(msgs, true);
+    }
+
     public void processSelectedOption(int option) {
         if (selectedObject == null || getParentActivity() == null) {
             return;
@@ -35894,6 +36545,22 @@ public class ChatActivity extends BaseFragment implements
                 currentChat
         );
         switch (option) {
+            case OPTION_X5_BURN_MEDIA: {
+                x5OpenBurnSubmenu();
+                break;
+            }
+            case OPTION_X5_BURN_SAVE_GALLERY: {
+                x5BurnSaveToGallery(currentAccount, selectedObject);
+                break;
+            }
+            case OPTION_X5_BURN_SAVE_SAVED: {
+                x5BurnSaveToSavedMessages(currentAccount, selectedObject);
+                break;
+            }
+            case OPTION_X5_BURN_ONLY: {
+                x5BurnOnlyWithConfirmation(currentAccount, selectedObject);
+                break;
+            }
             case OPTION_RETRY: {
                 final MessageObject object = selectedObject;
                 final MessageObject.GroupedMessages group = selectedObjectGroup;
@@ -49079,6 +49746,8 @@ public class ChatActivity extends BaseFragment implements
             options.add(OPTION_WELCOME_REVERT);
             icons.add(R.drawable.outline_revert_24);
         }
+
+        x5AppendBurnMediaOption(message, icons, items, options);
 
         CGMessageMenuInjector.INSTANCE.injectSelectMessage(this, message, type, threadMessageObjects, items, options, icons);
         CGMessageMenuInjector.INSTANCE.injectJSON(this, false, items, options, icons);
