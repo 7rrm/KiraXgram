@@ -3775,12 +3775,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             }
             return true;
         }
-        if (!messageObject.isOut()
-                && (messageObject.isContentUnread())
-                && !(messageObject.isSecretMedia()
-                        && uz.unnarsx.cherrygram.burn.X5BurnConfig.freezeActive(messageObject.currentAccount))) {
-            // the freeze switch also covers playback: listening to a frozen voice message must not
-            // report it as read, or the countdown would start from here instead of from ChatActivity
+        if (!messageObject.isOut() && (messageObject.isContentUnread())) {
             MessagesController.getInstance(messageObject.currentAccount).markMessageContentAsRead(messageObject);
         }
         boolean saved = false;

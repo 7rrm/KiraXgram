@@ -12562,6 +12562,19 @@ public class MessagesController extends BaseController implements NotificationCe
         }
     }
 
+    /**
+     * Whether the self-destruct counter freeze forbids reporting this message's content as read.
+     * Checked here rather than at the callers on purpose: playback (MediaController, PopupAudioView)
+     * and the storage sweep for downloaded voice notes all report through this method, and a voice
+     * message sent for one view is a voice message too.
+     */
+    private boolean x5BurnFreezeHoldsContent(MessageObject messageObject) {
+        return messageObject != null
+                && !messageObject.isOut()
+                && messageObject.isSecretMedia()
+                && uz.unnarsx.cherrygram.burn.X5BurnConfig.freezeActive(currentAccount);
+    }
+
     public void markMessageContentAsRead(MessageObject messageObject) {
         if (messageObject.scheduled) {
             return;
@@ -12574,6 +12587,11 @@ public class MessagesController extends BaseController implements NotificationCe
         long dialogId = messageObject.getDialogId();
         getMessagesStorage().markMessagesContentAsRead(dialogId, arrayList, 0, 0);
         getNotificationCenter().postNotificationName(NotificationCenter.messagesReadContent, dialogId, arrayList);
+        if (x5BurnFreezeHoldsContent(messageObject)) {
+            // frozen counter: the media stays marked read locally, but no readMessageContents packet
+            // leaves for it, so the server does not start destroying it
+            return;
+        }
         if (messageObject.getId() < 0) {
             markMessageAsRead(messageObject.getDialogId(), messageObject.messageOwner.random_id, Integer.MIN_VALUE);
         } else {
