@@ -1073,6 +1073,10 @@
     <string name="ProfileBotPreviewTab">معاينة</string>
 
     <!-- X5Gram: save self-destructing media, then burn -->
+    <string name="X5BurnTitle">حفظ الوسائط ذاتية الإتلاف</string>
+    <string name="X5BurnDescription">للاشتراك الكامل • حفظ الوسائط ثم حرقها</string>
+    <string name="X5BurnSwitchDescription">إظهار مدخل الحفظ ثم الحرق في قائمة الوسائط</string>
+    <string name="X5BurnSettingsNote">لا يتم أي تنزيل أو حفظ تلقائي. يظهر المدخل للصور أو الفيديو أو البصمة الصوتية ذاتية الإتلاف الموجودة على هذا الجهاز فقط، وتُنشأ النسخة قبل حرق الأصل دائمًا. إطفاء هذا الخيار يُخفي المدخل ويُلغي أي عملية لم تكتمل دون حرق أي شيء.</string>
     <string name="X5BurnMenuEntry">الوسائط ذاتية الإتلاف</string>
     <string name="X5BurnSaveGallery">حرق وحفظ في المعرض</string>
     <string name="X5BurnSaveSaved">حرق وحفظ في الرسائل المحفوظة</string>

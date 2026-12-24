@@ -1,0 +1,68 @@
+package uz.unnarsx.cherrygram.preferences;
+
+import static org.telegram.messenger.LocaleController.getString;
+
+import android.view.View;
+import java.util.ArrayList;
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.BotWebViewVibrationEffect;
+import org.telegram.messenger.R;
+import org.telegram.ui.Components.UItem;
+import org.telegram.ui.Components.UniversalAdapter;
+import uz.unnarsx.cherrygram.burn.X5BurnConfig;
+import uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper;
+
+/**
+ * Settings page of the self-destructing media feature, in the same shape as the other X5 pages
+ * (Ghost, Save deleted messages): one account-scoped switch, locked unless the acting account has
+ * the full subscription, and a short note that says what the switch does not do.
+ */
+public class SelfDestructMediaPreferencesEntry extends BaseCGPreferencesEntry {
+
+  private static final int MASTER_ROW = 1;
+
+  @Override
+  protected CharSequence getTitle() {
+    return getString(R.string.X5BurnTitle);
+  }
+
+  @Override
+  protected String getKey() {
+    return "self_destruct_media";
+  }
+
+  @Override
+  public void onResume() {
+    super.onResume();
+    updateRows(true);
+  }
+
+  @Override
+  protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+    boolean access = X5BurnConfig.hasAccess(currentAccount);
+    items.add(
+        SettingsHelper.asSwitchCG(
+                MASTER_ROW,
+                SettingsHelper.applyProSpan(getString(R.string.X5BurnTitle), getResourceProvider()),
+                getString(R.string.X5BurnSwitchDescription))
+            .setChecked(X5BurnConfig.active(currentAccount))
+            .setLocked(!access)
+            .slug("enabled"));
+    items.add(UItem.asShadow(getString(R.string.X5BurnSettingsNote)));
+    items.add(UItem.asShadow(null));
+  }
+
+  @Override
+  protected void onClick(UItem item, View view, int position, float x, float y) {
+    if (item.id != MASTER_ROW) return;
+    if (!X5BurnConfig.hasAccess(currentAccount)) {
+      // locked for this account: shake + the usual "learn more" bulletin, without storing anything
+      AndroidUtilities.shakeViewSpring(view);
+      BotWebViewVibrationEffect.APP_ERROR.vibrate();
+      showDonateBulletin();
+      return;
+    }
+    X5BurnConfig.set(currentAccount, !X5BurnConfig.selected(currentAccount));
+    updateRows(true);
+  }
+}

@@ -1114,6 +1114,10 @@
     <string name="CP_MsgMenuPro_Try">Try it on a message</string>
 
     <!-- X5Gram: save self-destructing media, then burn -->
+    <string name="X5BurnTitle">Save self-destructing media</string>
+    <string name="X5BurnDescription">Subscription only • Save the media, then burn it</string>
+    <string name="X5BurnSwitchDescription">Show the save-then-burn entry in the media menu</string>
+    <string name="X5BurnSettingsNote">Nothing is downloaded or saved on its own. The entry only appears for a self-destructing photo, video or voice message that is already on this device, and a copy is always created before the original is burned. Turning this off hides the entry and cancels any run that has not finished, without burning anything.</string>
     <string name="X5BurnMenuEntry">Self-destruct media</string>
     <string name="X5BurnSaveGallery">Burn and save to Gallery</string>
     <string name="X5BurnSaveSaved">Burn and save to Saved Messages</string>

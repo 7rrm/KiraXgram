@@ -381,6 +381,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import uz.unnarsx.cherrygram.burn.X5BurnConfig;
 import uz.unnarsx.cherrygram.camera.roundvideo.RoundVideoSendHelper;
 import uz.unnarsx.cherrygram.chats.CGChatMenuInjector;
 import uz.unnarsx.cherrygram.chats.CGMessageMenuInjector;
@@ -408,7 +409,6 @@ import uz.unnarsx.cherrygram.misc.CherrygramExtras;
 import uz.unnarsx.cherrygram.misc.Constants;
 import uz.unnarsx.cherrygram.core.PermissionsUtils;
 import uz.unnarsx.cherrygram.preferences.CherrygramPreferencesNavigator;
-import uz.unnarsx.cherrygram.premium.PremiumLicense;
 
 import me.vkryl.android.animator.BoolAnimator;
 import me.vkryl.android.animator.FactorAnimator;
@@ -33492,7 +33492,7 @@ public class ChatActivity extends BaseFragment implements
             final boolean isReactionsAvailableFinal = !suggestEdit && isReactionsAvailable;
 
             int flags = 0;
-            if (isReactionsViewAvailable || showMessageSeen || showSponsorInfo || showGemini || x5IsBurnableMedia(selectedObject)) {
+            if (isReactionsViewAvailable || showMessageSeen || showSponsorInfo || showGemini || x5BurnEntryVisible(selectedObject)) {
                 flags |= ActionBarPopupWindow.ActionBarPopupWindowLayout.FLAG_USE_SWIPEBACK;
             }
 
@@ -34360,7 +34360,7 @@ public class ChatActivity extends BaseFragment implements
                         processSelectedOption(options.get(i));
                     });
                     if (option == OPTION_X5_BURN_MEDIA) {
-                        final boolean burnUnlocked = x5BurnAccessAllowed();
+                        final boolean burnUnlocked = x5BurnEnabled();
                         cell.setRightIcon(burnUnlocked ? R.drawable.arrow_more : R.drawable.ic_lock_header);
                         if (!burnUnlocked) {
                             cell.setColorKeys(Theme.key_windowBackgroundWhiteGrayText, Theme.key_windowBackgroundWhiteGrayText);
@@ -36012,15 +36012,27 @@ public class ChatActivity extends BaseFragment implements
 
     /** Entitlement of the account that performs the action, not of any other activated account. */
     private boolean x5BurnAccessAllowed() {
-        return PremiumLicense.isFeatureUnlockedForAccount(PremiumLicense.FEATURE_SELF_DESTRUCT_MEDIA, currentAccount);
+        return X5BurnConfig.hasAccess(currentAccount);
     }
 
-    public boolean allowSelfDestructMediaEntry(MessageObject messageObject) {
-        return x5IsBurnableMedia(messageObject);
+    /**
+     * Whether the feature may run: full subscription of this account plus its own switch turned on.
+     * The switch lives in {@link X5BurnConfig}, is stored per account and never starts any work by
+     * itself, so switching it on downloads and saves nothing.
+     */
+    private boolean x5BurnEnabled() {
+        return X5BurnConfig.active(currentAccount);
     }
 
-    public boolean isSelfDestructMediaUnlocked() {
-        return x5BurnAccessAllowed();
+    /**
+     * Whether the entry is listed in the media menu. An entitled account only sees it while its
+     * switch is on; without the subscription the entry stays visible but locked, so the user can
+     * reach the existing subscription page.
+     */
+    private boolean x5BurnEntryVisible(MessageObject messageObject) {
+        if (!x5IsBurnableMedia(messageObject)) return false;
+        if (!x5BurnAccessAllowed()) return true;
+        return X5BurnConfig.selected(currentAccount);
     }
 
     /** The dedicated temporary area this feature owns; never used for anything else. */
@@ -36144,6 +36156,9 @@ public class ChatActivity extends BaseFragment implements
             x5ShowBurnLockedBulletin();
             return null;
         }
+        if (!x5BurnEnabled()) {
+            return null;
+        }
         if (!x5IsBurnableMedia(messageObject)) {
             return null;
         }
@@ -36236,23 +36251,16 @@ public class ChatActivity extends BaseFragment implements
         ).show();
     }
 
+    /**
+     * The single text entry with the flame icon and the submenu arrow. It is added the same way in
+     * the normal, the iOS-styled and the compact menu: the compact row of icons is left untouched,
+     * so no icon is added to it and nothing is cut off.
+     */
     private void x5AppendBurnMediaOption(MessageObject messageObject, ArrayList<Integer> icons, ArrayList<CharSequence> items, ArrayList<Integer> options) {
-        if (!x5IsBurnableMedia(messageObject)) return;
-        if (MessageMenuCompactView.allowCompactStyle()) {
-            return; // the flame icon in the compact row is the entry there, no duplicate in the list
-        }
+        if (!x5BurnEntryVisible(messageObject)) return;
         items.add(LocaleController.getString(R.string.X5BurnMenuEntry));
         options.add(OPTION_X5_BURN_MEDIA);
         icons.add(R.drawable.filled_fire);
-    }
-
-    /** Entry point used by the compact icon row. */
-    public void openSelfDestructBurnMenu(MessageObject messageObject) {
-        if (!x5BurnAccessAllowed()) {
-            x5ShowBurnLockedBulletin();
-            return;
-        }
-        x5OpenBurnSubmenu(messageObject);
     }
 
     private void x5OpenBurnSubmenu(MessageObject fallback) {
@@ -36264,6 +36272,9 @@ public class ChatActivity extends BaseFragment implements
         if (!x5BurnAccessAllowed()) {
             x5ShowBurnLockedBulletin();
             return;
+        }
+        if (!x5BurnEnabled()) {
+            return; // switched off for this account while the menu was open
         }
         if (!x5IsBurnableMedia(original)) {
             return;
@@ -36355,6 +36366,9 @@ public class ChatActivity extends BaseFragment implements
             x5ShowBurnLockedBulletin();
             return;
         }
+        if (!x5BurnEnabled()) {
+            return;
+        }
         if (!x5IsBurnableMedia(original) || getParentActivity() == null) {
             return;
         }
@@ -36362,7 +36376,7 @@ public class ChatActivity extends BaseFragment implements
         builder.setTitle(LocaleController.getString(R.string.X5BurnConfirmTitle));
         builder.setMessage(LocaleController.getString(R.string.X5BurnConfirmMessage));
         builder.setPositiveButton(LocaleController.getString(R.string.X5BurnConfirmAction), (dialog, which) -> {
-            if (!x5BurnAccessAllowed()) {
+            if (!x5BurnEnabled()) {
                 x5ShowBurnLockedBulletin();
                 return;
             }
@@ -36789,6 +36803,12 @@ public class ChatActivity extends BaseFragment implements
             return;
         }
         if (message.ttl <= 0 || message.destroyTime != 0 || messageObject.isOut() || !messageObject.isSecretMedia()) {
+            return;
+        }
+        if (!X5BurnConfig.active(op.account)) {
+            // the switch was turned off (or the account lost its subscription) while the copy was
+            // being saved: never burn from a late callback
+            x5ReleaseOperation(op, false);
             return;
         }
         final AccountInstance accountInstance = AccountInstance.getInstance(op.account);
