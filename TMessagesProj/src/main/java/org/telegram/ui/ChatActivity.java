@@ -36260,7 +36260,9 @@ public class ChatActivity extends BaseFragment implements
         if (!x5BurnEntryVisible(messageObject)) return;
         items.add(LocaleController.getString(R.string.X5BurnMenuEntry));
         options.add(OPTION_X5_BURN_MEDIA);
-        icons.add(R.drawable.filled_fire);
+        // burn_solar is referenced directly: it is a replacement target and never a source, so
+        // the entry keeps the agreed flame even when another icon pack is active
+        icons.add(R.drawable.burn_solar);
     }
 
     private void x5OpenBurnSubmenu(MessageObject fallback) {
@@ -36291,7 +36293,11 @@ public class ChatActivity extends BaseFragment implements
         page.addView(backCell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
         final ActionBarMenuSubItem galleryItem = new ActionBarMenuSubItem(getParentActivity(), false, false, themeDelegate);
-        galleryItem.setTextAndIcon(LocaleController.getString(R.string.X5BurnSaveGallery), R.drawable.msg_gallery);
+        // a voice message is stored in the audio folder of the device, so its option must not claim
+        // it goes to the gallery; photos and videos keep the gallery wording
+        galleryItem.setTextAndIcon(LocaleController.getString(
+                original.isVoiceOnce() ? R.string.X5BurnSaveDevice : R.string.X5BurnSaveGallery),
+                R.drawable.msg_gallery);
         page.addView(galleryItem);
 
         final ActionBarMenuSubItem savedItem = new ActionBarMenuSubItem(getParentActivity(), false, false, themeDelegate);
@@ -36299,7 +36305,7 @@ public class ChatActivity extends BaseFragment implements
         page.addView(savedItem);
 
         final ActionBarMenuSubItem burnItem = new ActionBarMenuSubItem(getParentActivity(), false, true, themeDelegate);
-        burnItem.setTextAndIcon(LocaleController.getString(R.string.X5BurnOnly), R.drawable.filled_fire);
+        burnItem.setTextAndIcon(LocaleController.getString(R.string.X5BurnOnly), R.drawable.burn_solar);
         burnItem.setColorKeys(Theme.key_text_RedRegular, Theme.key_text_RedRegular);
         page.addView(burnItem);
 
@@ -36520,7 +36526,13 @@ public class ChatActivity extends BaseFragment implements
             x5AbortOperation(op, 0, false);
             return;
         }
-        x5BurnNotice(R.string.X5BurnWorkingGallery, R.raw.chats_infotip);
+        // wording follows the real destination of this run
+        final boolean toAudioFolder = op.target.isVoiceOnce();
+        final int workingRes = toAudioFolder ? R.string.X5BurnWorkingDevice : R.string.X5BurnWorkingGallery;
+        final int savedRes = toAudioFolder ? R.string.X5BurnSavedDevice : R.string.X5BurnSavedGallery;
+        final int timeoutRes = toAudioFolder ? R.string.X5BurnTimeoutDevice : R.string.X5BurnTimeoutGallery;
+        final int failedRes = toAudioFolder ? R.string.X5BurnFailedDevice : R.string.X5BurnFailedGallery;
+        x5BurnNotice(workingRes, R.raw.chats_infotip);
         Utilities.globalQueue.postRunnable(() -> {
             final X5BurnSource source = x5PrepareDecryptedFile(op);
             AndroidUtilities.runOnUIThread(() -> {
@@ -36558,7 +36570,7 @@ public class ChatActivity extends BaseFragment implements
                     // so this is a timeout, not a confirmed failure, and the original stays intact.
                     op.aborted = true;
                     x5ReleaseOperation(op, ownsFile);
-                    x5BurnNotice(R.string.X5BurnTimeoutGallery, R.raw.chats_infotip);
+                    x5BurnNotice(timeoutRes, R.raw.chats_infotip);
                 };
                 final Activity parentActivity = getParentActivity();
                 if (parentActivity == null) {
@@ -36566,13 +36578,19 @@ public class ChatActivity extends BaseFragment implements
                     return;
                 }
                 x5Schedule(op, watchdog, X5_BURN_TIMEOUT_MS);
-                MediaController.saveFile(path, parentActivity, type, saveName, saveMime, uri -> {
-                    if (op.finished()) return;
-                    op.completed = true;
-                    x5ReleaseOperation(op, false);
-                    x5BurnNotice(R.string.X5BurnSavedGallery, R.raw.contact_check);
-                    x5BurnNow(op);
-                }, false);
+                try {
+                    MediaController.saveFile(path, parentActivity, type, saveName, saveMime, uri -> {
+                        if (op.finished()) return;
+                        op.completed = true;
+                        x5ReleaseOperation(op, false);
+                        x5BurnNotice(savedRes, R.raw.contact_check);
+                        x5BurnNow(op);
+                    }, false);
+                } catch (Exception e) {
+                    // the save never started at all: a confirmed failure, so nothing is burned
+                    FileLog.e(e);
+                    x5AbortOperation(op, failedRes, ownsFile);
+                }
             });
         });
     }
