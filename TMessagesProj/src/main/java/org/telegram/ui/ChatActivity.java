@@ -36228,7 +36228,7 @@ public class ChatActivity extends BaseFragment implements
         if (text == null) return;
         AndroidUtilities.runOnUIThread(() -> {
             if (getParentActivity() == null) return;
-            if (isVisible()) {
+            if (isLastFragment()) {
                 try {
                     BulletinFactory.of(this).createSimpleBulletin(iconRaw, text).show();
                     return;
