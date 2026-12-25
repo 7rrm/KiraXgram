@@ -18,16 +18,29 @@ cd "$WORK"
 
 echo "::group::Go $GO_VERSION (sha256 checked against go.dev)"
 GO_FILE="go${GO_VERSION}.linux-amd64.tar.gz"
-GO_SHA=$(curl -fsSL "https://www.go.dev/dl/?mode=json&include=all" | python3 -c "
+# Verified on 2026-12-25 against https://go.dev/dl/?mode=json&include=all (linux-amd64 entry).
+GO_SHA_PIN="174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91"
+# Best-effort live cross-check: runner DNS may not resolve go.dev, so a lookup failure is not fatal.
+GO_SHA_LIVE=$(curl -fsSL --max-time 30 "https://go.dev/dl/?mode=json&include=all" 2>/dev/null | python3 -c "
 import json,sys
 want='go${GO_VERSION}'; fn='${GO_FILE}'
-for rel in json.load(sys.stdin):
-    if rel['version']==want:
-        for f in rel['files']:
-            if f['filename']==fn:
-                print(f['sha256']); break
-")
-test -n "$GO_SHA" || { echo "no published checksum for $GO_FILE"; exit 1; }
+try:
+    for rel in json.load(sys.stdin):
+        if rel['version']==want:
+            for f in rel['files']:
+                if f['filename']==fn:
+                    print(f['sha256']); break
+            break
+except Exception:
+    pass
+" || true)
+if [ -n "${GO_SHA_LIVE:-}" ]; then
+  echo "live go.dev checksum: $GO_SHA_LIVE"
+  [ "$GO_SHA_LIVE" = "$GO_SHA_PIN" ] || { echo "checksum mismatch vs go.dev"; exit 1; }
+else
+  echo "go.dev lookup unavailable on this runner; using the pinned checksum"
+fi
+GO_SHA="$GO_SHA_PIN"
 curl -fsSL --retry 3 -o go.tgz "https://dl.google.com/go/${GO_FILE}"
 echo "$GO_SHA  go.tgz" | sha256sum -c -
 tar -C "$WORK" -xzf go.tgz
@@ -38,6 +51,7 @@ echo "go sha256 = $GO_SHA"
 echo "::endgroup::"
 
 echo "::group::Android NDK $NDK_PKG + platform 36 (verified by sdkmanager)"
+yes 2>/dev/null | sdkmanager --licenses >/dev/null 2>&1 || true
 sdkmanager --install "ndk;${NDK_PKG}" "platforms;android-36" "build-tools;36.0.0" >/dev/null
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/android-sdk}"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
