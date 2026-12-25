@@ -4,6 +4,9 @@ name: core-aar (hiddify-core arm64)
 # It does not touch the app, the Gradle build, the existing `android-arm64.yml`, or its caches.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - x5gram/core-aar-build
 
 permissions:
   contents: read
