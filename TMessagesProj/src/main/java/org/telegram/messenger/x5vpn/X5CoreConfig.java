@@ -151,6 +151,13 @@ final class X5CoreConfig {
             }
             warp.put("profile", profile);
             warp.put("mtu", 1280);
+            // "auto" is the endpoint's own probe: the pinned option says the mode is
+            // "wg", "awg", "masque", or "auto" (the fastest that answers), and leaving it empty
+            // follows the masque/awg blocks. On a network where plain WireGuard UDP to Cloudflare
+            // is dropped, an empty mode gives a tunnel that opens and carries nothing — which is
+            // what happened on the phone. "auto" is also what makes the app behave like Aura's:
+            // it keeps trying transports until one answers.
+            warp.put("mode", "auto");
             JSONArray endpoints = new JSONArray();
             endpoints.put(warp);
             root.put("endpoints", endpoints);

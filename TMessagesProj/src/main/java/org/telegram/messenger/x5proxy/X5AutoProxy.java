@@ -161,17 +161,25 @@ public final class X5AutoProxy {
 
     /** Called once from the main process at app start; safe to call repeatedly. */
     public static synchronized void init() {
-        if (started) return;
         if (ApplicationLoader.applicationContext == null) return; // nothing to store settings in yet
-        started = true;
         if (!isEnabled()) return;
+        // Do NOT latch "started" while the switch is off. The provider calls this at app start, when
+        // the default state is off; the old order marked the feature started before looking at the
+        // switch, so turning AutoProxy on later did nothing at all — the phone sat on
+        // "جارٍ البحث عن بروكسي" forever because no loop had ever been created. That was the bug.
+        if (started) {
+            postpone(0);
+            return;
+        }
+        started = true;
         worker = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "x5-autoproxy");
             t.setDaemon(true);
             return t;
         });
         worker.scheduleWithFixedDelay(() -> postpone(0), 15, 60, java.util.concurrent.TimeUnit.SECONDS);
-        log("start: " + (isEnabled() ? "on" : "off") + ", " + poolSize() + " saved");
+        log("loop on, " + poolSize() + " saved");
+        postpone(0);
     }
 
     static void postpone(long delayMs) {
@@ -355,7 +363,11 @@ public final class X5AutoProxy {
         int added = 0, bytes = 0;
         for (String[] src : SOURCES) {
             try {
+                // raw.githubusercontent.com is the listed home, but it is blocked or throttled on
+                // some networks; the jsDelivr mirror serves the same file off the same repository.
+                // Trying only one of them is why a feature can look dead while the list is fine.
                 byte[] body = download(src[1]);
+                if (body == null) body = download(mirrorOf(src[1]));
                 if (body == null) continue;
                 bytes += body.length;
                 String text = new String(body, "UTF-8");
@@ -375,6 +387,19 @@ public final class X5AutoProxy {
         addMetered(bytes);
         prefs().edit().putLong(KEY_FETCHED_AT, SystemClock.elapsedRealtime()).apply();
         log("fetched " + added + " from " + SOURCES.length + " lists, " + (bytes / 1024) + " KB");
+    }
+
+    /** The jsDelivr mirror of a raw.githubusercontent URL (same path, same content). */
+    static String mirrorOf(String raw) {
+        if (raw == null) return "";
+        if (!raw.startsWith("https://raw.githubusercontent.com/")) return "";
+        String rest = raw.substring("https://raw.githubusercontent.com/".length());
+        int a = rest.indexOf('/');
+        if (a < 0) return "";
+        int b = rest.indexOf('/', a + 1);
+        if (b < 0) return "";
+        return "https://cdn.jsdelivr.net/gh/" + rest.substring(0, a) + "/" + rest.substring(a + 1, b)
+                + "@" + rest.substring(b + 1);
     }
 
     /** Accepts {@code tg://proxy?...} links and {@code host:port:secret} lines. */

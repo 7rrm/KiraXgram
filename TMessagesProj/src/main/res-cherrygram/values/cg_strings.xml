@@ -1174,4 +1174,5 @@ This switch works only while the save-then-burn switch is on, and only for this 
     <string name="X5AutoProxyStatusSearching">Looking for a proxy</string>
     <string name="X5AutoProxyStatusOn">Automatic proxy</string>
     <string name="X5AutoProxyStatusPool">saved candidates</string>
+    <string name="X5AutoProxyStatusIdle">No pass has run yet</string>
 </resources>

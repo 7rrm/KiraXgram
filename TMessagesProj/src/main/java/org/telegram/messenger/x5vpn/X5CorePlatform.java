@@ -119,6 +119,9 @@ public final class X5CorePlatform implements PlatformInterface {
         if (pfd == null) {
             throw new Exception("VpnService.establish() returned null — permission missing or another tunnel owns the interface");
         }
+        // This is the first moment anything is provably true about the tunnel: the interface exists
+        // and the core asked for it. "connected" waits for a packet to actually cross WARP.
+        service.onTunnelOpened();
         synchronized (heldFds) {
             heldFds.add(pfd); // the fd is only valid while the ParcelFileDescriptor stays referenced
         }
@@ -194,9 +197,48 @@ public final class X5CorePlatform implements PlatformInterface {
         return new WIFIState("", "");
     }
 
+    /**
+     * Android's trust store, as PEM. Returning nothing was the first attempt, on the assumption
+     * that Go finds roots by itself — it does not: the app process cannot read
+     * /system/etc/security/cacerts, which is exactly why this callback exists on the interface
+     * (hiddify-core platform/platform.go:26 SystemCertificates() []string). With an empty list every
+     * TLS handshake the core makes fails verification, so both the tunnel's DoH and the WARP
+     * enrolment die after the interface is already up: the app reports "connected" and nothing
+     * works. That is the failure the user saw.
+     */
+    private volatile List<String> cachedCerts;
+
     @Override
     public List<String> systemCertificates() {
-        return new ArrayList<>(); // sing-box ships its own trust store handling
+        List<String> done = cachedCerts;
+        if (done != null) return done;
+        List<String> out = new ArrayList<>();
+        try {
+            java.security.KeyStore ks = java.security.KeyStore.getInstance("AndroidCAStore");
+            ks.load(null);
+            Enumeration<String> aliases = ks.aliases();
+            while (aliases != null && aliases.hasMoreElements()) {
+                String a = aliases.nextElement();
+                java.security.cert.Certificate c = ks.getCertificate(a);
+                if (c == null) continue;
+                byte[] der = c.getEncoded();
+                if (der == null || der.length == 0) continue;
+                out.add(toPem(der));
+            }
+        } catch (Throwable ignored) {
+            // a missing trust store must not abort the tunnel; the core falls back to its own
+        }
+        cachedCerts = out;
+        return out;
+    }
+
+    private static String toPem(byte[] der) {
+        String b64 = android.util.Base64.encodeToString(der, android.util.Base64.NO_WRAP);
+        StringBuilder sb = new StringBuilder("-----BEGIN CERTIFICATE-----\n");
+        for (int i = 0; i < b64.length(); i += 64) {
+            sb.append(b64, i, Math.min(i + 64, b64.length())).append('\n');
+        }
+        return sb.append("-----END CERTIFICATE-----\n").toString();
     }
 
     @Override

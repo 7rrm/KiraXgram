@@ -72,7 +72,11 @@ public class X5NetworkPreferencesEntry extends BaseCGPreferencesEntry {
 
     private String statusText() {
         String s = X5Vpn.state();
-        if (X5Vpn.STATE_READY.equals(s)) return getString(R.string.X5VpnStatusOn);
+        if (X5Vpn.STATE_READY.equals(s)) {
+            // This string now means a TCP connection really crossed WARP — the service verified it.
+            String d = X5Vpn.stateDetail();
+            return getString(R.string.X5VpnStatusOn) + (d == null || d.isEmpty() ? "" : " · " + d);
+        }
         if (X5Vpn.STATE_CONNECTING.equals(s)) {
             String d = X5Vpn.stateDetail();
             return getString(R.string.X5VpnStatusConnecting) + (d == null || d.isEmpty() ? "" : " · " + d);
@@ -121,9 +125,12 @@ public class X5NetworkPreferencesEntry extends BaseCGPreferencesEntry {
         if (!X5AutoProxy.isEnabled()) return getString(R.string.X5AutoProxyStatusOff);
         String host = X5AutoProxy.activeHost();
         if (host == null || host.isEmpty()) {
+            // Say what the loop last did instead of a bare "searching": a user can tell the
+            // difference between "still fetching", "lists unreachable" and "nothing answered".
             String log = X5AutoProxy.log();
             String first = log.contains("\n") ? log.substring(0, log.indexOf("\n")) : log;
-            return getString(R.string.X5AutoProxyStatusSearching) + (first.isEmpty() ? "" : " · " + first);
+            return getString(R.string.X5AutoProxyStatusSearching)
+                    + (first.trim().isEmpty() ? " · " + getString(R.string.X5AutoProxyStatusIdle) : " · " + first);
         }
         return getString(R.string.X5AutoProxyStatusOn) + " · " + host + " · "
                 + X5AutoProxy.poolSize() + " " + getString(R.string.X5AutoProxyStatusPool);

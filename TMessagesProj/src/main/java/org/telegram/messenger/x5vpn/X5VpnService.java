@@ -42,6 +42,8 @@ public class X5VpnService extends VpnService {
     private static volatile boolean running;
 
     private X5CorePlatform platform;
+    private java.io.File coreLog;
+    private volatile boolean tunnelUp;
 
     @Override
     public void onCreate() {
@@ -89,6 +91,13 @@ public class X5VpnService extends VpnService {
                 return;
             }
             File cfg = new File(dir, "config.json");
+            // The core logs to stderr (sing-box's default destination). Redirecting it here is the
+            // only channel this AAR gives us — PlatformInterface has no log callback — and without it
+            // a silent handshake failure is indistinguishable from a working tunnel.
+            coreLog = new File(dir, "core.log");
+            try {
+                HiddifyCoreKt.redirectStderr(coreLog.getAbsolutePath());
+            } catch (Throwable ignored) {}
             String json = !TextUtils.isEmpty(customConfig) ? customConfig
                     : X5CoreConfig.build(license, detour, false, X5CoreConfig.emptyList());
             if (TextUtils.isEmpty(json)) {
@@ -129,14 +138,85 @@ public class X5VpnService extends VpnService {
             HiddifyCoreKt.setupWithPlatform(options, platform);
             X5Vpn.setState(X5Vpn.STATE_CONNECTING, "opening tunnel");
             HiddifyCoreKt.start(cfg.getAbsolutePath(), json);
-            showForeground("ready");
-            X5Vpn.setState(X5Vpn.STATE_READY, "");
+            // start() returning says the config parsed. It does NOT say traffic moves, and saying so
+            // was the previous build's lie: the phone showed "متصل" over a tunnel that carried
+            // nothing. READY now waits for a packet that actually crossed WARP.
+            showForeground("opening");
+            verifyTunnel();
         } catch (Throwable t) {
             fail(t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage());
         }
     }
 
+    /** Called by {@link X5CorePlatform} once {@code VpnService.establish()} handed the core a fd. */
+    void onTunnelOpened() {
+        tunnelUp = true;
+        X5Vpn.setState(X5Vpn.STATE_CONNECTING, "tunnel up, dialing WARP");
+    }
+
+    /**
+     * Proves the tunnel carries traffic. Both probes open ordinary sockets from this process, which
+     * Android routes into the tunnel (they are deliberately not {@code protect()}ed), so a success
+     * means the name was resolved by the tunnel's DoH and a TCP connection crossed WARP.
+     */
+    private void verifyTunnel() {
+        String why = null;
+        for (int i = 0; i < 12 && running; i++) {
+            try {
+                Thread.sleep(2000);
+            } catch (InterruptedException e) {
+                return;
+            }
+            if (!tunnelUp) {
+                why = "the core never asked for a tunnel";
+                continue;
+            }
+            long started = android.os.SystemClock.elapsedRealtime();
+            try {
+                java.net.InetAddress.getByName("clients3.google.com");
+            } catch (Throwable t) {
+                why = "no name resolved through the tunnel (" + t.getClass().getSimpleName() + ")";
+                continue;
+            }
+            try {
+                java.net.Socket sk = new java.net.Socket();
+                try {
+                    sk.connect(new java.net.InetSocketAddress("1.1.1.1", 443), 6000);
+                    long ms = android.os.SystemClock.elapsedRealtime() - started;
+                    X5Vpn.setState(X5Vpn.STATE_READY, ms + " ms");
+                    showForeground("ready");
+                    return;
+                } finally {
+                    try { sk.close(); } catch (Exception ignored) {}
+                }
+            } catch (Throwable t) {
+                why = "no TCP reached 1.1.1.1:443 through the tunnel (" + t.getClass().getSimpleName() + ")";
+            }
+        }
+        fail(why == null ? "the tunnel never carried a packet" : why);
+    }
+
+    /** Last lines of the core's own log, so a failure on a phone can be read without adb. */
+    private String coreLogTail() {
+        try {
+            if (coreLog == null || !coreLog.isFile()) return "";
+            int len = (int) Math.min(coreLog.length(), 1200);
+            byte[] buf = new byte[len];
+            try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(coreLog, "r")) {
+                raf.seek(coreLog.length() - len);
+                raf.readFully(buf);
+            }
+            String txt = new String(buf, Charset.forName("UTF-8")).trim();
+            int nl = txt.indexOf('\n');
+            return nl < 0 ? txt : txt.substring(nl + 1);
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
     private void fail(String detail) {
+        String tail = coreLogTail();
+        if (!TextUtils.isEmpty(tail)) detail = detail + " · core: " + tail;
         running = false;
         X5Vpn.setState(X5Vpn.STATE_FAILED, detail);
         showDownNotification(detail);

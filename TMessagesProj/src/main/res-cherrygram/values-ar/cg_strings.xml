@@ -1129,4 +1129,5 @@
     <string name="X5AutoProxyStatusSearching">جارٍ البحث عن بروكسي</string>
     <string name="X5AutoProxyStatusOn">بروكسي تلقائي</string>
     <string name="X5AutoProxyStatusPool">مرشح محفوظ</string>
+    <string name="X5AutoProxyStatusIdle">لم تبدأ الجولة بعد</string>
 </resources>
