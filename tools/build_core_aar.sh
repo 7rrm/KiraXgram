@@ -102,9 +102,12 @@ test -s "$AAR" || { echo "AAR missing"; exit 1; }
 cp -f "$AAR" "$DIST/hiddify-core.aar"
 ( cd "$DIST" && sha256sum hiddify-core.aar | tee hiddify-core.aar.sha256 )
 unzip -l "$DIST/hiddify-core.aar" | tee "$DIST/hiddify-core.aar.contents.txt"
-abis=$(unzip -l "$DIST/hiddify-core.aar" | awk '/jni\//{split($4,p,"/"); print p[2]}' | sort -u | tr '\n' ' ')
+abis=$(unzip -l "$DIST/hiddify-core.aar" | awk '/jni\//{split($4,p,"/"); if (p[2]!="") print p[2]}' | sort -u | paste -sd, -)
 echo "ABIs in AAR: [$abis]"
-[ "$abis" = "arm64-v8a " ] || { echo "unexpected ABIs: $abis"; exit 1; }
+[ "$abis" = "arm64-v8a" ] || { echo "unexpected ABIs: $abis"; exit 1; }
+printf 'abi=%s\ncore_sha=%s\nengine_sha=%s\ngo_sha=%s\nndk=%s\n' "$abis" "$CORE_SHA" "$(git -C "$WORK/repo/hiddify-sing-box" rev-parse HEAD)" "$GO_SHA" "$NDK_PKG" > "$DIST/core-aar.provenance.txt"
+du -b "$DIST/hiddify-core.aar" | cut -f1 > "$DIST/hiddify-core.aar.bytes"
+cat "$DIST/core-aar.provenance.txt" "$DIST/hiddify-core.aar.bytes"
 unzip -p "$DIST/hiddify-core.aar" classes.jar > "$DIST/classes.jar" 2>/dev/null || true
 if [ -s "$DIST/classes.jar" ]; then
   unzip -l "$DIST/classes.jar" | awk '$4~/\.class$/{print $4}' | sed 's|/|.|g;s|\.class$||' | sort | tee "$DIST/classes.txt" | head -40
