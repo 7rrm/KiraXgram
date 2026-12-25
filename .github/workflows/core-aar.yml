@@ -1,0 +1,47 @@
+name: core-aar (hiddify-core arm64)
+
+# Builds ONLY the arm64 hiddify-core.aar from pinned upstream sources.
+# It does not touch the app, the Gradle build, the existing `android-arm64.yml`, or its caches.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-aar-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  aar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+
+      - name: Build the arm64 AAR from pinned sources
+        run: bash tools/build_core_aar.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hiddify-core-arm64
+          path: dist/**
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Summary
+        run: |
+          {
+            echo "## hiddify-core.aar (android/arm64)"
+            echo ""
+            echo '```'
+            cat dist/hiddify-core.aar.sha256
+            echo "size_bytes=$(stat -c%s dist/hiddify-core.aar)"
+            echo "submodule pins: $(wc -l < dist/core.submodules.txt)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
