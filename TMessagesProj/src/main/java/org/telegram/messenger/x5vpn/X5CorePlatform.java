@@ -1,6 +1,6 @@
 package org.telegram.messenger.x5vpn;
 
-import android.net.RouteInfo;
+import android.net.IpPrefix;
 import android.net.VpnService;
 import android.os.ParcelFileDescriptor;
 import android.text.TextUtils;
@@ -189,10 +189,12 @@ public final class X5CorePlatform implements PlatformInterface {
     /**
      * Adds every prefix of {@code list}, returning how many were accepted.
      *
-     * <p>{@code RouteInfo.Prefix} is API 33; below it the {@code (String, int)} overload is used,
-     * which is what the official client does in the same situation. A prefix the OS rejects (a
-     * malformed one, or a v6 prefix on a v4-only device) is skipped rather than failed: losing one
-     * route is survivable, losing the tunnel is not.
+     * <p>{@code IpPrefix}, and the {@code Builder} overloads that take it, are API 33; below it the
+     * {@code (String, int)} overload is used — the official client simply does not add prefixes
+     * below 33 ({@code VPNService.openTun} guards the same way with {@code Build.VERSION_CODES
+     * .TIRAMISU}), and its {@code toIpPrefix()} extension is {@code IpPrefix(InetAddress, int)}.
+     * A prefix the OS rejects is skipped rather than fatal: losing one route is survivable, losing
+     * the tunnel is not.
      */
     private static int addRoutes(VpnService.Builder b, List<RoutePrefix> list) {
         int added = 0;
@@ -201,7 +203,9 @@ public final class X5CorePlatform implements PlatformInterface {
             if (p == null || TextUtils.isEmpty(p.getAddress())) continue;
             try {
                 if (android.os.Build.VERSION.SDK_INT >= 33) {
-                    b.addRoute(new RouteInfo.Prefix(p.getAddress(), p.getPrefix()));
+                    IpPrefix prefix = toIpPrefix(p);
+                    if (prefix == null) continue;
+                    b.addRoute(prefix);
                 } else {
                     b.addRoute(p.getAddress(), p.getPrefix());
                 }
@@ -218,9 +222,19 @@ public final class X5CorePlatform implements PlatformInterface {
         for (RoutePrefix p : list) {
             if (p == null || TextUtils.isEmpty(p.getAddress())) continue;
             try {
-                b.excludeRoute(new RouteInfo.Prefix(p.getAddress(), p.getPrefix()));
+                IpPrefix prefix = toIpPrefix(p);
+                if (prefix != null) b.excludeRoute(prefix);
             } catch (Throwable ignored) {
             }
+        }
+    }
+
+    /** {@code RoutePrefix(String address, int prefix)} from the core, as an Android prefix. */
+    private static IpPrefix toIpPrefix(RoutePrefix p) {
+        try {
+            return new IpPrefix(java.net.InetAddress.getByName(p.getAddress()), p.getPrefix());
+        } catch (Throwable t) {
+            return null; // not an address, or a prefix length the OS will not take
         }
     }
 
