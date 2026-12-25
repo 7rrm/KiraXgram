@@ -758,6 +758,7 @@
         <!-- The widget engine (HTML widgets' code): no permissions, files or network; one process for every widget. -->
         <service android:name="org.telegram.messenger.x5vpn.X5VpnService"
             android:exported="false"
+            android:permission="android.permission.BIND_VPN_SERVICE"
             android:foregroundServiceType="specialUse"
             android:process=":x5vpn">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
