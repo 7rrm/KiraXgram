@@ -226,6 +226,14 @@ public final class X5AutoProxy {
                 return; // a route that works is not moved because another one is marginally faster
             }
 
+            if (noSession()) {
+                // Nothing can be measured without an account: checkProxy has no connection to run
+                // the test over (Aura does the same before it verifies a candidate).
+                log("waiting for the session (no activated account yet)");
+                postpone(EVAL_MS);
+                return;
+            }
+            statInvalid = statRefused = statTimeout = statDead = statAnswered = statThrew = 0;
             Collections.sort(pool, (a, b) -> Long.compare(a.rtt, b.rtt));
             Candidate best = null;
             int probes = 0;
@@ -249,9 +257,11 @@ public final class X5AutoProxy {
             if (best != null) {
                 apply(best);
             } else if (active != null) {
-                log("no candidate answered; staying");
+                log("no candidate answered; staying (" + probeStats() + ", state="
+                        + connectionState() + ")");
             } else {
-                log("pool of " + pool.size() + " answered nothing");
+                log("pool of " + pool.size() + " answered nothing (" + probeStats() + ", state="
+                        + connectionState() + ")");
             }
             savePool(pool);
         } catch (Throwable t) {
@@ -271,6 +281,27 @@ public final class X5AutoProxy {
      * The callback arrives on Telegram's own thread, so the worker waits on a latch; a proxy that
      * never answers at all is dead, not unknown.
      */
+    /**
+     * Why the probes of this pass failed. "30 answered nothing" was said before without ever
+     * distinguishing a refused settings object from a proxy that did not reply, and that is why the
+     * last three reports could not be read: the counts below go into the log line.
+     */
+    private static int statInvalid, statRefused, statTimeout, statDead, statAnswered, statThrew;
+
+    /** Aura's own guard, lifted verbatim (AutoProxyController:678). */
+    private static boolean noSession() {
+        return !UserConfig.getInstance(UserConfig.selectedAccount).isClientActivated();
+    }
+
+    /** Aura's own reading of the connection state (AutoProxyController:674). */
+    private static int connectionState() {
+        try {
+            return ConnectionsManager.getInstance(UserConfig.selectedAccount).getConnectionState();
+        } catch (Throwable t) {
+            return -1;
+        }
+    }
+
     private static long checkThroughTelegram(Candidate c) {
         try {
             ProxySettings settings = ProxySettings.builder()
@@ -279,7 +310,10 @@ public final class X5AutoProxy {
                     .setPort(c.port <= 0 ? 443 : c.port)
                     .setSecret(c.secret)
                     .build();
-            if (!settings.isValid()) return -1;
+            if (!settings.isValid()) {
+                statInvalid++;
+                return -1;
+            }
             final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
             final long[] answer = {-1L};
             long handle = ConnectionsManager.getInstance(UserConfig.selectedAccount)
@@ -287,12 +321,30 @@ public final class X5AutoProxy {
                         answer[0] = time;
                         latch.countDown();
                     });
-            if (handle == 0) return -1;              // settings refused before any request went out
-            if (!latch.await(PROBE_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS)) return -1;
+            if (handle == 0) {                       // refused before any request went out
+                statRefused++;
+                return -1;
+            }
+            if (!latch.await(PROBE_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+                statTimeout++;
+                return -1;
+            }
+            if (answer[0] == -1L) {                  // the library's own "the proxy did not answer"
+                statDead++;
+                return -1;
+            }
+            statAnswered++;
             return answer[0];
         } catch (Throwable t) {
+            statThrew++;
             return -1;
         }
+    }
+
+    /** The one sentence that turns a phone report into a diagnosis. */
+    private static String probeStats() {
+        return "invalid=" + statInvalid + ", refused=" + statRefused + ", timeout=" + statTimeout
+                + ", no-answer=" + statDead + ", answered=" + statAnswered + ", threw=" + statThrew;
     }
 
     private static boolean isConnectable(Candidate c) {
