@@ -51,15 +51,6 @@ jobs:
         run: python3 tools/check_source_inputs.py
       - name: Initialize pinned submodules
         run: git submodule update --init --recursive --depth 1 --jobs 4
-      - name: Build the pinned hiddify-core AAR (arm64 only)
-        run: |
-          set -euo pipefail
-          bash tools/build_core_aar.sh
-          mkdir -p TMessagesProj/libs
-          cp -f dist/hiddify-core.aar TMessagesProj/libs/hiddify-core.aar
-          ls -l TMessagesProj/libs/hiddify-core.aar
-          sha256sum TMessagesProj/libs/hiddify-core.aar
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -74,6 +65,15 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y ccache ninja-build
           sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
+      - name: Build the pinned hiddify-core AAR (arm64 only)
+        run: |
+          set -euo pipefail
+          bash tools/build_core_aar.sh
+          mkdir -p TMessagesProj/libs
+          cp -f dist/hiddify-core.aar TMessagesProj/libs/hiddify-core.aar
+          ls -l TMessagesProj/libs/hiddify-core.aar
+          sha256sum TMessagesProj/libs/hiddify-core.aar
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: false
