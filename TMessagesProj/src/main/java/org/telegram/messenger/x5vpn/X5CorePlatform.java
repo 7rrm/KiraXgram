@@ -1,0 +1,307 @@
+package org.telegram.messenger.x5vpn;
+
+import android.net.VpnService;
+import android.os.ParcelFileDescriptor;
+import android.text.TextUtils;
+
+import com.hiddify.core.AutoRedirectHandlerRef;
+import com.hiddify.core.AutoRedirectSession;
+import com.hiddify.core.BridgeOptions;
+import com.hiddify.core.BridgeSession;
+import com.hiddify.core.ConnectionOwner;
+import com.hiddify.core.InterfaceUpdateListenerRef;
+import com.hiddify.core.LocalDNSTransport;
+import com.hiddify.core.NeighborUpdateListenerRef;
+import com.hiddify.core.NetworkInterface;
+import com.hiddify.core.Notification;
+import com.hiddify.core.PlatformInterface;
+import com.hiddify.core.PlatformUser;
+import com.hiddify.core.RoutePrefix;
+import com.hiddify.core.ShellSession;
+import com.hiddify.core.TunOptions;
+import com.hiddify.core.WIFIState;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Enumeration;
+import java.util.List;
+
+/**
+ * The Android half of the core's platform contract.
+ *
+ * <p>Everything here is written against the API as it exists in the pinned AAR (verified with
+ * {@code javap} on {@code classes.jar}), not against the upstream Go source: the interface has
+ * 30 methods, and the ones this fork has no use for report "not on Android" instead of pretending.
+ *
+ * <p>Two methods carry the whole design:
+ * <ul>
+ *   <li>{@link #openTun} — the core asks for a tunnel and we hand it the fd of a
+ *       {@code VpnService} interface whose allow-list is <b>this package only</b> (Aura's scope:
+ *       our messages go through WARP, no other app is touched).</li>
+ *   <li>{@link #autoDetectInterfaceControl} — the core hands us the fd of each <b>outbound</b>
+ *       socket so we can {@code protect()} it; without this the WARP connection would try to
+ *       connect through the tunnel it is creating, and the app would have no route at all.</li>
+ * </ul>
+ */
+public final class X5CorePlatform implements PlatformInterface {
+
+    private final X5VpnService service;
+    private final List<ParcelFileDescriptor> heldFds = new ArrayList<>();
+
+    X5CorePlatform(X5VpnService service) {
+        this.service = service;
+    }
+
+    /** Opens the tunnel the core described, and returns its raw fd (kept referenced by us). */
+    @Override
+    public int openTun(TunOptions opts) throws Exception {
+        VpnService.Builder b = service.newBuilder();
+        int mtu = opts != null && opts.getMtu() > 0 ? opts.getMtu() : 1280;
+        b.setMtu(mtu);
+        b.setSession("X5 VPN");
+
+        boolean v4 = false, v6 = false;
+        if (opts != null) {
+            for (RoutePrefix p : opts.getInet4Address()) {
+                b.addAddress(p.getAddress(), p.getPrefix());
+                v4 = true;
+            }
+            for (RoutePrefix p : opts.getInet6Address()) {
+                b.addAddress(p.getAddress(), p.getPrefix());
+                v6 = true;
+            }
+            List<RoutePrefix> r4 = opts.getInet4RouteAddress();
+            if (r4.isEmpty()) {
+                b.addRoute("0.0.0.0", 0);
+            } else {
+                for (RoutePrefix p : r4) b.addRoute(p.getAddress(), p.getPrefix());
+            }
+            List<RoutePrefix> r6 = opts.getInet6RouteAddress();
+            if (r6.isEmpty()) {
+                b.addRoute("::", 0);
+            } else {
+                for (RoutePrefix p : r6) b.addRoute(p.getAddress(), p.getPrefix());
+            }
+            for (RoutePrefix p : opts.getInet4RouteExcludeAddress()) {
+                b.addExcludeRoute(p.getAddress(), p.getPrefix());
+            }
+            for (RoutePrefix p : opts.getInet6RouteExcludeAddress()) {
+                b.addExcludeRoute(p.getAddress(), p.getPrefix());
+            }
+            for (String ip : opts.getDnsServerAddress()) {
+                b.addDnsServer(ip);
+            }
+        }
+        // Fall back to Aura's documented tunnel spec when the config names no addresses:
+        // 10.111.222.1/30, fd6e:a75c:9d1f::1/126, MTU 1280, one system DNS (10.111.222.2).
+        if (!v4) b.addAddress("10.111.222.1", 30);
+        if (!v6) b.addAddress("fd6e:a75c:9d1f::1", 126);
+        if (opts == null || opts.getDnsServerAddress().isEmpty()) b.addDnsServer("10.111.222.2");
+
+        // Allow-list: this app only. If the config asked for an explicit include list we honour it,
+        // but we never fall back to "every app on the device".
+        List<String> allow = opts == null ? Collections.<String>emptyList() : opts.getIncludePackage();
+        if (allow.isEmpty()) {
+            b.addAllowedApplication(service.getPackageName());
+        } else {
+            for (String pkg : allow) {
+                if (!TextUtils.isEmpty(pkg)) b.addAllowedApplication(pkg);
+            }
+        }
+        if (opts != null) {
+            for (String pkg : opts.getExcludePackage()) {
+                if (!TextUtils.isEmpty(pkg)) b.addDisallowedApplication(pkg);
+            }
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            b.setMetered(false); // declare the tunnel unmetered so the OS does not throttle it
+        }
+        b.setConfigureIntent(service.configureIntent());
+
+        ParcelFileDescriptor pfd = b.establish();
+        if (pfd == null) {
+            throw new Exception("VpnService.establish() returned null — permission missing or another tunnel owns the interface");
+        }
+        synchronized (heldFds) {
+            heldFds.add(pfd); // the fd is only valid while the ParcelFileDescriptor stays referenced
+        }
+        return pfd.getFd();
+    }
+
+    /** Called with the fd of every socket the core opens towards the real network. */
+    @Override
+    public void autoDetectInterfaceControl(int fd) {
+        try {
+            service.protect(fd);
+        } catch (Throwable ignored) {
+            // protect() fails on a closed fd; the core will surface the connect error itself
+        }
+    }
+
+    @Override
+    public boolean usePlatformAutoDetectInterfaceControl() {
+        return true; // we do protect() above, so the core must route its own traffic around the tunnel
+    }
+
+    @Override
+    public void closeDefaultInterfaceMonitor(InterfaceUpdateListenerRef listener) {}
+
+    @Override
+    public void startDefaultInterfaceMonitor(InterfaceUpdateListenerRef listener) {
+        // Left unimplemented on purpose: the core's auto-route is off for an app-only tunnel, and
+        // Android itself kills the tunnel fd when the underlying network goes away (onRevoke).
+    }
+
+    @Override
+    public void closeNeighborMonitor(NeighborUpdateListenerRef listener) {}
+
+    @Override
+    public void startNeighborMonitor(NeighborUpdateListenerRef listener) {}
+
+    /** Enumerated from the OS so the core can pick an interface for its detours. */
+    @Override
+    public List<NetworkInterface> getInterfaces() {
+        List<NetworkInterface> out = new ArrayList<>();
+        try {
+            Enumeration<java.net.NetworkInterface> all = java.net.NetworkInterface.getNetworkInterfaces();
+            while (all != null && all.hasMoreElements()) {
+                java.net.NetworkInterface nif = all.nextElement();
+                List<String> addrs = new ArrayList<>();
+                Enumeration<java.net.InetAddress> ips = nif.getInetAddresses();
+                while (ips != null && ips.hasMoreElements()) {
+                    addrs.add(ips.nextElement().getHostAddress());
+                }
+                int type;
+                String name = nif.getName();
+                if (nif.isLoopback()) type = 0;
+                else if (name != null && name.startsWith("wlan")) type = 2; // InterfaceTypeWIFI
+                else if (name != null && (name.startsWith("rmnet") || name.startsWith("ccni")
+                        || name.startsWith("pdp") || name.startsWith("wwan"))) {
+                    type = 1; // InterfaceTypeCellular
+                } else type = 3; // InterfaceTypeOther
+                out.add(new NetworkInterface(nif.getIndex(), nif.getMTU(), name, addrs,
+                        nif.isUp() ? 1 : 0, type, new ArrayList<String>(),
+                        new ArrayList<String>(), new ArrayList<String>(), false));
+            }
+        } catch (Throwable ignored) {}
+        return out;
+    }
+
+    @Override
+    public ConnectionOwner findConnectionOwner(int uidOrFamily, String source, int sourcePort, String dest, int destPort) {
+        return null; // per-socket ownership lookup needs system privileges; the core does not need it here
+    }
+
+    @Override
+    public WIFIState readWIFIState() {
+        return new WIFIState("", "");
+    }
+
+    @Override
+    public List<String> systemCertificates() {
+        return new ArrayList<>(); // sing-box ships its own trust store handling
+    }
+
+    @Override
+    public void clearDNSCache() {}
+
+    @Override
+    public boolean includeAllNetworks() {
+        return false; // app-only tunnel, never the whole device
+    }
+
+    @Override
+    public boolean underNetworkExtension() {
+        return true; // we are the network extension on this platform
+    }
+
+    @Override
+    public boolean underAppStore() {
+        return false;
+    }
+
+    @Override
+    public void registerMyInterface(String name) {}
+
+    @Override
+    public void sendNotification(Notification n) {
+        // The service owns the foreground notification; the core's copy is ignored.
+    }
+
+    @Override
+    public void cancelNotification(String tag, int id) {}
+
+    @Override
+    public LocalDNSTransport localDNSTransport() {
+        return null; // DNS goes through the tunnel, not back into Java
+    }
+
+    // ---- not supported on this platform; the core only calls these when a tag asks for them ----
+
+    @Override
+    public void checkPlatformShell() throws Exception {
+        throw new Exception("platform shell is not available");
+    }
+
+    @Override
+    public boolean usePlatformShell() {
+        return false;
+    }
+
+    @Override
+    public boolean usePlatformBridge() {
+        return false;
+    }
+
+    @Override
+    public boolean usePlatformAutoRedirect() {
+        return false;
+    }
+
+    @Override
+    public BridgeSession createBridge(BridgeOptions options) throws Exception {
+        throw new Exception("platform bridge is not available");
+    }
+
+    @Override
+    public AutoRedirectSession createAutoRedirect(byte[] args, AutoRedirectHandlerRef handler) throws Exception {
+        throw new Exception("platform auto-redirect is not available");
+    }
+
+    @Override
+    public ShellSession openShellSession(PlatformUser user, String command, List<String> args,
+                                        String dir, int uid, int gid) throws Exception {
+        throw new Exception("platform shell is not available");
+    }
+
+    @Override
+    public PlatformUser lookupUser(String name) throws Exception {
+        throw new Exception("platform users are not available");
+    }
+
+    @Override
+    public String lookupSFTPServer() throws Exception {
+        throw new Exception("sftp is not available");
+    }
+
+    @Override
+    public String readSystemSSHHostKey() throws Exception {
+        throw new Exception("ssh is not available");
+    }
+
+    @Override
+    public String tailscaleHostname() {
+        throw new UnsupportedOperationException("tailscale is not used");
+    }
+
+    void releaseAll() {
+        synchronized (heldFds) {
+            for (ParcelFileDescriptor pfd : heldFds) {
+                try {
+                    pfd.close();
+                } catch (Throwable ignored) {}
+            }
+            heldFds.clear();
+        }
+    }
+}

@@ -79,6 +79,7 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
     private final int headerEdgeGlareRow = 32;
     private final int capsuleRimGlareRow = 33;
     private final int ghostRow = 34;
+    private final int x5NetworkRow = 401;
     private final int savedMessagesRow = 35;
     private final int selfDestructMediaRow = 36;
     private boolean expandedHeaderSettingsSection = false;
@@ -233,6 +234,12 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
                 IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom,
                 R.drawable.x5_ghost, SettingsHelper.applyProSpan(getString(R.string.X5GhostTitle), getResourceProvider()),
                 getString(R.string.X5GhostDescription), true).slug("ghost"));
+        items.add(UItem.asShadow(null));
+
+        items.add(SettingsActivity.SettingCell.Factory.of(x5NetworkRow,
+                IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom,
+                R.drawable.proxy_check, getString(R.string.X5NetworkTitle),
+                getString(R.string.X5NetworkDescription), true).slug("x5network"));
         items.add(UItem.asShadow(null));
 
         items.add(SettingsActivity.SettingCell.Factory.of(savedMessagesRow,
@@ -430,6 +437,8 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
             CherrygramPreferencesNavigator.INSTANCE.createMessages(this);
         } else if (item.id == ghostRow) {
             presentFragment(new GhostPreferencesEntry());
+        } else if (item.id == x5NetworkRow) {
+            presentFragment(new X5NetworkPreferencesEntry());
         } else if (item.id == savedMessagesRow) {
             presentFragment(new SavedMessagesPreferencesEntry());
         } else if (item.id == selfDestructMediaRow) {

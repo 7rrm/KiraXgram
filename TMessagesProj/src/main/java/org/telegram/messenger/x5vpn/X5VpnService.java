@@ -1,0 +1,253 @@
+package org.telegram.messenger.x5vpn;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.ServiceInfo;
+import android.net.VpnService;
+import android.os.Build;
+import android.text.TextUtils;
+
+import com.hiddify.core.CoreStoppedListener;
+import com.hiddify.core.HiddifyCoreKt;
+import com.hiddify.core.SetupOptions;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.charset.Charset;
+
+/**
+ * Runs the pinned hiddify-core (sing-box) tunnel for this app only.
+ *
+ * <p>Declared {@code android:process=":x5vpn"} so a fault inside the Go core cannot take the chat
+ * process down — the reason Aura isolates {@code AuraVpnService} too. Because the process is
+ * separate, the values the user chose arrive as Intent extras and the state leaves through the
+ * single-writer file in {@link X5Vpn}; {@code SharedPreferences} is never shared across processes.
+ *
+ * <p>No Cloudflare request is made from Java: WARP registration lives in the engine
+ * ({@code v2/config/warp.go:140} → {@code warp.CreateIdentityOnly}). This file owns lifecycle only:
+ * consent-gated start, foreground notification, config file, bounded shutdown.
+ */
+public class X5VpnService extends VpnService {
+
+    /** Our own ids; deliberately not Aura's 71170/71171 so a merge cannot collide with them. */
+    private static final int NOTIF_TUNNEL = 71200;
+    private static final int NOTIF_DOWN = 71201;
+    private static final String CHANNEL = "x5vpn";
+
+    private static volatile boolean running;
+
+    private X5CorePlatform platform;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel c = new NotificationChannel(CHANNEL, "X5 VPN",
+                    NotificationManager.IMPORTANCE_LOW);
+            c.setShowBadge(false);
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            if (nm != null) nm.createNotificationChannel(c);
+        }
+    }
+
+    @Override
+    public int onStartCommand(final Intent intent, int flags, final int startId) {
+        String action = intent == null ? null : intent.getAction();
+        if (X5Vpn.ACTION_STOP.equals(action)) {
+            shutdown();
+            return START_NOT_STICKY;
+        }
+        if (running) {
+            return START_STICKY; // a second tap must not restart the core under a live tunnel
+        }
+        if (!X5Vpn.isSupported()) {
+            X5Vpn.setState(X5Vpn.STATE_FAILED, "arm64 only");
+            return START_NOT_STICKY;
+        }
+        showForeground(getString(android.R.string.ok));
+        X5Vpn.setState(X5Vpn.STATE_CONNECTING, "");
+        running = true;
+        final String license = intent == null ? "" : intent.getStringExtra(X5Vpn.EXTRA_LICENSE);
+        final String detour = intent == null ? "" : intent.getStringExtra(X5Vpn.EXTRA_DETOUR);
+        final String config = intent == null ? "" : intent.getStringExtra(X5Vpn.EXTRA_CONFIG);
+        Thread t = new Thread(() -> connect(license, detour, config), "x5vpn-connect");
+        t.setDaemon(true);
+        t.start();
+        return START_STICKY;
+    }
+
+    private void connect(String license, String detour, String customConfig) {
+        try {
+            File dir = new File(getNoBackupFilesDir(), "x5vpn");
+            if (!dir.isDirectory() && !dir.mkdirs()) {
+                fail("cannot create the core directory");
+                return;
+            }
+            File cfg = new File(dir, "config.json");
+            String json = !TextUtils.isEmpty(customConfig) ? customConfig
+                    : X5CoreConfig.build(license, detour, false, X5CoreConfig.emptyList());
+            if (TextUtils.isEmpty(json)) {
+                fail("could not build the tunnel config");
+                return;
+            }
+            try (FileOutputStream out = new FileOutputStream(cfg)) {
+                out.write(json.getBytes(Charset.forName("UTF-8")));
+            }
+
+            String versionCode = "0", versionName = "0";
+            try {
+                PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+                versionCode = String.valueOf(pi.versionCode);
+                versionName = pi.versionName == null ? "0" : pi.versionName;
+            } catch (Exception ignored) {}
+
+            platform = new X5CorePlatform(this);
+            SetupOptions options = new SetupOptions(
+                    dir.getAbsolutePath(),            // basePath
+                    dir.getAbsolutePath(),            // workingDir
+                    getCacheDir().getAbsolutePath(),  // tempDir
+                    "",                               // listen: clash API unused here
+                    "",                               // secret
+                    false,                            // debug
+                    0,                                // mode
+                    true,                             // fixAndroidStack
+                    0L,                               // memoryLimit: 0 = core default
+                    false,                            // lowMemory
+                    versionCode,
+                    versionName);
+            HiddifyCoreKt.setCoreStoppedListener(new CoreStoppedListener() {
+                @Override
+                public void onCoreStopped(int code, String reason) {
+                    fail(TextUtils.isEmpty(reason) ? ("core stopped (" + code + ")") : reason);
+                }
+            });
+            HiddifyCoreKt.setupWithPlatform(options, platform);
+            X5Vpn.setState(X5Vpn.STATE_CONNECTING, "opening tunnel");
+            HiddifyCoreKt.start(cfg.getAbsolutePath(), json);
+            showForeground("ready");
+            X5Vpn.setState(X5Vpn.STATE_READY, "");
+        } catch (Throwable t) {
+            fail(t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage());
+        }
+    }
+
+    private void fail(String detail) {
+        running = false;
+        X5Vpn.setState(X5Vpn.STATE_FAILED, detail);
+        showDownNotification(detail);
+        teardownCore();
+        try {
+            stopForeground(true);
+            stopSelf();
+        } catch (Throwable ignored) {}
+    }
+
+    private void shutdown() {
+        running = false;
+        X5Vpn.setState(X5Vpn.STATE_OFF, "");
+        teardownCore();
+        try {
+            stopForeground(true);
+            stopSelf();
+        } catch (Throwable ignored) {}
+    }
+
+    /**
+     * Shutdown is bounded: if the core hangs, the tunnel fd still has to go back to the system or the
+     * device keeps a dead interface. Aura joins its core thread for 5s and then kills the process;
+     * same here, on a helper thread so the main thread stays free.
+     */
+    private void teardownCore() {
+        final X5CorePlatform p = platform;
+        platform = null;
+        Thread closer = new Thread(() -> {
+            try {
+                HiddifyCoreKt.stop();
+            } catch (Throwable ignored) {
+            } finally {
+                if (p != null) p.releaseAll();
+            }
+        }, "x5vpn-stop");
+        closer.setDaemon(true);
+        closer.start();
+        try {
+            closer.join(5000);
+        } catch (InterruptedException ignored) {}
+        if (closer.isAlive()) {
+            android.util.Log.w("X5Vpn", "core did not stop within 5s; ending this service process");
+            android.os.Process.killProcess(android.os.Process.myPid());
+        }
+    }
+
+    @Override
+    public void onRevoke() {
+        // The system took the tunnel away (another VPN, or VPN turned off in system settings).
+        X5Vpn.setState(X5Vpn.STATE_OFF, "revoked by the system");
+        shutdown();
+        super.onRevoke();
+    }
+
+    @Override
+    public void onDestroy() {
+        if (running) teardownCore();
+        running = false;
+        super.onDestroy();
+    }
+
+    /** Used by {@link X5CorePlatform#openTun}: a Builder must come from the VPN service itself. */
+    public VpnService.Builder newBuilder() {
+        return new VpnService.Builder();
+    }
+
+    PendingIntent configureIntent() {
+        Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
+        if (launch == null) {
+            launch = new Intent();
+        }
+        return PendingIntent.getActivity(this, 0, launch,
+                PendingIntent.FLAG_UPDATE_CURRENT | immutabilityFlag());
+    }
+
+    private static int immutabilityFlag() {
+        return Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0;
+    }
+
+    private void showForeground(String state) {
+        Intent stop = new Intent(this, X5VpnService.class).setAction(X5Vpn.ACTION_STOP);
+        PendingIntent si = PendingIntent.getService(this, 1, stop,
+                PendingIntent.FLAG_UPDATE_CURRENT | immutabilityFlag());
+        Notification.Builder nb = Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(this, CHANNEL)
+                : new Notification.Builder(this);
+        nb.setContentTitle("X5 VPN")
+                .setContentText("متصل · النفق لهذا التطبيق فقط")
+                .setSmallIcon(android.R.drawable.lock_open)
+                .setOngoing(true)
+                .addAction(new Notification.Action.Builder(null, "إيقاف", si).build());
+        Notification n = nb.build();
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(NOTIF_TUNNEL, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+        } else if (Build.VERSION.SDK_INT >= 29) {
+            startForeground(NOTIF_TUNNEL, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+        } else {
+            startForeground(NOTIF_TUNNEL, n);
+        }
+    }
+
+    private void showDownNotification(String detail) {
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        Notification.Builder nb = Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(this, CHANNEL)
+                : new Notification.Builder(this);
+        nb.setContentTitle("X5 VPN انقطع")
+                .setContentText(TextUtils.isEmpty(detail) ? "تعذّر إبقاء النفق" : detail)
+                .setSmallIcon(android.R.drawable.lock_closed)
+                .setAutoCancel(true);
+        nm.notify(NOTIF_DOWN, nb.build());
+    }
+}

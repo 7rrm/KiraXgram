@@ -125,6 +125,9 @@ dependencies {
     // Cherrygram
     implementation 'com.squareup.okhttp3:okhttp:5.4.0'
     implementation 'com.google.android.material:material:1.14.0' // Material player and exteraGram MD3 loading drawables
+    // X5 VPN: pinned hiddify-core (GPL-3), arm64-v8a only. Produced by tools/build_core_aar.sh
+    // and dropped into TMessagesProj/libs/ by the android-arm64-core workflow before Gradle runs.
+    implementation files('libs/hiddify-core.aar')
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.22.4'

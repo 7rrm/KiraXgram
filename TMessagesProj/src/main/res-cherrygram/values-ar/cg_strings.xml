@@ -1115,4 +1115,12 @@
     <string name="X5BurnCaptionVideo">ᯓ X5GRAM - حفـظ الفيديو الذاتي 🎥\n⋆─┄─┄─┄─┄─┄─┄─⋆\n⌔ مࢪحبـاً .. عـزيـزي 🫂\n⌔ تـم حفظ الفيديو الذاتي ... ☑️ ❝\n⌔ معلومـات المـرسـل :-\n• الاسم : %1$s\n• اليوزر : %2$s\n• الايدي : %3$s</string>
     <string name="X5BurnCaptionVoice">ᯓ X5GRAM - حفـظ البصمه الذاتيه 🎙️\n⋆─┄─┄─┄─┄─┄─┄─⋆\n⌔ مࢪحبـاً .. عـزيـزي 🫂\n⌔ تـم حفظ البصمه الذاتيه ... ☑️ ❝\n⌔ معلومـات المـرسـل :-\n• الاسم : %1$s\n• اليوزر : %2$s\n• الايدي : %3$s</string>
     <string name="X5BurnCaptionRound">ᯓ X5GRAM - حفـظ الفيديو الدائري الذاتي 🎥\n⋆─┄─┄─┄─┄─┄─┄─⋆\n⌔ مࢪحبـاً .. عـزيـزي 🫂\n⌔ تـم حفظ الفيديو الدائري الذاتي ... ☑️ ❝\n⌔ معلومـات المـرسـل :-\n• الاسم : %1$s\n• اليوزر : %2$s\n• الايدي : %3$s</string>
+    <string name="X5NetworkTitle">شبكة X5</string>
+    <string name="X5NetworkDescription">نفق WARP لهذا التطبيق والبروكسي التلقائي</string>
+    <string name="X5VpnSwitch">VPN إكس5 (WARP)</string>
+    <string name="X5VpnSwitchInfo">يُمرّر هذا التطبيق فقط عبر Cloudflare WARP، ولا يمسّ بقية التطبيقات، ولا يبدأ شيء قبل أن تفعّله.</string>
+    <string name="X5VpnStatusOn">متصل · هذا التطبيق فقط</string>
+    <string name="X5VpnStatusConnecting">جارٍ الاتصال…</string>
+    <string name="X5VpnStatusFailed">انقطع</string>
+    <string name="X5VpnStatusOff">متوقف</string>
 </resources>
