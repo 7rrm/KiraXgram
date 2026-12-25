@@ -43,6 +43,7 @@ public class X5VpnService extends VpnService {
 
     private X5CorePlatform platform;
     private java.io.File coreLog;
+    private volatile String coreReason;
     private volatile boolean tunnelUp;
 
     @Override
@@ -94,7 +95,10 @@ public class X5VpnService extends VpnService {
             // The core logs to stderr (sing-box's default destination). Redirecting it here is the
             // only channel this AAR gives us — PlatformInterface has no log callback — and without it
             // a silent handshake failure is indistinguishable from a working tunnel.
-            coreLog = new File(dir, "core.log");
+            // The core overwrites any redirect I install: Setup ends with
+            // hutils.RedirectStderr(<workingDir> + "/data/stderr" + mode + ".log") (grpc_server.go:98).
+            // Writing my own file first is therefore useless — the log lives where the core puts it.
+            coreLog = new File(new File(dir, "data"), "stderr0.log");
             try {
                 HiddifyCoreKt.redirectStderr(coreLog.getAbsolutePath());
             } catch (Throwable ignored) {}
@@ -120,9 +124,13 @@ public class X5VpnService extends VpnService {
                     dir.getAbsolutePath(),            // basePath
                     dir.getAbsolutePath(),            // workingDir
                     getCacheDir().getAbsolutePath(),  // tempDir
-                    "",                               // listen: clash API unused here
+                    "",                               // listen: no gRPC server is started at mode OLD
                     "",                               // secret
-                    false,                            // debug
+                    // debug=false is not "quiet logging": hcore Setup does
+                    // ``if !params.Debug { defaultWriter = io.Discard }`` (v2/hcore/grpc_server.go:118),
+                    // so the core writes NOTHING anywhere. That is why the last failure reached the
+                    // phone with no evidence in it.
+                    true,                             // debug
                     0,                                // mode
                     true,                             // fixAndroidStack
                     0L,                               // memoryLimit: 0 = core default
@@ -132,7 +140,9 @@ public class X5VpnService extends VpnService {
             HiddifyCoreKt.setCoreStoppedListener(new CoreStoppedListener() {
                 @Override
                 public void onCoreStopped(int code, String reason) {
-                    fail(TextUtils.isEmpty(reason) ? ("core stopped (" + code + ")") : reason);
+                    String why = TextUtils.isEmpty(reason) ? ("core stopped (" + code + ")") : reason;
+                    if (coreReason == null) coreReason = why;
+                    fail(why);
                 }
             });
             HiddifyCoreKt.setupWithPlatform(options, platform);
@@ -167,8 +177,9 @@ public class X5VpnService extends VpnService {
             } catch (InterruptedException e) {
                 return;
             }
+            if (coreReason != null) return;            // the core already said what went wrong
             if (!tunnelUp) {
-                why = "the core never asked for a tunnel";
+                why = "the core never asked for a tunnel (config accepted, tun inbound silent)";
                 continue;
             }
             long started = android.os.SystemClock.elapsedRealtime();
@@ -199,11 +210,19 @@ public class X5VpnService extends VpnService {
     /** Last lines of the core's own log, so a failure on a phone can be read without adb. */
     private String coreLogTail() {
         try {
-            if (coreLog == null || !coreLog.isFile()) return "";
-            int len = (int) Math.min(coreLog.length(), 1200);
+            java.io.File[] tries = coreLog == null ? new java.io.File[0] : new java.io.File[]{
+                    coreLog,                                   // <dir>/data/stderr0.log
+                    new File(coreLog.getParentFile(), "stderr.log"),
+            };
+            java.io.File src = null;
+            for (java.io.File f : tries) {
+                if (f != null && f.isFile() && f.length() > 0) { src = f; break; }
+            }
+            if (src == null) return "";
+            int len = (int) Math.min(src.length(), 1500);
             byte[] buf = new byte[len];
-            try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(coreLog, "r")) {
-                raf.seek(coreLog.length() - len);
+            try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(src, "r")) {
+                raf.seek(src.length() - len);
                 raf.readFully(buf);
             }
             String txt = new String(buf, Charset.forName("UTF-8")).trim();
@@ -215,6 +234,10 @@ public class X5VpnService extends VpnService {
     }
 
     private void fail(String detail) {
+        // The core's own reason outranks my probe's guess. Last build the phone read
+        // "the core never asked for a tunnel" — my words — because the probe finished after the
+        // core had already reported and simply wrote over it. That destroyed the only clue.
+        if (!TextUtils.isEmpty(coreReason)) detail = coreReason;
         String tail = coreLogTail();
         if (!TextUtils.isEmpty(tail)) detail = detail + " · core: " + tail;
         running = false;

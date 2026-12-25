@@ -15,6 +15,7 @@ import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.SharedConfig;
+import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.utils.proxy.ProxySettings;
 
@@ -68,17 +69,26 @@ public final class X5AutoProxy {
     private static final String KEY_METERED = "meter_date";
     private static final String KEY_LOG = "log";
 
-    /** The same public lists Aura reads (kept as-is, per the user's decision). */
+    /**
+     * The same lists as Aura, with the same URLs — read off Aura's own
+     * AutoProxyController:151. The branch matters: kort0881 and ALIILAPRO publish on "main", and the
+     * first version of this file asked "master", which is a 404, so two of three lists never
+     * contributed a single candidate. jsDelivr is listed first for SoliSpirit because
+     * raw.githubusercontent.com is blocked on some networks here, and each row is tried in order.
+     */
     private static final String[][] SOURCES = {
-            {"SoliSpirit/mtproto",
+            {"SoliSpirit",
+                    "https://cdn.jsdelivr.net/gh/SoliSpirit/mtproto@master/all_proxies.txt",
                     "https://raw.githubusercontent.com/SoliSpirit/mtproto/master/all_proxies.txt"},
-            {"kort0881/telegram-proxy-collector",
-                    "https://raw.githubusercontent.com/kort0881/telegram-proxy-collector/master/proxy_all.txt"},
-            {"ALIILAPRO/MTProtoProxy",
-                    "https://raw.githubusercontent.com/ALIILAPRO/MTProtoProxy/master/mtproto.txt"},
+            {"kort0881",
+                    "https://cdn.jsdelivr.net/gh/kort0881/telegram-proxy-collector@main/proxy_all.txt",
+                    "https://raw.githubusercontent.com/kort0881/telegram-proxy-collector/main/proxy_all.txt"},
+            {"ALIILAPRO",
+                    "https://cdn.jsdelivr.net/gh/ALIILAPRO/MTProtoProxy@main/mtproto.txt",
+                    "https://raw.githubusercontent.com/ALIILAPRO/MTProtoProxy/main/mtproto.txt"},
     };
 
-    private static final int PROBE_TIMEOUT_MS = 4000;
+    private static final int PROBE_WAIT_MS = 7000;
     private static final int PROBE_MAX = 12;
     private static final int POOL_MAX = 30;
     private static final int REJECTED_MAX = 400;
@@ -225,9 +235,9 @@ public final class X5AutoProxy {
                 if (best != null && c.rtt != Long.MAX_VALUE && c.rtt > best.rtt) continue; // skip worse
                 probes++;
                 lastProbeAt = now;
-                X5MtProbe.Result r = X5MtProbe.run(c.host, c.port, c.secret, PROBE_TIMEOUT_MS);
-                if (r.alive()) {
-                    c.rtt = Math.max(1, r.rttMs);
+                long ping = checkThroughTelegram(c);
+                if (ping >= 0) {
+                    c.rtt = Math.max(1, ping);
                     c.ok++;
                     if (best == null || c.rtt < best.rtt) best = c;
                     if (best.rtt < 400) break; // good enough; stop burning the data budget
@@ -246,6 +256,42 @@ public final class X5AutoProxy {
             savePool(pool);
         } catch (Throwable t) {
             log("evaluate failed: " + t.getClass().getSimpleName());
+        }
+    }
+
+    /**
+     * Ask Telegram whether the proxy works, instead of guessing with a hand-written MTProto
+     * handshake. This is the primitive the app itself uses for its own proxy screen
+     * (ProxyRotationController:34, ProxyListActivity:705) and it is what Aura's AutoProxy calls
+     * (AutoProxyController:1683): ConnectionsManager.checkProxy(settings, time -> ...) where
+     * time == -1 means the proxy did not answer and anything else is the measured ping. My own
+     * probe reported "30 answered nothing" — a handshake I wrote is not the handshake the library
+     * will later use, so it can reject proxies that work.
+     *
+     * The callback arrives on Telegram's own thread, so the worker waits on a latch; a proxy that
+     * never answers at all is dead, not unknown.
+     */
+    private static long checkThroughTelegram(Candidate c) {
+        try {
+            ProxySettings settings = ProxySettings.builder()
+                    .setType(ProxySettings.Type.MTPROTO)
+                    .setAddress(c.host)
+                    .setPort(c.port <= 0 ? 443 : c.port)
+                    .setSecret(c.secret)
+                    .build();
+            if (!settings.isValid()) return -1;
+            final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+            final long[] answer = {-1L};
+            long handle = ConnectionsManager.getInstance(UserConfig.selectedAccount)
+                    .checkProxy(settings, time -> {
+                        answer[0] = time;
+                        latch.countDown();
+                    });
+            if (handle == 0) return -1;              // settings refused before any request went out
+            if (!latch.await(PROBE_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS)) return -1;
+            return answer[0];
+        } catch (Throwable t) {
+            return -1;
         }
     }
 
@@ -362,13 +408,16 @@ public final class X5AutoProxy {
         Set<String> rejected = rejectedKeys();
         int added = 0, bytes = 0;
         for (String[] src : SOURCES) {
+            byte[] body = null;
+            for (int u = 1; u < src.length && body == null; u++) {
+                try {
+                    body = download(src[u]);
+                } catch (Throwable t) {
+                    log(src[0] + " #" + u + ": " + t.getClass().getSimpleName());
+                }
+            }
             try {
-                // raw.githubusercontent.com is the listed home, but it is blocked or throttled on
-                // some networks; the jsDelivr mirror serves the same file off the same repository.
-                // Trying only one of them is why a feature can look dead while the list is fine.
-                byte[] body = download(src[1]);
-                if (body == null) body = download(mirrorOf(src[1]));
-                if (body == null) continue;
+                if (body == null) { log(src[0] + ": unreachable"); continue; }
                 bytes += body.length;
                 String text = new String(body, "UTF-8");
                 for (String line : text.split("\\r?\\n")) {
@@ -387,19 +436,6 @@ public final class X5AutoProxy {
         addMetered(bytes);
         prefs().edit().putLong(KEY_FETCHED_AT, SystemClock.elapsedRealtime()).apply();
         log("fetched " + added + " from " + SOURCES.length + " lists, " + (bytes / 1024) + " KB");
-    }
-
-    /** The jsDelivr mirror of a raw.githubusercontent URL (same path, same content). */
-    static String mirrorOf(String raw) {
-        if (raw == null) return "";
-        if (!raw.startsWith("https://raw.githubusercontent.com/")) return "";
-        String rest = raw.substring("https://raw.githubusercontent.com/".length());
-        int a = rest.indexOf('/');
-        if (a < 0) return "";
-        int b = rest.indexOf('/', a + 1);
-        if (b < 0) return "";
-        return "https://cdn.jsdelivr.net/gh/" + rest.substring(0, a) + "/" + rest.substring(a + 1, b)
-                + "@" + rest.substring(b + 1);
     }
 
     /** Accepts {@code tg://proxy?...} links and {@code host:port:secret} lines. */
