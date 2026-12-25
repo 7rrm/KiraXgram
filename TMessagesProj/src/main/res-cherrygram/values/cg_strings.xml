@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- by t.me/arsLan-->
-    <string name="CG_AppName">X5Gram</string>
+    <string name="CG_AppName" translatable="false">X5Gram</string>
     <string name="CG_FollowChannelTitle">Subscribe to the official channel</string>
     <string name="CG_FollowChannelInfo">Join the channel to stay up to date with all the news and features of X5Gram!</string>
     <string name="CG_DoNotRemindAgain">Don\'t remind again</string>
@@ -227,11 +227,11 @@
     <string name="AP_ChangeIcon_Cherry_Snowfall">Snowfall</string>
     <string name="AP_ChangeIcon_Dark">Dark</string>
     <string name="AP_ChangeIcon_White">White</string>
-    <string name="AP_ChangeIcon_Bra">Bra</string>
+    <string name="AP_ChangeIcon_Bra" translatable="false">Bra</string>
     <string name="AP_ChangeIcon_Laguna">Laguna</string>
     <string name="AP_ChangeIcon_Green">Green</string>
     <string name="AP_ChangeIcon_Lavanda">Lavanda</string>
-    <string name="AP_ChangeIcon_Violet_Sunset">Violet Sunset</string>
+    <string name="AP_ChangeIcon_Violet_Sunset" translatable="false">Violet Sunset</string>
     <string name="AP_ChangeIcon_Sunset">Sunset</string>
     <string name="AP_ChangeIcon_Sunrise">Sunrise</string>
     <string name="AP_ChangeIcon_Palms">Palms</string>
@@ -344,9 +344,9 @@
     <string name="CP_DeleteForAll_Desc">Checkbox will be automatically checked while deleting messages.</string>
     <string name="CP_ForwardMsgDate">Show forwarded message date</string>
     <string name="CP_ShowSeconds">Format time with seconds</string>
-    <string name="CP_ShowSeconds_Desc">12:34 -> 12:34:56</string>
-    <string name="CP_FormatterDay24HSec">HH:mm:ss</string>
-    <string name="CP_FormatterDay12HSec">h:mm:ss a</string>
+    <string name="CP_ShowSeconds_Desc" translatable="false">12:34 -> 12:34:56</string>
+    <string name="CP_FormatterDay24HSec" translatable="false">HH:mm:ss</string>
+    <string name="CP_FormatterDay12HSec" translatable="false">h:mm:ss a</string>
     <string name="CP_LeftBottomButtonAction">Left button action</string>
     <string name="CP_DoubleTapAction">Double tap action</string>
     <string name="CG_MsgSlideAction">Action on message swipe</string>
@@ -362,7 +362,7 @@
     <string name="CP_HideSendAsChannel">Hide \"Send as channel\"</string>
     <string name="CP_HideSendAsChannelDesc">You can access the menu by long-pressing the Emoji/Stickers/GIFs button</string>
 
-    <string name="CP_GeminiAI_Header">Gemini AI</string>
+    <string name="CP_GeminiAI_Header" translatable="false">Gemini AI</string>
     <string name="CP_GeminiAI_API_Key">Gemini API key</string>
     <string name="CP_GeminiAI_API_Key_Desc">Visit <![CDATA[<a href="https://aistudio.google.com/apikey">https://aistudio.google.com</a>]]> to obtain the API Key.</string>
     <string name="CP_GeminiAI_Model">Gemini model code</string>
@@ -508,8 +508,8 @@
     <!--Experimental Preferences-->
     <string name="EP_Category_Experimental">Experimental</string>
     <string name="EP_NavigationAnimation">Navigation animation</string>
-    <string name="EP_NavigationAnimationSpring">Spring</string>
-    <string name="EP_NavigationAnimationPE">Google (PE)</string>
+    <string name="EP_NavigationAnimationSpring" translatable="false">Spring</string>
+    <string name="EP_NavigationAnimationPE" translatable="false">Google (PE)</string>
     <string name="EP_NavigationAnimationCrossfading">Crossfading effect</string>
     <string name="CG_PredictiveBackAnimation">Predictive-Back navigation</string>
     <string name="EP_CustomChat">Custom chat for Saved Messages</string>
@@ -524,7 +524,7 @@
 
     <!--Security Preferences-->
     <string name="SP_Header_Privacy">Privacy</string>
-    <string name="SP_GoogleAnalytics">Google Analytics</string>
+    <string name="SP_GoogleAnalytics" translatable="false">Google Analytics</string>
     <string name="SP_GoogleAnalytics_Desc">By enabling this, all application crashes and statistics will be reported to \"console.firebase.google.com\" for further review by the developer.</string>
 
     <string name="SP_AskBioToOpenChats">Ask for biometrics to open chats</string>
@@ -1164,8 +1164,8 @@ This switch works only while the save-then-burn switch is on, and only for this 
     <string name="X5NetworkDescription">Per-app WARP tunnel and automatic proxy</string>
     <string name="X5VpnSwitch">X5 VPN (WARP)</string>
     <string name="X5VpnSwitchInfo">Routes only this app through Cloudflare WARP. Other apps are untouched, and nothing starts until you turn this on.</string>
-    <string name="X5VpnStatusOn">Connected · this app only</string>
-    <string name="X5VpnStatusConnecting">Connecting…</string>
+    <string name="X5VpnStatusOn">Connected, this app only</string>
+    <string name="X5VpnStatusConnecting">Connecting</string>
     <string name="X5VpnStatusFailed">Disconnected</string>
     <string name="X5VpnStatusOff">Off</string>
 </resources>
