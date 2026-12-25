@@ -92,9 +92,14 @@ public class X5NetworkPreferencesEntry extends BaseCGPreferencesEntry {
             Intent consent = X5Vpn.setEnabled(true);
             if (consent != null) {
                 // First run: hand the system VPN permission dialog to the user, then start.
+                android.app.Activity activity = getActivity();
+                if (activity == null) {
+                    X5Vpn.setEnabled(false);
+                    return;
+                }
                 try {
-                    startActivity(consent);
-                    AndroidUtilities.runOnUIThread(() -> X5Vpn.startAfterConsent(getContext()), 800);
+                    activity.startActivityForResult(consent, 7120);
+                    AndroidUtilities.runOnUIThread(() -> X5Vpn.startAfterConsent(activity), 800);
                 } catch (Throwable t) {
                     X5Vpn.setEnabled(false);
                 }

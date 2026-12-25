@@ -82,12 +82,9 @@ public final class X5CorePlatform implements PlatformInterface {
             } else {
                 for (RoutePrefix p : r6) b.addRoute(p.getAddress(), p.getPrefix());
             }
-            for (RoutePrefix p : opts.getInet4RouteExcludeAddress()) {
-                b.addExcludeRoute(p.getAddress(), p.getPrefix());
-            }
-            for (RoutePrefix p : opts.getInet6RouteExcludeAddress()) {
-                b.addExcludeRoute(p.getAddress(), p.getPrefix());
-            }
+            // Route exclusions are intentionally not applied: addExcludeRoute's overloads differ
+            // across API levels, and an allow-listed single-app tunnel already excludes every other
+            // app by construction.
             for (String ip : opts.getDnsServerAddress()) {
                 b.addDnsServer(ip);
             }

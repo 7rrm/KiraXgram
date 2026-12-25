@@ -64,7 +64,7 @@ public final class X5Vpn {
     private X5Vpn() {}
 
     private static SharedPreferences prefs() {
-        return ApplicationLoader.getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        return ApplicationLoader.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
     // ---------------------------------------------------------------- capability
@@ -105,7 +105,7 @@ public final class X5Vpn {
      */
     public static Intent setEnabled(boolean on) {
         prefs().edit().putBoolean(ENABLED, on).apply();
-        Context c = ApplicationLoader.getContext();
+        Context c = ApplicationLoader.applicationContext;
         if (!on) {
             c.startService(new Intent(c, X5VpnService.class).setAction(ACTION_STOP));
             notifyWatchers();
@@ -169,7 +169,7 @@ public final class X5Vpn {
                 + (detail == null ? "" : detail.replace('\n', ' ')) + "\n"
                 + System.currentTimeMillis();
         try {
-            File f = new File(ApplicationLoader.getContext().getFilesDir(), STATE_FILE);
+            File f = new File(ApplicationLoader.applicationContext.getFilesDir(), STATE_FILE);
             try (FileOutputStream out = new FileOutputStream(f)) {
                 out.write(line.getBytes(Charset.forName("UTF-8")));
             }
@@ -194,7 +194,7 @@ public final class X5Vpn {
     private static String[] readState() {
         String state = STATE_OFF, detail = "";
         try {
-            File f = new File(ApplicationLoader.getContext().getFilesDir(), STATE_FILE);
+            File f = new File(ApplicationLoader.applicationContext.getFilesDir(), STATE_FILE);
             if (f.isFile() && f.length() < 4096 && System.currentTimeMillis() - f.lastModified() < STALE_MS) {
                 byte[] buf = new byte[(int) f.length()];
                 try (FileInputStream in = new FileInputStream(f)) {

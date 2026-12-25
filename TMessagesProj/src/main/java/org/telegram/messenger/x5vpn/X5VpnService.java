@@ -10,6 +10,7 @@ import android.content.pm.ServiceInfo;
 import android.net.VpnService;
 import android.os.Build;
 import android.text.TextUtils;
+import org.telegram.messenger.R;
 
 import com.hiddify.core.CoreStoppedListener;
 import com.hiddify.core.HiddifyCoreKt;
@@ -225,7 +226,7 @@ public class X5VpnService extends VpnService {
                 : new Notification.Builder(this);
         nb.setContentTitle("X5 VPN")
                 .setContentText("متصل · النفق لهذا التطبيق فقط")
-                .setSmallIcon(android.R.drawable.lock_open)
+                .setSmallIcon(R.drawable.proxy_check)
                 .setOngoing(true)
                 .addAction(new Notification.Action.Builder(null, "إيقاف", si).build());
         Notification n = nb.build();
@@ -246,7 +247,7 @@ public class X5VpnService extends VpnService {
                 : new Notification.Builder(this);
         nb.setContentTitle("X5 VPN انقطع")
                 .setContentText(TextUtils.isEmpty(detail) ? "تعذّر إبقاء النفق" : detail)
-                .setSmallIcon(android.R.drawable.lock_closed)
+                .setSmallIcon(R.drawable.proxy_check)
                 .setAutoCancel(true);
         nm.notify(NOTIF_DOWN, nb.build());
     }
