@@ -71,6 +71,23 @@ git submodule status --recursive | tee "$DIST/core.submodules.txt"
 echo "engine pin: $(git -C hiddify-sing-box rev-parse HEAD)"
 echo "::endgroup::"
 
+echo "::group::X5 addition: the ChangeHiddifySettings export (one new file, nothing of upstream edited)"
+# The app cannot tell this core that it is a VPN without it: enable-tun lives in the Hiddify options,
+# which the FFI used not to expose at all (see the header of the file itself).
+X5_FFI="$GITHUB_WORKSPACE/core-aar/ffi/x5_hiddify_settings.go"
+test -s "$X5_FFI"
+cp -f "$X5_FFI" platform/ffi/x5_hiddify_settings.go
+# gofmt and a compile of the package alone: a syntax error here is far cheaper to find before a
+# cross-compiled build of the whole core.
+gofmt -l platform/ffi/x5_hiddify_settings.go | tee "$DIST/core-x5-fmt.txt"
+test ! -s "$DIST/core-x5-fmt.txt"
+go vet ./platform/ffi/ 2>&1 | tee "$DIST/core-vet.txt" || true
+grep -n "func ChangeHiddifySettings" v2/hcore/buildconfighelper.go | tee "$DIST/core-x5-proof.txt"
+grep -n "enable-tun" v2/config/hiddify_option.go | tee -a "$DIST/core-x5-proof.txt"
+grep -n "if hopt.EnableTun" v2/config/builder.go | tee -a "$DIST/core-x5-proof.txt"
+echo "x5_ffi_file=$(sha256sum platform/ffi/x5_hiddify_settings.go | cut -d' ' -f1)" | tee "$DIST/core-x5-patch.txt"
+echo "::endgroup::"
+
 echo "::group::MASQUE + WARP registration present in the pinned engine (proof, not a run)"
 grep -n "cloudflareclient.com" hiddify-sing-box/common/cloudflare/constant.go | tee "$DIST/core-proof-endpoints.txt"
 grep -n "func (api \*CloudflareApi) EnrollKey" hiddify-sing-box/common/cloudflare/api.go | tee -a "$DIST/core-proof-endpoints.txt"
@@ -112,6 +129,23 @@ unzip -p "$DIST/hiddify-core.aar" classes.jar > "$DIST/classes.jar" 2>/dev/null 
 if [ -s "$DIST/classes.jar" ]; then
   unzip -l "$DIST/classes.jar" | awk '$4~/\.class$/{print $4}' | sed 's|/|.|g;s|\.class$||' | sort | tee "$DIST/classes.txt" | head -40
 fi
+# The gate: the whole point of this build is that the generated interface can say "this is a VPN".
+# sing-ffi emits one Kotlin function per exported Go function, so the name has to be in the class
+# file's constant pool. If it is not, the app would build happily and then never get a tunnel.
+if [ -s "$DIST/classes.jar" ]; then
+  mkdir -p "$DIST/k" && unzip -q -o "$DIST/classes.jar" -d "$DIST/k"
+  if command -v javap >/dev/null 2>&1; then
+    javap -cp "$DIST/k" com.hiddify.core.HiddifyCoreKt | tee "$DIST/core-api.txt"
+  else
+    strings "$DIST/k/com/hiddify/core/HiddifyCoreKt.class" > "$DIST/core-api.txt"
+  fi
+  grep -q "changeHiddifySettings" "$DIST/core-api.txt" || {
+    echo "FAIL: the AAR has no changeHiddifySettings — the X5 export was not bound"; exit 1; }
+  echo "core-api: changeHiddifySettings present"
+else
+  echo "FAIL: no classes.jar in the AAR, can not check the exported API"; exit 1
+fi
+printf 'x5_patched=yes\nx5_ffi_sha=%s\n' "$(sha256sum "$WORK/repo/platform/ffi/x5_hiddify_settings.go" | cut -d' ' -f1)" >> "$DIST/core-aar.provenance.txt"
 echo "size_bytes=$(stat -c%s "$DIST/hiddify-core.aar")"
 echo "::endgroup::"
 

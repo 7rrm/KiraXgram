@@ -1,5 +1,6 @@
 package org.telegram.messenger.x5vpn;
 
+import android.net.RouteInfo;
 import android.net.VpnService;
 import android.os.ParcelFileDescriptor;
 import android.text.TextUtils;
@@ -52,13 +53,53 @@ public final class X5CorePlatform implements PlatformInterface {
         this.service = service;
     }
 
-    /** Opens the tunnel the core described, and returns its raw fd (kept referenced by us). */
+    /**
+     * Opens the tunnel the core described, and returns its raw fd (kept referenced by us).
+     *
+     * <p><b>This method is a port, not an invention.</b> It follows
+     * {@code app.hiddify.vpn.bg.VPNService.openTun} in the official Hiddify Android client
+     * ({@code hiddify/hiddify-app}, GPL-3.0), the real consumer of the same core library: the same
+     * permission retry, the same order (mtu → addresses → dns → routes → exclusions → packages),
+     * and the same treatment of {@code autoRoute}. Two changes are ours on purpose:
+     * <ul>
+     *   <li>the tunnel is limited to this package, because a Telegram fork's WARP must not take
+     *       other apps' traffic with it (Aura's scope);</li>
+     *   <li>the fd is kept referenced by {@link #heldFds} and the callback to the UI is ours.</li>
+     * </ul>
+     *
+     * <p><b>Why the exclusions are no longer skipped.</b> The core used to get its tunnel from a
+     * {@code tun} inbound written here; it does not (see {@link X5CoreConfig}), and the inbound the
+     * core builds itself comes with {@code route_exclude_address} filled from its own options
+     * ({@code tunRouteExcludeAddress}, v2/config/tun_options.go:149). Ignoring those routes puts
+     * destinations the core believes are direct inside the tunnel.
+     */
     @Override
     public int openTun(TunOptions opts) throws Exception {
+        // Hiddify retries prepare() for a second: the consent can be granted a moment after the
+        // core reaches for the interface, and a single check fails the whole start for nothing.
+        boolean hasPermission = false;
+        for (int i = 0; i < 20; i++) {
+            if (VpnService.prepare(service) == null) {
+                hasPermission = true;
+                break;
+            }
+            try {
+                Thread.sleep(50);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+        if (!hasPermission) {
+            throw new Exception("android: missing vpn permission");
+        }
+
         VpnService.Builder b = service.newBuilder();
-        int mtu = opts != null && opts.getMtu() > 0 ? opts.getMtu() : 1280;
-        b.setMtu(mtu);
         b.setSession("X5 VPN");
+        b.setMtu(opts != null && opts.getMtu() > 0 ? opts.getMtu() : 1280);
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            b.setMetered(false); // declare the tunnel unmetered so the OS does not throttle it
+        }
 
         boolean v4 = false, v6 = false;
         if (opts != null) {
@@ -70,54 +111,71 @@ public final class X5CorePlatform implements PlatformInterface {
                 b.addAddress(p.getAddress(), p.getPrefix());
                 v6 = true;
             }
-            List<RoutePrefix> r4 = opts.getInet4RouteAddress();
-            if (r4.isEmpty()) {
-                b.addRoute("0.0.0.0", 0);
-            } else {
-                for (RoutePrefix p : r4) b.addRoute(p.getAddress(), p.getPrefix());
-            }
-            List<RoutePrefix> r6 = opts.getInet6RouteAddress();
-            if (r6.isEmpty()) {
-                b.addRoute("::", 0);
-            } else {
-                for (RoutePrefix p : r6) b.addRoute(p.getAddress(), p.getPrefix());
-            }
-            // Route exclusions are intentionally not applied: addExcludeRoute's overloads differ
-            // across API levels, and an allow-listed single-app tunnel already excludes every other
-            // app by construction.
-            for (String ip : opts.getDnsServerAddress()) {
-                b.addDnsServer(ip);
-            }
         }
-        // Fall back to Aura's documented tunnel spec when the config names no addresses:
-        // 10.111.222.1/30, fd6e:a75c:9d1f::1/126, MTU 1280, one system DNS (10.111.222.2).
+        // Aura's documented tunnel spec, and the core's own default: 10.111.222.1/30 and
+        // fd6e:a75c:9d1f::1/126. Only reached if the core named none (it does name them).
         if (!v4) b.addAddress("10.111.222.1", 30);
         if (!v6) b.addAddress("fd6e:a75c:9d1f::1", 126);
-        if (opts == null || opts.getDnsServerAddress().isEmpty()) b.addDnsServer("10.111.222.2");
 
-        // Allow-list: this app only. If the config asked for an explicit include list we honour it,
-        // but we never fall back to "every app on the device".
-        List<String> allow = opts == null ? Collections.<String>emptyList() : opts.getIncludePackage();
+        if (opts != null) {
+            if (opts.getAutoRoute()) {
+                // DNSModeDisabled is the constant of the generated interface, "disabled".
+                if (!"disabled".equals(opts.getDnsMode())) {
+                    for (String ip : opts.getDnsServerAddress()) {
+                        if (!TextUtils.isEmpty(ip)) b.addDnsServer(ip);
+                    }
+                }
+                if (addRoutes(b, opts.getInet4RouteAddress()) == 0) {
+                    b.addRoute("0.0.0.0", 0);
+                }
+                if (addRoutes(b, opts.getInet6RouteAddress()) == 0) {
+                    b.addRoute("::", 0);
+                }
+                excludeRoutes(b, opts.getInet4RouteExcludeAddress());
+                excludeRoutes(b, opts.getInet6RouteExcludeAddress());
+            } else {
+                // Not auto_route: the config says exactly what belongs in the tunnel.
+                addRoutes(b, opts.getInet4RouteRange());
+                addRoutes(b, opts.getInet6RouteRange());
+            }
+            if (opts.getDnsServerAddress().isEmpty()
+                    && !"disabled".equals(opts.getDnsMode()) && opts.getAutoRoute()) {
+                // The core names its own resolver addresses (the TUN's system DNS). If it named none
+                // and still routes everything, Android would leave the system resolvers in place and
+                // their answers would bypass the tunnel — one address inside the tunnel fixes that.
+                b.addDnsServer("10.111.222.2");
+            }
+        }
+
+        // Allow-list: this app only, unless the core asked for an explicit list. Never "every app".
+        List<String> allow = opts == null
+                ? Collections.<String>emptyList() : opts.getIncludePackage();
         if (allow.isEmpty()) {
             b.addAllowedApplication(service.getPackageName());
         } else {
             for (String pkg : allow) {
-                if (!TextUtils.isEmpty(pkg)) b.addAllowedApplication(pkg);
+                if (!TextUtils.isEmpty(pkg)) {
+                    try {
+                        b.addAllowedApplication(pkg);
+                    } catch (Exception ignored) { // an unknown package is not a reason to fail
+                    }
+                }
             }
         }
         if (opts != null) {
             for (String pkg : opts.getExcludePackage()) {
-                if (!TextUtils.isEmpty(pkg)) b.addDisallowedApplication(pkg);
+                if (TextUtils.isEmpty(pkg)) continue;
+                try {
+                    b.addDisallowedApplication(pkg);
+                } catch (Exception ignored) {
+                }
             }
-        }
-        if (android.os.Build.VERSION.SDK_INT >= 29) {
-            b.setMetered(false); // declare the tunnel unmetered so the OS does not throttle it
         }
         b.setConfigureIntent(service.configureIntent());
 
         ParcelFileDescriptor pfd = b.establish();
         if (pfd == null) {
-            throw new Exception("VpnService.establish() returned null — permission missing or another tunnel owns the interface");
+            throw new Exception("VpnService.establish() returned null — permission revoked, or another tunnel owns the interface");
         }
         // This is the first moment anything is provably true about the tunnel: the interface exists
         // and the core asked for it. "connected" waits for a packet to actually cross WARP.
@@ -126,6 +184,44 @@ public final class X5CorePlatform implements PlatformInterface {
             heldFds.add(pfd); // the fd is only valid while the ParcelFileDescriptor stays referenced
         }
         return pfd.getFd();
+    }
+
+    /**
+     * Adds every prefix of {@code list}, returning how many were accepted.
+     *
+     * <p>{@code RouteInfo.Prefix} is API 33; below it the {@code (String, int)} overload is used,
+     * which is what the official client does in the same situation. A prefix the OS rejects (a
+     * malformed one, or a v6 prefix on a v4-only device) is skipped rather than failed: losing one
+     * route is survivable, losing the tunnel is not.
+     */
+    private static int addRoutes(VpnService.Builder b, List<RoutePrefix> list) {
+        int added = 0;
+        if (list == null) return 0;
+        for (RoutePrefix p : list) {
+            if (p == null || TextUtils.isEmpty(p.getAddress())) continue;
+            try {
+                if (android.os.Build.VERSION.SDK_INT >= 33) {
+                    b.addRoute(new RouteInfo.Prefix(p.getAddress(), p.getPrefix()));
+                } else {
+                    b.addRoute(p.getAddress(), p.getPrefix());
+                }
+                added++;
+            } catch (Throwable ignored) {
+            }
+        }
+        return added;
+    }
+
+    /** Keeps the core's excluded destinations out of the tunnel. API 33 only, as Hiddify's own code. */
+    private static void excludeRoutes(VpnService.Builder b, List<RoutePrefix> list) {
+        if (list == null || android.os.Build.VERSION.SDK_INT < 33) return;
+        for (RoutePrefix p : list) {
+            if (p == null || TextUtils.isEmpty(p.getAddress())) continue;
+            try {
+                b.excludeRoute(new RouteInfo.Prefix(p.getAddress(), p.getPrefix()));
+            } catch (Throwable ignored) {
+            }
+        }
     }
 
     /** Called with the fd of every socket the core opens towards the real network. */

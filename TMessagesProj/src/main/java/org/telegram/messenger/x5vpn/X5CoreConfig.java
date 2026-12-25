@@ -39,6 +39,13 @@ import java.util.List;
  * Cloudflare call is written in Java, and no key material is generated here.
  *
  * <p>Anything the user pastes into {@code x5_vpn/custom_config} wins verbatim.
+ *
+ * <p><b>Read this before changing the file.</b> The document built here is a <i>profile</i>, not the
+ * running configuration: the core reads it as sing-box options ({@code ReadSingOptions}), keeps its
+ * {@code endpoints} and {@code outbounds}, and generates the inbounds, the DNS and the route from its
+ * own {@code HiddifyOptions} — see {@code config.BuildConfig} at the pin. So the tunnel is requested
+ * through {@link #hiddifySettings()}, and the parts of this document that the core replaces are
+ * marked where they stand.
  */
 final class X5CoreConfig {
 
@@ -117,20 +124,15 @@ final class X5CoreConfig {
             dns.put("disable_expire", true);
             root.put("dns", dns);
 
-            // --- the tunnel the app creates in X5CorePlatform.openTun -------------------------
-            JSONObject tun = new JSONObject();
-            tun.put("type", "tun");
-            tun.put("tag", TUN_TAG);
-            // One "address" list: inet4_address/inet6_address are documented as merged into it
-            // ("Deprecated: merged to Address", option/tun.go) and the pinned engine no longer reads
-            // them — a tunnel built with those keys comes up with no addresses and carries nothing.
-            tun.put("address", new JSONArray().put("10.111.222.1/30").put("fd6e:a75c:9d1f::1/126"));
-            tun.put("mtu", 1280);
-            tun.put("auto_route", false);      // the app owns the interface, not the core
-            tun.put("strict_route", false);    // never device-wide
-            JSONArray inbounds = new JSONArray();
-            inbounds.put(tun);
-            root.put("inbounds", inbounds);
+            // No "inbounds" here, and that is deliberate. Until this line existed, the app wrote a
+            // tun inbound of its own and the core threw it away: config.BuildConfig takes the
+            // profile's inbounds only when enable-full-config is on (v2/config/builder.go:113), which
+            // it is not, so the core built its own inbounds from its options instead — none of them a
+            // tunnel, because enable-tun was off (see hiddifySettings()). The TUN is the core's to
+            // create now: setInbound adds it with auto_route true and the platform interface attached
+            // (v2/config/builder.go:671-726), which is what makes X5CorePlatform.openTun get called
+            // at all. That is the arrangement the official Hiddify app uses, and the one Aura's VPN
+            // has had from the start.
 
             // --- WARP endpoint ----------------------------------------------------------------
             JSONObject warp = new JSONObject();
@@ -172,6 +174,9 @@ final class X5CoreConfig {
             outbounds.put(new JSONObject().put("type", "block").put("tag", "block"));
             root.put("outbounds", outbounds);
 
+            // Kept for a user who pastes a full config of their own (custom_config below wins
+            // verbatim) and for readability; with the core's own builder these two sections are
+            // replaced by what it generates from the same profile, so nothing here decides routing.
             JSONObject route = new JSONObject();
             // Port 53 captured by the tunnel must be answered by the core — that is what makes the
             // dns.rules above decide anything. Without the hijack the query is simply forwarded
@@ -190,6 +195,37 @@ final class X5CoreConfig {
             return root.toString(2);
         } catch (Exception e) {
             return null;
+        }
+    }
+
+    /**
+     * The core's own options — the document the official Hiddify app sends to
+     * {@code ChangeHiddifySettings} between setup and start, which this app sends through the
+     * {@code changeHiddifySettings} export of the patched AAR (see
+     * {@code core-aar/ffi/x5_hiddify_settings.go} in this repository).
+     *
+     * <p><b>{@code enable-tun} is the whole point of this method.</b> The keys of this document are
+     * the fields of {@code config.HiddifyOptions}, and its {@code InboundOptions}/{@code DNSOptions}/
+     * {@code RouteOptions} are embedded without a JSON tag, so their keys sit at the root of the
+     * document ({@code {"enable-tun":true}}, not {@code {"inbound_options":{"enable-tun":true}}}) —
+     * verified against a test of the pinned core itself:
+     * <pre>v2/hcore/adminbgservice/kill_switch_test.go:78
+     *  killSwitchOn = `{"kill-switch":true,"kill-switch-allow-lan":false,"kill-switch-firewall":true,"enable-tun":true}`</pre>
+     *
+     * <p>Nothing else is switched on here that the user did not ask for: no system proxy, no LAN
+     * sharing, no local port (VPN mode closes it by itself — {@code localPortOpen}), no fake DNS, no
+     * ad blocking, and no kill switch. A kill switch that misfires takes the device offline, and the
+     * tunnel has not yet been proven on a phone; when it has, it can be offered as its own switch.
+     */
+    static String hiddifySettings() {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("enable-tun", true);   // without this the core never asks for a tunnel
+            o.put("log-level", "info");  // the reason a start failed lands in stderr0.log
+            o.put("mtu", 1280);          // WireGuard's own MTU, so nothing has to fragment
+            return o.toString();
+        } catch (Exception e) {
+            return "{\"enable-tun\":true}";
         }
     }
 

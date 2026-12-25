@@ -44,6 +44,8 @@ public class X5VpnService extends VpnService {
     private X5CorePlatform platform;
     private java.io.File coreLog;
     private volatile String coreReason;
+    /** null once the core accepted its Hiddify options; otherwise the reason it did not. */
+    private volatile String settingsResult;
     private volatile boolean tunnelUp;
 
     @Override
@@ -146,6 +148,17 @@ public class X5VpnService extends VpnService {
                 }
             });
             HiddifyCoreKt.setupWithPlatform(options, platform);
+            // Between setup and start, exactly where the official client sends its options over gRPC
+            // (BoxService.sendStartOptions, then coreStart). This is the switch that says "the core
+            // runs a VPN": without it enable-tun stays false, the core's builder never adds a TUN
+            // inbound, and openTun is never called — which is the whole of why every build of this
+            // feature reported "the core never asked for a tunnel" while
+            // the config itself parsed fine. See core-aar/ffi/x5_hiddify_settings.go.
+            settingsResult = X5CoreApi.applyHiddifySettings(X5CoreConfig.hiddifySettings());
+            if (settingsResult != null) {
+                fail(settingsResult);
+                return;
+            }
             X5Vpn.setState(X5Vpn.STATE_CONNECTING, "opening tunnel");
             HiddifyCoreKt.start(cfg.getAbsolutePath(), json);
             // start() returning says the config parsed. It does NOT say traffic moves, and saying so
@@ -179,7 +192,10 @@ public class X5VpnService extends VpnService {
             }
             if (coreReason != null) return;            // the core already said what went wrong
             if (!tunnelUp) {
-                why = "the core never asked for a tunnel (config accepted, tun inbound silent)";
+                // Which half failed is now said, not guessed: the options are what make the core ask
+                // for a tunnel, so their state belongs in the sentence.
+                why = "the core never asked for a tunnel (config accepted; VPN options: "
+                        + (settingsResult == null ? "applied" : settingsResult) + ")";
                 continue;
             }
             long started = android.os.SystemClock.elapsedRealtime();
