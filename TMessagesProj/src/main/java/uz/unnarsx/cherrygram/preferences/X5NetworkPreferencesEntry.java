@@ -13,6 +13,7 @@ import org.telegram.ui.Components.UniversalAdapter;
 import java.util.ArrayList;
 
 import org.telegram.messenger.x5vpn.X5Vpn;
+import org.telegram.messenger.x5proxy.X5AutoProxy;
 import uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper;
 
 /**
@@ -62,8 +63,11 @@ public class X5NetworkPreferencesEntry extends BaseCGPreferencesEntry {
                     .setChecked(X5Vpn.isWanted()));
             items.add(UItem.asShadow(statusText()));
         }
-        // The AutoProxy row appears only once its engine exists in this build; a switch that
-        // stores a value nothing reads is exactly the kind of UI this fork should not ship.
+        items.add(SettingsHelper.asSwitchCG(AUTO_PROXY_ROW,
+                getString(R.string.X5AutoProxySwitch),
+                getString(R.string.X5AutoProxySwitchInfo))
+                .setChecked(X5AutoProxy.isEnabled()));
+        items.add(UItem.asShadow(autoProxyStatus()));
     }
 
     private String statusText() {
@@ -105,6 +109,23 @@ public class X5NetworkPreferencesEntry extends BaseCGPreferencesEntry {
                 }
             }
             updateRows(true);
+        } else if (item.id == AUTO_PROXY_ROW) {
+            // Deliberately local to this app: it only writes the switch and asks for one pass,
+            // and it never touches a proxy the user enabled by hand.
+            X5AutoProxy.setEnabled(!X5AutoProxy.isEnabled());
+            updateRows(true);
         }
+    }
+
+    private String autoProxyStatus() {
+        if (!X5AutoProxy.isEnabled()) return getString(R.string.X5AutoProxyStatusOff);
+        String host = X5AutoProxy.activeHost();
+        if (host == null || host.isEmpty()) {
+            String log = X5AutoProxy.log();
+            String first = log.contains("\n") ? log.substring(0, log.indexOf("\n")) : log;
+            return getString(R.string.X5AutoProxyStatusSearching) + (first.isEmpty() ? "" : " · " + first);
+        }
+        return getString(R.string.X5AutoProxyStatusOn) + " · " + host + " · "
+                + X5AutoProxy.poolSize() + " " + getString(R.string.X5AutoProxyStatusPool);
     }
 }

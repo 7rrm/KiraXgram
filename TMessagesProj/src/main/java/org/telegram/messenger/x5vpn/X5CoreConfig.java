@@ -3,6 +3,7 @@ package org.telegram.messenger.x5vpn;
 import android.text.TextUtils;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
@@ -11,19 +12,33 @@ import java.util.List;
 /**
  * Generates the sing-box config handed to {@code HiddifyCoreKt.start(path, content)}.
  *
- * <p>Shape (verified against the pinned engine, {@code hiddify-sing-box@21f051b4}):
- * <ul>
- *   <li>a {@code tun} inbound — the interface itself is created by the app in
- *       {@link X5CorePlatform#openTun}, so {@code auto_route} and {@code strict_route} stay off;</li>
- *   <li>a {@code warp} <b>endpoint</b> (not an outbound): in this fork the WARP/MASQUE transport is an
- *       endpoint whose {@code profile} carries the Cloudflare account. Leaving the profile empty makes
- *       the core register a free WARP account on the device — {@code v2/config/warp.go:140} calls
- *       {@code warp.CreateIdentityOnly(license)} and {@code common/cloudflare/api.go:198} holds
- *       {@code EnrollKey} for the MASQUE variant. So no Cloudflare HTTP call is written here.</li>
- * </ul>
+ * <p><b>Why this file was rewritten.</b> The first release shipped the legacy DNS shape
+ * ({@code {"address":"1.1.1.1","strategy":"ipv4_only"}}) and the engine refused to start with
+ * "dns.servers[0]: legacy DNS server formats are deprecated in sing-box 1.12.0 and removed in
+ * sing-box 1.14.0". That is not a warning: at the pinned commit
+ * ({@code hiddify-sing-box@21f051b4}, {@code option/dns.go}) {@code DNSServerOptions.UnmarshalJSONContext}
+ * returns that error whenever {@code type} is empty or {@code "legacy"}. Every server below therefore
+ * carries an explicit transport {@code type}, and the address lives in {@code server}/{@code server_port}
+ * with the path in {@code path} — the shape {@code constant/dns.go} defines at v1.12.0.
  *
- * <p>If the user stores a full config in {@code x5_vpn/custom_config}, that is used verbatim: the
- * engine schema is strict and this lets a hand-written config unblock a release without a code change.
+ * <p><b>Why rules instead of a group.</b> WARP registration itself needs to resolve
+ * {@code api.cloudflareclient.com}. If the only resolver went <i>through</i> WARP the core would wait
+ * for a tunnel that its own DNS was supposed to bring up. The obvious fix — a {@code group} server
+ * with a fallback — is not available: {@code group} is a fork addition ({@code constant/dns.go:35} at
+ * the pin, absent from upstream sing-box v1.12.0/v1.13.0), and this app should not need a fork to
+ * resolve names. The types used here — {@code https}, {@code udp}, {@code local} — exist in both.
+ * So the final target is plain DoH and the bootstrap names are pinned to the device resolver by
+ * {@code dns.rules}. No loop is possible: {@code X5CorePlatform.autoDetectInterfaceControl} calls
+ * {@code VpnService.protect} on every socket the core opens, so the core's own traffic bypasses the
+ * tunnel it created.
+ *
+ * <p>Endpoint choice: {@code type:"warp"} — at this commit the WARP/MASQUE transport is an
+ * <i>endpoint</i> whose profile carries the Cloudflare account; with an empty profile the core
+ * registers a free account on the device ({@code v2/config/warp.go:140} →
+ * {@code warp.CreateIdentityOnly}, {@code common/cloudflare/api.go:198} → {@code EnrollKey}). No
+ * Cloudflare call is written in Java, and no key material is generated here.
+ *
+ * <p>Anything the user pastes into {@code x5_vpn/custom_config} wins verbatim.
  */
 final class X5CoreConfig {
 
@@ -41,78 +56,148 @@ final class X5CoreConfig {
             log.put("timestamp", true);
             root.put("log", log);
 
-            JSONArray dnsServers = new JSONArray();
+            // --- dns, new format -------------------------------------------------------------
+            JSONArray servers = new JSONArray();
+
             JSONObject cf = new JSONObject();
-            cf.put("tag", "cloudflare");
-            cf.put("address", "1.1.1.1");
-            cf.put("strategy", "ipv4_only");
-            if (TextUtils.isEmpty(detour)) {
-                cf.put("detour", WARP_TAG); // resolution leaves through the tunnel too
-            }
-            dnsServers.put(cf);
-            JSONObject gg = new JSONObject();
-            gg.put("tag", "google");
-            gg.put("address", "8.8.8.8");
-            gg.put("strategy", "ipv4_only");
-            gg.put("detour", WARP_TAG);
-            dnsServers.put(gg);
+            cf.put("tag", "cf-doh");
+            cf.put("type", "https");          // required: empty or "legacy" is rejected outright
+            cf.put("server", "1.1.1.1");
+            cf.put("path", "/dns-query");
+            cf.put("detour", WARP_TAG);        // resolution leaves through the tunnel
+            // Only one DoH is named as the target. A second server no rule points at is decoration,
+            // not redundancy — the fallback that matters is "device" below, reached by rules.
+            servers.put(cf);
+
+            JSONObject local = new JSONObject();
+            local.put("tag", "device");
+            local.put("type", "local");        // the OS resolver: no detour, used to bootstrap WARP
+            servers.put(local);
+
+            String customTag = null;
+            int extraIndex = 0;
             for (String d : extraDns) {
+                // Stable tags: the final target below has to name the same tag the server got, and
+                // an index derived from the array length drifts the moment another server is added.
+                String tag = customTag == null ? "x5-custom" : "x5-custom-" + (extraIndex + 2);
+                if (customTag == null) customTag = tag;
+                extraIndex++;
                 JSONObject e = new JSONObject();
-                e.put("tag", "custom-" + dnsServers.length());
-                e.put("address", d);
-                dnsServers.put(e);
+                e.put("tag", tag);
+                e.put("type", "udp");
+                e.put("server", d);
+                e.put("server_port", 53);
+                servers.put(e);
             }
+
+            String target = customTag != null ? customTag : "cf-doh";
+            JSONArray rules = new JSONArray();
+            // Bootstrap first: the WARP handshake must resolve without a tunnel to hide behind.
+            rules.put(domainRule(new String[]{
+                    "api.cloudflareclient.com", "engage.cloudflareclient.com", "reg.cloudflareclient.com"},
+                    "device"));
+            // Local names must not be sent to a public resolver.
+            rules.put(domainSuffixRule(new String[]{".local", ".lan", ".internal", ".home.arpa"}, "device"));
+            // Android's connectivity probes: answering them through the tunnel makes the OS think the
+            // network changed and tear the VPN down.
+            rules.put(domainRule(new String[]{
+                    "connectivitycheck.gstatic.com", "clients3.google.com", "play.googleapis.com"}, "device"));
+
+            if (customTag != null) {
+                // A resolver the user named wins for everything else: whoever writes down a server
+                // does so because Cloudflare's is unreachable from where they are. The DoH hosts keep
+                // their own route so they never depend on the server that is being bypassed.
+                rules.put(domainRule(new String[]{"one.one.one.one", "dns.google"}, customTag));
+            }
+
             JSONObject dns = new JSONObject();
-            dns.put("servers", dnsServers);
+            dns.put("servers", servers);
+            dns.put("rules", rules);
+            dns.put("final", target);
+            dns.put("disable_expire", true);
             root.put("dns", dns);
 
+            // --- the tunnel the app creates in X5CorePlatform.openTun -------------------------
             JSONObject tun = new JSONObject();
             tun.put("type", "tun");
             tun.put("tag", TUN_TAG);
-            tun.put("inet4_address", new JSONArray().put("10.111.222.1/30"));
-            tun.put("inet6_address", new JSONArray().put("fd6e:a75c:9d1f::1/126"));
+            // One "address" list: inet4_address/inet6_address are documented as merged into it
+            // ("Deprecated: merged to Address", option/tun.go) and the pinned engine no longer reads
+            // them — a tunnel built with those keys comes up with no addresses and carries nothing.
+            tun.put("address", new JSONArray().put("10.111.222.1/30").put("fd6e:a75c:9d1f::1/126"));
             tun.put("mtu", 1280);
-            tun.put("auto_route", false);   // the app builds the interface, not the core
-            tun.put("strict_route", false); // never device-wide
-            tun.put("sniff", true);
-            JSONObject platform = new JSONObject();
-            platform.put("http_proxy_enabled", false);
-            tun.put("platform", platform);
+            tun.put("auto_route", false);      // the app owns the interface, not the core
+            tun.put("strict_route", false);    // never device-wide
             JSONArray inbounds = new JSONArray();
             inbounds.put(tun);
             root.put("inbounds", inbounds);
 
+            // --- WARP endpoint ----------------------------------------------------------------
             JSONObject warp = new JSONObject();
             warp.put("type", "warp");
             warp.put("tag", WARP_TAG);
-            // A 26-character WARP license, if the user pasted one; otherwise the core registers a
-            // free account locally and stores it under this identifier.
-            warp.put("unique_identifier", TextUtils.isEmpty(license) ? "x5gram" : license);
+            // Verified against the pinned engine (option/wireguard.go at hiddify-sing-box
+            // @21f051b4): WARPEndpointOptions has "unique_identifier" (the device identity the free
+            // account is registered under) and "profile" whose WARPProfile has "license". The first
+            // release put a WARP+ key into unique_identifier — the register call then treats a license
+            // string as a device name and the upgrade is silently lost.
+            warp.put("unique_identifier", "x5gram");
             JSONObject profile = new JSONObject();
+            if (!TextUtils.isEmpty(license)) {
+                profile.put("license", license);  // a 26-character WARP+ key, or nothing at all
+            }
             if (!TextUtils.isEmpty(detour)) {
-                profile.put("detour", detour);
+                profile.put("detour", detour); // WARP behind the user's own proxy, if they set one
             }
             warp.put("profile", profile);
             warp.put("mtu", 1280);
-            warp.put("noise", "dns-google"); // keeps the first WireGuard handshake from looking plain
-            if (preferMasque) {
-                warp.put("type", "warp");
-                warp.put("address", new JSONArray().put("172.16.0.2/32"));
-            }
             JSONArray endpoints = new JSONArray();
             endpoints.put(warp);
             root.put("endpoints", endpoints);
 
+            // The tunnel itself is an endpoint, and a route rule may target an endpoint by its tag
+            // (sing-box 1.15 migration docs, "Migrate WireGuard allowed IPs": an endpoint tagged
+            // "wg-ep" is addressed by "outbound": "wg-ep"). These two are kept out of the traffic
+            // path and give the config the tags a detour can name later — "WARP" is not a fallback,
+            // so a user who sees DNS work and traffic stall knows the endpoint is what failed.
+            JSONArray outbounds = new JSONArray();
+            outbounds.put(new JSONObject().put("type", "direct").put("tag", "direct"));
+            outbounds.put(new JSONObject().put("type", "block").put("tag", "block"));
+            root.put("outbounds", outbounds);
+
             JSONObject route = new JSONObject();
+            // Port 53 captured by the tunnel must be answered by the core — that is what makes the
+            // dns.rules above decide anything. Without the hijack the query is simply forwarded
+            // through WARP to whatever address the app chose and the rules are dead weight.
+            // "hijack-dns" is the current action name (constant/rule.go: RuleActionTypeHijackDNS).
+            JSONArray dnsRules = new JSONArray();
+            dnsRules.put(new JSONObject().put("inbound", TUN_TAG)
+                    .put("network", "udp").put("port", 53).put("action", "hijack-dns"));
+            dnsRules.put(new JSONObject().put("inbound", TUN_TAG)
+                    .put("network", "tcp").put("port", 53).put("action", "hijack-dns"));
+            route.put("rules", dnsRules);
             route.put("final", WARP_TAG);
             route.put("auto_detect_interface", false);
-            route.put("override_android_vpn", false);
             root.put("route", route);
 
             return root.toString(2);
         } catch (Exception e) {
             return null;
         }
+    }
+
+    private static JSONObject domainRule(String[] domains, String server) throws JSONException {
+        JSONArray arr = new JSONArray();
+        for (String d : domains) arr.put(d);
+        return new JSONObject().put("domain", arr)
+                .put("action", "route").put("server", server);
+    }
+
+    private static JSONObject domainSuffixRule(String[] suffixes, String server) throws JSONException {
+        JSONArray arr = new JSONArray();
+        for (String d : suffixes) arr.put(d);
+        return new JSONObject().put("domain_suffix", arr)
+                .put("action", "route").put("server", server);
     }
 
     static List<String> emptyList() {

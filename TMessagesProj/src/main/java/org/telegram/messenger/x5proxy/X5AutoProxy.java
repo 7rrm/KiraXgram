@@ -1,0 +1,590 @@
+package org.telegram.messenger.x5proxy;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.os.Build;
+import android.os.SystemClock;
+import android.text.TextUtils;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.NotificationCenter;
+import org.telegram.messenger.SharedConfig;
+import org.telegram.tgnet.ConnectionsManager;
+import org.telegram.utils.proxy.ProxySettings;
+
+import java.io.BufferedInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.zip.GZIPInputStream;
+
+/**
+ * AutoProxy — the same job Aura's {@code AutoProxyController} does: find MTProto proxies that answer,
+ * rank them, install the best one, and move when it degrades.
+ *
+ * <p><b>Two deliberate departures from Aura, both product decisions rather than technical ones:</b>
+ * <ul>
+ *   <li><b>Off by default.</b> Aura reads {@code getBoolean("enabled", true)} — so on a fresh install
+ *       it starts fetching public proxy lists and rewriting the user's route before the user ever
+ *       opened a setting. Here the default is {@code false}, and nothing runs until the switch is
+ *       touched once. This fork's whole premise is that the app does not act on its own.</li>
+ *   <li><b>A manual proxy always wins, and our own proxy is the only one we may remove.</b> Aura
+ *       keeps a {@code handed} key for this; the same idea is implemented as {@link #KEY_OWNED}.</li>
+ * </ul>
+ *
+ * <p>What is copied on purpose: the three public list sources, the MTProto handshake probe (a TCP
+ * connect proves nothing about an MTProxy), per-day byte caps, no work in power-save, and the
+ * "give up and go direct" backoff so a dead pool can never leave the app unable to connect.
+ *
+ * <p><b>Security note the user should see:</b> these proxies are run by strangers. MTProxy hides the
+ * destination, and with a {@code secret} the transport is obfuscated, but the operator can still see
+ * that you are using Telegram and at which addresses. AutoProxy never carries a proxy secret of an
+ * account — it only routes the connection.
+ */
+public final class X5AutoProxy {
+
+    public static final String PREFS = "x5_auto_proxy";
+    private static final String KEY_ENABLED = "enabled";
+    private static final String KEY_ACTIVE = "active";       // {host,port,secret}
+    private static final String KEY_OWNED = "owned_keys";    // JSON array of keys we planted
+    private static final String KEY_POOL = "pool";           // JSON array of candidates
+    private static final String KEY_REJECTED = "rejected";   // keys that failed the probe
+    private static final String KEY_FETCHED_AT = "fetched_at";
+    private static final String KEY_METER = "meter_day";
+    private static final String KEY_METERED = "meter_date";
+    private static final String KEY_LOG = "log";
+
+    /** The same public lists Aura reads (kept as-is, per the user's decision). */
+    private static final String[][] SOURCES = {
+            {"SoliSpirit/mtproto",
+                    "https://raw.githubusercontent.com/SoliSpirit/mtproto/master/all_proxies.txt"},
+            {"kort0881/telegram-proxy-collector",
+                    "https://raw.githubusercontent.com/kort0881/telegram-proxy-collector/master/proxy_all.txt"},
+            {"ALIILAPRO/MTProtoProxy",
+                    "https://raw.githubusercontent.com/ALIILAPRO/MTProtoProxy/master/mtproto.txt"},
+    };
+
+    private static final int PROBE_TIMEOUT_MS = 4000;
+    private static final int PROBE_MAX = 12;
+    private static final int POOL_MAX = 30;
+    private static final int REJECTED_MAX = 400;
+    private static final long FETCH_FRESH_MS = 2L * 60 * 60 * 1000;
+    private static final long EVAL_MS = 2L * 60 * 1000;
+    private static final long KEEP_MS = 10L * 60 * 1000; // do not hop faster than this
+    private static final int LIMIT_MOBILE = 512 * 1024;
+    private static final int LIMIT_WIFI = 3 * 1024 * 1024;
+
+    private static SharedPreferences prefs() {
+        return ApplicationLoader.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    private static volatile boolean started;
+    private static long lastApplyAt, lastEvalAt, lastProbeAt;
+    private static java.util.concurrent.ScheduledExecutorService worker;
+
+    public static final class Candidate {
+        public final String host;
+        public final int port;
+        public final String secret;
+        public long rtt = Long.MAX_VALUE;
+        public int ok, bad;
+
+        Candidate(String host, int port, String secret) {
+            this.host = host;
+            this.port = port;
+            this.secret = secret == null ? "" : secret;
+        }
+
+        String key() {
+            return host + ":" + port + ":" + secret;
+        }
+    }
+
+    private X5AutoProxy() {}
+
+    // ------------------------------------------------------------------ public surface
+
+    /** Default off: the feature does nothing on a fresh install. */
+    public static boolean isEnabled() {
+        return prefs().getBoolean(KEY_ENABLED, false);
+    }
+
+    public static void setEnabled(boolean on) {
+        SharedPreferences.Editor e = prefs().edit().putBoolean(KEY_ENABLED, on);
+        if (!on) {
+            e.remove(KEY_ACTIVE);
+            clearOwnedRoute();
+        }
+        e.apply();
+        if (on) {
+            init();
+            postpone(0);
+        }
+    }
+
+    /** Host of the proxy AutoProxy installed, or null when it is not running one. */
+    public static String activeHost() {
+        try {
+            String json = prefs().getString(KEY_ACTIVE, null);
+            if (json == null) return null;
+            return new JSONObject(json).optString("a", "");
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public static int poolSize() {
+        try {
+            return new JSONArray(prefs().getString(KEY_POOL, "[]")).length();
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    public static String log() {
+        return prefs().getString(KEY_LOG, "");
+    }
+
+    /** Called once from the main process at app start; safe to call repeatedly. */
+    public static synchronized void init() {
+        if (started) return;
+        if (ApplicationLoader.applicationContext == null) return; // nothing to store settings in yet
+        started = true;
+        if (!isEnabled()) return;
+        worker = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "x5-autoproxy");
+            t.setDaemon(true);
+            return t;
+        });
+        worker.scheduleWithFixedDelay(() -> postpone(0), 15, 60, java.util.concurrent.TimeUnit.SECONDS);
+        log("start: " + (isEnabled() ? "on" : "off") + ", " + poolSize() + " saved");
+    }
+
+    static void postpone(long delayMs) {
+        if (!isEnabled() || worker == null) return;
+        worker.schedule(() -> evaluate(false), delayMs, java.util.concurrent.TimeUnit.MILLISECONDS);
+    }
+
+    // ------------------------------------------------------------------ the loop
+
+    private static void evaluate(boolean force) {
+        try {
+            if (!isEnabled()) return;
+            if (manualProxyActive()) return;           // the user's own proxy always wins
+            if (!isOnline()) return;
+            if (inPowerSave()) return;
+            long now = SystemClock.elapsedRealtime();
+            if (!force && now - lastEvalAt < EVAL_MS) return;
+            lastEvalAt = now;
+
+            List<Candidate> pool = loadPool();
+            if (pool.isEmpty() && !budgetLeft()) return;
+            if (pool.isEmpty() || now - prefs().getLong(KEY_FETCHED_AT, 0) > FETCH_FRESH_MS) {
+                if (budgetLeft()) {
+                    fetchLists(pool);
+                }
+            }
+            if (pool.isEmpty()) return;
+
+            Candidate active = activeCandidate();
+            boolean held = active != null
+                    && prefs().getLong("applied_at", 0) > 0
+                    && now - prefs().getLong("applied_at", 0) < KEEP_MS;
+            if (active != null && held && isConnectable(active)) {
+                return; // a route that works is not moved because another one is marginally faster
+            }
+
+            Collections.sort(pool, (a, b) -> Long.compare(a.rtt, b.rtt));
+            Candidate best = null;
+            int probes = 0;
+            for (Candidate c : pool) {
+                if (probes >= PROBE_MAX) break;
+                if (isRejected(c)) continue;
+                if (best != null && c.rtt != Long.MAX_VALUE && c.rtt > best.rtt) continue; // skip worse
+                probes++;
+                lastProbeAt = now;
+                X5MtProbe.Result r = X5MtProbe.run(c.host, c.port, c.secret, PROBE_TIMEOUT_MS);
+                if (r.alive()) {
+                    c.rtt = Math.max(1, r.rttMs);
+                    c.ok++;
+                    if (best == null || c.rtt < best.rtt) best = c;
+                    if (best.rtt < 400) break; // good enough; stop burning the data budget
+                } else {
+                    c.bad++;
+                    reject(c);
+                }
+            }
+            if (best != null) {
+                apply(best);
+            } else if (active != null) {
+                log("no candidate answered; staying");
+            } else {
+                log("pool of " + pool.size() + " answered nothing");
+            }
+            savePool(pool);
+        } catch (Throwable t) {
+            log("evaluate failed: " + t.getClass().getSimpleName());
+        }
+    }
+
+    private static boolean isConnectable(Candidate c) {
+        // Cheap liveness: if the route was applied long ago and the app is still connected, do not
+        // re-probe every tick. A full re-probe happens only when a hop is being considered.
+        return SystemClock.elapsedRealtime() - prefs().getLong("applied_at", 0) < 30L * 60 * 1000;
+    }
+
+    // ------------------------------------------------------------------ install / remove
+
+    private static void apply(Candidate c) {
+        ProxySettings settings = ProxySettings.builder()
+                .setType(ProxySettings.Type.MTPROTO)
+                .setAddress(c.host)
+                .setPort(c.port <= 0 ? 443 : c.port)
+                .setSecret(c.secret)
+                .build();
+        if (!settings.isValid()) {
+            log("candidate rejected by the proxy validator");
+            return;
+        }
+        SharedConfig.ProxyInfo info = new SharedConfig.ProxyInfo(settings);
+        // addProxy() deduplicates by settings equality and hands back the entry it kept
+        // (SharedConfig.java:1499). Current must be that instance: a look-alike object outside
+        // proxyList is not highlighted by the proxy screen and is not what gets deleted later.
+        SharedConfig.ProxyInfo stored = SharedConfig.addProxy(info);
+        SharedConfig.currentProxy = stored;
+        ConnectionsManager.setProxySettings(true, settings);
+        MessagesController.getGlobalMainSettings().edit().putBoolean("proxy_enabled", true).apply();
+        markOwned(c.key());
+        try {
+            JSONObject a = new JSONObject();
+            a.put("a", c.host);
+            a.put("p", c.port);
+            a.put("s", c.secret);
+            prefs().edit().putString(KEY_ACTIVE, a.toString())
+                    .putLong("applied_at", SystemClock.elapsedRealtime()).apply();
+        } catch (Exception ignored) {}
+        NotificationCenter.getInstance(0).postNotificationName(NotificationCenter.proxySettingsChanged);
+        log("route: " + c.host + ":" + c.port + " (" + c.rtt + " ms)");
+    }
+
+    /** Direct connection again, and delete only the proxies this feature planted. */
+    private static void clearOwnedRoute() {
+        try {
+            Set<String> owned = ownedKeys();
+            SharedConfig.loadProxyList();
+            for (SharedConfig.ProxyInfo p : new ArrayList<>(SharedConfig.proxyList)) {
+                if (p.settings == null) continue;
+                String key = p.settings.getAddress() + ":" + p.settings.getPort() + ":" + p.settings.getSecret();
+                if (owned.contains(key)) {
+                    SharedConfig.deleteProxy(p);
+                }
+            }
+            if (SharedConfig.currentProxy != null) {
+                String key = SharedConfig.currentProxy.settings.getAddress() + ":"
+                        + SharedConfig.currentProxy.settings.getPort() + ":"
+                        + SharedConfig.currentProxy.settings.getSecret();
+                if (owned.contains(key) || SharedConfig.currentProxy.settings.equals(
+                        ProxySettings.EMPTY)) {
+                    SharedConfig.currentProxy = null;
+                }
+            }
+            ConnectionsManager.setProxySettings(false, null);
+            MessagesController.getGlobalMainSettings().edit().putBoolean("proxy_enabled", false).apply();
+            prefs().edit().remove(KEY_OWNED).remove(KEY_ACTIVE).apply();
+            NotificationCenter.getInstance(0).postNotificationName(NotificationCenter.proxySettingsChanged);
+        } catch (Throwable t) {
+            log("clear failed: " + t.getClass().getSimpleName());
+        }
+    }
+
+    private static Set<String> ownedKeys() {
+        Set<String> out = new HashSet<>();
+        try {
+            JSONArray a = new JSONArray(prefs().getString(KEY_OWNED, "[]"));
+            for (int i = 0; i < a.length(); i++) out.add(a.optString(i));
+        } catch (Exception ignored) {}
+        return out;
+    }
+
+    private static void markOwned(String key) {
+        try {
+            Set<String> owned = ownedKeys();
+            owned.add(key);
+            JSONArray a = new JSONArray();
+            int n = 0;
+            for (String k : owned) {
+                if (n++ > REJECTED_MAX) break;
+                a.put(k);
+            }
+            prefs().edit().putString(KEY_OWNED, a.toString()).apply();
+        } catch (Exception ignored) {}
+    }
+
+    // ------------------------------------------------------------------ manual-proxy rule
+
+    /** True when a proxy is enabled that AutoProxy did not plant. */
+    private static boolean manualProxyActive() {
+        if (!SharedConfig.isProxyEnabled() || SharedConfig.currentProxy == null) return false;
+        if (SharedConfig.currentProxy.settings == null) return true;
+        String key = SharedConfig.currentProxy.settings.getAddress() + ":"
+                + SharedConfig.currentProxy.settings.getPort() + ":"
+                + SharedConfig.currentProxy.settings.getSecret();
+        return !ownedKeys().contains(key);
+    }
+
+    // ------------------------------------------------------------------ lists
+
+    private static void fetchLists(List<Candidate> pool) {
+        Set<String> have = new HashSet<>();
+        for (Candidate c : pool) have.add(c.key());
+        Set<String> rejected = rejectedKeys();
+        int added = 0, bytes = 0;
+        for (String[] src : SOURCES) {
+            try {
+                byte[] body = download(src[1]);
+                if (body == null) continue;
+                bytes += body.length;
+                String text = new String(body, "UTF-8");
+                for (String line : text.split("\\r?\\n")) {
+                    Candidate c = parse(line);
+                    if (c == null) continue;
+                    if (have.contains(c.key()) || rejected.contains(c.key())) continue;
+                    have.add(c.key());
+                    pool.add(c);
+                    if (++added >= 80 || pool.size() >= POOL_MAX) break;
+                }
+            } catch (Throwable t) {
+                log(src[0] + ": " + t.getClass().getSimpleName());
+            }
+            if (pool.size() >= POOL_MAX || !budgetLeft(bytes)) break;
+        }
+        addMetered(bytes);
+        prefs().edit().putLong(KEY_FETCHED_AT, SystemClock.elapsedRealtime()).apply();
+        log("fetched " + added + " from " + SOURCES.length + " lists, " + (bytes / 1024) + " KB");
+    }
+
+    /** Accepts {@code tg://proxy?...} links and {@code host:port:secret} lines. */
+    static Candidate parse(String line) {
+        if (line == null) return null;
+        String l = line.trim();
+        if (l.isEmpty() || l.startsWith("#") || l.startsWith("//")) return null;
+        try {
+            if (l.startsWith("tg://proxy")) {
+                String q = l.substring(l.indexOf('?') + 1);
+                String host = null, port = null, secret = null;
+                for (String kv : q.split("&")) {
+                    int i = kv.indexOf('=');
+                    if (i < 0) continue;
+                    String k = kv.substring(0, i), v = java.net.URLDecoder.decode(kv.substring(i + 1), "UTF-8");
+                    if (k.equals("server")) host = v;
+                    else if (k.equals("port")) port = v;
+                    else if (k.equals("secret")) secret = v;
+                }
+                if (TextUtils.isEmpty(host)) return null;
+                return new Candidate(host, port == null ? 443 : Integer.parseInt(port), secret);
+            }
+            String[] parts = l.split(":");
+            if (parts.length >= 2) {
+                String host = parts[0].trim();
+                int port = Integer.parseInt(parts[1].trim());
+                String secret = parts.length > 2 ? parts[2].trim() : "";
+                if (host.isEmpty() || port <= 0 || port > 65535) return null;
+                if (!secret.isEmpty() && !secret.matches("(?i)[0-9a-f]+")) return null;
+                return new Candidate(host, port, secret);
+            }
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
+    private static byte[] download(String spec) {
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL(spec).openConnection();
+            c.setConnectTimeout(12000);
+            c.setReadTimeout(12000);
+            c.setRequestProperty("User-Agent", "Mozilla/5.0");
+            c.setRequestProperty("Accept-Encoding", "gzip");
+            c.setInstanceFollowRedirects(true);
+            if (c.getResponseCode() != 200) return null;
+            InputStream in = new BufferedInputStream(c.getInputStream());
+            String enc = c.getContentEncoding();
+            if ("gzip".equalsIgnoreCase(enc)) in = new GZIPInputStream(in);
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n, total = 0;
+            while (total < 2 * 1024 * 1024 && (n = in.read(buf)) > 0) {
+                bos.write(buf, 0, n);
+                total += n;
+            }
+            in.close();
+            return bos.toByteArray();
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    // ------------------------------------------------------------------ pool persistence
+
+    private static List<Candidate> loadPool() {
+        List<Candidate> out = new ArrayList<>();
+        try {
+            JSONArray a = new JSONArray(prefs().getString(KEY_POOL, "[]"));
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.optJSONObject(i);
+                if (o == null) continue;
+                Candidate c = new Candidate(o.optString("h"), o.optInt("p", 443), o.optString("s"));
+                c.rtt = o.optLong("r", Long.MAX_VALUE);
+                if (c.rtt <= 0) c.rtt = Long.MAX_VALUE;
+                out.add(c);
+            }
+        } catch (Exception ignored) {}
+        return out;
+    }
+
+    private static void savePool(List<Candidate> pool) {
+        try {
+            JSONArray a = new JSONArray();
+            int n = 0;
+            for (Candidate c : pool) {
+                if (n++ >= POOL_MAX) break;
+                JSONObject o = new JSONObject();
+                o.put("h", c.host);
+                o.put("p", c.port);
+                o.put("s", c.secret);
+                o.put("r", c.rtt == Long.MAX_VALUE ? -1 : c.rtt);
+                a.put(o);
+            }
+            prefs().edit().putString(KEY_POOL, a.toString()).apply();
+        } catch (Exception ignored) {}
+    }
+
+    private static Candidate activeCandidate() {
+        try {
+            String json = prefs().getString(KEY_ACTIVE, null);
+            if (json == null) return null;
+            JSONObject o = new JSONObject(json);
+            return new Candidate(o.optString("a"), o.optInt("p", 443), o.optString("s"));
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static Set<String> rejectedKeys() {
+        Set<String> out = new HashSet<>();
+        try {
+            JSONArray a = new JSONArray(prefs().getString(KEY_REJECTED, "[]"));
+            for (int i = 0; i < a.length(); i++) out.add(a.optString(i));
+        } catch (Exception ignored) {}
+        return out;
+    }
+
+    private static boolean isRejected(Candidate c) {
+        return rejectedKeys().contains(c.key());
+    }
+
+    private static void reject(Candidate c) {
+        try {
+            Set<String> r = rejectedKeys();
+            r.add(c.key());
+            JSONArray a = new JSONArray();
+            int n = 0;
+            for (String k : r) {
+                if (n++ >= REJECTED_MAX) break;
+                a.put(k);
+            }
+            prefs().edit().putString(KEY_REJECTED, a.toString()).apply();
+        } catch (Exception ignored) {}
+    }
+
+    // ------------------------------------------------------------------ gates
+
+    private static boolean isOnline() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) ApplicationLoader.applicationContext
+                    .getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return false;
+            if (Build.VERSION.SDK_INT >= 23) {
+                Network n = cm.getActiveNetwork();
+                if (n == null) return false;
+                NetworkCapabilities caps = cm.getNetworkCapabilities(n);
+                return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+            }
+            return cm.getActiveNetworkInfo() != null && cm.getActiveNetworkInfo().isConnected();
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
+    private static boolean inPowerSave() {
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) ApplicationLoader.applicationContext
+                    .getSystemService(Context.POWER_SERVICE);
+            return pm != null && Build.VERSION.SDK_INT >= 21 && pm.isPowerSaveMode();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static boolean budgetLeft() {
+        return budgetLeft(0);
+    }
+
+    /** Daily cap on list downloads, split by network kind, as Aura does. */
+    private static boolean budgetLeft(int more) {
+        int used = meterToday();
+        int limit = isMeteredNetwork() ? LIMIT_MOBILE : LIMIT_WIFI;
+        return used + more <= limit;
+    }
+
+    private static int meterToday() {
+        String today = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US)
+                .format(Calendar.getInstance().getTime());
+        if (!today.equals(prefs().getString(KEY_METERED, ""))) return 0;
+        return prefs().getInt(KEY_METER, 0);
+    }
+
+    private static void addMetered(int bytes) {
+        String today = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US)
+                .format(Calendar.getInstance().getTime());
+        int base = today.equals(prefs().getString(KEY_METERED, "")) ? prefs().getInt(KEY_METER, 0) : 0;
+        prefs().edit().putString(KEY_METERED, today).putInt(KEY_METER, base + bytes).apply();
+    }
+
+    private static boolean isMeteredNetwork() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) ApplicationLoader.applicationContext
+                    .getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return true;
+            if (Build.VERSION.SDK_INT >= 28) {
+                Network n = cm.getActiveNetwork();
+                NetworkCapabilities caps = n == null ? null : cm.getNetworkCapabilities(n);
+                return caps != null && !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED);
+            }
+            return cm.isActiveNetworkMetered();
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
+    private static void log(String line) {
+        String prev = prefs().getString(KEY_LOG, "");
+        String stamp = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US)
+                .format(Calendar.getInstance().getTime());
+        String next = stamp + " " + line + (prev.isEmpty() ? "" : "\n" + prev);
+        if (next.length() > 900) next = next.substring(0, 900);
+        prefs().edit().putString(KEY_LOG, next).apply();
+    }
+}

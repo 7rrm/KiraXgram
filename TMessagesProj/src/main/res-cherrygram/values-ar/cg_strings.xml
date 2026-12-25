@@ -1123,4 +1123,10 @@
     <string name="X5VpnStatusConnecting">جارٍ الاتصال…</string>
     <string name="X5VpnStatusFailed">انقطع</string>
     <string name="X5VpnStatusOff">متوقف</string>
+    <string name="X5AutoProxySwitch">البروكسي التلقائي (AutoProxy)</string>
+    <string name="X5AutoProxySwitchInfo">يبحث عن بروكسيات MTProto تعمل وينتقل إلى أسرعها. متوقف افتراضيًا، ولا يستبدل بروكسيًا ضبطته بنفسك. القوائم العامة يدير مجهولون: يمكنهم أن يروا أنك تستخدم تيليجرام.</string>
+    <string name="X5AutoProxyStatusOff">متوقف</string>
+    <string name="X5AutoProxyStatusSearching">جارٍ البحث عن بروكسي</string>
+    <string name="X5AutoProxyStatusOn">بروكسي تلقائي</string>
+    <string name="X5AutoProxyStatusPool">مرشح محفوظ</string>
 </resources>

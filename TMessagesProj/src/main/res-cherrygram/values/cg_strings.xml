@@ -1168,4 +1168,10 @@ This switch works only while the save-then-burn switch is on, and only for this 
     <string name="X5VpnStatusConnecting">Connecting</string>
     <string name="X5VpnStatusFailed">Disconnected</string>
     <string name="X5VpnStatusOff">Off</string>
+    <string name="X5AutoProxySwitch">Automatic proxy (AutoProxy)</string>
+    <string name="X5AutoProxySwitchInfo">Looks for working MTProto proxies and switches to the fastest one. Off by default, and it never replaces a proxy you set yourself. The lists are run by strangers: they can see that you use Telegram.</string>
+    <string name="X5AutoProxyStatusOff">Off</string>
+    <string name="X5AutoProxyStatusSearching">Looking for a proxy</string>
+    <string name="X5AutoProxyStatusOn">Automatic proxy</string>
+    <string name="X5AutoProxyStatusPool">saved candidates</string>
 </resources>

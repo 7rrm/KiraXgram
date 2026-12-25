@@ -756,6 +756,11 @@
         </receiver>
 
         <!-- The widget engine (HTML widgets' code): no permissions, files or network; one process for every widget. -->
+        <provider
+            android:name="org.telegram.messenger.x5proxy.X5NetInitProvider"
+            android:authorities="${applicationId}.x5net"
+            android:exported="false" />
+
         <service android:name="org.telegram.messenger.x5vpn.X5VpnService"
             android:exported="false"
             android:permission="android.permission.BIND_VPN_SERVICE"
