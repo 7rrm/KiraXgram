@@ -1118,15 +1118,10 @@
 <!-- X5Gram VPN / AutoProxy -->
     <string name="cg_x5vpn_app_name">X5Gram VPN</string>
     <string name="cg_x5vpn_connection">الاتصال</string>
-    <string name="cg_x5vpn_start">تشغيل</string>
     <string name="cg_x5vpn_stop">إيقاف</string>
     <string name="cg_x5vpn_row_title">VPN X5Gram للمكالمات</string>
     <string name="cg_x5vpn_target_only">فقط هذا التطبيق يمر من X5Gram VPN</string>
     <string name="cg_x5vpn_notification_channel">حالة النفق</string>
-    <string name="cg_x5vpn_terms_open">شروط الخدمة</string>
-    <string name="cg_x5vpn_terms_title">شروط الخدمة</string>
-    <string name="cg_x5vpn_terms_short">BPB VPN (GPL-3.0) · Xray-core (MPL-2.0)</string>
-    <string name="cg_x5vpn_terms">"بأول تشغيل يتسجّل تلفونك بخدمة VPN، ويعني توافق على شروطها. بدون حساب ولا إيميل.\n\nمبني على BPB VPN (GPL-3.0) وXray-core (MPL-2.0)."</string>
     <string name="cg_x5vpn_status_off">متوقف</string>
     <string name="cg_x5vpn_status_checking">نتأكد من الطريق…</string>
     <string name="cg_x5vpn_status_opening">نفتح النفق…</string>
@@ -1147,4 +1142,6 @@
     <string name="cg_X5ProxyRowOn">يلگى أفضل بروكسي ويبدله وحده</string>
     <string name="cg_X5ProxyRowOff">أنت تختار البروكسي بنفسك</string>
     <string name="cg_X5Page">تخصيصات X5Gram</string>
+    <string name="cg_X5CallsTitle">الاتصالات</string>
+    <string name="cg_X5CallsDesc">اتصالات ورسائل X5Gram</string>
 </resources>

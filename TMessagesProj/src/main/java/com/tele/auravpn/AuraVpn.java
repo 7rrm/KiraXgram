@@ -28,7 +28,6 @@ public final class AuraVpn {
     public static final int OFF = 0;
     public static final int ON = 1;
     public static final String PROCESS = ":auravpn";
-    public static final String TERMS = "https://www.cloudflare.com/application/terms/";
 
     private static volatile Listener listener;
 

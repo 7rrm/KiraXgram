@@ -66,6 +66,7 @@ public class CGPreferencesEntry extends BaseCGPreferencesEntry {
 
     private final int supportRow = 8;
     private final int proxyRow = 9;
+    private final int callsRow = 10;
 
 
     private static final int MENU_EXPORT = 1;
@@ -248,6 +249,16 @@ public class CGPreferencesEntry extends BaseCGPreferencesEntry {
                 )
                 .slug(DeeplinkHelper.DeepLinksRepo.CG_About)
         );
+        items.add(
+                SettingsActivity.SettingCell.Factory.of(
+                        callsRow, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom,
+                        R.drawable.cg_x5vpn_menu,
+                        getString(R.string.cg_X5CallsTitle),
+                        getString(R.string.cg_X5CallsDesc),
+                        true
+                )
+                .slug("x5vpn_calls")
+        );
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.DP_Support)));
@@ -305,6 +316,8 @@ public class CGPreferencesEntry extends BaseCGPreferencesEntry {
             CherrygramPreferencesNavigator.INSTANCE.createAbout(this);
         } else if (item.id == supportRow) {
             CherrygramPreferencesNavigator.INSTANCE.createDonate(this);
+        } else if (item.id == callsRow) {
+            presentFragment(new X5VpnPreferencesEntry());
         } else if (item.id == proxyRow) {
             Browser.openUrl(getContext(), CherrygramFirebaseConfig.INSTANCE.getProxyURL());
         }

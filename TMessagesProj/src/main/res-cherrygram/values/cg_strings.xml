@@ -1163,15 +1163,10 @@ This switch works only while the save-then-burn switch is on, and only for this 
 <!-- X5Gram VPN / AutoProxy -->
     <string name="cg_x5vpn_app_name">X5Gram VPN</string>
     <string name="cg_x5vpn_connection">Connection</string>
-    <string name="cg_x5vpn_start">Turn on</string>
     <string name="cg_x5vpn_stop">Stop</string>
     <string name="cg_x5vpn_row_title">X5Gram VPN for calls</string>
     <string name="cg_x5vpn_target_only">Only this app goes through X5Gram VPN</string>
     <string name="cg_x5vpn_notification_channel">Tunnel status</string>
-    <string name="cg_x5vpn_terms_open">Terms of service</string>
-    <string name="cg_x5vpn_terms_title">Terms of service</string>
-    <string name="cg_x5vpn_terms_short">BPB VPN (GPL-3.0) · Xray-core (MPL-2.0)</string>
-    <string name="cg_x5vpn_terms">"The first start registers your phone with the VPN service, which means you agree to its terms. No account and no email.\n\nBased on BPB VPN (GPL-3.0) and Xray-core (MPL-2.0)."</string>
     <string name="cg_x5vpn_status_off">Off</string>
     <string name="cg_x5vpn_status_checking">Checking the way…</string>
     <string name="cg_x5vpn_status_opening">Opening the tunnel…</string>
@@ -1192,4 +1187,6 @@ This switch works only while the save-then-burn switch is on, and only for this 
     <string name="cg_X5ProxyRowOn">Finds the best proxy and changes it by itself</string>
     <string name="cg_X5ProxyRowOff">You choose the proxy yourself</string>
     <string name="cg_X5Page">X5Gram customization</string>
+    <string name="cg_X5CallsTitle">Calls</string>
+    <string name="cg_X5CallsDesc">X5Gram calls and messages</string>
 </resources>

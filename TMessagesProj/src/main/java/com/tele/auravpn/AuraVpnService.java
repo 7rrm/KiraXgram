@@ -36,6 +36,7 @@ public final class AuraVpnService extends VpnService {
     private boolean captured;
     private volatile Core core;
     private TunnelEngine engine;
+    private volatile android.os.Messenger inbox;
     private TunnelGate gate;
     private String language = "en";
     private NetworkWatch network;
@@ -83,6 +84,12 @@ public final class AuraVpnService extends VpnService {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null) {
+            android.os.Messenger messenger = readMessenger(intent);
+            if (messenger != null) {
+                this.inbox = messenger;
+            }
+        }
         if (intent != null && ACTION_REPORT.equals(intent.getAction())) {
             report(readMessenger(intent));
             if (Tunnel.state instanceof TunnelState.Off) {
@@ -355,6 +362,10 @@ public final class AuraVpnService extends VpnService {
 
     private void setState(TunnelState state) {
         Tunnel.state = state;
+        android.os.Messenger messenger = this.inbox;
+        if (messenger != null) {
+            report(messenger);
+        }
     }
 
     private void showForeground() {

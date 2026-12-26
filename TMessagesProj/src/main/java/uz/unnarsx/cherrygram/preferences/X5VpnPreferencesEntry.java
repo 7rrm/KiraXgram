@@ -11,21 +11,18 @@ import org.telegram.messenger.AutoProxyController;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
-import org.telegram.messenger.browser.Browser;
-import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper;
 
 /**
  * "X5Gram customization": the automatic proxy switch and the X5Gram VPN
- * tunnel for calls (enable/disable switch with a live status line, plus a
- * separate terms-of-service bubble).
+ * tunnel for calls. Both rows are plain switches; the VPN row shows the
+ * live tunnel status as its subtext, inside the same bubble.
  */
 public class X5VpnPreferencesEntry extends BaseCGPreferencesEntry implements NotificationCenter.NotificationCenterDelegate {
   private static final int AUTO_PROXY_ROW = 1;
   private static final int VPN_ROW = 2;
-  private static final int TERMS_ROW = 3;
   private static final int CONSENT_REQUEST = 7117;
 
   private boolean vpnOn;
@@ -86,20 +83,9 @@ public class X5VpnPreferencesEntry extends BaseCGPreferencesEntry implements Not
     items.add(UItem.asShadow(null));
 
     items.add(UItem.asHeader(getString(R.string.cg_x5vpn_connection)));
-    UItem vpnSwitch = UItem.asSwitch(VPN_ROW, getString(R.string.cg_x5vpn_row_title));
-    vpnSwitch.iconResId = R.drawable.cg_x5vpn_menu;
-    vpnSwitch.setChecked(this.vpnOn);
-    items.add(vpnSwitch);
-    // Live tunnel status right under the switch; closes this bubble.
-    items.add(UItem.asShadow(vpnStatusText()));
-
-    // Terms of service in their own bubble.
     items.add(
-        UItem.asButton(
-            TERMS_ROW,
-            R.drawable.msg_info,
-            getString(R.string.cg_x5vpn_terms_title),
-            getString(R.string.cg_x5vpn_terms_short)));
+        SettingsHelper.asSwitchCG(VPN_ROW, getString(R.string.cg_x5vpn_row_title), vpnStatusText())
+            .setChecked(this.vpnOn));
     items.add(UItem.asShadow(null));
   }
 
@@ -118,51 +104,22 @@ public class X5VpnPreferencesEntry extends BaseCGPreferencesEntry implements Not
       updateRows(true);
     } else if (item.id == VPN_ROW) {
       if (!AuraVpn.isSupported()) {
-        showUnsupported();
         updateRows(true);
         return;
       }
       if (this.vpnOn) {
         AuraVpn.stop(getContext());
+        this.vpnOn = false;
+        this.vpnText = getString(R.string.cg_x5vpn_status_stopping);
       } else {
-        showTermsDialog(true);
+        // Flip optimistically, like the automatic proxy switch; the
+        // service confirms with its first state report right after.
+        this.vpnOn = true;
+        this.vpnText = getString(R.string.cg_x5vpn_status_checking);
+        startVpn();
       }
       updateRows(true);
-    } else if (item.id == TERMS_ROW) {
-      showTermsDialog(false);
     }
-  }
-
-  private void showTermsDialog(boolean fromSwitch) {
-    Activity activity = getParentActivity();
-    if (activity == null) {
-      return;
-    }
-    AlertDialog.Builder builder = new AlertDialog.Builder(activity);
-    builder.setTitle(getString(R.string.cg_x5vpn_app_name));
-    builder.setMessage(getString(R.string.cg_x5vpn_terms));
-    if (fromSwitch) {
-      builder.setPositiveButton(getString(R.string.cg_x5vpn_start), (dialog, which) -> startVpn());
-      builder.setNegativeButton(getString(R.string.Cancel), (dialog, which) -> dialog.dismiss());
-    } else {
-      builder.setPositiveButton(getString(R.string.OK), (dialog, which) -> dialog.dismiss());
-    }
-    builder.setNeutralButton(
-        getString(R.string.cg_x5vpn_terms_open),
-        (dialog, which) -> Browser.openUrl(getContext(), AuraVpn.TERMS));
-    builder.show();
-  }
-
-  private void showUnsupported() {
-    Activity activity = getParentActivity();
-    if (activity == null) {
-      return;
-    }
-    AlertDialog.Builder builder = new AlertDialog.Builder(activity);
-    builder.setTitle(getString(R.string.cg_x5vpn_app_name));
-    builder.setMessage(getString(R.string.cg_x5vpn_fail_not_installed));
-    builder.setPositiveButton(getString(R.string.OK), (dialog, which) -> dialog.dismiss());
-    builder.show();
   }
 
   private void startVpn() {
@@ -177,8 +134,14 @@ public class X5VpnPreferencesEntry extends BaseCGPreferencesEntry implements Not
   @Override
   public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
     super.onActivityResultFragment(requestCode, resultCode, data);
-    if (requestCode == CONSENT_REQUEST && resultCode == Activity.RESULT_OK) {
-      AuraVpn.start(getContext(), LocaleController.getInstance().getCurrentLocale().getLanguage());
+    if (requestCode == CONSENT_REQUEST) {
+      if (resultCode == Activity.RESULT_OK) {
+        AuraVpn.start(getContext(), LocaleController.getInstance().getCurrentLocale().getLanguage());
+      } else {
+        this.vpnOn = false;
+        this.vpnText = null;
+        updateRows(true);
+      }
     }
   }
 }
