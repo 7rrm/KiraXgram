@@ -1,10 +1,11 @@
 package com.tele.auravpn;
 
 /**
- * Renders steps and failures as localized text. The fork's strings live in
- * res-cherrygram (cg_strings.xml) under cg_x5vpn_* keys; the lookup goes
- * through the fork's LocaleController.getString(key, R.string...) helper is
- * not available for arbitrary keys, so we resolve by resource name.
+ * Renders steps and failures as localized text. Keys map to direct
+ * R.string ids (cg_x5vpn_* in res-cherrygram) resolved through
+ * LocaleController, so the current app language applies in both the UI
+ * and the :auravpn service process. (Resolving by resource name is
+ * unreliable in this build: the names are not present for lookup.)
  */
 public final class Texts {
     private Texts() {
@@ -69,19 +70,41 @@ public final class Texts {
         return lookup(key, arg);
     }
 
+    private static int resFor(String apk) {
+        switch (apk) {
+            case TextKeys.checkProvider: return org.telegram.messenger.R.string.cg_x5vpn_status_checking;
+            case TextKeys.opening: return org.telegram.messenger.R.string.cg_x5vpn_status_opening;
+            case TextKeys.ready: return org.telegram.messenger.R.string.cg_x5vpn_status_ready;
+            case TextKeys.registering: return org.telegram.messenger.R.string.cg_x5vpn_status_registering;
+            case TextKeys.stopping: return org.telegram.messenger.R.string.cg_x5vpn_status_stopping;
+            case TextKeys.trying: return org.telegram.messenger.R.string.cg_x5vpn_status_trying;
+            case TextKeys.waiting: return org.telegram.messenger.R.string.cg_x5vpn_status_waiting;
+            case TextKeys.off: return org.telegram.messenger.R.string.cg_x5vpn_status_off;
+            case TextKeys.failDisabled: return org.telegram.messenger.R.string.cg_x5vpn_fail_disabled;
+            case TextKeys.failNoNetwork: return org.telegram.messenger.R.string.cg_x5vpn_fail_no_network;
+            case TextKeys.failNoTransport: return org.telegram.messenger.R.string.cg_x5vpn_fail_no_transport;
+            case TextKeys.failNotInstalled: return org.telegram.messenger.R.string.cg_x5vpn_fail_not_installed;
+            case TextKeys.failOther: return org.telegram.messenger.R.string.cg_x5vpn_fail_other;
+            case TextKeys.failPermission: return org.telegram.messenger.R.string.cg_x5vpn_fail_permission;
+            case TextKeys.failRegister: return org.telegram.messenger.R.string.cg_x5vpn_fail_register;
+            case TextKeys.failRevoked: return org.telegram.messenger.R.string.cg_x5vpn_fail_revoked;
+            default: return 0;
+        }
+    }
+
     // The APK resolved keys through AuraGramX's getString(key, fallbackId)
-    // helper. In this fork the strings are cg_* resources; resolve by name
-    // so the same code works in the service process too.
+    // helper. Here each key maps to a concrete R.string id; LocaleController
+    // applies the user's in-app language in either process.
     private static String lookup(String apk, String arg) {
-        String forkKey = "cg_" + apk;
-        try {
-            android.content.Context ctx = org.telegram.messenger.ApplicationLoader.applicationContext;
-            int resId = ctx.getResources().getIdentifier(forkKey, "string", ctx.getPackageName());
-            if (resId != 0) {
-                String value = ctx.getString(resId);
-                return arg == null ? value : String.format(value, arg);
+        int resId = resFor(apk);
+        if (resId != 0) {
+            try {
+                String value = org.telegram.messenger.LocaleController.getString(resId);
+                if (value != null && !value.startsWith("LOC_ERR")) {
+                    return arg == null ? value : String.format(value, arg);
+                }
+            } catch (Throwable unused) {
             }
-        } catch (Throwable unused) {
         }
         // Fallbacks (also serve as sensible English if a translation is missing).
         switch (apk) {

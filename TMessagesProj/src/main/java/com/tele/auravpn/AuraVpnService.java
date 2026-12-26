@@ -19,6 +19,8 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import org.telegram.messenger.BuildVars;
+import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.R;
 
 /**
  * The VPN service (process :auravpn). Owns the native core and the tunnel
@@ -57,7 +59,7 @@ public final class AuraVpnService extends VpnService {
         this.gate = new TunnelGate(getPackageName(), () -> TargetStatus.READY);
         this.network = new NetworkWatch((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE), this::onNetworkChange);
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel channel = new NotificationChannel(CHANNEL, stringRes("cg_x5vpn_notification_channel", "X5Gram VPN"), NotificationManager.IMPORTANCE_LOW);
+            NotificationChannel channel = new NotificationChannel(CHANNEL, loc(R.string.cg_x5vpn_notification_channel, "X5Gram VPN"), NotificationManager.IMPORTANCE_LOW);
             NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (manager != null) {
                 manager.createNotificationChannel(channel);
@@ -243,7 +245,7 @@ public final class AuraVpnService extends VpnService {
         this.stopRequested = true;
         if (!(Tunnel.state instanceof TunnelState.Off)) {
             setState(TunnelState.Stopping.INSTANCE);
-            updateNotification(stringRes(TextKeys.stopping, "Stopping…"));
+            updateNotification(loc(R.string.cg_x5vpn_status_stopping, "Stopping…"));
         }
         Core current = coreOrNull();
         if (current != null) {
@@ -341,18 +343,18 @@ public final class AuraVpnService extends VpnService {
     private String stateText(TunnelState state) {
         if (state instanceof TunnelState.Off) {
             Failure failure = ((TunnelState.Off) state).getFailure();
-            return failure == null ? stringRes(TextKeys.off, "Off") : Texts.failureText(failure);
+            return failure == null ? loc(R.string.cg_x5vpn_status_off, "Off") : Texts.failureText(failure);
         }
         if (state instanceof TunnelState.Connecting) {
             return Texts.stepText(((TunnelState.Connecting) state).getStep());
         }
         if (state instanceof TunnelState.Ready) {
-            return stringRes(TextKeys.ready, "Connected");
+            return loc(R.string.cg_x5vpn_status_ready, "Connected");
         }
         if (state instanceof TunnelState.Stopping) {
-            return stringRes(TextKeys.stopping, "Stopping…");
+            return loc(R.string.cg_x5vpn_status_stopping, "Stopping…");
         }
-        return stringRes(TextKeys.off, "Off");
+        return loc(R.string.cg_x5vpn_status_off, "Off");
     }
 
     private void show(TunnelState state) {
@@ -369,7 +371,7 @@ public final class AuraVpnService extends VpnService {
     }
 
     private void showForeground() {
-        Notification notification = buildNotification(stringRes(TextKeys.checkProvider, "Checking…"), true);
+        Notification notification = buildNotification(loc(R.string.cg_x5vpn_status_checking, "Checking…"), true);
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(NOTIFICATION, notification, 1073741824);
         } else {
@@ -396,12 +398,12 @@ public final class AuraVpnService extends VpnService {
             builder = new Notification.Builder(this);
         }
         builder.setSmallIcon(iconRes())
-                .setContentTitle(stringRes("cg_x5vpn_app_name", "X5Gram VPN"))
+                .setContentTitle(loc(R.string.cg_x5vpn_app_name, "X5Gram VPN"))
                 .setOngoing(ongoing)
                 .setOnlyAlertOnce(true);
         if (ongoing) {
             builder.setContentText(appendTargetOnly(text));
-            builder.addAction(new Notification.Action.Builder(null, stringRes("cg_x5vpn_stop", "Stop"), stopPending).build());
+            builder.addAction(new Notification.Action.Builder(null, loc(R.string.cg_x5vpn_stop, "Stop"), stopPending).build());
         } else if (text != null) {
             builder.setContentText(text);
         }
@@ -409,7 +411,7 @@ public final class AuraVpnService extends VpnService {
     }
 
     private String appendTargetOnly(String text) {
-        String targetOnly = stringRes("cg_x5vpn_target_only", null);
+        String targetOnly = loc(R.string.cg_x5vpn_target_only, null);
         if (targetOnly == null || targetOnly.isEmpty()) {
             return text;
         }
@@ -417,20 +419,14 @@ public final class AuraVpnService extends VpnService {
     }
 
     private int iconRes() {
-        int resId = getResources().getIdentifier("cg_x5vpn_ic_stat_ring", "drawable", getPackageName());
-        if (resId != 0) {
-            return resId;
-        }
-        resId = getResources().getIdentifier("x5vpn_ic_stat_ring", "drawable", getPackageName());
-        return resId != 0 ? resId : android.R.drawable.ic_lock_lock;
+        return R.drawable.cg_x5vpn_ic_stat_ring;
     }
 
-    private String stringRes(String key, String fallback) {
+    private static String loc(int resId, String fallback) {
         try {
-            String resKey = key.startsWith("cg_") ? key : "cg_" + key;
-            int resId = getResources().getIdentifier(resKey, "string", getPackageName());
-            if (resId != 0) {
-                return getString(resId);
+            String value = LocaleController.getString(resId);
+            if (value != null && !value.startsWith("LOC_ERR")) {
+                return value;
             }
         } catch (Throwable unused) {
         }
@@ -519,14 +515,7 @@ public final class AuraVpnService extends VpnService {
         }
 
         private static String sessionName(Context context) {
-            try {
-                int resId = context.getResources().getIdentifier("cg_x5vpn_app_name", "string", context.getPackageName());
-                if (resId != 0) {
-                    return context.getString(resId);
-                }
-            } catch (Throwable unused) {
-            }
-            return "X5Gram VPN";
+            return loc(R.string.cg_x5vpn_app_name, "X5Gram VPN");
         }
 
         @Override

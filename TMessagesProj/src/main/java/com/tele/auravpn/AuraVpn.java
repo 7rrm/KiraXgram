@@ -15,7 +15,6 @@ import android.os.Message;
 import android.os.Messenger;
 import android.os.Process;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Entry point used by the app's UI process: consent, start/stop, and a
@@ -57,33 +56,13 @@ public final class AuraVpn {
     private AuraVpn() {
     }
 
-    public static Messenger getInbox() {
-        return inbox;
-    }
 
     public static boolean isSupported() {
         List<String> supported = java.util.Arrays.asList(Build.SUPPORTED_ABIS);
         return supported.contains("arm64-v8a") || supported.contains("armeabi-v7a");
     }
 
-    public static boolean isOwnProcess(Context context) {
-        String name = null;
-        int pid = Process.myPid();
-        ActivityManager manager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
-        if (manager != null) {
-            for (ActivityManager.RunningAppProcessInfo info : manager.getRunningAppProcesses()) {
-                if (info.pid == pid) {
-                    name = info.processName;
-                    break;
-                }
-            }
-        }
-        return name != null && name.endsWith(PROCESS);
-    }
 
-    public static boolean isRegistered(Context context) {
-        return new AccountStore(context).exists();
-    }
 
     /**
      * The consent intent to show (null when consent is already granted).
@@ -182,12 +161,4 @@ public final class AuraVpn {
         }
     }
 
-    static String currentLanguage() {
-        try {
-            String language = Locale.getDefault().getLanguage();
-            return "ar".equals(language) ? "ar" : "en";
-        } catch (Throwable unused) {
-            return "en";
-        }
-    }
 }
