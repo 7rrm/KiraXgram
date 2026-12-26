@@ -11,6 +11,7 @@ import android.database.Cursor;
 import android.text.TextUtils;
 
 import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.X5AutoProxyController;
 
 /**
  * Starts AutoProxy at app start without editing {@code ApplicationLoader} (whose init order is
@@ -37,7 +38,7 @@ public final class X5NetInitProvider extends ContentProvider {
                         return;
                     }
                     try {
-                        X5AutoProxy.init();
+                        X5AutoProxyController.init();
                     } catch (Throwable ignored) {
                         // a failed optional feature must never abort app start
                     }

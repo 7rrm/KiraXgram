@@ -13,7 +13,7 @@ import org.telegram.ui.Components.UniversalAdapter;
 import java.util.ArrayList;
 
 import org.telegram.messenger.x5vpn.X5Vpn;
-import org.telegram.messenger.x5proxy.X5AutoProxy;
+import org.telegram.messenger.X5AutoProxyController;
 import uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper;
 
 /**
@@ -66,7 +66,7 @@ public class X5NetworkPreferencesEntry extends BaseCGPreferencesEntry {
         items.add(SettingsHelper.asSwitchCG(AUTO_PROXY_ROW,
                 getString(R.string.X5AutoProxySwitch),
                 getString(R.string.X5AutoProxySwitchInfo))
-                .setChecked(X5AutoProxy.isEnabled()));
+                .setChecked(X5AutoProxyController.isEnabled()));
         items.add(UItem.asShadow(autoProxyStatus()));
     }
 
@@ -116,23 +116,23 @@ public class X5NetworkPreferencesEntry extends BaseCGPreferencesEntry {
         } else if (item.id == AUTO_PROXY_ROW) {
             // Deliberately local to this app: it only writes the switch and asks for one pass,
             // and it never touches a proxy the user enabled by hand.
-            X5AutoProxy.setEnabled(!X5AutoProxy.isEnabled());
+            X5AutoProxyController.setEnabled(!X5AutoProxyController.isEnabled());
             updateRows(true);
         }
     }
 
     private String autoProxyStatus() {
-        if (!X5AutoProxy.isEnabled()) return getString(R.string.X5AutoProxyStatusOff);
-        String host = X5AutoProxy.activeHost();
+        if (!X5AutoProxyController.isEnabled()) return getString(R.string.X5AutoProxyStatusOff);
+        String host = X5AutoProxyController.activeHost();
         if (host == null || host.isEmpty()) {
             // Say what the loop last did instead of a bare "searching": a user can tell the
             // difference between "still fetching", "lists unreachable" and "nothing answered".
-            String log = X5AutoProxy.log();
+            String log = X5AutoProxyController.logText();
             String first = log.contains("\n") ? log.substring(0, log.indexOf("\n")) : log;
             return getString(R.string.X5AutoProxyStatusSearching)
                     + (first.trim().isEmpty() ? " · " + getString(R.string.X5AutoProxyStatusIdle) : " · " + first);
         }
         return getString(R.string.X5AutoProxyStatusOn) + " · " + host + " · "
-                + X5AutoProxy.poolSize() + " " + getString(R.string.X5AutoProxyStatusPool);
+                + X5AutoProxyController.poolSize() + " " + getString(R.string.X5AutoProxyStatusPool);
     }
 }
