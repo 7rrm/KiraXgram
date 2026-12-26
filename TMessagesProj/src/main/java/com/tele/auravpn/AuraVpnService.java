@@ -83,6 +83,7 @@ public final class AuraVpnService extends VpnService {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        org.telegram.messenger.FileLog.d("AuraVpn service start action=" + (intent == null ? "null" : intent.getAction()) + " state=" + Tunnel.state.getClass().getSimpleName());
         if (intent != null && ACTION_REPORT.equals(intent.getAction())) {
             report(readMessenger(intent));
             if (Tunnel.state instanceof TunnelState.Off) {
@@ -158,6 +159,7 @@ public final class AuraVpnService extends VpnService {
     }
 
     private void connect() throws Exception {
+        org.telegram.messenger.FileLog.d("AuraVpn connect: gate");
         this.gate.requireTarget();
         Core localCore = getCore();
         Core.owner.acquire();
@@ -165,7 +167,9 @@ public final class AuraVpnService extends VpnService {
         this.network.start();
         bindToNetwork();
         localCore.protectWith(this::keepOut);
+        org.telegram.messenger.FileLog.d("AuraVpn connect: core init done, starting core ipv6=" + this.network.getHasIpv6());
         localCore.start(this.network.getHasIpv6());
+        org.telegram.messenger.FileLog.d("AuraVpn connect: core started");
         TunnelEngine newEngine = new TunnelEngine(
                 localCore,
                 new Connector(localCore,
@@ -189,7 +193,9 @@ public final class AuraVpnService extends VpnService {
                 this::show,
                 failure -> this.worker.execute(() -> finish(failure)));
         this.engine = newEngine;
+        org.telegram.messenger.FileLog.d("AuraVpn connect: engine created, starting");
         newEngine.start();
+        org.telegram.messenger.FileLog.d("AuraVpn connect: engine started, state=" + Tunnel.state.getClass().getSimpleName());
         this.sampling = this.worker.scheduleAtFixedRate(() -> guarded(() -> {
             TunnelEngine e = this.engine;
             if (e != null) {
@@ -416,7 +422,8 @@ public final class AuraVpnService extends VpnService {
 
     private String stringRes(String key, String fallback) {
         try {
-            int resId = getResources().getIdentifier(key, "string", getPackageName());
+            String resKey = key.startsWith("cg_") ? key : "cg_" + key;
+            int resId = getResources().getIdentifier(resKey, "string", getPackageName());
             if (resId != 0) {
                 return getString(resId);
             }

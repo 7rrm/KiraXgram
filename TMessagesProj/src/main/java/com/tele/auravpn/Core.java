@@ -124,10 +124,12 @@ public final class Core {
 
     public JSONObject call(String cmd, JSONObject args) throws CoreException {
         try {
-            JSONObject req = new JSONObject().put("cmd", cmd).put("args", args == null ? new JSONObject() : args);
+            JSONObject req = new JSONObject().put("method", cmd).put("params", args == null ? new JSONObject() : args);
             JSONObject resp = new JSONObject(this.core.invoke(req.toString()));
             if (!resp.optBoolean("success", false)) {
-                throw new CoreException(resp.optString("error", "core error"));
+                String error = resp.optString("error", "core request failed");
+                org.telegram.messenger.FileLog.d("AuraVpn core." + cmd + " failed: " + error);
+                throw new CoreException(error);
             }
             JSONObject data = resp.optJSONObject("data");
             return data == null ? new JSONObject() : data;

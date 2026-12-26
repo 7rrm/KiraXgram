@@ -49,6 +49,7 @@ public class AuraPreferencesEntry extends BaseCGPreferencesEntry implements Noti
         AuraVpn.watch(
             getContext(),
             (on, text) -> {
+              org.telegram.messenger.FileLog.d("AuraVpn UI: watch on=" + on + " text=" + text);
               this.vpnOn = on;
               this.vpnText = text;
               updateRows(true);
@@ -141,6 +142,7 @@ public class AuraPreferencesEntry extends BaseCGPreferencesEntry implements Noti
   }
 
   private void startVpn() {
+    org.telegram.messenger.FileLog.d("AuraVpn UI: startVpn tapped");
     Intent consent = AuraVpn.consent(getContext());
     if (consent != null) {
       startActivityForResult(consent, CONSENT_REQUEST);
@@ -152,6 +154,7 @@ public class AuraPreferencesEntry extends BaseCGPreferencesEntry implements Noti
   @Override
   public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
     super.onActivityResultFragment(requestCode, resultCode, data);
+    org.telegram.messenger.FileLog.d("AuraVpn UI: activity result req=" + requestCode + " res=" + resultCode);
     if (requestCode == CONSENT_REQUEST && resultCode == Activity.RESULT_OK) {
       AuraVpn.start(getContext(), LocaleController.getInstance().getCurrentLocale().getLanguage());
     }
