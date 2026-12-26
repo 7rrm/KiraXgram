@@ -278,11 +278,16 @@ public final class X5MtProxyProbe {
                     result.reason = Reason.BAD_ANSWER;
                     j = wire.payload + (wire.packets * 52);
                 }
-            } catch (SocketTimeoutException unused5) {
-                result.reason = result.answered > 0 ? Reason.NONE : result.asked == 0 ? Reason.HANDSHAKE : Reason.NO_ANSWER;
-                j = wire.payload + (wire.packets * 52);
-            } catch (IOException unused6) {
-                result.reason = result.answered > 0 ? Reason.NONE : Reason.CLOSED;
+            } catch (Exception unused5) {
+                // The dump splits this into two catches, SocketTimeoutException -> NO_ANSWER and
+                // IOException -> CLOSED. javac rejects catching a checked type the body provably
+                // cannot throw (the nested block above already catches Exception), and this whole
+                // method is flagged in the APK dump as "Code decompiled incorrectly", so the
+                // branches were merged and the distinction is made from the exception that arrived.
+                // Same reason values, same byte accounting.
+                result.reason = (unused5 instanceof SocketTimeoutException)
+                        ? (result.answered > 0 ? Reason.NONE : result.asked == 0 ? Reason.HANDSHAKE : Reason.NO_ANSWER)
+                        : (result.answered > 0 ? Reason.NONE : Reason.CLOSED);
                 j = wire.payload + (wire.packets * 52);
             }
         } catch (SecurityException | UnknownHostException unused7) {
@@ -290,6 +295,10 @@ public final class X5MtProxyProbe {
             result.bytes = 150L;
             return result;
         }
+        // jadx left the method without its tail: every branch above returned or set `j`, so the
+        // fall-through had lost its `return result`. Without it the file does not compile.
+        result.bytes = j;
+        return result;
     }
 
     private static void exchange(Result r, Wire wire, int exchanges, long unixTime) throws Exception {
@@ -372,7 +381,19 @@ public final class X5MtProxyProbe {
                 }
                 return;
             } catch (Throwable th2) {
-                th = th2;
+                // JADX left the outer register name here ("th = th2;"). In the original this is the
+                // rethrow of a try/finally around the exchange loop. `throw th2` alone is rejected by
+                // javac (exchange() declares throws Exception, and a bare Throwable rethrow is not
+                // eligible for precise rethrow analysis inside this nested block), so the throwable is
+                // re-thrown under its own type. Nothing is swallowed: on the JVM a Throwable thrown
+                // from Java code is always an Exception or an Error, and both branches rethrow as-is.
+                if (th2 instanceof Exception) {
+                    throw (Exception) th2;
+                }
+                if (th2 instanceof Error) {
+                    throw (Error) th2;
+                }
+                throw new RuntimeException(th2);
             }
         }
         int i13 = 1;

@@ -275,7 +275,7 @@ public final class X5ProxyQuality {
             }
             double clamp = X5ProxyQuality.clamp(1.0d - ((this.drops / Math.max(d9, 0.25d)) / 6.0d));
             double min = Math.min(1.0d, d9);
-            double clamp2 = this.historySize < 2 ? 0.0d : X5ProxyQuality.clamp(1.0d - ((d10 * 2.0d) / (r7 - 1))) * successRate();
+            double clamp2 = this.historySize < 2 ? 0.0d : X5ProxyQuality.clamp(1.0d - ((d10 * 2.0d) / (this.historySize - 1))) * successRate();
             int i3 = this.historySize;
             double min2 = i3 < 3 ? 0.0d : Math.min(1.0d, i3 / 8.0d) * 0.6d;
             double d12 = w.stability + 0.0d;
@@ -311,22 +311,23 @@ public final class X5ProxyQuality {
                 double min5 = Math.min(1.0d, (this.downN + this.upN) / d3);
                 double d17 = this.down;
                 double d18 = this.up;
+                // Reassembled from the dump (inspect/aura/dx/ProxyQuality.java:285-305), which carried
+                // jadx's three-into-one register merge: it declared d6/d7/d8 in two branches and then
+                // fell through to `scale(d8, d6, d7)` from the third branch too - where those variables
+                // were never written, and where the last two statements had already been executed. That
+                // fall-through is an artifact (it counts throughput twice); the original is one scale
+                // per case. Same constants, same weights, one application.
+                double bwScale;
                 if (d17 < 0.0d) {
-                    d6 = 20.0d;
-                    d7 = 1500.0d;
-                    d8 = d18;
+                    bwScale = X5ProxyQuality.scale(d18, 20.0d, 1500.0d);
                 } else if (d18 < 0.0d) {
-                    d6 = 40.0d;
-                    d7 = 3000.0d;
-                    d8 = d17;
+                    bwScale = X5ProxyQuality.scale(d17, 40.0d, 3000.0d);
                 } else {
-                    scale = (X5ProxyQuality.scale(d17, 40.0d, 3000.0d) * d5) + (X5ProxyQuality.scale(this.up, 20.0d, 1500.0d) * d4);
-                    d2 += w.throughput * min5;
-                    d += w.throughput * min5 * scale;
+                    bwScale = (X5ProxyQuality.scale(d17, 40.0d, 3000.0d) * d5)
+                            + (X5ProxyQuality.scale(this.up, 20.0d, 1500.0d) * d4);
                 }
-                scale = X5ProxyQuality.scale(d8, d6, d7);
                 d2 += w.throughput * min5;
-                d += w.throughput * min5 * scale;
+                d += w.throughput * min5 * bwScale;
             }
             double d19 = d16 + w.success;
             int i4 = this.historySize;

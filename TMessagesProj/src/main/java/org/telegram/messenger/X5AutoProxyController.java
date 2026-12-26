@@ -365,10 +365,10 @@ public class X5AutoProxyController implements NotificationCenter.NotificationCen
     public static void init() {
         final X5AutoProxyController autoProxyController = INSTANCE;
         Objects.requireNonNull(autoProxyController);
-        AndroidUtilities.runOnUIThread(new Runnable() { // from class: org.telegram.messenger.X5AutoProxyController$$ExternalSyntheticLambda0
+        AndroidUtilities.runOnUIThread(new Runnable() {
             @Override // java.lang.Runnable
             public final void run() {
-                X5AutoProxyController.this.initInternal();
+                autoProxyController.initInternal();
             }
         });
     }
@@ -443,7 +443,7 @@ public class X5AutoProxyController implements NotificationCenter.NotificationCen
         }
         updateRouteFlag();
         if (isProxyEnabled) {
-            NotificationCenter.getGlobalInstance().lambda$postNotificationNameOnUIThread$1(NotificationCenter.proxySettingsChanged, new Object[0]);
+            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged);
         }
         evaluate();
     }
@@ -498,7 +498,7 @@ public class X5AutoProxyController implements NotificationCenter.NotificationCen
         edit.putBoolean("proxy_enabled", true).commit();
         SharedConfig.currentProxy = proxyInfo2;
         ConnectionsManager.setProxySettings(true, proxyInfo2.settings);
-        NotificationCenter.getGlobalInstance().lambda$postNotificationNameOnUIThread$1(NotificationCenter.proxySettingsChanged, new Object[0]);
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged);
     }
 
     private void shutDown() {
@@ -1098,7 +1098,7 @@ public class X5AutoProxyController implements NotificationCenter.NotificationCen
 
     private List<Candidate> ranked() {
         ArrayList<Candidate> arrayList = new ArrayList(this.pool);
-        final HashMap hashMap = new HashMap();
+        final HashMap<Candidate, Double> hashMap = new HashMap<>();
         for (Candidate candidate : arrayList) {
             hashMap.put(candidate, Double.valueOf(candidate.rank(this.network)));
         }
@@ -1106,7 +1106,7 @@ public class X5AutoProxyController implements NotificationCenter.NotificationCen
             @Override // java.util.Comparator
             public final int compare(Object obj, Object obj2) {
                 int compare;
-                compare = Double.compare(((Double) r0.get((X5AutoProxyController.Candidate) obj2)).doubleValue(), ((Double) hashMap.get((X5AutoProxyController.Candidate) obj)).doubleValue());
+                compare = Double.compare(((Double) hashMap.get((X5AutoProxyController.Candidate) obj2)).doubleValue(), ((Double) hashMap.get((X5AutoProxyController.Candidate) obj)).doubleValue());
                 return compare;
             }
         });
@@ -1706,7 +1706,7 @@ public class X5AutoProxyController implements NotificationCenter.NotificationCen
                 AndroidUtilities.runOnUIThread(new Runnable() { // from class: org.telegram.messenger.X5AutoProxyController$$ExternalSyntheticLambda30
                     @Override // java.lang.Runnable
                     public final void run() {
-                        Utilities.Callback.this.run(Long.valueOf(j));
+                        callback.run(Long.valueOf(j));
                     }
                 });
             }
@@ -1714,7 +1714,7 @@ public class X5AutoProxyController implements NotificationCenter.NotificationCen
         AndroidUtilities.runOnUIThread(new Runnable() { // from class: org.telegram.messenger.X5AutoProxyController$$ExternalSyntheticLambda6
             @Override // java.lang.Runnable
             public final void run() {
-                Utilities.Callback.this.run(-1L);
+                callback.run(Long.valueOf(-1L));
             }
         }, VERIFY_TIMEOUT_MS);
     }
@@ -1795,7 +1795,7 @@ public class X5AutoProxyController implements NotificationCenter.NotificationCen
         if (uidRxBytes >= 0) {
             if (this.lastRx >= 0 && j > 0) {
                 double d = j;
-                double d2 = (((uidRxBytes - r14) * 1000.0d) / d) / 1024.0d;
+                double d2 = (((uidRxBytes - this.lastRx) * 1000.0d) / d) / 1024.0d;
                 double d3 = (((uidTxBytes - this.lastTx) * 1000.0d) / d) / 1024.0d;
                 this.recentKbps = d2;
                 int i = this.loadsBefore;
@@ -1957,8 +1957,8 @@ public class X5AutoProxyController implements NotificationCenter.NotificationCen
     private List<Candidate> pickNew(Iterable<Candidate> entries, final JSONObject[] sources, int limit) {
         Map<String, long[]> loadRejected = loadRejected();
         long currentTimeMillis = System.currentTimeMillis();
-        HashSet hashSet = new HashSet();
-        HashMap hashMap = new HashMap();
+        HashSet<String> hashSet = new HashSet<>();
+        HashMap<String, Integer> hashMap = new HashMap<>();
         for (Candidate candidate : this.pool) {
             hashSet.add(candidate.key());
             hashMap.merge(candidate.address, 1, (Integer a, Integer b) -> a + b);
@@ -1976,7 +1976,7 @@ public class X5AutoProxyController implements NotificationCenter.NotificationCen
                 @Override // java.util.Comparator
                 public final int compare(Object obj, Object obj2) {
                     int compare;
-                    compare = Double.compare(X5AutoProxyController.usefulness(r0, ((X5AutoProxyController.Candidate) obj2).source), X5AutoProxyController.usefulness(sources, ((X5AutoProxyController.Candidate) obj).source));
+                    compare = Double.compare(X5AutoProxyController.usefulness(sources, ((X5AutoProxyController.Candidate) obj2).source), X5AutoProxyController.usefulness(sources, ((X5AutoProxyController.Candidate) obj).source));
                     return compare;
                 }
             });
@@ -2027,62 +2027,67 @@ public class X5AutoProxyController implements NotificationCenter.NotificationCen
 
     /* JADX WARN: Multi-variable type inference failed */
     /* JADX WARN: Type inference failed for: r13v3 */
-    private static Fetched fetch(JSONObject[] jSONObjectArr, long j, boolean z) {
-        int i;
-        int i2;
-        AutoProxyControllerIA autoProxyControllerIA = null;
+    /**
+     * Fetch every list source, once, under the byte budget.
+     *
+     * <p>Reconstructed, not copied character for character. The APK dump of this method (Aura's
+     * <code>AutoProxyController.java:2030-2089</code>) had lost its variable identity: the loop
+     * counters appear as <code>i3</code>, <code>i</code>, <code>i6</code> used
+     * interchangeably — <code>jArr[i3] = 6000</code>, <code>SOURCES[i4][i3]</code>,
+     * <code>put("listed", parse[i])</code>, <code>put("repeat", ... + i)</code> — and the body
+     * variable was introduced as <code>AutoProxyControllerIA autoProxyControllerIA = null;</code>,
+     * a type that exists nowhere in the APK. That is JADX's known merge of constant indices; the
+     * three shapes only make sense as literals 0 and 1:
+     *
+     * <pre>
+     *   long[] budget = new long[1];                 // byte counter, zero at the start
+     *   body = download(SOURCES[s][u], budget);      // u starts at 1: [0] is the source name
+     *   fetched.bytes += budget[0];
+     *   int[] p = parse(body, s, fetched.entries);   // p[0] = listed, p[1] = malformed
+     *   ... .put("repeat", <1>);                     // and +1 on the repeat branch
+     * </pre>
+     *
+     * <p>Everything else is kept exactly as Aura behaves: 7 days between retries of a source whose
+     * repeat count reached 3 (<code>604800000</code> ms), the <code>asked</code>/<code>failed</code>
+     * counters, <code>online</code> set as soon as one list answered, <code>at</code> stamped only
+     * on a parsed success, and a source that yields no new entries credited with a repeat so it is
+     * not fetched again the same day.
+     *
+     * @param now  wall-clock ms used both as the "at" stamp and the age reference
+     * @param z    reserved (Aura's third parameter; unused by its body)
+     */
+    private static Fetched fetch(JSONObject[] sources, long now, boolean z) {
         Fetched fetched = new Fetched();
-        int i3 = 0;
-        int i4 = 0;
-        while (i4 < SOURCES.length) {
-            if (jSONObjectArr[i4].optInt("repeat") < 3 || j - jSONObjectArr[i4].optLong("at") >= 604800000) {
-                String str = autoProxyControllerIA;
-                int i5 = 1;
-                while (true) {
-                    String[] strArr = SOURCES[i4];
-                    if (i5 >= strArr.length || str != 0) {
-                        break;
-                    }
-                    long[] jArr = new long[1];
-                    jArr[i3] = 6000;
-                    try {
-                        str = download(strArr[i5], jArr);
-                    } catch (Exception e) {
-                        log("list " + SOURCES[i4][i3] + " failed: " + e.getClass().getSimpleName());
-                    }
-                    int i6 = i3;
-                    fetched.bytes += jArr[i6];
-                    i5++;
-                    i3 = i6;
-                    i4 = i4;
-                    str = str;
-                }
-                i = i3;
-                i2 = i4;
-                try {
-                    JSONObject jSONObject = jSONObjectArr[i2];
-                    jSONObject.put("asked", jSONObject.optInt("asked") + 1);
-                    if (str == 0) {
-                        JSONObject jSONObject2 = jSONObjectArr[i2];
-                        jSONObject2.put("failed", jSONObject2.optInt("failed") + 1);
-                    } else {
-                        fetched.online = true;
-                        int size = fetched.entries.size();
-                        int[] parse = parse(str, i2, fetched.entries);
-                        jSONObjectArr[i2].put("at", j);
-                        jSONObjectArr[i2].put("listed", parse[i]);
-                        jSONObjectArr[i2].put("malformed", parse[1]);
-                        jSONObjectArr[i2].put("repeat", (i2 <= 0 || fetched.entries.size() != size) ? i : jSONObjectArr[i2].optInt("repeat") + 1);
-                    }
-                } catch (Exception unused) {
-                }
-            } else {
-                i = i3;
-                i2 = i4;
+        for (int s = 0; s < SOURCES.length; s++) {
+            JSONObject st = sources[s];
+            if (st.optInt("repeat") >= 3 && now - st.optLong("at") < 604800000L) {
+                continue;
             }
-            i4 = i2 + 1;
-            i3 = i;
-            autoProxyControllerIA = null;
+            String body = null;
+            for (int u = 1; u < SOURCES[s].length && body == null; u++) {
+                long[] budget = new long[1];   // counter: ByteCountingStream adds bytes read
+                try {
+                    body = download(SOURCES[s][u], budget);
+                } catch (Exception e) {
+                    log("list " + SOURCES[s][u] + " failed: " + e.getClass().getSimpleName());
+                }
+                fetched.bytes += budget[0];
+            }
+            try {
+                st.put("asked", st.optInt("asked") + 1);
+                if (body == null) {
+                    st.put("failed", st.optInt("failed") + 1);
+                } else {
+                    fetched.online = true;
+                    int before = fetched.entries.size();
+                    int[] parsed = parse(body, s, fetched.entries);
+                    st.put("at", now);
+                    st.put("listed", parsed[0]);
+                    st.put("malformed", parsed[1]);
+                    st.put("repeat", (s <= 0 || fetched.entries.size() != before) ? 1 : st.optInt("repeat") + 1);
+                }
+            } catch (Exception unused) {
+            }
         }
         return fetched;
     }
@@ -2117,6 +2122,44 @@ public class X5AutoProxyController implements NotificationCenter.NotificationCen
         }
     }
 
+    /**
+     * Aura's {@code AutoProxyController$1} (inspect/aura/d10/AutoProxyController.java:2167-2202),
+     * ported method for method. It is not a size limit — it counts the bytes that were read into
+     * {@code val$bytes[0]}, which is what makes the fetch budget in {@code fetch()} work.
+     * The two desugaring members in the dump ({@code implements InputStreamRetargetInterface} and
+     * the {@code transferTo} override that just forwarded to {@code DesugarInputStream}) are not
+     * copied: the platform InputStream already has transferTo, so the override would only re-add
+     * a dependency on Aura's desugaring runtime.
+     */
+    private static final class ByteCountingStream extends java.io.FilterInputStream {
+        private final long[] val$bytes;
+
+        ByteCountingStream(java.io.InputStream in, long[] val$bytes) {
+            super(in);
+            this.val$bytes = val$bytes;
+        }
+
+        @Override // java.io.FilterInputStream, java.io.InputStream
+        public int read() throws java.io.IOException {
+            int read = super.read();
+            if (read >= 0) {
+                long[] jArr = this.val$bytes;
+                jArr[0] = jArr[0] + 1;
+            }
+            return read;
+        }
+
+        @Override // java.io.FilterInputStream, java.io.InputStream
+        public int read(byte[] b, int off, int len) throws java.io.IOException {
+            int read = super.read(b, off, len);
+            if (read > 0) {
+                long[] jArr = this.val$bytes;
+                jArr[0] = jArr[0] + read;
+            }
+            return read;
+        }
+    }
+
     private static String download(String url, long[] bytes) throws Exception {
         SharedPreferences sharedPreferences = ApplicationLoader.applicationContext.getSharedPreferences(PREFS_CACHE, 0);
         String str = "tag_" + url.hashCode();
@@ -2146,7 +2189,7 @@ public class X5AutoProxyController implements NotificationCenter.NotificationCen
             if (responseCode != 200) {
                 return string;
             }
-            FilterInputStream anonymousClass1 = new AnonymousClass1(httpURLConnection.getInputStream(), bytes);
+            FilterInputStream anonymousClass1 = new ByteCountingStream(httpURLConnection.getInputStream(), bytes);
             if ("gzip".equalsIgnoreCase(httpURLConnection.getContentEncoding())) {
                 anonymousClass1 = new GZIPInputStream(anonymousClass1);
             }
@@ -2355,7 +2398,7 @@ public class X5AutoProxyController implements NotificationCenter.NotificationCen
             @Override // java.util.Comparator
             public final int compare(Object obj, Object obj2) {
                 int compare;
-                compare = Long.compare(((long[]) r0.get((String) obj2))[0], ((long[]) loadRejected.get((String) obj))[0]);
+                compare = Long.compare(((long[]) loadRejected.get((String) obj2))[0], ((long[]) loadRejected.get((String) obj))[0]);
                 return compare;
             }
         });
@@ -2421,7 +2464,7 @@ public class X5AutoProxyController implements NotificationCenter.NotificationCen
     }
 
     private static long today() {
-        return (System.currentTimeMillis() + TimeZone.getDefault().getOffset(r0)) / 86400000;
+        return (System.currentTimeMillis() + TimeZone.getDefault().getOffset(System.currentTimeMillis())) / 86400000L;
     }
 
     private static long usedToday(boolean mobile) {
