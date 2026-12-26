@@ -178,11 +178,12 @@ public class X5VpnService extends VpnService {
     }
 
     private volatile String lastWhy;
+    private volatile android.net.ConnectivityManager.NetworkCallback netCallback;
     private final X5TunnelEngine.Health health = new X5TunnelEngine.Health();
 
     /**
      * Aura's pipeline, ported: {@code search → open → check(5000) → recover twice (700 ms) → close
-     * with a named failure} (TunnelEngine.java:56-70 and :170-206). Every timing in it is Aura's.
+     * with a named failure} (TunnelEngine.java:63-89 and :179-206). Every timing in it is Aura's.
      *
      * <p>What changed in my design, and why it matters on a phone: I used to loop a fixed number of
      * times inside one "dialing" state, so a dead tunnel held the row (and the app's network) for
@@ -197,32 +198,100 @@ public class X5VpnService extends VpnService {
      * byte counters on the tunnel interface. A success therefore still means a packet moved.
      */
     private void verifyTunnel() {
+        watchNetwork();
         Long ms = check(X5TunnelEngine.CHECK_TIMEOUT_MS);
         if (ms == null && coreReason == null) {
-            for (int round = 1; round <= X5TunnelEngine.RECOVERY_ROUNDS && running; round++) {
-                sleep(X5TunnelEngine.SETTLE_MS);
+            // Aura's recover(), line for line (TunnelEngine.java:179-206): two rounds, the 700 ms
+            // settle BEFORE the second one and not before the first, and a network drop is NOT a
+            // failure - it shows WaitingForNetwork and returns, leaving the tunnel open for
+            // networkSettled() to resume. My previous version closed the tunnel on a drop, which is
+            // how a WiFi handover in the middle of a call turned into "انقطع".
+            for (int i = 0; i < X5TunnelEngine.RECOVERY_ROUNDS && running; i++) {
+                if (i > 0) {
+                    sleep(X5TunnelEngine.SETTLE_MS);
+                }
                 if (!hasNetwork()) {
                     X5Vpn.setState(X5Vpn.STATE_CONNECTING, X5TunnelEngine.WAITING_FOR_NETWORK);
-                    fail(X5TunnelEngine.NO_NETWORK);
                     return;
                 }
                 X5Vpn.setState(X5Vpn.STATE_CONNECTING, X5TunnelEngine.CHECKING);
                 ms = check(X5TunnelEngine.CHECK_TIMEOUT_MS);
                 if (ms != null) {
-                    coreLog("recovered on round " + round);
+                    coreLog("recovered on round " + (i + 1));
                     break;
+                }
+                if (!running) {
+                    return;
                 }
             }
         }
         if (ms == null) {
-            // Aura's own closing sentence (TunnelEngine.java:203): "nothing carries UDP here,
-            // closing the TUN" - and then Failure.NoTransport.
-            coreLog("nothing carries traffic here, closing the TUN");
+            if (!hasNetwork()) {
+                X5Vpn.setState(X5Vpn.STATE_CONNECTING, X5TunnelEngine.WAITING_FOR_NETWORK);
+                return;
+            }
+            // Aura's own closing sentence (TunnelEngine.java:203) and its Failure.NoTransport (:204).
+            coreLog("nothing carries UDP here, closing the TUN");
             fail(TextUtils.isEmpty(lastWhy) ? X5TunnelEngine.NO_TRANSPORT : lastWhy);
             return;
         }
         ready(ms.longValue());
         watchHealth();
+    }
+
+    /**
+     * Aura's {@code NetworkWatch} (NetworkWatch.java:31-40, a {@code ConnectivityManager.NetworkCallback})
+     * feeding {@code TunnelEngine.networkSettled()} (TunnelEngine.java:101-112): a network change while
+     * the tunnel is open re-proves it instead of leaving the row stuck.
+     */
+    private void watchNetwork() {
+        if (netCallback != null) {
+            return;
+        }
+        try {
+            final android.net.ConnectivityManager cm = (android.net.ConnectivityManager)
+                    getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+            if (cm == null) {
+                return;
+            }
+            android.net.ConnectivityManager.NetworkCallback cb =
+                    new android.net.ConnectivityManager.NetworkCallback() {
+                        @Override
+                        public void onAvailable(android.net.Network network) {
+                            settleAndCheck();
+                        }
+
+                        @Override
+                        public void onLost(android.net.Network network) {
+                            // Aura: the tunnel stays, the step becomes WaitingForNetwork.
+                            X5Vpn.setState(X5Vpn.STATE_CONNECTING, X5TunnelEngine.WAITING_FOR_NETWORK);
+                        }
+                    };
+            cm.registerDefaultNetworkCallback(cb);
+            netCallback = cb;
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** networkSettled(): only while the tunnel is open, and after Aura's 700 ms settle. */
+    private void settleAndCheck() {
+        Thread t = new Thread(() -> {
+            sleep(X5TunnelEngine.SETTLE_MS);
+            if (!running || !tunnelUp) {
+                return;
+            }
+            coreLog("the network changed");
+            X5Vpn.setState(X5Vpn.STATE_CONNECTING, X5TunnelEngine.CHECKING);
+            // Aura also calls core.resetTun() here. Our engine exposes no such call (X5CoreApi has
+            // only applyHiddifySettings), and re-creating the fd would drop packets, so the tunnel is
+            // re-proved rather than re-attached - a difference worth knowing about, not hiding.
+            Long ms = check(X5TunnelEngine.CHECK_TIMEOUT_MS);
+            if (ms != null) {
+                ready(ms.longValue());
+            }
+        }, "x5-settle");
+        t.setDaemon(true);
+        t.start();
     }
 
     /** One bounded attempt. Non-null return is the measured latency, null means it did not work. */
@@ -346,7 +415,7 @@ public class X5VpnService extends VpnService {
     }
 
     /**
-     * Aura's sampling loop (TunnelEngine.sample + HealthMonitor): every 3 s compare the tunnel's own
+     * Aura's sampling loop (TunnelEngine.java:92-99, HealthMonitor.java:28-45): every 3 s compare the tunnel's own
      * byte counters; bytes out with nothing back for 5 s is treated as a stalled tunnel and re-checked,
      * at most once per 15 s, and an unproven tunnel is re-checked when idle (60 s with the app open,
      * 15 minutes when it is not). A received packet clears it.
@@ -384,7 +453,7 @@ public class X5VpnService extends VpnService {
         }
     }
 
-    /** Aura's device.getConnected() (TunnelEngine:39, 89): is there any network at all right now. */
+    /** Aura's device.getConnected() (TunnelEngine.java:64-65, :186-188, :200-202). */
     private boolean hasNetwork() {
         try {
             android.net.ConnectivityManager cm = (android.net.ConnectivityManager)
@@ -514,6 +583,20 @@ public class X5VpnService extends VpnService {
      * same here, on a helper thread so the main thread stays free.
      */
     private void teardownCore() {
+        // Aura unregisters its NetworkWatch when the tunnel ends; leaving a callback registered on a
+        // dead service keeps re-issuing "Checking" on every network blip.
+        final android.net.ConnectivityManager.NetworkCallback cb = netCallback;
+        netCallback = null;
+        if (cb != null) {
+            new Thread(() -> {
+                try {
+                    android.net.ConnectivityManager cm = (android.net.ConnectivityManager)
+                            getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+                    if (cm != null) cm.unregisterNetworkCallback(cb);
+                } catch (Throwable ignored) {
+                }
+            }, "x5-unwatch").start();
+        }
         final X5CorePlatform p = platform;
         platform = null;
         Thread closer = new Thread(() -> {

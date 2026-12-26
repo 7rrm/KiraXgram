@@ -9,12 +9,12 @@ import java.io.FileInputStream;
  *
  * <p><b>Why this file exists.</b> My own service opened the tunnel first and only then tried to
  * reach WARP, and waited in a fixed loop (twelve rounds, then four). Aura does the opposite and is
- * bounded everywhere: {@code TunnelEngine.start()} (sel/sources/com/tele/auravpn/TunnelEngine.java:56-70)
+ * bounded everywhere: {@code TunnelEngine.start()} (sel/sources/com/tele/auravpn/TunnelEngine.java:63-89)
  * runs {@code search()} — which proves a transport carries UDP — <i>before</i>
  * {@code device.openTun()}, then {@code core.attachTun(fd)}, {@code use(transport)} and a single
- * {@code check()}. Its constants, verbatim from the same file (lines 13-16):
+ * {@code check()}. Its constants, verbatim from the same file (lines 18-20):
  * <pre>CHECK_TIMEOUT_MS = 5000; RECOVERY_ROUNDS = 2; SETTLE_MS = 700;</pre>
- * and from {@code Family.java:11-13}:
+ * and from {@code Family.java:16-18}:
  * <pre>WARP = 7000 ms timeout, 250 ms stagger;  MASQUE_H3 = 8000/250;  MASQUE_H2 = 10000/400;</pre>
  * That is the whole of why Aura reports "متصل" in a couple of seconds and gives up with a named
  * reason when there is nothing, while my build spun at "dialing WARP (n/12)".
@@ -30,29 +30,29 @@ public final class X5TunnelEngine {
 
     private X5TunnelEngine() {}
 
-    /** Aura's {@code Step} (Step.java): the pipeline the user is allowed to see. */
+    /** Aura's {@code Step} (Step.java:13, :40, and the Opening/Checking/WaitingForNetwork classes): the pipeline the user is allowed to see. */
     public static final String REGISTERING = "Registering";
     public static final String TRYING = "Trying";
     public static final String OPENING = "Opening";
     public static final String CHECKING = "Checking";
     public static final String WAITING_FOR_NETWORK = "WaitingForNetwork";
 
-    /** Aura's {@code Failure} cases that end a connect (Failure.java, used at TunnelEngine:44,60,63,205). */
+    /** Aura's {@code Failure} cases that end a connect (Failure.java, used at TunnelEngine.java:65, 76, 79, 204). */
     public static final String NO_NETWORK = "NoNetwork";
     public static final String NO_TRANSPORT = "NoTransport";
 
-    /** TunnelEngine.java:13 */
+    /** TunnelEngine.java:18 */
     public static final int CHECK_TIMEOUT_MS = 5000;
-    /** TunnelEngine.java:14 */
+    /** TunnelEngine.java:19 */
     public static final int RECOVERY_ROUNDS = 2;
-    /** TunnelEngine.java:16 — how long Aura waits for the network to settle before retrying. */
+    /** TunnelEngine.java:20 — how long Aura waits for the network to settle before retrying. */
     public static final long SETTLE_MS = 700;
 
     /**
-     * Aura's HealthMonitor (HealthMonitor.java:9-13), constants verbatim:
+     * Aura's HealthMonitor (HealthMonitor.java:11-15), constants verbatim:
      * <pre>SAMPLE_MS = 3000; UNANSWERED_MS = 5000; ASK_AGAIN_MS = 15000;
      *  IDLE_MS = 60000 (interactive); IDLE_ASLEEP_MS = 900000;</pre>
-     * Its rule is worth reading, not just copying — {@code sample()} returns true (re-check the
+     * Its rule is worth reading, not just copying ({@code sample()}, HealthMonitor.java:43-44) — it returns true (re-check the
      * tunnel) when bytes went <i>out</i> and none came back for {@code UNANSWERED_MS}, but never more
      * often than {@code ASK_AGAIN_MS}; and it re-asks on a timer once the tunnel has not been proven
      * for an idle window. A received packet always clears the suspicion ({@code proven()}).
