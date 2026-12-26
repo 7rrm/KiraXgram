@@ -184,7 +184,12 @@ public class X5VpnService extends VpnService {
      */
     private void verifyTunnel() {
         String why = null;
-        for (int i = 0; i < 12 && running; i++) {
+        // Four rounds, not twelve. On the phone the row sat on "dialing WARP (n/12)" for the better
+        // part of a minute while nothing resolved — a VPN tile in the status bar and an app that does
+        // not load is the worst of both worlds, and it is precisely what the user reported ("يظهر
+        // اتصال VPN بس ما يوصل"). Aura reaches a decision in seconds. So: give the tunnel ~8s to
+        // prove itself, and if it cannot, tear it down and put the app back on its normal path.
+        for (int i = 0; i < 4 && running; i++) {
             try {
                 Thread.sleep(2000);
             } catch (InterruptedException e) {

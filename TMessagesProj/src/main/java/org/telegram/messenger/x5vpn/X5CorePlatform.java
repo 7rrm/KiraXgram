@@ -142,13 +142,26 @@ public final class X5CorePlatform implements PlatformInterface {
                     && !"disabled".equals(opts.getDnsMode()) && opts.getAutoRoute()) {
                 // The core names its own resolver addresses (the TUN's system DNS). If it named none
                 // and still routes everything, Android would leave the system resolvers in place and
-                // their answers would bypass the tunnel — one address inside the tunnel fixes that.
-                // Aura's TunSpec.RESOLVERS, both of them:
-                //   DNS = "10.111.222.2", RESOLVERS = [DNS, "fd6e:a75c:9d1f::2"]
-                // (sel/sources/com/tele/auravpn/TunSpec.java). One v4 alone leaves a v6-only
-                // network without a resolver inside the tunnel.
-                b.addDnsServer("10.111.222.2");
-                b.addDnsServer("fd6e:a75c:9d1f::2");
+                // their answers would bypass the tunnel — so an address has to be named.
+                //
+                // <b>This line is the reason the last three builds hung.</b> The phone read
+                // "انقطع: no name resolved through the tunnel (UnknownHostException)": every name the
+                // app asked for died. I had copied Aura's numbers here — 10.111.222.2 and
+                // fd6e:a75c:9d1f::2 (TunSpec.DNS / TunSpec.RESOLVERS) — without checking what answers
+                // them. In Aura those are not "resolver addresses", they are the two sockets of
+                // Aura's own xray core: 10.111.222.2 sits inside the tunnel's own /30
+                // (10.111.222.1/30) and the core listens on it. Our engine is different, and it
+                // listens on nothing: setInbound in hiddify-core (v2/config/builder.go:670-726 at
+                // aabc19ac) builds TunInboundOptions with Stack/MTU/AutoRoute/StrictRoute/
+                // AutoRedirect/RouteExcludeAddress and never assigns its Dns field, so no address of
+                // ours is hijacked, and a query to 10.111.222.2 goes out through the tunnel to an
+                // address that exists nowhere. Silence, then the timeout.
+                //
+                // What works with this engine is a resolver that is really reachable: the query enters
+                // the tunnel, leaves by the tunnel's own outbound, and Cloudflare/Google answer it.
+                // One v4 plus one v6, so a v6-only network is not left without a resolver either.
+                b.addDnsServer("1.1.1.1");
+                b.addDnsServer("2606:4700:4700::1111");
             }
         }
 
