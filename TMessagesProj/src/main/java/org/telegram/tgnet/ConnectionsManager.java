@@ -273,7 +273,34 @@ public class ConnectionsManager extends BaseController {
             userPremium = getUserConfig().getCurrentUser().premium;
         }
         init(SharedConfig.buildVersion(), TLRPC.LAYER, BuildVars.APP_ID, deviceModel, systemVersion, appVersion, langCode, systemLangCode, configPath, FileLog.getNetworkLogPath(), pushString, fingerprint, timezoneOffset, getUserConfig().getClientUserId(), userPremium, enablePushConnection);
-    }
+    
+        // Aura parity, ported from inspect/aura/dx/ConnectionsManager.java:877-882, where the same
+        // call sits in this constructor:
+        //     } else {
+        //         String[] startupProxy = AutoProxyController.startupProxy();
+        //         if (startupProxy != null) {
+        //             native_setProxySettings(this.currentAccount, startupProxy[0],
+        //                     Integer.parseInt(startupProxy[1]), "", "", startupProxy[2]);
+        //         }
+        //     }
+        // Without it, AutoProxy only takes effect after X5AutoProxyController.init() runs: the process
+        // first connects direct, then reconnects through the proxy, and a slow proxy can be chosen
+        // over the saved fast one. This makes the first socket of the process use the stored route.
+        // Guarded, and only when the user has no proxy of their own - their choice always wins.
+        try {
+            if (!org.telegram.messenger.SharedConfig.isProxyEnabled()
+                    || org.telegram.messenger.SharedConfig.currentProxy == null
+                    || org.telegram.messenger.SharedConfig.currentProxy.settings == null) {
+                String[] startupProxy = org.telegram.messenger.X5AutoProxyController.startupProxy();
+                if (startupProxy != null && startupProxy.length == 3) {
+                    native_setProxySettings(currentAccount, startupProxy[0],
+                            Integer.parseInt(startupProxy[1]), "", "", startupProxy[2]);
+                }
+            }
+        } catch (Throwable ignored) {
+            // a missing optional feature must not stop the connection layer from being built
+        }
+}
 
     private String getRegId() {
         String pushString = SharedConfig.pushString;
