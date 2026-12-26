@@ -670,6 +670,11 @@ public class X5AutoProxyController implements NotificationCenter.NotificationCen
 
     /* JADX INFO: Access modifiers changed from: private */
     public void initInternal() {
+        // Deviation from Aura, deliberate and declared. Aura posts initInternal() straight onto the
+        // UI thread with no guard (its init(), AutoProxyController.java:365-373); a throw inside it
+        // would crash Telegram at startup over an optional network helper. Here the whole body runs
+        // under one catch, so a failure leaves AutoProxy off instead of taking the app with it.
+        try {
         // Must run before anything reads this preference file. See retireLegacyShapes().
         retireLegacyShapes();
         if (this.initialized) {
@@ -708,7 +713,10 @@ public class X5AutoProxyController implements NotificationCenter.NotificationCen
             startTicks();
             evaluate();
         }
-    }
+    
+        } catch (Throwable t) {
+            log("init failed: " + t.getClass().getName() + ": " + t.getMessage());
+        }}
 
     /** The legacy `owned_keys` written as a JSON array by x5proxy/X5AutoProxy. */
     /**

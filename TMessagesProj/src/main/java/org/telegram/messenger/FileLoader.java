@@ -230,6 +230,24 @@ public class FileLoader extends BaseController {
 
     private static final FileLoader[] Instance = new FileLoader[UserConfig.MAX_ACCOUNT_COUNT];
 
+    /**
+     * Added for the X5Gram AutoProxy port. These are Aura's own two methods, copied character for
+     * character from her FileLoader (inspect/aura/sel/sources/org/telegram/messenger/FileLoader.java:227-233):
+     *     public int getActiveLoadCount()   { return this.loadOperationPaths.size(); }
+     *     public int getActiveUploadCount() { return this.uploadOperationPaths.size() + this.uploadOperationPathsEnc.size(); }
+     * The three backing maps already exist in this file with the same names and same types
+     * (FileLoader.java:211, :212, :217), so nothing here changes what the numbers mean: AutoProxy
+     * uses them to tell "the app is busy moving bytes" from "the network is idle", which is what
+     * decides whether a proxy switch is safe right now.
+     */
+    public int getActiveLoadCount() {
+        return this.loadOperationPaths.size();
+    }
+
+    public int getActiveUploadCount() {
+        return this.uploadOperationPaths.size() + this.uploadOperationPathsEnc.size();
+    }
+
     public static FileLoader getInstance(int num) {
         FileLoader localInstance = Instance[num];
         if (localInstance == null) {
