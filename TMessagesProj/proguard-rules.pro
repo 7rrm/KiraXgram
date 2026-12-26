@@ -268,7 +268,7 @@
     public static android.content.Context applicationContext;
 }
 
-# AuraVPN (gomobile libgojni): JNI registration resolves these by name.
+# X5Gram VPN (gomobile libgojni): JNI registration resolves these by name.
 -keep class go.** { *; }
 -keep class com.tele.auravpn.core.api.** { *; }
 -keep interface com.tele.auravpn.core.api.Protector { *; }

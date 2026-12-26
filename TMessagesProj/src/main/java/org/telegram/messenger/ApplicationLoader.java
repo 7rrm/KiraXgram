@@ -652,7 +652,7 @@ public class ApplicationLoader extends Application {
         return false;
     }
 
-    // True when the active network is this app's own AuraVPN tunnel; online
+    // True when the active network is this app's own X5Gram VPN tunnel; online
     // checks must then look at the network underneath it instead.
     private static boolean belowOwnVpn(ConnectivityManager connectivityManager) {
         try {

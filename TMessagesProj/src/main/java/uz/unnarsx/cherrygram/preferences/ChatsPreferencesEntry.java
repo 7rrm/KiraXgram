@@ -81,7 +81,7 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
     private final int ghostRow = 34;
     private final int savedMessagesRow = 35;
     private final int selfDestructMediaRow = 36;
-    private final int auraRow = 37;
+    private final int x5VpnRow = 37;
     private boolean expandedHeaderSettingsSection = false;
     private boolean expandedBottomBarSettingsSection = false;
 
@@ -236,10 +236,10 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
                 getString(R.string.X5GhostDescription), true).slug("ghost"));
         items.add(UItem.asShadow(null));
 
-        items.add(SettingsActivity.SettingCell.Factory.of(auraRow,
+        items.add(SettingsActivity.SettingCell.Factory.of(x5VpnRow,
                 IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom,
-                R.drawable.cg_aura_menu, SettingsHelper.applyProSpan(getString(R.string.cg_AuraPage), getResourceProvider()),
-                getString(R.string.cg_auravpn_row_title), true).slug("aura"));
+                R.drawable.cg_x5vpn_menu, SettingsHelper.applyProSpan(getString(R.string.cg_X5Page), getResourceProvider()),
+                getString(R.string.cg_x5vpn_row_title), true).slug("x5vpn"));
         items.add(UItem.asShadow(null));
 
         items.add(SettingsActivity.SettingCell.Factory.of(savedMessagesRow,
@@ -437,8 +437,8 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
             CherrygramPreferencesNavigator.INSTANCE.createMessages(this);
         } else if (item.id == ghostRow) {
             presentFragment(new GhostPreferencesEntry());
-        } else if (item.id == auraRow) {
-            presentFragment(new AuraPreferencesEntry());
+        } else if (item.id == x5VpnRow) {
+            presentFragment(new X5VpnPreferencesEntry());
         } else if (item.id == savedMessagesRow) {
             presentFragment(new SavedMessagesPreferencesEntry());
         } else if (item.id == selfDestructMediaRow) {

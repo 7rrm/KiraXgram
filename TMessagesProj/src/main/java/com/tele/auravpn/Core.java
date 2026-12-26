@@ -128,7 +128,6 @@ public final class Core {
             JSONObject resp = new JSONObject(this.core.invoke(req.toString()));
             if (!resp.optBoolean("success", false)) {
                 String error = resp.optString("error", "core request failed");
-                org.telegram.messenger.FileLog.d("AuraVpn core." + cmd + " failed: " + error);
                 throw new CoreException(error);
             }
             JSONObject data = resp.optJSONObject("data");

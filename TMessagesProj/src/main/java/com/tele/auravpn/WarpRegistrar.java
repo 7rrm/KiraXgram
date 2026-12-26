@@ -52,7 +52,7 @@ public final class WarpRegistrar {
         try {
             keypair = this.core.call("warp.keypair", new JSONObject());
         } catch (CoreException e) {
-            throw new RegistrationException("Could not reach Cloudflare WARP: " + e.getMessage(), e);
+            throw new RegistrationException("Could not reach the service: " + e.getMessage(), e);
         }
         Map<String, String> headers = new LinkedHashMap<>();
         headers.put("User-Agent", "insomnia/13.0.2");
@@ -69,11 +69,11 @@ public final class WarpRegistrar {
                     .put("warp_enabled", true)
                     .put("key", keypair.optString("publicKey", ""));
         } catch (JSONException e) {
-            throw new RegistrationException("Unexpected response from Cloudflare WARP", e);
+            throw new RegistrationException("Unexpected response from the service", e);
         }
         JSONObject config = request("POST", "/v0a4005/reg", headers, body).optJSONObject("config");
         if (config == null) {
-            throw new RegistrationException("Unexpected response from Cloudflare WARP");
+            throw new RegistrationException("Unexpected response from the service");
         }
         try {
             JSONObject peer = config.getJSONArray("peers").getJSONObject(0);
@@ -82,7 +82,7 @@ public final class WarpRegistrar {
             String ipv6 = config.getJSONObject("interface").getJSONObject("addresses").getString("v6");
             return new WarpAccount(privateKey, peerPublicKey, ipv6, offeredEndpoints(peer.getJSONObject("endpoint"), 2408));
         } catch (JSONException e) {
-            throw new RegistrationException("Unexpected response from Cloudflare WARP", e);
+            throw new RegistrationException("Unexpected response from the service", e);
         }
     }
 
@@ -111,7 +111,7 @@ public final class WarpRegistrar {
                     .put("tunnel_type", "wireguard")
                     .put("locale", "en_US");
         } catch (JSONException e) {
-            throw new RegistrationException("Unexpected response from Cloudflare WARP", e);
+            throw new RegistrationException("Unexpected response from the service", e);
         }
         JSONObject registered = request("POST", MASQUE_API, headers, body);
         try {
@@ -128,7 +128,7 @@ public final class WarpRegistrar {
                     .put("tunnel_type", "masque");
             JSONObject config = request("PATCH", MASQUE_API + "/" + id, patchHeaders, patchBody).optJSONObject("config");
             if (config == null) {
-                throw new RegistrationException("Unexpected response from Cloudflare WARP");
+                throw new RegistrationException("Unexpected response from the service");
             }
             JSONObject addresses = config.getJSONObject("interface").getJSONObject("addresses");
             JSONObject peer = config.getJSONArray("peers").getJSONObject(0);
@@ -138,7 +138,7 @@ public final class WarpRegistrar {
         } catch (RegistrationException e) {
             throw e;
         } catch (Exception e) {
-            throw new RegistrationException("Unexpected response from Cloudflare WARP", e);
+            throw new RegistrationException("Unexpected response from the service", e);
         }
     }
 
@@ -155,9 +155,9 @@ public final class WarpRegistrar {
                     .put("headers", headersJson)
                     .put("body", body.toString()));
         } catch (CoreException e) {
-            throw new RegistrationException("Could not reach Cloudflare WARP: " + e.getMessage(), e);
+            throw new RegistrationException("Could not reach the service: " + e.getMessage(), e);
         } catch (JSONException e) {
-            throw new RegistrationException("Unexpected response from Cloudflare WARP", e);
+            throw new RegistrationException("Unexpected response from the service", e);
         }
         int status = data.optInt("status", 0);
         if (status != 200) {
@@ -167,7 +167,7 @@ public final class WarpRegistrar {
         try {
             return new JSONObject(data.getString("body"));
         } catch (JSONException e) {
-            throw new RegistrationException("Unexpected response from Cloudflare WARP", e);
+            throw new RegistrationException("Unexpected response from the service", e);
         }
     }
 

@@ -2,7 +2,7 @@ package com.tele.auravpn;
 
 /**
  * Renders steps and failures as localized text. The fork's strings live in
- * res-cherrygram (cg_strings.xml) under cg_auravpn_* keys; the lookup goes
+ * res-cherrygram (cg_strings.xml) under cg_x5vpn_* keys; the lookup goes
  * through the fork's LocaleController.getString(key, R.string...) helper is
  * not available for arbitrary keys, so we resolve by resource name.
  */
@@ -93,7 +93,7 @@ public final class Texts {
             case TextKeys.failNoNetwork: return "No network";
             case TextKeys.failNoTransport: return "No working connection found";
             case TextKeys.failPermission: return "VPN permission was not granted";
-            case TextKeys.failRegister: return "Could not register with Cloudflare";
+            case TextKeys.failRegister: return "Could not register";
             case TextKeys.failRevoked: return "The VPN was revoked";
             case TextKeys.failDisabled: return "This app is disabled";
             case TextKeys.failNotInstalled: return "This app is not installed";

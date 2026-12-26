@@ -56,7 +56,7 @@ public final class AuraVpnService extends VpnService {
         this.gate = new TunnelGate(getPackageName(), () -> TargetStatus.READY);
         this.network = new NetworkWatch((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE), this::onNetworkChange);
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel channel = new NotificationChannel(CHANNEL, stringRes("cg_auravpn_notification_channel", "AuraVPN"), NotificationManager.IMPORTANCE_LOW);
+            NotificationChannel channel = new NotificationChannel(CHANNEL, stringRes("cg_x5vpn_notification_channel", "X5Gram VPN"), NotificationManager.IMPORTANCE_LOW);
             NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (manager != null) {
                 manager.createNotificationChannel(channel);
@@ -83,7 +83,6 @@ public final class AuraVpnService extends VpnService {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        org.telegram.messenger.FileLog.d("AuraVpn service start action=" + (intent == null ? "null" : intent.getAction()) + " state=" + Tunnel.state.getClass().getSimpleName());
         if (intent != null && ACTION_REPORT.equals(intent.getAction())) {
             report(readMessenger(intent));
             if (Tunnel.state instanceof TunnelState.Off) {
@@ -159,7 +158,6 @@ public final class AuraVpnService extends VpnService {
     }
 
     private void connect() throws Exception {
-        org.telegram.messenger.FileLog.d("AuraVpn connect: gate");
         this.gate.requireTarget();
         Core localCore = getCore();
         Core.owner.acquire();
@@ -167,9 +165,7 @@ public final class AuraVpnService extends VpnService {
         this.network.start();
         bindToNetwork();
         localCore.protectWith(this::keepOut);
-        org.telegram.messenger.FileLog.d("AuraVpn connect: core init done, starting core ipv6=" + this.network.getHasIpv6());
         localCore.start(this.network.getHasIpv6());
-        org.telegram.messenger.FileLog.d("AuraVpn connect: core started");
         TunnelEngine newEngine = new TunnelEngine(
                 localCore,
                 new Connector(localCore,
@@ -193,9 +189,7 @@ public final class AuraVpnService extends VpnService {
                 this::show,
                 failure -> this.worker.execute(() -> finish(failure)));
         this.engine = newEngine;
-        org.telegram.messenger.FileLog.d("AuraVpn connect: engine created, starting");
         newEngine.start();
-        org.telegram.messenger.FileLog.d("AuraVpn connect: engine started, state=" + Tunnel.state.getClass().getSimpleName());
         this.sampling = this.worker.scheduleAtFixedRate(() -> guarded(() -> {
             TunnelEngine e = this.engine;
             if (e != null) {
@@ -391,12 +385,12 @@ public final class AuraVpnService extends VpnService {
             builder = new Notification.Builder(this);
         }
         builder.setSmallIcon(iconRes())
-                .setContentTitle(stringRes("cg_auravpn_app_name", "AuraVPN"))
+                .setContentTitle(stringRes("cg_x5vpn_app_name", "X5Gram VPN"))
                 .setOngoing(ongoing)
                 .setOnlyAlertOnce(true);
         if (ongoing) {
             builder.setContentText(appendTargetOnly(text));
-            builder.addAction(new Notification.Action.Builder(null, stringRes("cg_auravpn_stop", "Stop"), stopPending).build());
+            builder.addAction(new Notification.Action.Builder(null, stringRes("cg_x5vpn_stop", "Stop"), stopPending).build());
         } else if (text != null) {
             builder.setContentText(text);
         }
@@ -404,7 +398,7 @@ public final class AuraVpnService extends VpnService {
     }
 
     private String appendTargetOnly(String text) {
-        String targetOnly = stringRes("cg_auravpn_target_only", null);
+        String targetOnly = stringRes("cg_x5vpn_target_only", null);
         if (targetOnly == null || targetOnly.isEmpty()) {
             return text;
         }
@@ -412,11 +406,11 @@ public final class AuraVpnService extends VpnService {
     }
 
     private int iconRes() {
-        int resId = getResources().getIdentifier("cg_auravpn_ic_stat_ring", "drawable", getPackageName());
+        int resId = getResources().getIdentifier("cg_x5vpn_ic_stat_ring", "drawable", getPackageName());
         if (resId != 0) {
             return resId;
         }
-        resId = getResources().getIdentifier("auravpn_ic_stat_ring", "drawable", getPackageName());
+        resId = getResources().getIdentifier("x5vpn_ic_stat_ring", "drawable", getPackageName());
         return resId != 0 ? resId : android.R.drawable.ic_lock_lock;
     }
 
@@ -515,13 +509,13 @@ public final class AuraVpnService extends VpnService {
 
         private static String sessionName(Context context) {
             try {
-                int resId = context.getResources().getIdentifier("cg_auravpn_app_name", "string", context.getPackageName());
+                int resId = context.getResources().getIdentifier("cg_x5vpn_app_name", "string", context.getPackageName());
                 if (resId != 0) {
                     return context.getString(resId);
                 }
             } catch (Throwable unused) {
             }
-            return "AuraVPN";
+            return "X5Gram VPN";
         }
 
         @Override

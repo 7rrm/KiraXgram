@@ -13,18 +13,19 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.ui.ActionBar.AlertDialog;
-import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper;
 
 /**
- * "Aura customization": the automatic proxy switch and the AuraVPN tunnel.
- * Ported from AuraGramX's NekoAuraActivity.
+ * "X5Gram customization": the automatic proxy switch and the X5Gram VPN
+ * tunnel for calls (enable/disable switch with a live status line, plus a
+ * separate terms-of-service bubble).
  */
-public class AuraPreferencesEntry extends BaseCGPreferencesEntry implements NotificationCenter.NotificationCenterDelegate {
+public class X5VpnPreferencesEntry extends BaseCGPreferencesEntry implements NotificationCenter.NotificationCenterDelegate {
   private static final int AUTO_PROXY_ROW = 1;
   private static final int VPN_ROW = 2;
+  private static final int TERMS_ROW = 3;
   private static final int CONSENT_REQUEST = 7117;
 
   private boolean vpnOn;
@@ -33,12 +34,12 @@ public class AuraPreferencesEntry extends BaseCGPreferencesEntry implements Noti
 
   @Override
   protected CharSequence getTitle() {
-    return getString(R.string.cg_AuraPage);
+    return getString(R.string.cg_X5Page);
   }
 
   @Override
   protected String getKey() {
-    return "aura";
+    return "x5vpn";
   }
 
   @Override
@@ -49,7 +50,6 @@ public class AuraPreferencesEntry extends BaseCGPreferencesEntry implements Noti
         AuraVpn.watch(
             getContext(),
             (on, text) -> {
-              org.telegram.messenger.FileLog.d("AuraVpn UI: watch on=" + on + " text=" + text);
               this.vpnOn = on;
               this.vpnText = text;
               updateRows(true);
@@ -80,18 +80,34 @@ public class AuraPreferencesEntry extends BaseCGPreferencesEntry implements Noti
     items.add(
         SettingsHelper.asSwitchCG(
                 AUTO_PROXY_ROW,
-                getString(R.string.cg_AuraProxyRow),
-                getString(autoProxy ? R.string.cg_AuraProxyRowOn : R.string.cg_AuraProxyRowOff))
+                getString(R.string.cg_X5ProxyRow),
+                getString(autoProxy ? R.string.cg_X5ProxyRowOn : R.string.cg_X5ProxyRowOff))
             .setChecked(autoProxy));
     items.add(UItem.asShadow(null));
-    items.add(UItem.asHeader(getString(R.string.cg_auravpn_connection)));
-    String vpnValue =
-        this.vpnText != null
-            ? this.vpnText
-            : getString(this.vpnOn ? R.string.cg_auravpn_status_ready : R.string.cg_auravpn_status_off);
+
+    items.add(UItem.asHeader(getString(R.string.cg_x5vpn_connection)));
+    UItem vpnSwitch = UItem.asSwitch(VPN_ROW, getString(R.string.cg_x5vpn_row_title));
+    vpnSwitch.iconResId = R.drawable.cg_x5vpn_menu;
+    vpnSwitch.setChecked(this.vpnOn);
+    items.add(vpnSwitch);
+    // Live tunnel status right under the switch; closes this bubble.
+    items.add(UItem.asShadow(vpnStatusText()));
+
+    // Terms of service in their own bubble.
     items.add(
-        UItem.asButton(VPN_ROW, R.drawable.cg_aura_menu, getString(R.string.cg_auravpn_row_title), vpnValue));
+        UItem.asButton(
+            TERMS_ROW,
+            R.drawable.msg_info,
+            getString(R.string.cg_x5vpn_terms_title),
+            getString(R.string.cg_x5vpn_terms_short)));
     items.add(UItem.asShadow(null));
+  }
+
+  private String vpnStatusText() {
+    if (this.vpnText != null) {
+      return this.vpnText;
+    }
+    return getString(this.vpnOn ? R.string.cg_x5vpn_status_ready : R.string.cg_x5vpn_status_off);
   }
 
   @Override
@@ -103,29 +119,37 @@ public class AuraPreferencesEntry extends BaseCGPreferencesEntry implements Noti
     } else if (item.id == VPN_ROW) {
       if (!AuraVpn.isSupported()) {
         showUnsupported();
+        updateRows(true);
         return;
       }
       if (this.vpnOn) {
         AuraVpn.stop(getContext());
       } else {
-        showTermsDialog();
+        showTermsDialog(true);
       }
+      updateRows(true);
+    } else if (item.id == TERMS_ROW) {
+      showTermsDialog(false);
     }
   }
 
-  private void showTermsDialog() {
+  private void showTermsDialog(boolean fromSwitch) {
     Activity activity = getParentActivity();
     if (activity == null) {
       return;
     }
     AlertDialog.Builder builder = new AlertDialog.Builder(activity);
-    builder.setTitle(getString(R.string.cg_auravpn_app_name));
-    builder.setMessage(getString(R.string.cg_auravpn_terms));
-    builder.setPositiveButton(getString(R.string.cg_auravpn_start), (dialog, which) -> startVpn());
+    builder.setTitle(getString(R.string.cg_x5vpn_app_name));
+    builder.setMessage(getString(R.string.cg_x5vpn_terms));
+    if (fromSwitch) {
+      builder.setPositiveButton(getString(R.string.cg_x5vpn_start), (dialog, which) -> startVpn());
+      builder.setNegativeButton(getString(R.string.Cancel), (dialog, which) -> dialog.dismiss());
+    } else {
+      builder.setPositiveButton(getString(R.string.OK), (dialog, which) -> dialog.dismiss());
+    }
     builder.setNeutralButton(
-        getString(R.string.cg_auravpn_terms_open),
+        getString(R.string.cg_x5vpn_terms_open),
         (dialog, which) -> Browser.openUrl(getContext(), AuraVpn.TERMS));
-    builder.setNegativeButton(getString(R.string.Cancel), (dialog, which) -> dialog.dismiss());
     builder.show();
   }
 
@@ -135,14 +159,13 @@ public class AuraPreferencesEntry extends BaseCGPreferencesEntry implements Noti
       return;
     }
     AlertDialog.Builder builder = new AlertDialog.Builder(activity);
-    builder.setTitle(getString(R.string.cg_auravpn_app_name));
-    builder.setMessage(getString(R.string.cg_auravpn_fail_not_installed));
+    builder.setTitle(getString(R.string.cg_x5vpn_app_name));
+    builder.setMessage(getString(R.string.cg_x5vpn_fail_not_installed));
     builder.setPositiveButton(getString(R.string.OK), (dialog, which) -> dialog.dismiss());
     builder.show();
   }
 
   private void startVpn() {
-    org.telegram.messenger.FileLog.d("AuraVpn UI: startVpn tapped");
     Intent consent = AuraVpn.consent(getContext());
     if (consent != null) {
       startActivityForResult(consent, CONSENT_REQUEST);
@@ -154,15 +177,8 @@ public class AuraPreferencesEntry extends BaseCGPreferencesEntry implements Noti
   @Override
   public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
     super.onActivityResultFragment(requestCode, resultCode, data);
-    org.telegram.messenger.FileLog.d("AuraVpn UI: activity result req=" + requestCode + " res=" + resultCode);
     if (requestCode == CONSENT_REQUEST && resultCode == Activity.RESULT_OK) {
       AuraVpn.start(getContext(), LocaleController.getInstance().getCurrentLocale().getLanguage());
     }
-  }
-
-  // Kept for parity with sibling entries that theme their dialogs.
-  @SuppressWarnings("unused")
-  private Theme.ResourcesProvider themeProvider() {
-    return getResourceProvider();
   }
 }
