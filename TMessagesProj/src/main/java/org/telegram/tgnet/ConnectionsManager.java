@@ -22,6 +22,7 @@ import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.telegram.messenger.AccountInstance;
+import org.telegram.messenger.AutoProxyController;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BaseController;
@@ -690,6 +691,11 @@ public class ConnectionsManager extends BaseController {
                 native_setProxySettings(currentAccount, proxySettings.getAddress(), proxySettings.getPort(),
                         proxySettings.getUser(), proxySettings.getPassword(), proxySettings.getSecret());
             }
+        } else {
+            String[] startupProxy = AutoProxyController.startupProxy();
+            if (startupProxy != null) {
+                native_setProxySettings(currentAccount, startupProxy[0], Utilities.parseInt(startupProxy[1]), "", "", startupProxy[2]);
+            }
         }
         String installer = "";
         try {
@@ -1027,7 +1033,7 @@ public class ConnectionsManager extends BaseController {
         }
 
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
-            if (CherrygramCoreConfig.INSTANCE.getCheckContent()) {
+            if (CherrygramCoreConfig.INSTANCE.getCheckContent() && !AutoProxyController.isEnabled()) {
                 native_setProxySettings(a, checkIP(), checkPort(), username, password, secret);
             } else {
                 if (enabled && settings != null && settings.isValid()) {
@@ -1041,6 +1047,7 @@ public class ConnectionsManager extends BaseController {
                 accountInstance.getMessagesController().checkPromoInfo(true);
             }
         }
+        AutoProxyController.onProxyApplied(enabled);
     }
 
     public static native void native_switchBackend(int currentAccount, boolean restart);

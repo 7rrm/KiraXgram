@@ -411,6 +411,7 @@ public class ApplicationLoader extends Application {
 
         LauncherIconController.tryFixLauncherIconIfNeeded();
         ProxyRotationController.init();
+        AutoProxyController.init();
 
         //if (BuildConfig.DEBUG_PRIVATE_VERSION) {
         //    Choreographer60FpsContent.getInstance().addFrameCallback(debugEverySecondChecks, 1);
@@ -651,9 +652,31 @@ public class ApplicationLoader extends Application {
         return false;
     }
 
+    // True when the active network is this app's own AuraVPN tunnel; online
+    // checks must then look at the network underneath it instead.
+    private static boolean belowOwnVpn(ConnectivityManager connectivityManager) {
+        try {
+            android.net.Network activeNetwork = connectivityManager.getActiveNetwork();
+            if (activeNetwork == null) {
+                return false;
+            }
+            android.net.NetworkCapabilities capabilities = connectivityManager.getNetworkCapabilities(activeNetwork);
+            return capabilities != null
+                    && capabilities.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN)
+                    && com.tele.auravpn.AuraVpn.owns(applicationContext, capabilities);
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
     public static boolean isNetworkOnlineRealtime() {
         try {
             ConnectivityManager connectivityManager = (ConnectivityManager) ApplicationLoader.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (belowOwnVpn(connectivityManager)) {
+                android.net.Network underlying = com.tele.auravpn.AuraVpn.underlying(connectivityManager);
+                NetworkInfo underlyingInfo = underlying == null ? null : connectivityManager.getNetworkInfo(underlying);
+                return underlyingInfo != null && underlyingInfo.isConnected();
+            }
             NetworkInfo netInfo = connectivityManager.getActiveNetworkInfo();
             if (netInfo != null && (netInfo.isConnectedOrConnecting() || netInfo.isAvailable())) {
                 return true;

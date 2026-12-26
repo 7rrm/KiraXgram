@@ -85,6 +85,10 @@ public class DeeplinkHelper {
                 fragment = new uz.unnarsx.cherrygram.preferences.GhostPreferencesEntry();
                 hostFragment.presentFragment(fragment);
             }
+            case "aura" -> {
+                fragment = new uz.unnarsx.cherrygram.preferences.AuraPreferencesEntry();
+                hostFragment.presentFragment(fragment);
+            }
             case "self_destruct_media" -> {
                 fragment = new uz.unnarsx.cherrygram.preferences.SelfDestructMediaPreferencesEntry();
                 hostFragment.presentFragment(fragment);

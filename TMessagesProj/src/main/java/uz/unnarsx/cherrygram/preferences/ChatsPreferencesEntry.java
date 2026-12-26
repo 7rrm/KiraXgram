@@ -81,6 +81,7 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
     private final int ghostRow = 34;
     private final int savedMessagesRow = 35;
     private final int selfDestructMediaRow = 36;
+    private final int auraRow = 37;
     private boolean expandedHeaderSettingsSection = false;
     private boolean expandedBottomBarSettingsSection = false;
 
@@ -233,6 +234,12 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
                 IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom,
                 R.drawable.x5_ghost, SettingsHelper.applyProSpan(getString(R.string.X5GhostTitle), getResourceProvider()),
                 getString(R.string.X5GhostDescription), true).slug("ghost"));
+        items.add(UItem.asShadow(null));
+
+        items.add(SettingsActivity.SettingCell.Factory.of(auraRow,
+                IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom,
+                R.drawable.cg_aura_menu, SettingsHelper.applyProSpan(getString(R.string.cg_AuraPage), getResourceProvider()),
+                getString(R.string.cg_auravpn_row_title), true).slug("aura"));
         items.add(UItem.asShadow(null));
 
         items.add(SettingsActivity.SettingCell.Factory.of(savedMessagesRow,
@@ -430,6 +437,8 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
             CherrygramPreferencesNavigator.INSTANCE.createMessages(this);
         } else if (item.id == ghostRow) {
             presentFragment(new GhostPreferencesEntry());
+        } else if (item.id == auraRow) {
+            presentFragment(new AuraPreferencesEntry());
         } else if (item.id == savedMessagesRow) {
             presentFragment(new SavedMessagesPreferencesEntry());
         } else if (item.id == selfDestructMediaRow) {
