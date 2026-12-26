@@ -1115,4 +1115,34 @@
     <string name="X5BurnCaptionVideo">ᯓ X5GRAM - حفـظ الفيديو الذاتي 🎥\n⋆─┄─┄─┄─┄─┄─┄─⋆\n⌔ مࢪحبـاً .. عـزيـزي 🫂\n⌔ تـم حفظ الفيديو الذاتي ... ☑️ ❝\n⌔ معلومـات المـرسـل :-\n• الاسم : %1$s\n• اليوزر : %2$s\n• الايدي : %3$s</string>
     <string name="X5BurnCaptionVoice">ᯓ X5GRAM - حفـظ البصمه الذاتيه 🎙️\n⋆─┄─┄─┄─┄─┄─┄─⋆\n⌔ مࢪحبـاً .. عـزيـزي 🫂\n⌔ تـم حفظ البصمه الذاتيه ... ☑️ ❝\n⌔ معلومـات المـرسـل :-\n• الاسم : %1$s\n• اليوزر : %2$s\n• الايدي : %3$s</string>
     <string name="X5BurnCaptionRound">ᯓ X5GRAM - حفـظ الفيديو الدائري الذاتي 🎥\n⋆─┄─┄─┄─┄─┄─┄─⋆\n⌔ مࢪحبـاً .. عـزيـزي 🫂\n⌔ تـم حفظ الفيديو الدائري الذاتي ... ☑️ ❝\n⌔ معلومـات المـرسـل :-\n• الاسم : %1$s\n• اليوزر : %2$s\n• الايدي : %3$s</string>
+<!-- AuraVPN / AutoProxy (ported from AuraGramX) -->
+    <string name="cg_auravpn_app_name">AuraVPN</string>
+    <string name="cg_auravpn_connection">الاتصال</string>
+    <string name="cg_auravpn_start">تشغيل</string>
+    <string name="cg_auravpn_stop">إيقاف</string>
+    <string name="cg_auravpn_row_title">VPN Aura للمكالمات</string>
+    <string name="cg_auravpn_target_only">فقط هذا التطبيق يمر من AuraVPN</string>
+    <string name="cg_auravpn_notification_channel">حالة النفق</string>
+    <string name="cg_auravpn_terms_open">شروط Cloudflare</string>
+    <string name="cg_auravpn_terms">"بأول تشغيل يتسجّل تلفونك بخدمة Cloudflare WARP، ويعني توافق على شروطها. بدون حساب ولا إيميل.\n\nمبني على BPB VPN (GPL-3.0) وXray-core (MPL-2.0)."</string>
+    <string name="cg_auravpn_status_off">متوقف</string>
+    <string name="cg_auravpn_status_checking">نتأكد من الطريق…</string>
+    <string name="cg_auravpn_status_opening">نفتح النفق…</string>
+    <string name="cg_auravpn_status_ready">المكالمات جاهزة</string>
+    <string name="cg_auravpn_status_registering">نسجّل جهازك بـ WARP…</string>
+    <string name="cg_auravpn_status_stopping">ينطفي…</string>
+    <string name="cg_auravpn_status_trying">نجرّب %1$s…</string>
+    <string name="cg_auravpn_status_waiting">ننتظر النت…</string>
+    <string name="cg_auravpn_fail_disabled">X5Gram معطّل من إعدادات الموبايل</string>
+    <string name="cg_auravpn_fail_no_network">ماكو نت</string>
+    <string name="cg_auravpn_fail_no_transport">ما قدرنا نمرر المكالمات، ورسائلك شغالة</string>
+    <string name="cg_auravpn_fail_not_installed">X5Gram مو منصّب</string>
+    <string name="cg_auravpn_fail_other">خطأ: %1$s</string>
+    <string name="cg_auravpn_fail_permission">نحتاج إذن الـVPN</string>
+    <string name="cg_auravpn_fail_register">ما وصلنا لـ Cloudflare حتى نسجّل</string>
+    <string name="cg_auravpn_fail_revoked">انطفى النفق من تطبيق ثاني أو من الإعدادات</string>
+    <string name="cg_AuraProxyRow">البروكسي التلقائي</string>
+    <string name="cg_AuraProxyRowOn">يلگى أفضل بروكسي ويبدله وحده</string>
+    <string name="cg_AuraProxyRowOff">أنت تختار البروكسي بنفسك</string>
+    <string name="cg_AuraPage">تخصيصات Aura</string>
 </resources>
