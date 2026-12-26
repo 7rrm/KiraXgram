@@ -67,6 +67,28 @@ public final class X5TunnelEngine {
     public static String trying(String family) {
         return TRYING + " " + family;
     }
+
+    /**
+     * Which of Aura's family names to show at {@code elapsedMs} into the window, using the same three
+     * budgets (:16-18) as boundaries.
+     *
+     * <p>Read this for what it is: a <b>label on a shared dial</b>, not a per-family attempt. Our core
+     * races WireGuard and MASQUE inside itself (v2/config/warp.go:294-303 turns MASQUE on with a data
+     * check in "auto" mode) and never tells Java which one it is on, while the old code blocked a full
+     * 7000 ms on "WARP" before the label could change — which is why the connect took ~10 s on a
+     * network where MASQUE answers in ~2. The proof is now polled, so READY arrives the moment a
+     * packet does; the names only say how long it has been trying.
+     */
+    public static String familyForElapsed(long elapsedMs) {
+        long t = elapsedMs;
+        if (t < FAMILY_TIMEOUT_MS[0]) {
+            return FAMILY_NAMES[0];
+        }
+        if (t < FAMILY_TIMEOUT_MS[0] + FAMILY_TIMEOUT_MS[1]) {
+            return FAMILY_NAMES[1];
+        }
+        return FAMILY_NAMES[2];
+    }
     /** TunnelEngine.java:19 */
     public static final int RECOVERY_ROUNDS = 2;
     /** TunnelEngine.java:20 — how long Aura waits for the network to settle before retrying. */

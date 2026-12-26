@@ -194,43 +194,48 @@ public class X5VpnService extends VpnService {
      * never leaves the VPN tile lit over a tunnel that carries nothing.
      *
      * <p>The check itself cannot be Aura's {@code core.check()}: that call goes into a closed native
-     * core. What is measurable here is a name resolved and a TCP connection completed on sockets that
-     * Android routes into the tunnel (deliberately not {@code protect()}ed), plus the kernel's own
-     * byte counters on the tunnel interface. A success therefore still means a packet moved.
+     * core. What is measurable here is a UDP datagram answered on a socket Android routes into the
+     * tunnel (deliberately not {@code protect()}ed), verified against the interface's own byte
+     * counters. A success therefore still means a packet moved, and nothing is claimed from a call
+     * that merely returned.
      */
     private void verifyTunnel() {
         watchNetwork();
-        // Phase 1 is Aura's search() (TunnelEngine.java:114-137): walk the families, each with its
-        // own budget from Family.java:16-18, and say which one is being tried. Aura can do this
-        // before the TUN exists because its core probes on its own; ours opens the TUN first, so the
-        // same walk happens here against the tunnel's UDP. #14 cut this to a single 5000 ms window
-        // and printed "no UDP answer through the tunnel in 4999 ms" on her phone — a WARP that still
-        // has to register with Cloudflare, or a MASQUE that is dialed second, never got its budget.
-        for (int i = 0; i < X5TunnelEngine.FAMILY_TIMEOUT_MS.length && running; i++) {
+        // Phase 1 is Aura's search() window (TunnelEngine.java:114-137): the three family budgets of
+        // Family.java:16-18 summed — 25 s, which is how long Aura is willing to look for a transport.
+        // But it is polled, not walked: #14 blocked a whole window per family and printed
+        // "no UDP answer through the tunnel in 4999 ms", and #15 still took ~10 s on her phone even
+        // after connecting in 32 ms, because the proof waited out a 7 s WARP stage while the core's
+        // own MASQUE (UDP/443) was already carrying packets. The core races the transports itself
+        // (v2/config/warp.go:294-303), so the right shape is: ask often, answer as soon as one
+        // answers, and never hold a stage open."
+        final int budget = X5TunnelEngine.FAMILY_TIMEOUT_MS[0] + X5TunnelEngine.FAMILY_TIMEOUT_MS[1]
+                + X5TunnelEngine.FAMILY_TIMEOUT_MS[2];
+        final long until = android.os.SystemClock.elapsedRealtime() + budget;
+        Long ms = null;
+        while (running && android.os.SystemClock.elapsedRealtime() < until) {
             if (!hasNetwork()) {
                 X5Vpn.setState(X5Vpn.STATE_CONNECTING, X5TunnelEngine.WAITING_FOR_NETWORK);
                 return;
             }
-            X5Vpn.setState(X5Vpn.STATE_CONNECTING, X5TunnelEngine.trying(X5TunnelEngine.FAMILY_NAMES[i]));
-            Long ms = check(X5TunnelEngine.FAMILY_TIMEOUT_MS[i]);
+            long left = until - android.os.SystemClock.elapsedRealtime();
+            X5Vpn.setState(X5Vpn.STATE_CONNECTING,
+                    X5TunnelEngine.trying(X5TunnelEngine.familyForElapsed(budget - left)));
+            ms = check((int) Math.min(2500L, Math.max(600L, left)));
             if (ms != null) {
-                if (i > 0) {
-                    coreLog("carried by " + X5TunnelEngine.FAMILY_NAMES[i] + " after "
-                            + X5TunnelEngine.FAMILY_TIMEOUT_MS[i] + " ms");
-                }
                 ready(ms.longValue());
                 watchHealth();
                 return;
             }
-            if (coreReason != null || !running) {
+            if (coreReason != null) {
                 return;                                    // the engine already said what went wrong
             }
-            sleep(X5TunnelEngine.SETTLE_MS / 3);
+            sleep(150);
         }
-        // Phase 2 is Aura's recover() exactly (TunnelEngine.java:179-206): two rounds of
-        // CHECK_TIMEOUT_MS with the 700 ms settle BEFORE the second only, and a dropped network is
-        // not a failure — show WaitingForNetwork, leave the tunnel open, let the callback resume it.
-        Long ms = null;
+        // Phase 2 is Aura's recover() (TunnelEngine.java:179-206): two rounds of CHECK_TIMEOUT_MS,
+        // with the 700 ms settle BEFORE the second only. A dropped network is not a failure — show
+        // WaitingForNetwork, leave the tunnel open, and let the NetworkWatch callback resume it.
+        ms = null;
         for (int i = 0; i < X5TunnelEngine.RECOVERY_ROUNDS && running; i++) {
             if (i > 0) {
                 sleep(X5TunnelEngine.SETTLE_MS);
@@ -349,19 +354,11 @@ public class X5VpnService extends VpnService {
             announce();
             return null;
         }
-        long ms = android.os.SystemClock.elapsedRealtime() - started;
-        // TCP is only checked so the row can say the tunnel is not just carrying one datagram.
-        java.net.Socket sk = new java.net.Socket();
-        try {
-            sk.connect(new java.net.InetSocketAddress("1.1.1.1", 443), 4000);
-        } catch (Throwable ignored) {
-        } finally {
-            try {
-                sk.close();
-            } catch (Exception ignored) {
-            }
-        }
-        return Long.valueOf(ms);
+        // No TCP connect after this. The previous version made one to "confirm" the tunnel and threw
+        // the result away - which delayed READY by up to 4 seconds on a proof that had already
+        // succeeded in tens of milliseconds. Aura returns the latency of the probe that worked
+        // (TunnelEngine.ready(latencyMs)) and nothing else.
+        return Long.valueOf(android.os.SystemClock.elapsedRealtime() - started);
     }
 
     /**

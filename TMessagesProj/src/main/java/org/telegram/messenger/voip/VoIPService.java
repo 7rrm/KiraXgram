@@ -5408,7 +5408,16 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 	}
 
 	private NetworkInfo getActiveNetworkInfo() {
-		return ((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).getActiveNetworkInfo();
+		NetworkInfo info = ((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).getActiveNetworkInfo();
+		// This fork reads the system here instead of ApplicationLoader.currentNetworkInfo, so the
+		// tunnel has to be explained away at this site too, or the fix in ApplicationLoader reaches
+		// everything except calls. getNetworkType() (:5365) switches on TYPE_MOBILE/TYPE_WIFI and
+		// knows nothing else: TYPE_VPN (17) yields Instance.NET_TYPE_UNKNOWN, and that int is handed
+		// to Instance.makeInstance(..., networkType, ...) at :3775 - the native call engine is told
+		// the device has no known network. That is why a call sat on "يتم الاتصال" over a tunnel that
+		// had just proven itself in 32 ms. Aura's belowOwnVpn (AuraVpn.java:216, NetworkWatch.java:224)
+		// exists for exactly this case.
+		return org.telegram.messenger.x5vpn.X5UnderlyingNet.belowOwnTunnel(this, info);
 	}
 
 	private void callFailed() {

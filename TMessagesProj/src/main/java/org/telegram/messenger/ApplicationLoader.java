@@ -220,7 +220,11 @@ public class ApplicationLoader extends Application {
                 @Override
                 public void onReceive(Context context, Intent intent) {
                     try {
-                        currentNetworkInfo = connectivityManager.getActiveNetworkInfo();
+                        // Aura's belowOwnVpn (ApplicationLoader.java:748-761 in Aura's APK): when the
+                        // active network is X5's own WARP tunnel, report the network underneath it —
+                        // TYPE_VPN (17) is not a network this app's native layers understand.
+                        currentNetworkInfo = org.telegram.messenger.x5vpn.X5UnderlyingNet.belowOwnTunnel(
+                                        applicationContext, connectivityManager.getActiveNetworkInfo());
                     } catch (Throwable ignore) {
 
                     }
@@ -509,7 +513,11 @@ public class ApplicationLoader extends Application {
                 if (connectivityManager == null) {
                     connectivityManager = (ConnectivityManager) ApplicationLoader.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE);
                 }
-                currentNetworkInfo = connectivityManager.getActiveNetworkInfo();
+                // Aura's belowOwnVpn (ApplicationLoader.java:748-761 in Aura's APK): when the
+                // active network is X5's own WARP tunnel, report the network underneath it —
+                // TYPE_VPN (17) is not a network this app's native layers understand.
+                currentNetworkInfo = org.telegram.messenger.x5vpn.X5UnderlyingNet.belowOwnTunnel(
+                                applicationContext, connectivityManager.getActiveNetworkInfo());
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                     if (networkCallback == null) {
                         networkCallback = new ConnectivityManager.NetworkCallback() {
