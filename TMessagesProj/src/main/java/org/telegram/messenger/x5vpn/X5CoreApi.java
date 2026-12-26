@@ -42,7 +42,7 @@ final class X5CoreApi {
     }
 
     /**
-     * Sends {@link X5CoreConfig#hiddifySettings()} to the core, between setup and start.
+     * Sends {@link X5CoreConfig#hiddifySettings(X5WarpAccount)} to the core, between setup and start.
      *
      * @return null when the core accepted it, otherwise the reason — never an empty string.
      */

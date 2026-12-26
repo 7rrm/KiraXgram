@@ -126,6 +126,10 @@ public final class X5Vpn {
     }
 
     private static void startNow(Context c) {
+        // Aura's ordering: the WARP device is registered once and kept (AccountSource.warp(),
+        // AccountSource.java:41-52), so a connect is a handshake. Kicking this off here, before the
+        // service even starts, is what makes the FIRST press fast and not only the second.
+        org.telegram.messenger.x5vpn.X5WarpRegistrar.warmUp(c);
         Intent i = new Intent(c, X5VpnService.class).setAction(ACTION_START);
         i.putExtra(EXTRA_LICENSE, license());
         i.putExtra(EXTRA_DETOUR, detour());

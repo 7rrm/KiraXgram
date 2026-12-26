@@ -52,6 +52,9 @@ final class X5CoreConfig {
     static final String TUN_TAG = "tun-in";
     static final String WARP_TAG = "WARP";
 
+    /** The core's cache key for the WARP account. Not 26 chars — see hiddifySettings(). */
+    static final String WARP_ID = "x5-warp-account";
+
     private X5CoreConfig() {}
 
     static String build(String license, String detour, boolean preferMasque, List<String> extraDns) {
@@ -217,7 +220,7 @@ final class X5CoreConfig {
      * ad blocking, and no kill switch. A kill switch that misfires takes the device offline, and the
      * tunnel has not yet been proven on a phone; when it has, it can be offered as its own switch.
      */
-    static String hiddifySettings() {
+    static String hiddifySettings(X5WarpAccount account) {
         try {
             JSONObject o = new JSONObject();
             o.put("enable-tun", true);   // without this the core never asks for a tunnel
@@ -254,6 +257,30 @@ final class X5CoreConfig {
             JSONObject warp = new JSONObject();
             warp.put("enable", true);
             warp.put("mode", "auto");
+
+            // Two ways to stop re-registering a Cloudflare device on every press of "connect", and both
+            // come from the same branch of the engine (v2/config/warp.go:159-184):
+            //
+            //   if o.WireguardConfig.PrivateKey != "" { return o.WireguardConfig }        // skip
+            //   dbWarpOptions, err := table.Get[WarpOptions](o.Id)                         // cache hit
+            //   if err == nil && dbWarpOptions.WireguardConfig.PrivateKey != "" { return }  // skip
+            //   ... GenerateWarpInfo(...) ; table.UpdateInsert(o)                           // register
+            //
+            // "id" is the cache key of the core's own database (its base path is
+            // noBackupFilesDir/x5vpn, X5VpnService:91, so it survives reboots and updates). It must not
+            // be 26 characters and must not have '_' at index 2, because the same function reads a
+            // 26-char id as a WARP license key (warp.go:167-172) and would send it as one.
+            warp.put("id", WARP_ID);
+            if (X5WarpAccount.usable(account)) {
+                // Our own copy of the account, in the spelling the Go struct uses
+                // (v2/config/warp_account.go:12-18: "private-key", "peer-public-key",
+                // "local-address-ipv4", "local-address-ipv6" - NOT the proto's underscores). With a
+                // private key present the first branch applies and no registration happens at all.
+                JSONObject wg = account.toEngineConfig();
+                if (wg != null) {
+                    warp.put("wireguardConfig", wg);
+                }
+            }
             o.put("warp", warp);
 
             return o.toString();

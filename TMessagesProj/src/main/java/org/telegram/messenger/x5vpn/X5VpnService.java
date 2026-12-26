@@ -154,7 +154,15 @@ public class X5VpnService extends VpnService {
             // inbound, and openTun is never called — which is the whole of why every build of this
             // feature reported "the core never asked for a tunnel" while
             // the config itself parsed fine. See core-aar/ffi/x5_hiddify_settings.go.
-            settingsResult = X5CoreApi.applyHiddifySettings(X5CoreConfig.hiddifySettings());
+            // Aura's AccountSource (AccountSource.java:41-52): use the stored WARP account, and only
+            // register when there is none — then keep it forever. Reaching Cloudflare is a device
+            // signup, not a handshake, and #16 paid for it on every press of "connect".
+            warpAccount = X5WarpAccount.load(this);
+            if (warpAccount == null) {
+                X5Vpn.setState(X5Vpn.STATE_CONNECTING, "opening tunnel · registering WARP account");
+                X5WarpRegistrar.warmUp(this);
+            }
+            settingsResult = X5CoreApi.applyHiddifySettings(X5CoreConfig.hiddifySettings(warpAccount));
             if (settingsResult != null) {
                 fail(settingsResult);
                 return;
@@ -179,6 +187,8 @@ public class X5VpnService extends VpnService {
     }
 
     private volatile String lastWhy;
+    private X5WarpAccount warpAccount;
+    private int udpFailuresWithStoredAccount;
     private volatile android.net.ConnectivityManager.NetworkCallback netCallback;
     private final X5TunnelEngine.Health health = new X5TunnelEngine.Health();
 
@@ -428,6 +438,7 @@ public class X5VpnService extends VpnService {
 
     private void ready(long ms) {
         health.proven();
+        udpFailuresWithStoredAccount = 0;      // the account works; the quarantine clock restarts
         X5Vpn.setState(X5Vpn.STATE_READY, ms + " ms" + warpFlag());
         showForeground("ready");
     }
@@ -617,6 +628,16 @@ public class X5VpnService extends VpnService {
         if (!TextUtils.isEmpty(tail)) detail = detail + " · core: " + tail;
         running = false;
         if (liveTunnel == this) liveTunnel = null;
+        // A supplied private key makes the core skip its own registration (v2/config/warp.go:160) and
+        // never self-heal, so an account that fails to carry traffic twice in a row is dropped rather
+        // than trusted forever — the next connect falls back to the core's own signup path.
+        if (warpAccount != null && tunnelUp && TextUtils.isEmpty(coreReason)
+                && ++udpFailuresWithStoredAccount >= 2) {
+            X5WarpAccount.quarantine(this);
+            warpAccount = null;
+            udpFailuresWithStoredAccount = 0;
+            detail = detail + " (stored WARP account dropped)";
+        }
         X5Vpn.setState(X5Vpn.STATE_FAILED, detail);
         showDownNotification(detail);
         teardownCore();
