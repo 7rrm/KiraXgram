@@ -191,6 +191,14 @@ public class X5VpnService extends VpnService {
                 return;
             }
             if (coreReason != null) return;            // the core already said what went wrong
+            // While it dials, put the engine's own last line on the screen: this build reached
+            // "tunnel up, dialing WARP" on a real phone, and the next question — why the WARP
+            // handshake does not finish — can only be answered from data/stderr0.log, which no one
+            // can open on a phone without root. A screenshot now carries it.
+            String tail = lastCoreLine();
+            X5Vpn.setState(X5Vpn.STATE_CONNECTING, tunnelUp
+                    ? "dialing WARP (" + (i + 1) + "/12)" + (TextUtils.isEmpty(tail) ? "" : " · " + tail)
+                    : "waiting for the core to ask for a tunnel (" + (i + 1) + "/12)");
             if (!tunnelUp) {
                 // Which half failed is now said, not guessed: the options are what make the core ask
                 // for a tunnel, so their state belongs in the sentence.
@@ -221,6 +229,19 @@ public class X5VpnService extends VpnService {
             }
         }
         fail(why == null ? "the tunnel never carried a packet" : why);
+    }
+
+    /** The core's newest single line, short enough for a settings row. */
+    private String lastCoreLine() {
+        String tail = coreLogTail();
+        if (TextUtils.isEmpty(tail)) return "";
+        String[] lines = tail.split("\n");
+        for (int j = lines.length - 1; j >= 0; j--) {
+            String l = lines[j].trim();
+            if (l.isEmpty()) continue;
+            return l.length() > 160 ? l.substring(l.length() - 160) : l;
+        }
+        return "";
     }
 
     /** Last lines of the core's own log, so a failure on a phone can be read without adb. */

@@ -29,7 +29,10 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
@@ -217,6 +220,10 @@ public final class X5AutoProxy {
                 }
             }
             if (pool.isEmpty()) return;
+            int deferred = 0;
+            for (Candidate c : pool) {
+                if (isRejected(c)) deferred++;
+            }
 
             Candidate active = activeCandidate();
             boolean held = active != null
@@ -239,7 +246,7 @@ public final class X5AutoProxy {
             int probes = 0;
             for (Candidate c : pool) {
                 if (probes >= PROBE_MAX) break;
-                if (isRejected(c)) continue;
+                if (isRejected(c)) continue;   // inside its Aura back-off window
                 if (best != null && c.rtt != Long.MAX_VALUE && c.rtt > best.rtt) continue; // skip worse
                 probes++;
                 lastProbeAt = now;
@@ -253,6 +260,15 @@ public final class X5AutoProxy {
                     c.bad++;
                     reject(c);
                 }
+            }
+            if (best == null && probes == 0) {
+                // The counters would otherwise read "answered nothing" while not one probe ran.
+                long wake = nextWake();
+                log("nothing probed: " + deferred + " of " + pool.size()
+                        + " are inside their retry window"
+                        + (wake > 0 ? ", next one at " + new java.util.Date(wake) : ""));
+                postpone(EVAL_MS);
+                return;
             }
             if (best != null) {
                 apply(best);
@@ -457,7 +473,6 @@ public final class X5AutoProxy {
     private static void fetchLists(List<Candidate> pool) {
         Set<String> have = new HashSet<>();
         for (Candidate c : pool) have.add(c.key());
-        Set<String> rejected = rejectedKeys();
         int added = 0, bytes = 0;
         for (String[] src : SOURCES) {
             byte[] body = null;
@@ -475,7 +490,7 @@ public final class X5AutoProxy {
                 for (String line : text.split("\\r?\\n")) {
                     Candidate c = parse(line);
                     if (c == null) continue;
-                    if (have.contains(c.key()) || rejected.contains(c.key())) continue;
+                    if (have.contains(c.key()) || isRejected(c)) continue;   // Aura: only while its window is open
                     have.add(c.key());
                     pool.add(c);
                     if (++added >= 80 || pool.size() >= POOL_MAX) break;
@@ -595,31 +610,73 @@ public final class X5AutoProxy {
         }
     }
 
-    private static Set<String> rejectedKeys() {
-        Set<String> out = new HashSet<>();
+    /**
+     * Rejections as Aura keeps them — a JSONObject of `tag -> [when it may be tried again, strikes]`
+     * (its controller, lines 2329-2368):
+     *
+     *     long min = jArr == null ? 0L : Math.min(3L, jArr[1] + 1);
+     *     loadRejected.put(str, new long[]{ System.currentTimeMillis() + (86400000 << (int) min), min });
+     *
+     * Then the whole map is sorted by that wake-up time and only the soonest REJECTED_MAX survive.
+     *
+     * <p><b>Why this is the bug the phone showed.</b> My previous file stored a plain set of strings
+     * with no expiry, so a proxy that failed once was never tried again: a screenshot on a real device
+     * read "pool of 30 answered nothing (invalid=0, refused=0, timeout=0, no-answer=0, answered=0,
+     * threw=0, state=1)" — every counter at zero means <i>no probe ran at all</i>, because all 30
+     * candidates were sitting in the permanent reject list. A day of bad luck at install time froze
+     * AutoProxy forever, which is the opposite of what the feature is for.
+     */
+    private static final long REJECT_DAY_MS = 24L * 60 * 60 * 1000;
+
+    private static Map<String, long[]> rejectedMap() {
+        Map<String, long[]> out = new LinkedHashMap<>();
         try {
-            JSONArray a = new JSONArray(prefs().getString(KEY_REJECTED, "[]"));
-            for (int i = 0; i < a.length(); i++) out.add(a.optString(i));
-        } catch (Exception ignored) {}
+            JSONObject o = new JSONObject(prefs().getString(KEY_REJECTED, "{}"));
+            Iterator<String> keys = o.keys();
+            while (keys.hasNext()) {
+                String k = keys.next();
+                JSONArray v = o.optJSONArray(k);
+                if (v != null && v.length() >= 2) {
+                    out.put(k, new long[]{v.getLong(0), v.getLong(1)});
+                }
+            }
+        } catch (Exception ignored) {
+        }
         return out;
     }
 
+    /** A candidate is skipped only while its Aura back-off window is still open. */
     private static boolean isRejected(Candidate c) {
-        return rejectedKeys().contains(c.key());
+        long[] v = rejectedMap().get(c.key());
+        return v != null && v[0] > System.currentTimeMillis();
+    }
+
+    /** The soonest wake-up time still in the list, for the log line (0 when nothing is deferred). */
+    private static long nextWake() {
+        long soonest = 0;
+        long now = System.currentTimeMillis();
+        for (long[] v : rejectedMap().values()) {
+            if (v[0] > now && (soonest == 0 || v[0] < soonest)) soonest = v[0];
+        }
+        return soonest;
     }
 
     private static void reject(Candidate c) {
         try {
-            Set<String> r = rejectedKeys();
-            r.add(c.key());
-            JSONArray a = new JSONArray();
-            int n = 0;
-            for (String k : r) {
-                if (n++ >= REJECTED_MAX) break;
-                a.put(k);
+            Map<String, long[]> m = rejectedMap();
+            long[] prev = m.get(c.key());
+            int strikes = prev == null ? 0 : (int) Math.min(3L, prev[1] + 1);
+            m.put(c.key(), new long[]{System.currentTimeMillis() + (REJECT_DAY_MS << strikes), strikes});
+            List<String> keys = new ArrayList<>(m.keySet());
+            Collections.sort(keys, (a, b) -> Long.compare(m.get(a)[0], m.get(b)[0]));
+            JSONObject o = new JSONObject();
+            for (int i = 0; i < keys.size() && i < REJECTED_MAX; i++) {
+                long[] v = m.get(keys.get(i));
+                o.put(keys.get(i), new JSONArray().put(v[0]).put(v[1]));
             }
-            prefs().edit().putString(KEY_REJECTED, a.toString()).apply();
-        } catch (Exception ignored) {}
+            prefs().edit().putString(KEY_REJECTED, o.toString()).apply();
+        } catch (Exception ignored) {
+        }
     }
 
     // ------------------------------------------------------------------ gates

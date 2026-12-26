@@ -143,7 +143,12 @@ public final class X5CorePlatform implements PlatformInterface {
                 // The core names its own resolver addresses (the TUN's system DNS). If it named none
                 // and still routes everything, Android would leave the system resolvers in place and
                 // their answers would bypass the tunnel — one address inside the tunnel fixes that.
+                // Aura's TunSpec.RESOLVERS, both of them:
+                //   DNS = "10.111.222.2", RESOLVERS = [DNS, "fd6e:a75c:9d1f::2"]
+                // (sel/sources/com/tele/auravpn/TunSpec.java). One v4 alone leaves a v6-only
+                // network without a resolver inside the tunnel.
                 b.addDnsServer("10.111.222.2");
+                b.addDnsServer("fd6e:a75c:9d1f::2");
             }
         }
 
