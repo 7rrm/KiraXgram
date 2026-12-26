@@ -145,7 +145,7 @@ public class AuraPreferencesEntry extends BaseCGPreferencesEntry implements Noti
     if (consent != null) {
       startActivityForResult(consent, CONSENT_REQUEST);
     } else {
-      AuraVpn.start(getContext(), LocaleController.getCurrentLocale().getLanguage());
+      AuraVpn.start(getContext(), LocaleController.getInstance().getCurrentLocale().getLanguage());
     }
   }
 
@@ -153,7 +153,7 @@ public class AuraPreferencesEntry extends BaseCGPreferencesEntry implements Noti
   public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
     super.onActivityResultFragment(requestCode, resultCode, data);
     if (requestCode == CONSENT_REQUEST && resultCode == Activity.RESULT_OK) {
-      AuraVpn.start(getContext(), LocaleController.getCurrentLocale().getLanguage());
+      AuraVpn.start(getContext(), LocaleController.getInstance().getCurrentLocale().getLanguage());
     }
   }
 
