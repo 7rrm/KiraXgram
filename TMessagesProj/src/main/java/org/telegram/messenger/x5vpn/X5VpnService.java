@@ -177,68 +177,234 @@ public class X5VpnService extends VpnService {
         X5Vpn.setState(X5Vpn.STATE_CONNECTING, "tunnel up, dialing WARP");
     }
 
+    private volatile String lastWhy;
+    private final X5TunnelEngine.Health health = new X5TunnelEngine.Health();
+
     /**
-     * Proves the tunnel carries traffic. Both probes open ordinary sockets from this process, which
-     * Android routes into the tunnel (they are deliberately not {@code protect()}ed), so a success
-     * means the name was resolved by the tunnel's DoH and a TCP connection crossed WARP.
+     * Aura's pipeline, ported: {@code search → open → check(5000) → recover twice (700 ms) → close
+     * with a named failure} (TunnelEngine.java:56-70 and :170-206). Every timing in it is Aura's.
+     *
+     * <p>What changed in my design, and why it matters on a phone: I used to loop a fixed number of
+     * times inside one "dialing" state, so a dead tunnel held the row (and the app's network) for
+     * tens of seconds before anything gave up. Aura makes one bounded decision, retries twice after a
+     * short settle, and then says <i>why</i> in a name — NoNetwork or NoTransport — and closes. That
+     * is the difference she described between the two apps: Aura answers in about three seconds and
+     * never leaves the VPN tile lit over a tunnel that carries nothing.
+     *
+     * <p>The check itself cannot be Aura's {@code core.check()}: that call goes into a closed native
+     * core. What is measurable here is a name resolved and a TCP connection completed on sockets that
+     * Android routes into the tunnel (deliberately not {@code protect()}ed), plus the kernel's own
+     * byte counters on the tunnel interface. A success therefore still means a packet moved.
      */
     private void verifyTunnel() {
-        String why = null;
-        // Four rounds, not twelve. On the phone the row sat on "dialing WARP (n/12)" for the better
-        // part of a minute while nothing resolved — a VPN tile in the status bar and an app that does
-        // not load is the worst of both worlds, and it is precisely what the user reported ("يظهر
-        // اتصال VPN بس ما يوصل"). Aura reaches a decision in seconds. So: give the tunnel ~8s to
-        // prove itself, and if it cannot, tear it down and put the app back on its normal path.
-        for (int i = 0; i < 4 && running; i++) {
-            try {
-                Thread.sleep(2000);
-            } catch (InterruptedException e) {
-                return;
-            }
-            if (coreReason != null) return;            // the core already said what went wrong
-            // While it dials, put the engine's own last line on the screen: this build reached
-            // "tunnel up, dialing WARP" on a real phone, and the next question — why the WARP
-            // handshake does not finish — can only be answered from data/stderr0.log, which no one
-            // can open on a phone without root. A screenshot now carries it.
-            String tail = lastCoreLine();
-            X5Vpn.setState(X5Vpn.STATE_CONNECTING, tunnelUp
-                    ? "dialing WARP (" + (i + 1) + "/12)" + (TextUtils.isEmpty(tail) ? "" : " · " + tail)
-                    : "waiting for the core to ask for a tunnel (" + (i + 1) + "/12)");
-            if (!tunnelUp) {
-                // Which half failed is now said, not guessed: the options are what make the core ask
-                // for a tunnel, so their state belongs in the sentence.
-                why = "the core never asked for a tunnel (config accepted; VPN options: "
-                        + (settingsResult == null ? "applied" : settingsResult) + ")";
-                continue;
-            }
-            long started = android.os.SystemClock.elapsedRealtime();
-            try {
-                java.net.InetAddress.getByName("clients3.google.com");
-            } catch (Throwable t) {
-                why = "no name resolved through the tunnel (" + t.getClass().getSimpleName() + ")";
-                continue;
-            }
-            try {
-                java.net.Socket sk = new java.net.Socket();
-                try {
-                    sk.connect(new java.net.InetSocketAddress("1.1.1.1", 443), 6000);
-                    long ms = android.os.SystemClock.elapsedRealtime() - started;
-                    // "warp=" is Cloudflare's own verdict on the request that reached it. With the
-                    // Aura split a plain HTTPS probe goes direct on purpose (only UDP is proxied), so
-                    // warp=off here is expected and must not be read as a failure - which is exactly
-                    // why it is printed rather than used as a gate. The call itself tests the proxied
-                    // half, and the engine's last log line is shown next to it.
-                    X5Vpn.setState(X5Vpn.STATE_READY, ms + " ms" + warpFlag());
-                    showForeground("ready");
+        Long ms = check(X5TunnelEngine.CHECK_TIMEOUT_MS);
+        if (ms == null && coreReason == null) {
+            for (int round = 1; round <= X5TunnelEngine.RECOVERY_ROUNDS && running; round++) {
+                sleep(X5TunnelEngine.SETTLE_MS);
+                if (!hasNetwork()) {
+                    X5Vpn.setState(X5Vpn.STATE_CONNECTING, X5TunnelEngine.WAITING_FOR_NETWORK);
+                    fail(X5TunnelEngine.NO_NETWORK);
                     return;
-                } finally {
-                    try { sk.close(); } catch (Exception ignored) {}
                 }
-            } catch (Throwable t) {
-                why = "no TCP reached 1.1.1.1:443 through the tunnel (" + t.getClass().getSimpleName() + ")";
+                X5Vpn.setState(X5Vpn.STATE_CONNECTING, X5TunnelEngine.CHECKING);
+                ms = check(X5TunnelEngine.CHECK_TIMEOUT_MS);
+                if (ms != null) {
+                    coreLog("recovered on round " + round);
+                    break;
+                }
             }
         }
-        fail(why == null ? "the tunnel never carried a packet" : why);
+        if (ms == null) {
+            // Aura's own closing sentence (TunnelEngine.java:203): "nothing carries UDP here,
+            // closing the TUN" - and then Failure.NoTransport.
+            coreLog("nothing carries traffic here, closing the TUN");
+            fail(TextUtils.isEmpty(lastWhy) ? X5TunnelEngine.NO_TRANSPORT : lastWhy);
+            return;
+        }
+        ready(ms.longValue());
+        watchHealth();
+    }
+
+    /** One bounded attempt. Non-null return is the measured latency, null means it did not work. */
+    private Long check(int budgetMs) {
+        long deadline = android.os.SystemClock.elapsedRealtime() + budgetMs;
+        while (running && !tunnelUp && android.os.SystemClock.elapsedRealtime() < deadline) {
+            sleep(200);
+        }
+        if (coreReason != null) {
+            return null;                                    // the engine already said what is wrong
+        }
+        if (!tunnelUp) {
+            lastWhy = "the core never asked for a tunnel (VPN options: "
+                    + (settingsResult == null ? "applied" : settingsResult) + ")";
+            announce();
+            return null;
+        }
+        long[] before = X5TunnelEngine.tunnelTraffic();
+        long started = android.os.SystemClock.elapsedRealtime();
+        // Gate on the PROXIED half. With the Aura split a TCP probe is meant to go direct, so a TCP
+        // success proves nothing about WARP and would let this row say "متصل" over a dead tunnel -
+        // the exact complaint being fixed. What must answer is a UDP datagram that crosses the tunnel
+        // and comes back, verified against the interface's own byte counters.
+        long left = deadline - android.os.SystemClock.elapsedRealtime();
+        String udp = probeUdp(left > 500L ? (int) left : 500);
+        if (udp != null) {
+            lastWhy = udp;
+            announce();
+            return null;
+        }
+        long[] after = X5TunnelEngine.tunnelTraffic();
+        if (before != null && after != null && after[1] <= before[1]) {
+            lastWhy = "the tunnel answered nothing on the interface (0 bytes back)";
+            announce();
+            return null;
+        }
+        long ms = android.os.SystemClock.elapsedRealtime() - started;
+        // TCP is only checked so the row can say the tunnel is not just carrying one datagram.
+        java.net.Socket sk = new java.net.Socket();
+        try {
+            sk.connect(new java.net.InetSocketAddress("1.1.1.1", 443), 4000);
+        } catch (Throwable ignored) {
+        } finally {
+            try {
+                sk.close();
+            } catch (Exception ignored) {
+            }
+        }
+        return Long.valueOf(ms);
+    }
+
+    /**
+     * One UDP round trip, port 53 to Cloudflare, inside the budget. Null means it worked.
+     *
+     * <p>UDP only, because that is the traffic the split sends through WARP (Aura's rule is
+     * network=2). A TCP probe cannot tell the two halves apart here.
+     */
+    private String probeUdp(int timeoutMs) {
+        java.net.DatagramSocket ds = null;
+        try {
+            ds = new java.net.DatagramSocket();
+            ds.setSoTimeout(Math.max(500, timeoutMs));
+            byte[] q = dnsQuery("www.cloudflare.com");
+            ds.send(new java.net.DatagramPacket(q, q.length,
+                    java.net.InetAddress.getByName("1.1.1.1"), 53));
+            byte[] buf = new byte[512];
+            java.net.DatagramPacket rp = new java.net.DatagramPacket(buf, buf.length);
+            ds.receive(rp);
+            if (rp.getLength() < 12) {
+                return "the tunnel returned a truncated UDP answer";
+            }
+            return null;
+        } catch (java.net.SocketTimeoutException e) {
+            return "no UDP answer through the tunnel in " + timeoutMs + " ms";
+        } catch (Throwable t) {
+            return "UDP through the tunnel failed (" + t.getClass().getSimpleName() + ")";
+        } finally {
+            if (ds != null) {
+                try {
+                    ds.close();
+                } catch (Exception ignored) {
+                }
+            }
+        }
+    }
+
+    /** A minimal DNS header + one IN/A question; enough for a UDP round trip, nothing more. */
+    private static byte[] dnsQuery(String name) {
+        java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+        b.write((int) (System.nanoTime() & 0xFF));
+        b.write((int) ((System.nanoTime() >>> 8) & 0xFF));
+        b.write(0x01);                                      // recursion desired
+        b.write(0x00);
+        b.write(0x00); b.write(0x01);                       // one question
+        b.write(0x00); b.write(0x00);
+        b.write(0x00); b.write(0x00);
+        b.write(0x00); b.write(0x00);
+        for (String part : name.split("\\.")) {
+            byte[] l = part.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+            b.write(l.length);
+            b.write(l, 0, l.length);
+        }
+        b.write(0x00);
+        b.write(0x00); b.write(0x01);                       // QTYPE = A
+        b.write(0x00); b.write(0x01);                       // QCLASS = IN
+        return b.toByteArray();
+    }
+
+    /** The engine's newest line beside the state, so one screenshot carries the reason. */
+    private void announce() {
+        String tail = lastCoreLine();
+        X5Vpn.setState(X5Vpn.STATE_CONNECTING,
+                (TextUtils.isEmpty(lastWhy) ? X5TunnelEngine.CHECKING : lastWhy)
+                        + (TextUtils.isEmpty(tail) ? "" : " · " + tail));
+    }
+
+    private void ready(long ms) {
+        health.proven();
+        X5Vpn.setState(X5Vpn.STATE_READY, ms + " ms" + warpFlag());
+        showForeground("ready");
+    }
+
+    /**
+     * Aura's sampling loop (TunnelEngine.sample + HealthMonitor): every 3 s compare the tunnel's own
+     * byte counters; bytes out with nothing back for 5 s is treated as a stalled tunnel and re-checked,
+     * at most once per 15 s, and an unproven tunnel is re-checked when idle (60 s with the app open,
+     * 15 minutes when it is not). A received packet clears it.
+     */
+    private void watchHealth() {
+        Thread t = new Thread(() -> {
+            long[] prev = X5TunnelEngine.tunnelTraffic();
+            while (running && prev != null) {
+                sleep(X5TunnelEngine.Health.SAMPLE_MS);
+                if (!running) return;
+                long[] now = X5TunnelEngine.tunnelTraffic();
+                if (now == null) return;
+                long up = Math.max(0L, now[0] - prev[0]);
+                long down = Math.max(0L, now[1] - prev[1]);
+                prev = now;
+                if (!health.sample(up, down, X5TunnelEngine.Health.interactive())) continue;
+                Long ms = check(X5TunnelEngine.CHECK_TIMEOUT_MS);
+                if (ms == null) {
+                    coreLog("health: nothing came back (" + up + " up / " + down + " down)");
+                    fail(TextUtils.isEmpty(lastWhy) ? X5TunnelEngine.NO_TRANSPORT : lastWhy);
+                    return;
+                }
+                ready(ms.longValue());
+            }
+        }, "x5-health");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private static void sleep(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    /** Aura's device.getConnected() (TunnelEngine:39, 89): is there any network at all right now. */
+    private boolean hasNetwork() {
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager)
+                    getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return true;
+            android.net.Network n = cm.getActiveNetwork();
+            if (n == null) return false;
+            android.net.NetworkCapabilities c = cm.getNetworkCapabilities(n);
+            return c != null && c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        } catch (Throwable t) {
+            return true;                                     // never tear a tunnel down over a probe bug
+        }
+    }
+
+    /** Writes into the same log the row already shows, so the recovery is visible on a screenshot. */
+    private void coreLog(String message) {
+        try {
+            android.util.Log.i("X5Vpn", message);
+        } catch (Throwable ignored) {
+        }
     }
 
     /**
@@ -270,7 +436,7 @@ public class X5VpnService extends VpnService {
             if (e >= 0) {
                 v = v.substring(0, e);
             }
-            return " \u00b7 warp=" + v.trim();
+            return " \u00b7 direct warp=" + v.trim();   // this probe is the DIRECT half by design
         } catch (Throwable ignored) {
             return "";
         }

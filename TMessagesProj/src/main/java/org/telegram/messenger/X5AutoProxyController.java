@@ -738,6 +738,15 @@ public class X5AutoProxyController implements NotificationCenter.NotificationCen
     private static void retireLegacyShapes() {
         try {
             SharedPreferences p = prefs();
+            // The same collision exists for any key the superseded build wrote with a different
+            // boxed type, and getLong/getStringSet throw instead of returning the default. Both
+            // known cases are handled here once, at init, so no later code path can crash on them:
+            // "meter_day" (int, see longPref) and "owned_keys" (String vs StringSet, see
+            // migrateVisibleProxy).
+            Object meter = p.getAll().get(METER_DAY);
+            if (meter != null && !(meter instanceof Long)) {
+                p.edit().remove(METER_DAY).apply();
+            }
             String pool = p.getString(KEY_POOL, "");
             String rejected = p.getString(KEY_REJECTED, "");
             boolean legacyPool = pool.startsWith("[") && pool.contains("\"h\"") && !pool.contains("\"a\"");
@@ -1715,7 +1724,7 @@ public class X5AutoProxyController implements NotificationCenter.NotificationCen
                 i++;
             }
         }
-        long j2 = now - prefs().getLong(KEY_FETCHED_AT, 0L);
+        long j2 = now - longPref(KEY_FETCHED_AT);
         long j3 = saver ? 86400000L : metered ? 43200000L : 7200000L;
         if (saver) {
             j = 604800000;
@@ -2600,15 +2609,42 @@ public class X5AutoProxyController implements NotificationCenter.NotificationCen
         prefs.edit().putLong(METER_DAY, j).putLong(METER_TODAY_WIFI, j2).putLong(METER_TODAY_MOBILE, j3).putLong(str, prefs.getLong(str, 0L) + bytes).apply();
     }
 
+    /**
+     * A long that cannot throw, whatever the file holds under this key.
+     *
+     * <p><b>This is the crash in her logcat.</b> The captured stack was
+     * <pre>java.lang.ClassCastException: java.lang.Integer cannot be cast to java.lang.Long
+     *     at android.app.SharedPreferencesImpl.getLong(SharedPreferencesImpl.java:329)
+     *     at org.telegram.messenger.&lt;obfuscated&gt;  (SourceFile:13)   <- called from a posted Runnable</pre>
+     * The reason is a collision I created myself: builds #1-#13 used the same preference file
+     * ("x5_auto_proxy") and wrote their day-counter as an <i>int</i>
+     * (x5proxy/X5AutoProxy.java:71 KEY_METER = "meter_day", :893 putInt), while the ported controller
+     * reads that same key name as a <i>long</i> (METER_DAY = "meter_day" here, used in meter() and
+     * usedToday()). Android stores the boxed class it was given, so getLong("meter_day") throws -
+     * inside meter(), which runs on a Runnable posted to the main looper. That kills the process
+     * every time the feature accounts a byte, which is why on her phone neither the VPN nor the
+     * proxy came up. The key names are Aura's; the file name is already mine, so the fix is to read
+     * defensively rather than rename again.
+     */
+    private static long longPref(String key) {
+        try {
+            return prefs().getLong(key, 0L);
+        } catch (ClassCastException bad) {
+            prefs().edit().remove(key).apply();
+            log("dropped '" + key + "' written with another type by an older build");
+            return 0L;
+        }
+    }
+
     private static long today() {
         return (System.currentTimeMillis() + TimeZone.getDefault().getOffset(System.currentTimeMillis())) / 86400000L;
     }
 
     private static long usedToday(boolean mobile) {
-        if (prefs().getLong(METER_DAY, 0L) != today()) {
+        if (longPref(METER_DAY) != today()) {
             return 0L;
         }
-        return prefs().getLong(mobile ? METER_TODAY_MOBILE : METER_TODAY_WIFI, 0L);
+        return longPref(mobile ? METER_TODAY_MOBILE : METER_TODAY_WIFI);
     }
 
     private static boolean budgetLeft() {
