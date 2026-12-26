@@ -174,6 +174,7 @@ public class X5VpnService extends VpnService {
     /** Called by {@link X5CorePlatform} once {@code VpnService.establish()} handed the core a fd. */
     void onTunnelOpened() {
         tunnelUp = true;
+        liveTunnel = this;              // Java sockets ask this service whether they are captured
         X5Vpn.setState(X5Vpn.STATE_CONNECTING, "tunnel up, dialing WARP");
     }
 
@@ -199,30 +200,50 @@ public class X5VpnService extends VpnService {
      */
     private void verifyTunnel() {
         watchNetwork();
-        Long ms = check(X5TunnelEngine.CHECK_TIMEOUT_MS);
-        if (ms == null && coreReason == null) {
-            // Aura's recover(), line for line (TunnelEngine.java:179-206): two rounds, the 700 ms
-            // settle BEFORE the second one and not before the first, and a network drop is NOT a
-            // failure - it shows WaitingForNetwork and returns, leaving the tunnel open for
-            // networkSettled() to resume. My previous version closed the tunnel on a drop, which is
-            // how a WiFi handover in the middle of a call turned into "انقطع".
-            for (int i = 0; i < X5TunnelEngine.RECOVERY_ROUNDS && running; i++) {
+        // Phase 1 is Aura's search() (TunnelEngine.java:114-137): walk the families, each with its
+        // own budget from Family.java:16-18, and say which one is being tried. Aura can do this
+        // before the TUN exists because its core probes on its own; ours opens the TUN first, so the
+        // same walk happens here against the tunnel's UDP. #14 cut this to a single 5000 ms window
+        // and printed "no UDP answer through the tunnel in 4999 ms" on her phone — a WARP that still
+        // has to register with Cloudflare, or a MASQUE that is dialed second, never got its budget.
+        for (int i = 0; i < X5TunnelEngine.FAMILY_TIMEOUT_MS.length && running; i++) {
+            if (!hasNetwork()) {
+                X5Vpn.setState(X5Vpn.STATE_CONNECTING, X5TunnelEngine.WAITING_FOR_NETWORK);
+                return;
+            }
+            X5Vpn.setState(X5Vpn.STATE_CONNECTING, X5TunnelEngine.trying(X5TunnelEngine.FAMILY_NAMES[i]));
+            Long ms = check(X5TunnelEngine.FAMILY_TIMEOUT_MS[i]);
+            if (ms != null) {
                 if (i > 0) {
-                    sleep(X5TunnelEngine.SETTLE_MS);
+                    coreLog("carried by " + X5TunnelEngine.FAMILY_NAMES[i] + " after "
+                            + X5TunnelEngine.FAMILY_TIMEOUT_MS[i] + " ms");
                 }
-                if (!hasNetwork()) {
-                    X5Vpn.setState(X5Vpn.STATE_CONNECTING, X5TunnelEngine.WAITING_FOR_NETWORK);
-                    return;
-                }
-                X5Vpn.setState(X5Vpn.STATE_CONNECTING, X5TunnelEngine.CHECKING);
-                ms = check(X5TunnelEngine.CHECK_TIMEOUT_MS);
-                if (ms != null) {
-                    coreLog("recovered on round " + (i + 1));
-                    break;
-                }
-                if (!running) {
-                    return;
-                }
+                ready(ms.longValue());
+                watchHealth();
+                return;
+            }
+            if (coreReason != null || !running) {
+                return;                                    // the engine already said what went wrong
+            }
+            sleep(X5TunnelEngine.SETTLE_MS / 3);
+        }
+        // Phase 2 is Aura's recover() exactly (TunnelEngine.java:179-206): two rounds of
+        // CHECK_TIMEOUT_MS with the 700 ms settle BEFORE the second only, and a dropped network is
+        // not a failure — show WaitingForNetwork, leave the tunnel open, let the callback resume it.
+        Long ms = null;
+        for (int i = 0; i < X5TunnelEngine.RECOVERY_ROUNDS && running; i++) {
+            if (i > 0) {
+                sleep(X5TunnelEngine.SETTLE_MS);
+            }
+            if (!hasNetwork()) {
+                X5Vpn.setState(X5Vpn.STATE_CONNECTING, X5TunnelEngine.WAITING_FOR_NETWORK);
+                return;
+            }
+            X5Vpn.setState(X5Vpn.STATE_CONNECTING, X5TunnelEngine.CHECKING);
+            ms = check(X5TunnelEngine.CHECK_TIMEOUT_MS);
+            if (ms != null) {
+                coreLog("recovered on round " + (i + 1));
+                break;
             }
         }
         if (ms == null) {
@@ -230,7 +251,7 @@ public class X5VpnService extends VpnService {
                 X5Vpn.setState(X5Vpn.STATE_CONNECTING, X5TunnelEngine.WAITING_FOR_NETWORK);
                 return;
             }
-            // Aura's own closing sentence (TunnelEngine.java:203) and its Failure.NoTransport (:204).
+            // Aura's own closing sentence (TunnelEngine.java:203) and Failure.NoTransport (:204).
             coreLog("nothing carries UDP here, closing the TUN");
             fail(TextUtils.isEmpty(lastWhy) ? X5TunnelEngine.NO_TRANSPORT : lastWhy);
             return;
@@ -240,16 +261,16 @@ public class X5VpnService extends VpnService {
     }
 
     /**
-     * Aura's {@code NetworkWatch} (NetworkWatch.java:31-40, a {@code ConnectivityManager.NetworkCallback})
-     * feeding {@code TunnelEngine.networkSettled()} (TunnelEngine.java:101-112): a network change while
-     * the tunnel is open re-proves it instead of leaving the row stuck.
+     * Aura's {@code NetworkWatch} (NetworkWatch.java:31-40, a ConnectivityManager.NetworkCallback)
+     * feeding {@code TunnelEngine.networkSettled()} (TunnelEngine.java:101-112): a network change
+     * while the tunnel is open re-proves it instead of leaving the row stuck on a dead attempt.
      */
     private void watchNetwork() {
         if (netCallback != null) {
             return;
         }
         try {
-            final android.net.ConnectivityManager cm = (android.net.ConnectivityManager)
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager)
                     getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
             if (cm == null) {
                 return;
@@ -282,9 +303,9 @@ public class X5VpnService extends VpnService {
             }
             coreLog("the network changed");
             X5Vpn.setState(X5Vpn.STATE_CONNECTING, X5TunnelEngine.CHECKING);
-            // Aura also calls core.resetTun() here. Our engine exposes no such call (X5CoreApi has
-            // only applyHiddifySettings), and re-creating the fd would drop packets, so the tunnel is
-            // re-proved rather than re-attached - a difference worth knowing about, not hiding.
+            // Aura also calls core.resetTun() here. Our engine exposes no such call (grep resetTun in
+            // X5CoreApi.java returns nothing), and re-creating the fd would drop live packets, so the
+            // tunnel is re-proved rather than re-attached — a difference worth naming, not hiding.
             Long ms = check(X5TunnelEngine.CHECK_TIMEOUT_MS);
             if (ms != null) {
                 ready(ms.longValue());
@@ -468,6 +489,46 @@ public class X5VpnService extends VpnService {
         }
     }
 
+    /**
+     * The service while its tunnel is open, or null. Deliberately not stronger than a volatile
+     * field: this is the same pattern {@code X5Vpn} already uses to show state, and the only
+     * consumers are "is my socket about to be captured" questions, where a stale null merely means
+     * the caller behaves the way it did before.
+     */
+    private static volatile X5VpnService liveTunnel;
+
+    /**
+     * Take a socket out of the tunnel, so it uses the phone's normal network.
+     *
+     * <p>Needed because the VPN captures this app by package — as Aura does, whose tunnel allows
+     * {@code getPackageName()} itself ({@code AuraVpnService.java:95-100} → {@code TunnelGate.open},
+     * {@code TunnelGate.java:34}) — while the app's data connections reach the tunnel through the
+     * kernel's route table and are already excluded there by address
+     * ({@code X5CorePlatform.addIpv4DefaultExceptProxy}). Java sockets have no such carve-out, so a
+     * probe of a proxy candidate would otherwise be measured <i>through WARP</i>: with WARP down,
+     * every candidate would time out and AutoProxy would throw away a working pool. One-way only:
+     * this never puts a socket INTO a tunnel.
+     *
+     * @return true when the socket is off the tunnel now (also true when no tunnel is open, because
+     *         then nothing captures it).
+     */
+    public static boolean bypassTunnel(java.net.Socket socket) {
+        X5VpnService s = liveTunnel;
+        if (s == null || socket == null) {
+            return s == null;
+        }
+        try {
+            return s.protect(socket);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** The log line she reads, from outside the service (the row is already showing {@code X5Vpn.logText()}). */
+    public static boolean tunnelIsLive() {
+        return liveTunnel != null;
+    }
+
     /** Writes into the same log the row already shows, so the recovery is visible on a screenshot. */
     private void coreLog(String message) {
         try {
@@ -558,6 +619,7 @@ public class X5VpnService extends VpnService {
         String tail = coreLogTail();
         if (!TextUtils.isEmpty(tail)) detail = detail + " · core: " + tail;
         running = false;
+        if (liveTunnel == this) liveTunnel = null;
         X5Vpn.setState(X5Vpn.STATE_FAILED, detail);
         showDownNotification(detail);
         teardownCore();
@@ -569,6 +631,7 @@ public class X5VpnService extends VpnService {
 
     private void shutdown() {
         running = false;
+        if (liveTunnel == this) liveTunnel = null;
         X5Vpn.setState(X5Vpn.STATE_OFF, "");
         teardownCore();
         try {
@@ -630,6 +693,7 @@ public class X5VpnService extends VpnService {
     public void onDestroy() {
         if (running) teardownCore();
         running = false;
+        if (liveTunnel == this) liveTunnel = null;
         super.onDestroy();
     }
 

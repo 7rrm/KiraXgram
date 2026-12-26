@@ -41,8 +41,32 @@ public final class X5TunnelEngine {
     public static final String NO_NETWORK = "NoNetwork";
     public static final String NO_TRANSPORT = "NoTransport";
 
-    /** TunnelEngine.java:18 */
+    /** TunnelEngine.java:18 — the budget of the single proof after the TUN is attached. */
     public static final int CHECK_TIMEOUT_MS = 5000;
+
+    /**
+     * Family.java:16-18, verbatim: the three transports Aura races, each with its own budget.
+     * <pre>WARP = new Family("WARP", 0, "WARP", 7000, 250);
+     *  MASQUE_H3 = new Family("MASQUE_H3", 1, "MASQUE H3", 8000, 250);
+     *  MASQUE_H2 = new Family("MASQUE_H2", 2, "MASQUE H2", 10000, 400);</pre>
+     *
+     * <p><b>Why the proof gets these numbers and not 5000.</b> Build #14 printed
+     * "no UDP answer through the tunnel in 4999 ms" on her phone (screenshot, 13:15). 5000 ms is
+     * Aura's budget for re-proving a tunnel that has ALREADY been carried by a proven transport;
+     * the first dial in Aura runs inside {@code search()} with 7000/8000/10000 per family, because
+     * a WARP endpoint has to register with Cloudflare and complete a handshake before a single
+     * packet moves — and because MASQUE (WireGuard inside HTTP/3 to speed.cloudflare.com:443,
+     * {@code Transports.java:135-160}) is the transport that survives networks which drop
+     * WireGuard's UDP/2408, and it is tried SECOND. Cutting it to 5 s guaranteed the row said
+     * "nothing carries UDP" while the transport that would have carried it was still dialing.
+     */
+    public static final int[] FAMILY_TIMEOUT_MS = {7000, 8000, 10000};
+    public static final String[] FAMILY_NAMES = {"WARP", "MASQUE H3", "MASQUE H2"};
+
+    /** Step.Trying(family) — the step name Aura shows while a family is being probed (Step.java:40). */
+    public static String trying(String family) {
+        return TRYING + " " + family;
+    }
     /** TunnelEngine.java:19 */
     public static final int RECOVERY_ROUNDS = 2;
     /** TunnelEngine.java:20 — how long Aura waits for the network to settle before retrying. */

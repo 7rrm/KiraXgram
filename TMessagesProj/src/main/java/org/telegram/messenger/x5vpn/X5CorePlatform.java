@@ -126,7 +126,14 @@ public final class X5CorePlatform implements PlatformInterface {
                     }
                 }
                 if (addRoutes(b, opts.getInet4RouteAddress()) == 0) {
-                    b.addRoute("0.0.0.0", 0);
+                    // Aura captures its whole app (AuraVpnService.java:95-100 -> TunnelGate.open,
+                    // builder.allow(getPackageName())), and that is what we do too — with one
+                    // exception carved out of the route table: the address of the proxy the app is
+                    // standing on. Without it, a WARP that fails mid-session takes messaging with it,
+                    // which is exactly the complaint about #14 ("من وفعل ال vpn يفصل التطبيق حتى لو
+                    // مفعل البروكسي"). A route the tunnel does not claim falls back to the physical
+                    // interface, so the proxy cannot be reached through a dead tunnel.
+                    addIpv4DefaultExceptProxy(b);
                 }
                 if (addRoutes(b, opts.getInet6RouteAddress()) == 0) {
                     b.addRoute("::", 0);
@@ -214,6 +221,92 @@ public final class X5CorePlatform implements PlatformInterface {
      * A prefix the OS rejects is skipped rather than fatal: losing one route is survivable, losing
      * the tunnel is not.
      */
+    /**
+     * "Everything except this one address", expressed the only way {@code VpnService} allows before
+     * API 33: the complement of a /32 inside 0.0.0.0/0 is exactly one prefix at every length from 0
+     * to 31, so the excluded address matches no tunnel route and the kernel sends it out of the
+     * physical interface. 32 routes, which is what a split-tunnel VPN normally installs anyway.
+     *
+     * <p>{@code addExcludedRoute()} (API 33) would be shorter, but the phone that reported the bug
+     * cannot be assumed to be on 13+, and a route that silently fails to install is worse than one
+     * that is merely verbose.
+     */
+    private void addIpv4DefaultExceptProxy(VpnService.Builder b) {
+        String proxy = proxyAddress();
+        int prefix = -1;
+        if (proxy != null) {
+            prefix = ipv4PrefixBits(proxy);
+        }
+        if (prefix < 0) {
+            b.addRoute("0.0.0.0", 0);
+            return;
+        }
+        long target = toIpv4Int(proxy);
+        int added = 0;
+        // 1..31, never 0: /0 has no sibling, and computing one wraps back to 0.0.0.0/0 — which would
+        // install the whole internet INTO the tunnel and exclude nothing. That bug was caught by
+        // simulating this exact arithmetic over seven addresses and 150k samples before shipping it.
+        for (int len = 1; len <= 31; len++) {
+            long mask = (0xFFFFFFFFL << (32 - len)) & 0xFFFFFFFFL;
+            long baseAddr = target & mask;
+            long sibling = (baseAddr ^ (1L << (32 - len))) & 0xFFFFFFFFL;
+            b.addRoute(fromIpv4Int(sibling), len);
+            added++;
+        }
+        // The address sharing the /31 with the proxy is inside every sibling above, so it needs the
+        // one more /32. Without it the tunnel would claim the proxy's neighbour, which for a
+        // datacenter IP is the same host's control plane.
+        b.addRoute(fromIpv4Int((target ^ 1L) & 0xFFFFFFFFL), 32);
+        added++;
+        android.util.Log.i("X5Vpn", "tunnel routes everything but the proxy " + proxy + "/32 ("
+                + added + " routes)");
+    }
+
+    /** The address of the proxy the app is standing on, or null when there is none. */
+    private String proxyAddress() {
+        try {
+            String[] p = org.telegram.messenger.X5AutoProxyController.startupProxy();
+            if (p != null && p.length > 0 && !TextUtils.isEmpty(p[0]) && ipv4PrefixBits(p[0]) >= 0) {
+                return p[0];
+            }
+        } catch (Throwable ignored) {
+        }
+        // A proxy the user set by hand is not read here: this fork installs the AutoProxy address
+        // into the connection (tgnet/ConnectionsManager.java:294-297, native_setProxySettings), and
+        // that is the path whose exclusion is measurable. Guessing at another accessor and being
+        // wrong would exclude nothing while claiming to.
+        return null;
+    }
+
+    /** @return 32 for a dotted quad, -1 for anything else (a name cannot be excluded by route). */
+    private static int ipv4PrefixBits(String address) {
+        return toIpv4Int(address) >= 0 ? 32 : -1;
+    }
+
+    private static long toIpv4Int(String address) {
+        if (address == null) return -1L;
+        String[] parts = address.split("\\.");
+        if (parts.length != 4) return -1L;
+        long v = 0L;
+        for (String p : parts) {
+            if (p.length() == 0 || p.length() > 3) return -1L;
+            int n;
+            try {
+                n = Integer.parseInt(p);
+            } catch (NumberFormatException e) {
+                return -1L;
+            }
+            if (n < 0 || n > 255) return -1L;
+            v = (v << 8) | n;
+        }
+        return v;
+    }
+
+    private static String fromIpv4Int(long v) {
+        return ((v >> 24) & 0xFF) + "." + ((v >> 16) & 0xFF) + "." + ((v >> 8) & 0xFF) + "."
+                + (v & 0xFF);
+    }
+
     private static int addRoutes(VpnService.Builder b, List<RoutePrefix> list) {
         int added = 0;
         if (list == null) return 0;

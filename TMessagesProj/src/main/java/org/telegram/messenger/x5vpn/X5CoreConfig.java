@@ -224,49 +224,37 @@ final class X5CoreConfig {
             o.put("log-level", "info");  // the reason a start failed lands in stderr0.log
             o.put("mtu", 1280);          // WireGuard's own MTU, so nothing has to fragment
 
-            // ---------------------------------------------------------------- the Aura split
+            // ---------------------------------------------------------------- what Aura really does
             //
-            // Her request, quoted from Aura's own screen at 10:35:
-            //     "VPN Aura للمكالمات - جاهز · رسائلك تبقى على البروكسي"
-            // The tunnel must not own messaging. This is not a hack: it is a first-class mode of the
-            // engine we ship, described in its own source (hiddify-core@aabc19ac,
-            // v2/config/hiddify_option.go:266-271):
-            //     // DefaultOutbound is where the traffic no rule matches goes (route.final): "" or
-            //     // "proxy" for the main proxy, "direct" to send it out directly, so only the rules'
-            //     // traffic uses the proxy, e.g. a few apps by process name (hiddify-app#2979).
-            //     // Names are still resolved by the remote DNS: the system resolver asks for every
-            //     // app, so a DNS rule cannot tell the apps apart, and a poisoned direct answer would
-            //     // break the apps sent through the proxy.
-            // builder.go:1240 sets route.Final to exactly this value - which also proves the route in
-            // the profile document above is replaced by the core. Anything that must be true about
-            // routing therefore belongs here, in the options, not in that document.
-            o.put("default-outbound", "direct");
-
-            // WARP by the engine itself. WarpOptions is hiddify_option.go:105 ("warp"); its fields are
-            // "enable" and "mode", and v2/config/warp.go:294-315 accepts "auto", "masque",
-            // "wg"/"wireguard". "auto" probes the transports and keeps trying - the behaviour that
-            // matters where plain WireGuard UDP to Cloudflare is dropped. Registration is the core's
-            // job (v2/config/warp.go via warp-plus): no Cloudflare call written in Java, and no key
-            // material generated here.
+            // This block used to contain a split I invented: "default-outbound":"direct" plus a rule
+            // sending UDP to the proxy, so messaging stayed direct and only calls took WARP. Her
+            // screenshot of #14 (13:15) is the measurement that killed it: the row read
+            // "no UDP answer through the tunnel in 4999 ms" while Telegram itself sat on
+            // "يتم الاتصال بالخادم" — the tunnel was open, UDP did not cross it, and messaging was
+            // stuck anyway. Re-reading Aura showed why the split was never part of the design:
+            //
+            //   * Aura's tunnel captures its OWN package. AuraVpnService.java:95-100 hands
+            //     getPackageName() to TunnelGate, and its targetStatus lambda returns
+            //     TargetStatus.READY unconditionally — the "app to capture" is itself, not another
+            //     Telegram (TargetUnavailable at TunnelGate.java:38-40 only fires when establish()
+            //     throws). So in Aura the MTProxy connection runs INSIDE the tunnel, over WARP.
+            //     That is what she described: with the VPN on, the proxy still works.
+            //   * Separation, where Aura has any, is per TRANSPORT and per DESTINATION, not per
+            //     protocol: Transports.java picks WG/MASQUE families, and Core.protectWith
+            //     (Core.java, Protector.protect) keeps the core's own upstream out of the tunnel it
+            //     created — the same thing X5CorePlatform.protect() already does here.
+            //
+            // So the engine's own routing is left alone: warp.enable + warp.mode "auto". The core
+            // registers WARP itself (v2/config/warp.go:130 GenerateWarpInfo, :159
+            // getOrGenerateWarpLocallyIfNeeded) and auto turns MASQUE on with a data check
+            // (:294-303: options.MASQUE = {Enabled:true, DataCheck:{Enabled:true}, StallTimeout:...}).
+            // What must not be routed through a dead tunnel is the proxy's own address, and that is
+            // done where it actually belongs — on the VPN interface's route table, in
+            // X5CorePlatform.openTun — so no WARP state can ever take messaging down with it.
             JSONObject warp = new JSONObject();
             warp.put("enable", true);
             warp.put("mode", "auto");
             o.put("warp", warp);
-
-            // One rule: UDP takes the proxy (with warp enabled and no subscription that is WARP), and
-            // a Telegram call is UDP - signalling and media both run over UDP, while the MTProto proxy
-            // a user sets for messages is TCP. The numbers are the enums, not guesses
-            // (v2/config/route_rule.pb.go:23-46: Outbound 0=proxy, 1=direct, 2=direct_with_fragment,
-            // 3=block; Network in the same file: 0=all, 1=tcp, 2=udp), and the field names are the
-            // struct's own json tags (:235 "enabled", :236 "name", :237 "outbound", :242 "network").
-            JSONArray rules = new JSONArray();
-            JSONObject calls = new JSONObject();
-            calls.put("name", "x5-calls-over-warp");
-            calls.put("enabled", true);
-            calls.put("network", 2);
-            calls.put("outbound", 0);
-            rules.put(calls);
-            o.put("rules", rules);
 
             return o.toString();
         } catch (Exception e) {
