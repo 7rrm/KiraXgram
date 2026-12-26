@@ -223,7 +223,12 @@ public class X5VpnService extends VpnService {
                 try {
                     sk.connect(new java.net.InetSocketAddress("1.1.1.1", 443), 6000);
                     long ms = android.os.SystemClock.elapsedRealtime() - started;
-                    X5Vpn.setState(X5Vpn.STATE_READY, ms + " ms");
+                    // "warp=" is Cloudflare's own verdict on the request that reached it. With the
+                    // Aura split a plain HTTPS probe goes direct on purpose (only UDP is proxied), so
+                    // warp=off here is expected and must not be read as a failure - which is exactly
+                    // why it is printed rather than used as a gate. The call itself tests the proxied
+                    // half, and the engine's last log line is shown next to it.
+                    X5Vpn.setState(X5Vpn.STATE_READY, ms + " ms" + warpFlag());
                     showForeground("ready");
                     return;
                 } finally {
@@ -234,6 +239,41 @@ public class X5VpnService extends VpnService {
             }
         }
         fail(why == null ? "the tunnel never carried a packet" : why);
+    }
+
+    /**
+     * Cloudflare's own statement about the request - "warp=on|plus|off|error" - or "" if the fetch
+     * failed. Read-only diagnostic on the status line, deliberately not a gate: with the split, TCP
+     * is meant to go direct, and treating warp=off as a failure would tear down a tunnel that is
+     * doing exactly what it was configured to do.
+     */
+    private String warpFlag() {
+        try {
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(
+                    "https://www.cloudflare.com/cdn-cgi/trace").openConnection();
+            c.setConnectTimeout(4000);
+            c.setReadTimeout(4000);
+            java.io.InputStream in = c.getInputStream();
+            byte[] buf = new byte[1024];
+            int n = in.read(buf);
+            try {
+                in.close();
+            } catch (Exception ignored) {
+            }
+            String body = n > 0 ? new String(buf, 0, n, "UTF-8") : "";
+            int i = body.indexOf("warp=");
+            if (i < 0) {
+                return "";
+            }
+            String v = body.substring(i + 5);
+            int e = v.indexOf('\n');
+            if (e >= 0) {
+                v = v.substring(0, e);
+            }
+            return " \u00b7 warp=" + v.trim();
+        } catch (Throwable ignored) {
+            return "";
+        }
     }
 
     /** The core's newest single line, short enough for a settings row. */
