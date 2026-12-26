@@ -115,6 +115,13 @@ public final class X5AutoProxy {
         public final String secret;
         public long rtt = Long.MAX_VALUE;
         public int ok, bad;
+        /**
+         * Wall-clock ms of the last answer / last failure. Aura's rest windows compare a stored
+         * `peek.last` against the current time (AutoProxyController.java:2210-2214), so these have
+         * to be System.currentTimeMillis and not elapsedRealtime: the pool is persisted, and an
+         * elapsed clock is meaningless once the phone has rebooted.
+         */
+        public long lastGood, lastBad;
 
         Candidate(String host, int port, String secret) {
             this.host = host;
@@ -211,8 +218,37 @@ public final class X5AutoProxy {
             long now = SystemClock.elapsedRealtime();
             if (!force && now - lastEvalAt < EVAL_MS) return;
             lastEvalAt = now;
+            // The rest windows are wall-clock (they are persisted); keep them off the elapsed clock.
+            long wall = System.currentTimeMillis();
 
+            // --- three rules, all three of them Aura's -------------------------------------------
+            //
+            // 1. A proxy that works is held for HOURS, not for one pass. Aura keeps a healthy active
+            //    candidate out of its ranking entirely
+            //    (sel/sources/org/telegram/messenger/AutoProxyController.java:1984-1986):
+            //        if (c == this.active && peek.rank >= this.activeRank && !c.stalled()) return;
+            //    and re-checks it only after MIN_HOLD, 600000 ms (X5ProxyQuality.java:23) doubled for
+            //    every consecutive healthy pass and capped at TWO_HOURS_MS = 7200000
+            //    (X5ProxyQuality.java:388-390). Aura's comment on that cap, verbatim:
+            //        //A candidate that keeps working is not moved again every hour: the moment a
+            //        //proxy is switched, Telegram's main connection reconnects, and that is when a
+            //        //session hangs.
+            //    Holding a route for a single pass — what this file used to do — means every following
+            //    pass tears a working route down and installs another one: a reconnect stacked on a
+            //    reconnect, which is precisely the session hang Aura is written to avoid.
+            // 2. A candidate that failed rests, and a pass with nothing awake waits for the soonest
+            //    window instead of hammering the network (Aura :2210-2214 — TRY_REST_MS = 45000,
+            //    PROVEN_REST_MS = 90000 at :25-26 — and GIVE_UP_BACKOFF_MS = 20000 at :27).
+            // 3. A pass that probes nothing says why, with numbers, instead of claiming the proxies
+            //    were silent. That claim cost three build cycles.
             List<Candidate> pool = loadPool();
+            Candidate active = activeCandidate();
+            if (active != null) {
+                currentKey = active.key();
+                if (wall - prefs().getLong("applied_at", 0) < HOLD_MS && isConnectable(active)) {
+                    return;                                        // rule 1: leave a working route be
+                }
+            }
             if (pool.isEmpty() && !budgetLeft()) return;
             if (pool.isEmpty() || now - prefs().getLong(KEY_FETCHED_AT, 0) > FETCH_FRESH_MS) {
                 if (budgetLeft()) {
@@ -220,23 +256,32 @@ public final class X5AutoProxy {
                 }
             }
             if (pool.isEmpty()) return;
-            int deferred = 0;
+
+            int deferred = 0, resting = 0;
+            long soonest = Long.MAX_VALUE;
             for (Candidate c : pool) {
                 if (isRejected(c)) deferred++;
+                long slot = nextSlot(c, wall);
+                if (slot > wall) {
+                    resting++;
+                    if (slot < soonest) soonest = slot;
+                }
             }
-
-            Candidate active = activeCandidate();
-            boolean held = active != null
-                    && prefs().getLong("applied_at", 0) > 0
-                    && now - prefs().getLong("applied_at", 0) < KEEP_MS;
-            if (active != null && held && isConnectable(active)) {
-                return; // a route that works is not moved because another one is marginally faster
+            if (resting + deferred >= pool.size() && soonest != Long.MAX_VALUE) {
+                log("nothing to try: " + resting + " resting, " + deferred
+                        + " inside their retry window, next in " + ((soonest - wall) / 1000) + "s");
+                postpone(soonest - wall);                          // rule 2
+                return;
             }
 
             if (noSession()) {
-                // Nothing can be measured without an account: checkProxy has no connection to run
-                // the test over (Aura does the same before it verifies a candidate).
-                log("waiting for the session (no activated account yet)");
+                // Nothing can be measured without an activated account: checkProxy runs its test over
+                // a connection that has to exist first, which is the same rule Aura reads as
+                // !ApplicationLoader.mainInterfacePaused (AutoProxyController.java:678).
+                // The reason is named, because "waiting for the session" alone cannot tell a
+                // logged-out app from a network the core has not brought up — and on the phone under
+                // test, that distinction is the whole question.
+                log("waiting for the session (" + noSessionCause() + ")");
                 postpone(EVAL_MS);
                 return;
             }
@@ -246,28 +291,31 @@ public final class X5AutoProxy {
             int probes = 0;
             for (Candidate c : pool) {
                 if (probes >= PROBE_MAX) break;
-                if (isRejected(c)) continue;   // inside its Aura back-off window
-                if (best != null && c.rtt != Long.MAX_VALUE && c.rtt > best.rtt) continue; // skip worse
+                if (isRejected(c)) continue;                       // inside its Aura back-off window
+                if (resting(c, wall)) continue;                    // rule 2, per candidate
+                if (best != null && c.rtt != Long.MAX_VALUE && c.rtt > best.rtt) continue;
                 probes++;
                 lastProbeAt = now;
                 long ping = checkThroughTelegram(c);
                 if (ping >= 0) {
                     c.rtt = Math.max(1, ping);
                     c.ok++;
+                    c.lastGood = wall;
                     if (best == null || c.rtt < best.rtt) best = c;
-                    if (best.rtt < 400) break; // good enough; stop burning the data budget
+                    if (best.rtt < 400) break;                     // good enough, spare the budget
                 } else {
                     c.bad++;
+                    c.lastBad = wall;
                     reject(c);
                 }
             }
             if (best == null && probes == 0) {
-                // The counters would otherwise read "answered nothing" while not one probe ran.
                 long wake = nextWake();
                 log("nothing probed: " + deferred + " of " + pool.size()
-                        + " are inside their retry window"
-                        + (wake > 0 ? ", next one at " + new java.util.Date(wake) : ""));
-                postpone(EVAL_MS);
+                        + " inside their retry window"
+                        + (wake > 0 ? ", next at " + new java.text.SimpleDateFormat("HH:mm:ss")
+                                .format(new java.util.Date(wake)) : ""));
+                postpone(GIVE_UP_BACKOFF_MS);                      // rule 3, Aura's own back-off
                 return;
             }
             if (best != null) {
@@ -275,15 +323,39 @@ public final class X5AutoProxy {
             } else if (active != null) {
                 log("no candidate answered; staying (" + probeStats() + ", state="
                         + connectionState() + ")");
+                postpone(GIVE_UP_BACKOFF_MS);
             } else {
                 log("pool of " + pool.size() + " answered nothing (" + probeStats() + ", state="
                         + connectionState() + ")");
+                postpone(GIVE_UP_BACKOFF_MS);
             }
             savePool(pool);
         } catch (Throwable t) {
             log("evaluate failed: " + t.getClass().getSimpleName());
         }
     }
+
+    // ------------------------------------------------------------------ rest windows
+    //
+    // Aura's controller, :2210-2214, verbatim:
+    //     long until = peek.last + (c.proven > 0 ? PROVEN_REST_MS : TRY_REST_MS);
+    //     return until - now;
+    // The pool here carries the same two clocks: lastBad for a candidate that failed, lastGood for
+    // one that answered. A candidate that has proven itself gets the longer rest, because moving it
+    // costs a reconnect.
+
+    /** When this candidate may be touched again, on the elapsedRealtime clock. */
+    private static long nextSlot(Candidate c, long now) {
+        long last = Math.max(c.lastBad, c.lastGood);
+        if (last == 0) return 0;
+        return last + (c.ok > 0 ? PROVEN_REST_MS : TRY_REST_MS);
+    }
+
+    /** True while the candidate is inside its rest window. */
+    private static boolean resting(Candidate c, long now) {
+        return nextSlot(c, now) > now;
+    }
+
 
     /**
      * Ask Telegram whether the proxy works, instead of guessing with a hand-written MTProto
@@ -304,9 +376,39 @@ public final class X5AutoProxy {
      */
     private static int statInvalid, statRefused, statTimeout, statDead, statAnswered, statThrew;
 
+    /** The route this feature is on right now, so a rollback can tell ours from someone else's. */
+    private static volatile String currentKey;
+    /** How long a working route is left alone before it is looked at again (Aura's MIN_HOLD). */
+    private static final long HOLD_MS = 10L * 60 * 1000;
+    /** Aura's TRY_REST_MS / PROVEN_REST_MS (AutoProxyController.java:25-26). */
+    private static final long TRY_REST_MS = 45_000;
+    private static final long PROVEN_REST_MS = 90_000;
+    /** Aura's GIVE_UP_BACKOFF_MS (AutoProxyController.java:27). */
+    private static final long GIVE_UP_BACKOFF_MS = 20_000;
+
     /** Aura's own guard, lifted verbatim (AutoProxyController:678). */
     private static boolean noSession() {
         return !UserConfig.getInstance(UserConfig.selectedAccount).isClientActivated();
+    }
+
+    /**
+     * Why there is no session, in words a screenshot can carry. The phone read "waiting for the
+     * session (no activated account yet)" while the tunnel was up, and that single string could not
+     * distinguish a logged-out app from an account that is authorised but not yet online — which is
+     * exactly the distinction this build has to answer.
+     */
+    private static String noSessionCause() {
+        try {
+            int account = UserConfig.selectedAccount;
+            UserConfig u = UserConfig.getInstance(account);
+            if (u == null) return "no UserConfig for account " + account;
+            if (!u.isClientActivated()) return "account " + account + " is not activated";
+            // Activated but the guard still fired: say what the socket is doing instead of guessing.
+            return "activated, but connection state=" + connectionState()
+                    + (isOnline() ? "" : " and no network");
+        } catch (Throwable t) {
+            return t.getClass().getName();
+        }
     }
 
     /** Aura's own reading of the connection state (AutoProxyController:674). */
@@ -390,6 +492,7 @@ public final class X5AutoProxy {
         SharedConfig.currentProxy = stored;
         ConnectionsManager.setProxySettings(true, settings);
         MessagesController.getGlobalMainSettings().edit().putBoolean("proxy_enabled", true).apply();
+        currentKey = c.key();
         markOwned(c.key());
         try {
             JSONObject a = new JSONObject();
@@ -397,14 +500,61 @@ public final class X5AutoProxy {
             a.put("p", c.port);
             a.put("s", c.secret);
             prefs().edit().putString(KEY_ACTIVE, a.toString())
-                    .putLong("applied_at", SystemClock.elapsedRealtime()).apply();
+                    // Read back by the hold rule (HOLD_MS) and persisted: wall clock, so the hold
+                    // still means something after a reboot.
+                    .putLong("applied_at", System.currentTimeMillis()).apply();
         } catch (Exception ignored) {}
         NotificationCenter.getInstance(0).postNotificationName(NotificationCenter.proxySettingsChanged);
         log("route: " + c.host + ":" + c.port + " (" + c.rtt + " ms)");
+        watchRollback(c);
+    }
+
+    /** How long to give the injected proxy before the switch is undone. */
+    private static final long ROLLBACK_MS = 12_000;
+    /** How long to sit out after a rollback, before the next pass runs. */
+    private static final long RETRY_MS = 20_000;
+
+    /**
+     * Undo a switch that did not connect.
+     *
+     * <p>Aura may sit on a proxy it likes: its user pressed the button and accepts the risk, and its
+     * controller has no rollback at all ({@code AutoProxyController.java:1765} —
+     * {@code applyCandidate(best, true, true)}). Mine runs unattended. On a real device the build
+     * under test left the main connection at state=1 — {@code ConnectionStateConnecting},
+     * tgnet/ConnectionsManager.java:114 — for the whole pass while the direct path had been working,
+     * which reads to the user as "جارٍ الاتصال…" forever: a protection that can hang the app is
+     * worse than none. So a few seconds after any switch, if Telegram is neither connected nor
+     * updating through it, the route is taken back, the candidate is put into its retry window, and
+     * the next pass is moved up.
+     *
+     * <p>Runs on the main looper because {@code ConnectionsManager.getInstance} and the proxy list
+     * are main-thread structures.
+     */
+    private static void watchRollback(Candidate c) {
+        final String key = c.key();
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            try {
+                // Someone (the user, or a later pass) already moved on: nothing to undo.
+                if (!key.equals(currentKey)) return;
+                int state = ConnectionsManager.getInstance(UserConfig.selectedAccount).getConnectionState();
+                if (state == ConnectionsManager.ConnectionStateConnected
+                        || state == ConnectionsManager.ConnectionStateUpdating) {
+                    log("route held: Telegram is online through " + c.host);
+                    return;
+                }
+                log("route did not connect (state=" + state + "), rolling back to direct");
+                reject(c);
+                clearOwnedRoute();
+                postpone(RETRY_MS);
+            } catch (Throwable t) {
+                log("rollback check threw: " + t.getClass().getName());
+            }
+        }, ROLLBACK_MS);
     }
 
     /** Direct connection again, and delete only the proxies this feature planted. */
     private static void clearOwnedRoute() {
+        currentKey = null;
         try {
             Set<String> owned = ownedKeys();
             SharedConfig.loadProxyList();
@@ -576,6 +726,10 @@ public final class X5AutoProxy {
                 Candidate c = new Candidate(o.optString("h"), o.optInt("p", 443), o.optString("s"));
                 c.rtt = o.optLong("r", Long.MAX_VALUE);
                 if (c.rtt <= 0) c.rtt = Long.MAX_VALUE;
+                c.ok = o.optInt("ok", 0);
+                c.bad = o.optInt("bad", 0);
+                c.lastGood = o.optLong("g", 0);
+                c.lastBad = o.optLong("b", 0);
                 out.add(c);
             }
         } catch (Exception ignored) {}
@@ -593,6 +747,12 @@ public final class X5AutoProxy {
                 o.put("p", c.port);
                 o.put("s", c.secret);
                 o.put("r", c.rtt == Long.MAX_VALUE ? -1 : c.rtt);
+                // Without these the pool forgets between passes, so rule 2 (rest windows) and the
+                // strike counts that drive Aura's reject back-off would never be seen twice.
+                o.put("ok", c.ok);
+                o.put("bad", c.bad);
+                o.put("g", c.lastGood);
+                o.put("b", c.lastBad);
                 a.put(o);
             }
             prefs().edit().putString(KEY_POOL, a.toString()).apply();
