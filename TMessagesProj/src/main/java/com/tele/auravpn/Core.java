@@ -43,7 +43,7 @@ public final class Core {
     private volatile ProtectorListener listener;
 
     public interface ProtectorListener {
-        boolean protect(long fd);
+        boolean protect(int fd);
     }
 
     public static final class OwnerLock {
@@ -97,7 +97,11 @@ public final class Core {
             synchronized (Core.class) {
                 local = instance;
                 if (local == null) {
-                    local = new Core(new com.tele.auravpn.core.api.Api().newCore());
+                    com.tele.auravpn.core.api.Core apiCore = com.tele.auravpn.core.api.Api.newCore();
+                    if (apiCore == null) {
+                        throw new Exception("native core unavailable");
+                    }
+                    local = new Core(apiCore);
                     instance = local;
                     File logDir = new File(context.getFilesDir(), "auravpn");
                     //noinspection ResultOfMethodCallIgnored
@@ -113,7 +117,7 @@ public final class Core {
         this.listener = listener;
     }
 
-    private boolean protectFd(long fd) {
+    private boolean protectFd(int fd) {
         ProtectorListener current = this.listener;
         return current != null && current.protect(fd);
     }

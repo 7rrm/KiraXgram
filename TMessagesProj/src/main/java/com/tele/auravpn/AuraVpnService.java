@@ -198,8 +198,8 @@ public final class AuraVpnService extends VpnService {
         }), HealthMonitor.SAMPLE_MS, HealthMonitor.SAMPLE_MS, TimeUnit.MILLISECONDS);
     }
 
-    private boolean keepOut(long fd) {
-        return protect((int) fd) || !this.captured;
+    private boolean keepOut(int fd) {
+        return protect(fd) || !this.captured;
     }
 
     private void onNetworkChange() {
