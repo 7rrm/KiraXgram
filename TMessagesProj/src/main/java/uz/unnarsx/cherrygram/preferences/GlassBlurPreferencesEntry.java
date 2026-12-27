@@ -5,8 +5,10 @@ import static org.telegram.messenger.LocaleController.getString;
 import android.app.Activity;
 import android.view.View;
 import java.util.ArrayList;
+import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
+import org.telegram.utils.glass.GlassEngine;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
@@ -21,6 +23,12 @@ import uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper;
  * devices / strong devices / auto by device performance class) and the
  * frosted blur fallback, with live header and input bar previews.
  * On low-end devices both controls are dimmed and locked.
+ *
+ * <p>The blur switch is the old Lite Mode blur checkbox and a non-off
+ * resolved mode is the old liquid-glass checkbox (medium = the light
+ * main-branch glass, strong = the full glass with backing/highlight):
+ * both are mirrored into the legacy LiteMode flags so every surface
+ * reading GlassSettings follows this page exactly as before.
  */
 public class GlassBlurPreferencesEntry extends BaseCGPreferencesEntry {
   private static final int BLUR_ROW = 1;
@@ -46,7 +54,44 @@ public class GlassBlurPreferencesEntry extends BaseCGPreferencesEntry {
   @Override
   public void onResume() {
     super.onResume();
+    syncLegacyGlassFlags();
     updateRows(true);
+  }
+
+  private int resolvedGlassMode() {
+    int mode = CherrygramAppearanceConfig.INSTANCE.getGlassMode();
+    if (mode != CherrygramAppearanceConfig.GLASS_MODE_AUTO) {
+      return mode;
+    }
+    int deviceClass = SharedConfig.getDevicePerformanceClass();
+    if (deviceClass >= SharedConfig.PERFORMANCE_CLASS_HIGH) {
+      return CherrygramAppearanceConfig.GLASS_MODE_STRONG;
+    }
+    if (deviceClass <= SharedConfig.PERFORMANCE_CLASS_LOW) {
+      return CherrygramAppearanceConfig.GLASS_MODE_OFF;
+    }
+    return CherrygramAppearanceConfig.GLASS_MODE_MEDIUM;
+  }
+
+  /**
+   * Mirror the page state into the legacy LiteMode flags, the same way the
+   * old Power Saving checkboxes drove GlassEngine: blur switch =
+   * FLAG_CHAT_BLUR, any resolved non-off mode = FLAG_LIQUID_GLASS, then
+   * rebuild GlassSettings so all glass surfaces refresh instantly.
+   */
+  private void syncLegacyGlassFlags() {
+    if (isWeakDevice()) {
+      return;
+    }
+    boolean liquid = resolvedGlassMode() != CherrygramAppearanceConfig.GLASS_MODE_OFF;
+    if (LiteMode.isEnabledSetting(LiteMode.FLAG_LIQUID_GLASS) != liquid) {
+      LiteMode.toggleFlag(LiteMode.FLAG_LIQUID_GLASS, liquid);
+    }
+    boolean blur = CherrygramAppearanceConfig.INSTANCE.getGlassBlurEnabled();
+    if (LiteMode.isEnabledSetting(LiteMode.FLAG_CHAT_BLUR) != blur) {
+      LiteMode.toggleFlag(LiteMode.FLAG_CHAT_BLUR, blur);
+    }
+    GlassEngine.getCurrentGlassSettings();
   }
 
   @Override
@@ -111,6 +156,7 @@ public class GlassBlurPreferencesEntry extends BaseCGPreferencesEntry {
       return;
     }
     CherrygramAppearanceConfig.INSTANCE.setGlassMode(value);
+    syncLegacyGlassFlags();
     updateRows(true);
   }
 
@@ -126,6 +172,7 @@ public class GlassBlurPreferencesEntry extends BaseCGPreferencesEntry {
         getString(R.string.cg_X5GlassContinue),
         (dialog, which) -> {
           CherrygramAppearanceConfig.INSTANCE.setGlassMode(CherrygramAppearanceConfig.GLASS_MODE_STRONG);
+          syncLegacyGlassFlags();
           updateRows(true);
         });
     builder.setNegativeButton(getString(R.string.Cancel), (dialog, which) -> updateRows(true));
@@ -141,6 +188,7 @@ public class GlassBlurPreferencesEntry extends BaseCGPreferencesEntry {
       }
       CherrygramAppearanceConfig.INSTANCE.setGlassBlurEnabled(
           !CherrygramAppearanceConfig.INSTANCE.getGlassBlurEnabled());
+      syncLegacyGlassFlags();
       updateRows(true);
     }
   }
