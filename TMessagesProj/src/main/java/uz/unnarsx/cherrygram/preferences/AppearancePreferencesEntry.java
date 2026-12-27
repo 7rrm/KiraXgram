@@ -115,12 +115,13 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
         );
         items.add(UItem.asShadow(null));
         items.add(UItem.asButton(pillStackRow, R.drawable.x5_pillstack_group, getString(R.string.X5PillsTitle)).slug("pillStack"));
+        items.add(UItem.asShadow(null));
         items.add(SettingsActivity.SettingCell.Factory.of(liquidGlassRow,
-                Theme.getColor(Theme.key_windowBackgroundWhiteBlueText),
-                Theme.getColor(Theme.key_windowBackgroundWhiteBlueText),
+                0xFF53D8FB,
+                0xFF7C5CFF,
                 R.drawable.cg_x5_liquid_glass,
                 getString(R.string.cg_X5GlassPage),
-                null, true).slug("liquidGlass"));
+                null, null, true, false).slug("liquidGlass"));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.AP_Header_Appearance)));

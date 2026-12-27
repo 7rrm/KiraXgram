@@ -155,9 +155,13 @@ public class GlassBlurPreferencesEntry extends BaseCGPreferencesEntry {
       updateRows(true);
       return;
     }
+    boolean changed = value != CherrygramAppearanceConfig.INSTANCE.getGlassMode();
     CherrygramAppearanceConfig.INSTANCE.setGlassMode(value);
     syncLegacyGlassFlags();
     updateRows(true);
+    if (changed) {
+      showRestartBulletin();
+    }
   }
 
   private void showStrongWarning() {
@@ -174,6 +178,7 @@ public class GlassBlurPreferencesEntry extends BaseCGPreferencesEntry {
           CherrygramAppearanceConfig.INSTANCE.setGlassMode(CherrygramAppearanceConfig.GLASS_MODE_STRONG);
           syncLegacyGlassFlags();
           updateRows(true);
+          showRestartBulletin();
         });
     builder.setNegativeButton(getString(R.string.Cancel), (dialog, which) -> updateRows(true));
     builder.show();
