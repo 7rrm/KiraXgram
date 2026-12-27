@@ -96,9 +96,15 @@ public class BlurredBackgroundDrawableViewFactory {
 
 
     private boolean isLiquidGlassEffectAllowed;
+    private boolean strongGlassExtrasAllowed = true;
 
     public void setLiquidGlassEffectAllowed(boolean liquidGlassEffectAllowed) {
         isLiquidGlassEffectAllowed = liquidGlassEffectAllowed;
+    }
+
+    /** Drawables from this factory are exempt from the strong-mode backing/highlight. */
+    public void setStrongGlassExtrasAllowed(boolean strongGlassExtrasAllowed) {
+        this.strongGlassExtrasAllowed = strongGlassExtrasAllowed;
     }
 
     public BlurredBackgroundDrawable create() {
@@ -161,6 +167,9 @@ public class BlurredBackgroundDrawableViewFactory {
         if (isLiquidGlassEffectAllowed) {
             // drawn while the glass settings have it on
             drawable.setLiquidGlassEffectAllowed();
+        }
+        if (!strongGlassExtrasAllowed) {
+            drawable.setStrongGlassExtrasAllowed(false);
         }
 
         drawable.setColorProvider(provider);

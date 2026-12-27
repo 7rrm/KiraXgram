@@ -804,12 +804,24 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     /* Liquid glass and the glass settings */
 
     private boolean liquidGlassEffectAllowed;
+    private boolean strongGlassExtrasAllowed = true;
     private int glassSettingsGeneration = GlassEngine.getGlassSettingsGenerationId();
 
     /** The screen wants the liquid glass here: it is drawn while the glass settings have it on (Android 13+). */
     public void setLiquidGlassEffectAllowed() {
         if (!liquidGlassEffectAllowed) {
             liquidGlassEffectAllowed = true;
+            implInvalidated = true;
+            updateColors();
+            invalidateSelf();
+        }
+    }
+
+    /** Exempts this drawable from the strong-mode backing/highlight (e.g. profile buttons, whose
+     *  pre-unification look must not change); the lens itself is unaffected. */
+    public void setStrongGlassExtrasAllowed(boolean allowed) {
+        if (strongGlassExtrasAllowed != allowed) {
+            strongGlassExtrasAllowed = allowed;
             implInvalidated = true;
             updateColors();
             invalidateSelf();
@@ -835,7 +847,8 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     }
 
     private boolean isStrongGlass() {
-        return resolvedGlassMode() == CherrygramAppearanceConfig.GLASS_MODE_STRONG;
+        return strongGlassExtrasAllowed
+            && resolvedGlassMode() == CherrygramAppearanceConfig.GLASS_MODE_STRONG;
     }
 
     private boolean isLiquidGlassEffectEnabled() {

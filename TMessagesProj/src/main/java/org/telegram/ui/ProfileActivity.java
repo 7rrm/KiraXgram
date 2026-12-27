@@ -4016,6 +4016,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             for (int a = 0; a < 2; ++a) {
                 Button2 button2 = bottomButtonGlass[a] = bottomButtonGlass[a] = new Button2(context);
                 BlurredBackgroundDrawable drawable = getBaseSimpleGlass().factory.create(button2, new BlurredBackgroundColorProviderThemed(peerResourcesProvider, Theme.key_windowBackgroundWhite));
+                drawable.setStrongGlassExtrasAllowed(false);
                 drawable.setPadding(dp(8));
                 drawable.setRadius(dp(22));
                 button2.setBackground(drawable);

@@ -132,6 +132,9 @@ public final class ProfileButtonsGlass {
 
     private BlurredBackgroundDrawableViewFactory createFactory(GlassEngine engine, GlassSource source) {
         final BlurredBackgroundDrawableViewFactory factory = new BlurredBackgroundDrawableViewFactory(source);
+        // Profile buttons (header, actions, music, tabs, bottom buttons) keep their
+        // pre-unification look completely: no strong-mode backing/highlight leak.
+        factory.setStrongGlassExtrasAllowed(false);
         factory.setGlassEngine(engine);
         factory.setLinkedViewsRef(views);
         factory.setLinkedDrawablesRef(drawables);
