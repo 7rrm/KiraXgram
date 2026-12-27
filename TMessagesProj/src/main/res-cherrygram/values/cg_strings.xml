@@ -1189,4 +1189,16 @@ This switch works only while the save-then-burn switch is on, and only for this 
     <string name="cg_X5Page">X5Gram customization</string>
     <string name="cg_X5CallsTitle">Calls</string>
     <string name="cg_X5CallsDesc">X5Gram calls and messages</string>
+    <string name="cg_X5GlassPage">Liquid Glass &amp; Blur</string>
+    <string name="cg_X5GlassHeader">Liquid Glass</string>
+    <string name="cg_X5BlurHeader">Blur</string>
+    <string name="cg_X5GlassOff">Off</string>
+    <string name="cg_X5GlassMedium">Medium devices</string>
+    <string name="cg_X5GlassStrong">Strong devices</string>
+    <string name="cg_X5GlassAuto">Auto</string>
+    <string name="cg_X5GlassBlur">Enable blur</string>
+    <string name="cg_X5GlassBlurDesc">Frosted background blur when liquid glass is off</string>
+    <string name="cg_X5GlassWarnTitle">Medium device</string>
+    <string name="cg_X5GlassWarnText">Your device is in the medium performance class. The strong liquid glass effect may cause slight frame drops.</string>
+    <string name="cg_X5GlassContinue">Continue</string>
 </resources>

@@ -64,6 +64,13 @@ object CherrygramAppearanceConfig {
     const val GLARE_EFFECTS_DEFAULT = 1
     const val GLARE_EFFECTS_STROKE = 2
     var glareEffectsType by sharedPreferences.int("AP_GlareEffect", GLARE_EFFECTS_DEFAULT)
+
+    const val GLASS_MODE_OFF = 0
+    const val GLASS_MODE_MEDIUM = 1
+    const val GLASS_MODE_STRONG = 2
+    const val GLASS_MODE_AUTO = 3
+    var glassMode by sharedPreferences.int("AP_GlassMode", GLASS_MODE_AUTO)
+    var glassBlurEnabled by sharedPreferences.boolean("AP_GlassBlurEnabled", true)
     /** Appearance finish */
 
     /** Folders start */

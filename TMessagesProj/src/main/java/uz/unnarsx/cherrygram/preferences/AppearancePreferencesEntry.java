@@ -71,7 +71,7 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
     private final int logoEditorRow = 15;
     private final int iosSectionsRow = 16;
     private boolean expandedGlareEffectsSectionRow = false;
-    private static final int materialRow=1601, compactSizesRow=1602, pillStackRow=1604;
+    private static final int materialRow=1601, compactSizesRow=1602, pillStackRow=1604, liquidGlassRow=1605;
 
 
     private static final Set<String> GLARE_EFFECTS_SECTION_SLUG = Set.of(
@@ -115,6 +115,12 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
         );
         items.add(UItem.asShadow(null));
         items.add(UItem.asButton(pillStackRow, R.drawable.x5_pillstack_group, getString(R.string.X5PillsTitle)).slug("pillStack"));
+        items.add(SettingsActivity.SettingCell.Factory.of(liquidGlassRow,
+                Theme.getColor(Theme.key_windowBackgroundWhiteBlueText),
+                Theme.getColor(Theme.key_windowBackgroundWhiteBlueText),
+                R.drawable.cg_x5_liquid_glass,
+                getString(R.string.cg_X5GlassPage),
+                null, true).slug("liquidGlass"));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.AP_Header_Appearance)));
@@ -246,6 +252,7 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         if (item.id == pillStackRow) { presentFragment(new PillStackPreferencesEntry()); return; }
+        if (item.id == liquidGlassRow) { presentFragment(new GlassBlurPreferencesEntry()); return; }
         if (item.id == compactSizesRow) { presentFragment(new CompactSizesPreferencesEntry()); return; }
         if (item.id == materialRow) { presentFragment(new MaterialPreferencesEntry()); return; }
         if (item.id == logoEditorRow) {

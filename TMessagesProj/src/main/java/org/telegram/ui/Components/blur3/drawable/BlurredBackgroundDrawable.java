@@ -50,6 +50,7 @@ import org.telegram.utils.glass.source.GlassSourceWrapped;
 import java.lang.ref.WeakReference;
 import java.util.Arrays;
 
+import org.telegram.messenger.SharedConfig;
 import uz.unnarsx.cherrygram.core.configs.CherrygramAppearanceConfig;
 
 /**
@@ -353,7 +354,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         // Use the open iOS fallback panel's 70% white backing in light mode;
         // use the user-requested 70% black tint in dark mode.
         // Refraction and sheen remain in the existing lens shader.
-        if (isLiquidGlassEffectEnabled()) {
+        if (isStrongGlass()) {
             final boolean dark = Theme.isCurrentThemeDark();
             if (dark) {
                 backgroundColor = Color.argb(Math.round(255f * 0.70f), 0, 0, 0);
@@ -473,7 +474,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     }
 
     private void drawRim(Canvas canvas, float alpha) {
-        if (isLiquidGlassEffectEnabled() && Build.VERSION.SDK_INT >= 33
+        if (isStrongGlass() && Build.VERSION.SDK_INT >= 33
                 && drawGlassgramHighlight(canvas, alpha)) return;
         final Rect r = boundProps.boundsWithPadding;
         if (boundProps.hasArrow()) {
@@ -815,12 +816,34 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         }
     }
 
+    // Effective liquid-glass mode from the dedicated settings page:
+    // OFF / MEDIUM (legacy light glass) / STRONG (full glass with highlight
+    // and backing) / AUTO (resolved from the device performance class).
+    private int resolvedGlassMode() {
+        int mode = CherrygramAppearanceConfig.INSTANCE.getGlassMode();
+        if (mode == CherrygramAppearanceConfig.GLASS_MODE_AUTO) {
+            int deviceClass = SharedConfig.getDevicePerformanceClass();
+            if (deviceClass >= SharedConfig.PERFORMANCE_CLASS_HIGH) {
+                return CherrygramAppearanceConfig.GLASS_MODE_STRONG;
+            }
+            if (deviceClass <= SharedConfig.PERFORMANCE_CLASS_LOW) {
+                return CherrygramAppearanceConfig.GLASS_MODE_OFF;
+            }
+            return CherrygramAppearanceConfig.GLASS_MODE_MEDIUM;
+        }
+        return mode;
+    }
+
+    private boolean isStrongGlass() {
+        return resolvedGlassMode() == CherrygramAppearanceConfig.GLASS_MODE_STRONG;
+    }
+
     private boolean isLiquidGlassEffectEnabled() {
-        return liquidGlassEffectAllowed && getGlassSettings().isLiquidGlassEnabled && Build.VERSION.SDK_INT >= 33;
+        return liquidGlassEffectAllowed && resolvedGlassMode() != CherrygramAppearanceConfig.GLASS_MODE_OFF && Build.VERSION.SDK_INT >= 33;
     }
 
     private GlassSource pickSource() {
-        if (!getGlassSettings().isBlurEnabled) {
+        if (!CherrygramAppearanceConfig.INSTANCE.getGlassBlurEnabled()) {
             return staticSource;
         }
         return isLiquidGlassEffectEnabled() ? glassSource : frostedSource;

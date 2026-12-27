@@ -1144,4 +1144,16 @@
     <string name="cg_X5Page">تخصيصات X5Gram</string>
     <string name="cg_X5CallsTitle">الاتصالات</string>
     <string name="cg_X5CallsDesc">اتصالات ورسائل X5Gram</string>
+    <string name="cg_X5GlassPage">الزجاج السائل والضبابية</string>
+    <string name="cg_X5GlassHeader">الزجاج السائل</string>
+    <string name="cg_X5BlurHeader">الضبابية</string>
+    <string name="cg_X5GlassOff">تعطيل</string>
+    <string name="cg_X5GlassMedium">الأجهزة المتوسطة</string>
+    <string name="cg_X5GlassStrong">الأجهزة القوية</string>
+    <string name="cg_X5GlassAuto">تلقائي</string>
+    <string name="cg_X5GlassBlur">تفعيل الضبابية</string>
+    <string name="cg_X5GlassBlurDesc">ضبابية الخلفية عندما يكون الزجاج السائل مطفياً</string>
+    <string name="cg_X5GlassWarnTitle">جهاز متوسط</string>
+    <string name="cg_X5GlassWarnText">جهازك من فئة الأداء المتوسطة. الزجاج السائل القوي قد يسبب تقطيعاً بسيطاً أثناء الاستخدام.</string>
+    <string name="cg_X5GlassContinue">متابعة</string>
 </resources>

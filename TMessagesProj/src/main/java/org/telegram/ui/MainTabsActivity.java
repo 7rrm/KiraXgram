@@ -2280,9 +2280,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private final ArrayList<View> liquidVisibleTabs = new ArrayList<>();
 
     private boolean useLiquidTabs() {
-        return LiquidTabBarView.isSupported()
-            && iBlur3SourceTabGlass != null
-            && LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS);
+        int glassMode = CherrygramAppearanceConfig.INSTANCE.getGlassMode();
+        boolean strongGlass = glassMode == CherrygramAppearanceConfig.GLASS_MODE_STRONG
+            || (glassMode == CherrygramAppearanceConfig.GLASS_MODE_AUTO
+                && SharedConfig.getDevicePerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_HIGH);
+        return strongGlass
+            && LiquidTabBarView.isSupported()
+            && iBlur3SourceTabGlass != null;
     }
 
     private void createLiquidTabs(Context context) {
