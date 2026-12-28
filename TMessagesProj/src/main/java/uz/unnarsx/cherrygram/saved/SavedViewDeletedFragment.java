@@ -1,5 +1,7 @@
 package uz.unnarsx.cherrygram.saved;
 
+import static org.telegram.messenger.LocaleController.getString;
+
 import android.content.Context;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -37,7 +39,7 @@ import org.telegram.ui.Cells.ChatMessageCell;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.EmbedBottomSheet;
 import org.telegram.ui.Components.LayoutHelper;
-import org.telegram.ui.Components.PhotoViewer;
+import org.telegram.ui.PhotoViewer;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.SizeNotifierFrameLayout;
 import org.telegram.ui.Components.StickersAlert;
