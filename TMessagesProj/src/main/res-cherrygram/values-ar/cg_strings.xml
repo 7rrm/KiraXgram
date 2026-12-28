@@ -1154,6 +1154,6 @@
     <string name="cg_X5GlassBlur">تفعيل الضبابية</string>
     <string name="cg_X5GlassBlurDesc">ضبابية الخلفية عندما يكون الزجاج السائل مطفياً</string>
     <string name="cg_X5GlassWarnTitle">جهاز متوسط</string>
-    <string name="cg_X5GlassWarnText">جهازك من فئة الأداء المتوسطة. الزجاج السائل القوي قد يسبب تقطيعاً بسيطاً أثناء الاستخدام.</string>
+    <string name="cg_X5GlassWarnText">جهازك من فئة الأداء المتوسطة. القوي مع الضبابية قد يسبب تقطيعاً بسيطاً. أبقِ الضبابية مطفية مع القوي، أو استخدم المتوسط إذا أردتَ الضبابية.</string>
     <string name="cg_X5GlassContinue">متابعة</string>
 </resources>

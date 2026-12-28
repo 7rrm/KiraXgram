@@ -205,6 +205,9 @@ public class SlideChooseView extends View {
     }
 
     private void setOption(int index) {
+        if (!allowSlide) {
+            return;
+        }
         if (selectedIndex != index) {
             AndroidUtilities.vibrateCursor(this);
         }

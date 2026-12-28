@@ -919,6 +919,8 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
                 SlideChooseView slideView = (SlideChooseView) holder.itemView;
                 slideView.setOptions(item.intValue, item.texts);
                 slideView.setMinAllowedIndex((int) item.longValue);
+                slideView.setAllowSlide(item.enabled);
+                slideView.setEnabled(item.enabled);
                 slideView.setCallback(index -> {
                     if (item.intCallback != null) {
                         item.intCallback.run(index);

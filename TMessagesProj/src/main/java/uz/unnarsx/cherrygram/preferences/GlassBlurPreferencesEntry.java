@@ -64,13 +64,10 @@ public class GlassBlurPreferencesEntry extends BaseCGPreferencesEntry {
       return mode;
     }
     int deviceClass = SharedConfig.getDevicePerformanceClass();
-    if (deviceClass >= SharedConfig.PERFORMANCE_CLASS_HIGH) {
-      return CherrygramAppearanceConfig.GLASS_MODE_STRONG;
-    }
     if (deviceClass <= SharedConfig.PERFORMANCE_CLASS_LOW) {
       return CherrygramAppearanceConfig.GLASS_MODE_OFF;
     }
-    return CherrygramAppearanceConfig.GLASS_MODE_MEDIUM;
+    return CherrygramAppearanceConfig.GLASS_MODE_STRONG;
   }
 
   /**
@@ -108,7 +105,7 @@ public class GlassBlurPreferencesEntry extends BaseCGPreferencesEntry {
     items.add(SettingsHelper.asCustomWithBackground(inputPreviewView, 62));
     items.add(UItem.asShadow(null));
 
-    items.add(UItem.asHeader(getString(R.string.cg_X5GlassHeader)));
+    items.add(UItem.asHeader(getString(R.string.cg_X5GlassHeader)).setEnabled(!weak));
     UItem slide =
         UItem.asSlideView(
             new String[] {
@@ -120,14 +117,11 @@ public class GlassBlurPreferencesEntry extends BaseCGPreferencesEntry {
             CherrygramAppearanceConfig.INSTANCE.getGlassMode(),
             this::onGlassModeChosen);
     slide.slug("liquidGlassMode");
-    if (weak) {
-      slide.enabled = false;
-      slide.onBind(view -> view.setAlpha(0.45f));
-    }
+    slide.setEnabled(!weak);
     items.add(slide);
     items.add(UItem.asShadow(null));
 
-    items.add(UItem.asHeader(getString(R.string.cg_X5BlurHeader)));
+    items.add(UItem.asHeader(getString(R.string.cg_X5BlurHeader)).setEnabled(!weak));
     UItem blur =
         SettingsHelper.asSwitchCG(
                 BLUR_ROW,
@@ -135,23 +129,13 @@ public class GlassBlurPreferencesEntry extends BaseCGPreferencesEntry {
                 getString(R.string.cg_X5GlassBlurDesc))
             .setChecked(CherrygramAppearanceConfig.INSTANCE.getGlassBlurEnabled());
     blur.slug("liquidGlassBlur");
-    if (weak) {
-      blur.enabled = false;
-      blur.onBind(view -> view.setAlpha(0.45f));
-    }
+    blur.setEnabled(!weak);
     items.add(blur);
     items.add(UItem.asShadow(null));
   }
 
   private void onGlassModeChosen(int value) {
     if (isWeakDevice()) {
-      updateRows(true);
-      return;
-    }
-    if (value == CherrygramAppearanceConfig.GLASS_MODE_STRONG
-        && isMediumDevice()
-        && CherrygramAppearanceConfig.INSTANCE.getGlassMode() != CherrygramAppearanceConfig.GLASS_MODE_STRONG) {
-      showStrongWarning();
       updateRows(true);
       return;
     }
@@ -164,7 +148,7 @@ public class GlassBlurPreferencesEntry extends BaseCGPreferencesEntry {
     }
   }
 
-  private void showStrongWarning() {
+  private void showBlurWarning() {
     Activity activity = getParentActivity();
     if (activity == null) {
       return;
@@ -175,10 +159,9 @@ public class GlassBlurPreferencesEntry extends BaseCGPreferencesEntry {
     builder.setPositiveButton(
         getString(R.string.cg_X5GlassContinue),
         (dialog, which) -> {
-          CherrygramAppearanceConfig.INSTANCE.setGlassMode(CherrygramAppearanceConfig.GLASS_MODE_STRONG);
+          CherrygramAppearanceConfig.INSTANCE.setGlassBlurEnabled(true);
           syncLegacyGlassFlags();
           updateRows(true);
-          showRestartBulletin();
         });
     builder.setNegativeButton(getString(R.string.Cancel), (dialog, which) -> updateRows(true));
     builder.show();
@@ -191,8 +174,15 @@ public class GlassBlurPreferencesEntry extends BaseCGPreferencesEntry {
         updateRows(true);
         return;
       }
-      CherrygramAppearanceConfig.INSTANCE.setGlassBlurEnabled(
-          !CherrygramAppearanceConfig.INSTANCE.getGlassBlurEnabled());
+      boolean enabling = !CherrygramAppearanceConfig.INSTANCE.getGlassBlurEnabled();
+      if (enabling
+          && isMediumDevice()
+          && resolvedGlassMode() == CherrygramAppearanceConfig.GLASS_MODE_STRONG) {
+        showBlurWarning();
+        updateRows(true);
+        return;
+      }
+      CherrygramAppearanceConfig.INSTANCE.setGlassBlurEnabled(enabling);
       syncLegacyGlassFlags();
       updateRows(true);
     }
