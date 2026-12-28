@@ -1246,6 +1246,8 @@
 
     <string name="X5_AlternateChatsHeader">ترتيب شريط المحادثات بنمط iOS</string>
     <string name="X5_AlternateChatsHeaderInfo">أزرار التعديل والبروكسي والقصة والرسالة الجديدة. عطّله لاستعادة الشريط الأصلي.</string>
+    <string name="X5_SenderMiniAvatars">أفاتارات المرسلين المصغّرة</string>
+    <string name="X5_SenderMiniAvatarsInfo">إظهار صورة صغيرة بجانب اسم مرسِل آخر رسالة في قائمة المحادثات.</string>
     <string name="X5_HeaderEdgeGlare">لمعة الكبسولة</string>
     <string name="X5_HeaderEdgeGlareInfo">لمعة مائلة ناعمة تمرّ على كامل سطح كبسولة الشريط العلوي ضمن حدود شكلها، مع الحفاظ على الزجاج الحالي.</string>
     <string name="X5_CapsuleRimGlare">لمعة الحواف</string>

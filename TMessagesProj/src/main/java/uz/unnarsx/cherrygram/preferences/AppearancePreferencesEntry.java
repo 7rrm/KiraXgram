@@ -70,6 +70,7 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
     private final int brandedScreenshotsRow = 14;
     private final int logoEditorRow = 15;
     private final int iosSectionsRow = 16;
+    private final int senderMiniAvatarsRow = 17;
     private boolean expandedGlareEffectsSectionRow = false;
     private static final int materialRow=1601, compactSizesRow=1602, pillStackRow=1604, liquidGlassRow=1605;
 
@@ -141,6 +142,10 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
         items.add(SettingsHelper.asSwitchCG(iosSectionsRow, applyNewSpan(getString(R.string.AP_IOSSections)))
                 .setChecked(CherrygramAppearanceConfig.INSTANCE.getIosSections())
                 .slug("iosSections")
+        );
+        items.add(SettingsHelper.asSwitchCG(senderMiniAvatarsRow, getString(R.string.X5_SenderMiniAvatars), getString(R.string.X5_SenderMiniAvatarsInfo))
+                .setChecked(CherrygramAppearanceConfig.INSTANCE.getSenderMiniAvatars())
+                .slug("senderMiniAvatars")
         );
         items.add(UItem.asShadow(null));
 
@@ -365,6 +370,11 @@ public class AppearancePreferencesEntry extends BaseCGPreferencesEntry {
             listView.setSections();
             listView.getLayoutManager().setMeasurementCacheEnabled(false);
             getParentLayout().rebuildAllFragmentViews(false, false);
+        } else if (item.id == senderMiniAvatarsRow) {
+            CherrygramAppearanceConfig.INSTANCE.setSenderMiniAvatars(!CherrygramAppearanceConfig.INSTANCE.getSenderMiniAvatars());
+            SettingsHelper.updateCheckState(view, CherrygramAppearanceConfig.INSTANCE.getSenderMiniAvatars());
+
+            getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload, true);
         } else if (item.id == messagesAndProfilesRow) {
             CherrygramPreferencesNavigator.INSTANCE.createProfiles(this);
         }

@@ -547,6 +547,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     public ImageReceiver avatarImage = new ImageReceiver(this);
     private PhotoBubbleClip bubbleClip;
     private AvatarDrawable avatarDrawable = new AvatarDrawable();
+    private final ImageReceiver senderMiniAvatarImage = new ImageReceiver(this);
+    private final AvatarDrawable senderMiniAvatarDrawable = new AvatarDrawable();
+    private long senderMiniAvatarPeerId;
     private boolean animatingArchiveAvatar;
     private float animatingArchiveAvatarProgress;
     private BounceInterpolator interpolator = new BounceInterpolator();
@@ -764,6 +767,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         drawMonoforumAvatar = false;
         drawCommunityAvatar = false;
         avatarImage.setRoundRadius(dp(26));
+        senderMiniAvatarImage.setRoundRadius(dp(9));
         for (int i = 0; i < thumbImage.length; ++i) {
             thumbImage[i] = new ImageReceiver(this);
             thumbImage[i].ignoreNotifications = true;
@@ -784,6 +788,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         cherrygramStatus = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(emojiStatusView, dp(22));
         botVerification = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(this, dp(17));
         avatarImage.setAllowLoadingOnAttachedOnly(true);
+        senderMiniAvatarImage.setAllowLoadingOnAttachedOnly(true);
     }
 
     @Override
@@ -986,6 +991,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         attachedToWindow = false;
         reorderIconProgress = getIsPinned() && drawReorder ? 1.0f : 0.0f;
         avatarImage.onDetachedFromWindow();
+        senderMiniAvatarImage.onDetachedFromWindow();
         for (int i = 0; i < thumbImage.length; ++i) {
             thumbImage[i].onDetachedFromWindow();
         }
@@ -1020,6 +1026,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         avatarImage.onAttachedToWindow();
+        senderMiniAvatarImage.onAttachedToWindow();
         for (int i = 0; i < thumbImage.length; ++i) {
             thumbImage[i].onAttachedToWindow();
         }
@@ -1949,6 +1956,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                                         builder.setSpan(new FixedWidthSpan(dp(thumbsCount * (thumbSize + 2) - 2 + 5)), thumbInsertIndex, thumbInsertIndex + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                                     }
                                 }
+                                if (hasNameInMessage) {
+                                    messageString = withSenderMiniAvatar(messageString);
+                                }
                             } else {
                                 if (!TextUtils.isEmpty(restrictionReason)) {
                                     messageString = restrictionReason;
@@ -2819,6 +2829,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         messageNameString = s;
                     }
                 }
+                messageNameString = withSenderMiniAvatar(messageNameString);
                 messageNameLayout = StaticLayoutEx.createStaticLayout(messageNameString, Theme.dialogs_messageNamePaint, messageWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0, false, TextUtils.TruncateAt.END, messageWidth, 1);
             } catch (Exception e) {
                 FileLog.e(e);
@@ -6073,6 +6084,61 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         } else {
             return "DELETED";
         }
+    }
+
+    private boolean prepareSenderMiniAvatar() {
+        if (message == null || customDialog != null || useFromUserAsAvatar || !CherrygramAppearanceConfig.INSTANCE.getSenderMiniAvatars()) {
+            return false;
+        }
+        Object peer = message.getFromPeerObject();
+        if (!(peer instanceof TLRPC.User) && !(peer instanceof TLRPC.Chat)) {
+            return false;
+        }
+        long fromId = message.getFromChatId();
+        if (fromId == 0 || currentDialogId == 0 || fromId == currentDialogId) {
+            return false;
+        }
+        if (senderMiniAvatarPeerId != fromId) {
+            senderMiniAvatarPeerId = fromId;
+            senderMiniAvatarDrawable.setInfo(currentAccount, peer);
+            senderMiniAvatarImage.setRoundRadius(dp(9));
+            senderMiniAvatarImage.setForUserOrChat(peer, senderMiniAvatarDrawable);
+        }
+        return true;
+    }
+
+    private CharSequence withSenderMiniAvatar(CharSequence text) {
+        if (text == null || text.length() == 0 || !prepareSenderMiniAvatar()) {
+            return text;
+        }
+        SpannableStringBuilder builder = text instanceof SpannableStringBuilder ? (SpannableStringBuilder) text : new SpannableStringBuilder(text);
+        ReplacementSpan span = new ReplacementSpan() {
+            @Override
+            public int getSize(Paint paint, CharSequence text, int start, int end, Paint.FontMetricsInt fm) {
+                int size = dp(18);
+                if (fm != null) {
+                    int need = size + dp(2);
+                    int extra = need - (fm.descent - fm.ascent);
+                    if (extra > 0) {
+                        fm.ascent -= extra / 2;
+                        fm.descent += extra - extra / 2;
+                    }
+                }
+                return size + dp(6);
+            }
+
+            @Override
+            public void draw(Canvas canvas, CharSequence text, int start, int end, float x, int top, int y, int bottom, Paint paint) {
+                int size = dp(18);
+                int drawTop = top + (bottom - top - size) / 2;
+                int left = Math.round(x) + (LocaleController.isRTL ? dp(6) : 0);
+                senderMiniAvatarImage.setImageCoords(left, drawTop, size, size);
+                senderMiniAvatarImage.draw(canvas);
+            }
+        };
+        builder.insert(0, "\uFFFC");
+        builder.setSpan(span, 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return builder;
     }
 
     public SpannableStringBuilder getMessageStringFormatted(int messageFormatType, String restrictionReason, CharSequence messageNameString, boolean applyThumbs) {
