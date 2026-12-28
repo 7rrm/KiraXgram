@@ -17,6 +17,10 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.ColoredImageSpan;
 
 public final class SavedAppearance {
+  /** Set while the separate deleted-messages page is shown: every message there is
+   * deleted by definition, so the optional dimming must not fade the whole page. */
+  public static volatile boolean suppressDim;
+
   private SavedAppearance() {}
 
   public static boolean bubble(MessageObject m, MessageObject.GroupedMessages group) {
@@ -27,7 +31,7 @@ public final class SavedAppearance {
   }
 
   public static boolean dim(MessageObject m, MessageObject.GroupedMessages group) {
-    return bubble(m, group) && SavedConfig.selected(m.currentAccount, SavedConfig.DIM);
+    return !suppressDim && bubble(m, group) && SavedConfig.selected(m.currentAccount, SavedConfig.DIM);
   }
 
   /** Returns extra span width not accounted for by Paint.measureText. */

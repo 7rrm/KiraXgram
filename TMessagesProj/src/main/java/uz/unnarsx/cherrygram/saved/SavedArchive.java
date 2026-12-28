@@ -222,22 +222,147 @@ public final class SavedArchive {
               archive.discarded.add(k);
               archive.known.remove(k);
             }
+            postDeletedNotification(a, uid, did, ids);
+          } catch (Exception e) {
+            FileLog.e(e);
+          } finally {
             AndroidUtilities.runOnUIThread(
                 () -> {
-                  if (SavedConfig.owner(a) != uid) return;
-                  TLRPC.Chat chat =
-                      did < 0 ? MessagesController.getInstance(a).getChat(-did) : null;
-                  long channel = org.telegram.messenger.ChatObject.isChannel(chat) ? -did : 0;
-                  org.telegram.messenger.NotificationCenter.getInstance(a)
-                      .postNotificationName(
-                          org.telegram.messenger.NotificationCenter.messagesDeleted,
-                          ids,
-                          channel,
-                          false,
-                          false,
-                          false,
-                          0);
+                  if (SavedConfig.owner(a) == uid && complete != null) complete.run();
                 });
+          }
+        });
+  }
+
+  /** Schedules a messagesDeleted notification on the UI thread. */
+  private static void postDeletedNotification(
+      int a, long uid, long did, ArrayList<Integer> ids) {
+    AndroidUtilities.runOnUIThread(
+        () -> {
+          if (SavedConfig.owner(a) != uid) return;
+          TLRPC.Chat chat = did < 0 ? MessagesController.getInstance(a).getChat(-did) : null;
+          long channel = org.telegram.messenger.ChatObject.isChannel(chat) ? -did : 0;
+          org.telegram.messenger.NotificationCenter.getInstance(a)
+              .postNotificationName(
+                  org.telegram.messenger.NotificationCenter.messagesDeleted,
+                  ids,
+                  channel,
+                  false,
+                  false,
+                  false,
+                  0);
+        });
+  }
+
+  /** Snapshot for the separate deleted-messages page: decoded messages in
+   * chronological order plus their sender objects. */
+  public record DeletedData(
+      ArrayList<TLRPC.Message> messages, ArrayList<TLRPC.User> users, ArrayList<TLRPC.Chat> chats) {}
+
+  public static void loadDeleted(
+      int a, long did, java.util.function.Consumer<DeletedData> callback) {
+    if (did == 0 || callback == null) return;
+    SavedArchive archive = get(a);
+    long uid = archive.owner;
+    IO.postRunnable(
+        () -> {
+          DeletedData data =
+              new DeletedData(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+          try {
+            if (SavedConfig.owner(a) == uid && SavedConfig.active(a)) {
+              ArrayList<TLRPC.Message> messages = new ArrayList<>();
+              ArrayList<TLRPC.User> users = new ArrayList<>();
+              ArrayList<TLRPC.Chat> chats = new ArrayList<>();
+              HashSet<Long> seenUsers = new HashSet<>();
+              HashSet<Long> seenChats = new HashSet<>();
+              try (Cursor c =
+                  archive.helper
+                      .getReadableDatabase()
+                      .query(
+                          "deleted",
+                          new String[] {"data", "path", "sender", "mid"},
+                          "did=?",
+                          new String[] {"" + did},
+                          null,
+                          null,
+                          "date ASC,mid ASC")) {
+                while (c.moveToNext()) {
+                  int mid = c.getInt(3);
+                  if (archive.discarded.contains(key(did, mid))) continue;
+                  TLRPC.Message m = decode(c.getBlob(0), uid);
+                  if (m == null) continue;
+                  m.dialog_id = did;
+                  m.unread = false;
+                  m.media_unread = false;
+                  if (!c.isNull(1)) m.attachPath = c.getString(1);
+                  messages.add(m);
+                  if (!c.isNull(2) && m.from_id != null) {
+                    SerializedData in = new SerializedData(c.getBlob(2));
+                    try {
+                      int magic = in.readInt32(false);
+                      long senderId = DialogObject.getPeerDialogId(m.from_id);
+                      if (senderId > 0) {
+                        TLRPC.User u = TLRPC.User.TLdeserialize(in, magic, false);
+                        if (u != null && seenUsers.add(u.id)) users.add(u);
+                      } else if (senderId < 0) {
+                        TLRPC.Chat chat = TLRPC.Chat.TLdeserialize(in, magic, false);
+                        if (chat != null && seenChats.add(chat.id)) chats.add(chat);
+                      }
+                    } finally {
+                      in.cleanup();
+                    }
+                  }
+                }
+              }
+              data = new DeletedData(messages, users, chats);
+            }
+          } catch (Exception e) {
+            FileLog.e(e);
+          }
+          DeletedData result = data;
+          AndroidUtilities.runOnUIThread(
+              () -> {
+                if (SavedConfig.owner(a) == uid) callback.accept(result);
+              });
+        });
+  }
+
+  /** Remove a single archived deletion (from the deleted-messages page). */
+  public static void deleteOne(int a, long did, int mid, Runnable complete) {
+    if (did == 0 || mid == 0) return;
+    SavedArchive archive = get(a);
+    long uid = archive.owner;
+    IO.postRunnable(
+        () -> {
+          try {
+            if (SavedConfig.owner(a) != uid) return;
+            SQLiteDatabase db = archive.helper.getWritableDatabase();
+            String path = null;
+            try (Cursor c =
+                db.query(
+                    "deleted",
+                    new String[] {"path"},
+                    "did=? AND mid=?",
+                    new String[] {"" + did, "" + mid},
+                    null,
+                    null,
+                    null)) {
+              if (c.moveToFirst() && !c.isNull(0)) path = c.getString(0);
+            }
+            if (path != null) {
+              try {
+                archive.deleteOwned(path);
+              } catch (Exception e) {
+                FileLog.e(e);
+              }
+            }
+            db.delete("deleted", "did=? AND mid=?", new String[] {"" + did, "" + mid});
+            String k = key(did, mid);
+            archive.discarded.add(k);
+            archive.known.remove(k);
+            ArrayList<Integer> ids = new ArrayList<>();
+            ids.add(mid);
+            postDeletedNotification(a, uid, did, ids);
           } catch (Exception e) {
             FileLog.e(e);
           } finally {
@@ -737,7 +862,7 @@ public final class SavedArchive {
       boolean isTopic,
       boolean serverEnd,
       Runnable resume) {
-    if (merged.get() || !SavedConfig.active(a) || !SavedConfig.deletedVisible(a, did)) return false;
+    if (merged.get() || !SavedConfig.active(a)) return false;
     SavedArchive archive = get(a);
     long uid = archive.owner;
     IO.postRunnable(

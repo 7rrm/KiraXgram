@@ -1054,6 +1054,9 @@
     <string name="X5SavedViewDeleted">View Deleted</string>
     <string name="X5SavedClearDeleted">Clear Deleted</string>
     <string name="X5SavedClearDeletedConfirm">Permanently remove the saved deleted messages in this chat? This cannot be undone.</string>
+    <string name="X5SavedDeletedMessagesCount">Deleted messages (%d)</string>
+    <string name="X5SavedNoDeleted">No deleted messages</string>
+    <string name="X5SavedDeleteOneConfirm">Permanently remove this saved deleted message? This cannot be undone.</string>
     <string name="X5SavedClearAll">Clear messages database</string>
     <string name="X5SavedClearInfo">Only this account’s feature-owned archive copies are affected. Media cleanup removes its copied photo folders too; original Telegram downloads and gallery files are untouched.</string>
     <string name="X5SavedClearConfirm">Permanently remove these local archive copies? This cannot be undone and does not delete any server messages.</string>
