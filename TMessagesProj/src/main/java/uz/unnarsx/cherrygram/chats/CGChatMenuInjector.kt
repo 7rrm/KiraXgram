@@ -59,6 +59,8 @@ import uz.unnarsx.cherrygram.core.ui.mainTabs.MainTabsManager
 import uz.unnarsx.cherrygram.donates.DonatesManager
 import uz.unnarsx.cherrygram.helpers.CreateQRSheet
 import uz.unnarsx.cherrygram.helpers.QRCodeSheet
+import uz.unnarsx.cherrygram.saved.SavedArchive
+import uz.unnarsx.cherrygram.saved.SavedConfig
 import kotlin.math.abs
 
 // I've created this so CG features can be injected in a source file with 1 line only (maybe)
@@ -85,7 +87,8 @@ object CGChatMenuInjector {
         headerItem: ActionBarMenuItem,
         currentChat: TLRPC.Chat?,
         currentUser: TLRPC.User?,
-        secretChat: Boolean
+        secretChat: Boolean,
+        account: Int
     ) {
         val requireBiometrics = CherrygramPrivacyConfig.askBiometricsToOpenChat && !secretChat
         val isAnyButtonEnabled = requireBiometrics || CherrygramChatsConfig.shortcut_JumpToBegin
@@ -145,6 +148,23 @@ object CGChatMenuInjector {
             R.drawable.msg_language,
             "Telegram Browser"
         )
+
+        val savedDialogId = chatActivity.getDialogId()
+        if (savedDialogId != 0L
+            && SavedConfig.active(account)
+            && SavedArchive.hasDeleted(account, savedDialogId)
+        ) {
+            headerItem.lazilyAddSubItem(
+                ChatActivityHelper.OPTION_VIEW_DELETED,
+                R.drawable.msg_view_file,
+                getString(R.string.X5SavedViewDeleted)
+            )
+            headerItem.lazilyAddSubItem(
+                ChatActivityHelper.OPTION_CLEAR_DELETED,
+                R.drawable.msg_clear,
+                getString(R.string.X5SavedClearDeleted)
+            )
+        }
 
     }
 

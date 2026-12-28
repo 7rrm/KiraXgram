@@ -65,6 +65,16 @@ public final class SavedConfig {
     return access(a) && selected(a, ENABLE);
   }
 
+  /** Per-dialog "View Deleted" toggle: archived deletions are injected into a
+   * chat only when the user explicitly enabled them for that dialog. */
+  public static boolean deletedVisible(int a, long did) {
+    return did != 0 && prefs(a).getBoolean("show_deleted_" + did, false);
+  }
+
+  public static void deletedVisible(int a, long did, boolean value) {
+    if (did != 0 && access(a)) prefs(a).edit().putBoolean("show_deleted_" + did, value).apply();
+  }
+
   public static void set(int a, String k, boolean b) {
     if (access(a)) prefs(a).edit().putBoolean(k, b).apply();
   }

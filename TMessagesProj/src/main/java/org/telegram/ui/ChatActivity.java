@@ -4902,7 +4902,7 @@ public class ChatActivity extends BaseFragment implements
                 }
             }
 
-            CGChatMenuInjector.INSTANCE.injectCherrygramShortcuts(ChatActivity.this, headerItem, currentChat, currentUser, currentEncryptedChat != null);
+            CGChatMenuInjector.INSTANCE.injectCherrygramShortcuts(ChatActivity.this, headerItem, currentChat, currentUser, currentEncryptedChat != null, currentAccount);
 
             if (currentChat != null && (ChatObject.isChannel(currentChat) || currentChat.gigagroup || currentChat.megagroup) && (currentChat.creator || currentChat.admin_rights != null)) {
                 CGChatMenuInjector.INSTANCE.injectAdminShortcuts(headerItem, currentChat);
@@ -17130,6 +17130,14 @@ public class ChatActivity extends BaseFragment implements
         return () -> getMessagesController().doDeleteShowOnceTask(taskId, dialog_id, messageObject.getId());
     }
 
+    public void reloadChatForSavedDeleted() {
+        startLoadFromMessageId = 0;
+        startLoadFromDate = 0;
+        clearChatData(true);
+        waitingForLoad.add(lastLoadIndex);
+        getMessagesController().loadMessages(dialog_id, mergeDialogId, loadInfo, initialMessagesSize, 0, 0, true, 0, classGuid, 2, 0, chatMode, threadMessageId, replyMaxReadId, lastLoadIndex++, isTopic);
+    }
+
     private void clearChatData(boolean full) {
         releaseNewsAnchor();
         if (newsPreviewShown) {
@@ -28514,7 +28522,7 @@ public class ChatActivity extends BaseFragment implements
                 ArrayList<Integer> remove = new ArrayList<>();
                 for (int mid : copy) {
                     MessageObject m = messagesDict[0].get(mid);
-                    if (uz.unnarsx.cherrygram.saved.SavedArchive.isDeleted(currentAccount, dialog_id, mid)) {
+                    if (uz.unnarsx.cherrygram.saved.SavedArchive.isDeleted(currentAccount, dialog_id, mid) && uz.unnarsx.cherrygram.saved.SavedConfig.deletedVisible(currentAccount, dialog_id)) {
                         if (m != null) { m.deleted = false; m.forceUpdate = true; }
                     } else remove.add(mid);
                 }

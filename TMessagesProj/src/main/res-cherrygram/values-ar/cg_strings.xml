@@ -999,6 +999,9 @@
     <string name="X5SavedUnlimited">معطّل — دون حذف تلقائي</string>
     <string name="X5SavedLimitInfo">عند تجاوز أرشيف الحساب ونسخ وسائطه هذا الحجم، تُحذف أقدم الرسائل المحفوظة ونسخ وسائطها أولًا. الحذف نهائي. معطّل افتراضيًا، ولا يمس ذاكرة Telegram المؤقتة أو صور المعرض.</string>
     <string name="X5SavedClearMedia">مسح قاعدة بيانات الوسائط</string>
+    <string name="X5SavedViewDeleted">عرض المحذوفات</string>
+    <string name="X5SavedClearDeleted">مسح المحذوفات</string>
+    <string name="X5SavedClearDeletedConfirm">حذف رسائل هذه المحادثة المحذوفة المحفوظة نهائيًا؟ لا يمكن التراجع.</string>
     <string name="X5SavedClearAll">مسح قاعدة بيانات الرسائل</string>
     <string name="X5SavedClearInfo">التنظيف يخص نسخ أرشيف هذه الميزة لهذا الحساب فقط. يشمل تنظيف الوسائط مجلدات صورها المنسوخة، ولا يمس تنزيلات Telegram الأصلية أو ملفات المعرض.</string>
     <string name="X5SavedClearConfirm">هل تريد مسح نسخ الأرشيف المحلية نهائيًا؟ لا يمكن التراجع، ولا يُحذف أي شيء من رسائل الخادم.</string>

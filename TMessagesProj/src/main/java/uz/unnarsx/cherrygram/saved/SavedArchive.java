@@ -169,6 +169,86 @@ public final class SavedArchive {
         });
   }
 
+  public static boolean hasDeleted(int a, long did) {
+    if (did == 0 || !SavedConfig.active(a)) return false;
+    String prefix = did + ":";
+    for (String key : get(a).known) if (key.startsWith(prefix)) return true;
+    return false;
+  }
+
+  /** Per-dialog "Clear Deleted": remove this dialog's archive rows and owned files. */
+  public static void clearDialog(int a, long did, Runnable complete) {
+    if (did == 0) return;
+    SavedArchive archive = get(a);
+    long uid = archive.owner;
+    IO.postRunnable(
+        () -> {
+          ArrayList<Integer> ids = new ArrayList<>();
+          try {
+            if (SavedConfig.owner(a) != uid) return;
+            SQLiteDatabase db = archive.helper.getWritableDatabase();
+            ArrayList<String> paths = new ArrayList<>();
+            try (Cursor c =
+                db.query(
+                    "deleted",
+                    new String[] {"mid", "path"},
+                    "did=?",
+                    new String[] {"" + did},
+                    null,
+                    null,
+                    null)) {
+              while (c.moveToNext()) {
+                ids.add(c.getInt(0));
+                if (!c.isNull(1)) paths.add(c.getString(1));
+              }
+            }
+            if (ids.isEmpty()) return;
+            for (String path : paths) {
+              try {
+                archive.deleteOwned(path);
+              } catch (Exception e) {
+                FileLog.e(e);
+              }
+            }
+            db.beginTransaction();
+            try {
+              db.delete("deleted", "did=?", new String[] {"" + did});
+              db.setTransactionSuccessful();
+            } finally {
+              db.endTransaction();
+            }
+            for (int mid : ids) {
+              String k = key(did, mid);
+              archive.discarded.add(k);
+              archive.known.remove(k);
+            }
+            AndroidUtilities.runOnUIThread(
+                () -> {
+                  if (SavedConfig.owner(a) != uid) return;
+                  TLRPC.Chat chat =
+                      did < 0 ? MessagesController.getInstance(a).getChat(-did) : null;
+                  long channel = org.telegram.messenger.ChatObject.isChannel(chat) ? -did : 0;
+                  org.telegram.messenger.NotificationCenter.getInstance(a)
+                      .postNotificationName(
+                          org.telegram.messenger.NotificationCenter.messagesDeleted,
+                          ids,
+                          channel,
+                          false,
+                          false,
+                          false,
+                          0);
+                });
+          } catch (Exception e) {
+            FileLog.e(e);
+          } finally {
+            AndroidUtilities.runOnUIThread(
+                () -> {
+                  if (SavedConfig.owner(a) == uid && complete != null) complete.run();
+                });
+          }
+        });
+  }
+
   private File[] storageAnchors() {
     return new File[] {
       Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
@@ -657,7 +737,7 @@ public final class SavedArchive {
       boolean isTopic,
       boolean serverEnd,
       Runnable resume) {
-    if (merged.get() || !SavedConfig.active(a)) return false;
+    if (merged.get() || !SavedConfig.active(a) || !SavedConfig.deletedVisible(a, did)) return false;
     SavedArchive archive = get(a);
     long uid = archive.owner;
     IO.postRunnable(

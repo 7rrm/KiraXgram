@@ -102,6 +102,8 @@ import uz.unnarsx.cherrygram.core.configs.backup.BackupHelper;
 import uz.unnarsx.cherrygram.helpers.network.StickersManager;
 import uz.unnarsx.cherrygram.misc.Constants;
 import uz.unnarsx.cherrygram.preferences.helpers.TextFieldAlert;
+import uz.unnarsx.cherrygram.saved.SavedArchive;
+import uz.unnarsx.cherrygram.saved.SavedConfig;
 
 public class ChatActivityHelper extends BaseController {
 
@@ -163,6 +165,8 @@ public class ChatActivityHelper extends BaseController {
     public final static int OPTION_REPLY_WITH_TIMECODE = 2037;
     public final static int OPTION_ADD_TO_NEWS = 2038;
     public final static int OPTION_REMOVE_FROM_NEWS = 2039;
+    public final static int OPTION_VIEW_DELETED = 2040;
+    public final static int OPTION_CLEAR_DELETED = 2041;
     /** Cherrygram chat options constant id's finish */
 
     /** ActionBar options start */
@@ -178,6 +182,19 @@ public class ChatActivityHelper extends BaseController {
             createSearchWithIDAlert(chatActivity);
         } else if (id == OPTION_JUMP_TO_BEGINNING) {
             chatActivity.jumpToDate(2);
+        } else if (id == OPTION_VIEW_DELETED) {
+            long did = chatActivity.getDialogId();
+            SavedConfig.deletedVisible(currentAccount, did, !SavedConfig.deletedVisible(currentAccount, did));
+            chatActivity.reloadChatForSavedDeleted();
+        } else if (id == OPTION_CLEAR_DELETED) {
+            long did = chatActivity.getDialogId();
+            AlertDialog.Builder builder = new AlertDialog.Builder(chatActivity.getParentActivity());
+            builder.setTitle(getString(R.string.X5SavedClearDeleted));
+            builder.setMessage(getString(R.string.X5SavedClearDeletedConfirm));
+            builder.setPositiveButton(getString(R.string.OK), (dialogInterface, w) ->
+                    SavedArchive.clearDialog(currentAccount, did, chatActivity::reloadChatForSavedDeleted));
+            builder.setNegativeButton(getString(R.string.Cancel), null);
+            chatActivity.showDialog(builder.create());
         } else if (id == OPTION_DELETE_ALL_FROM_SELF) {
             chatActivity.getMessageHelper().createDeleteHistoryAlert(chatActivity, currentChat, forumTopic, mergeDialogId, chatActivity.getResourceProvider());
         } else if (id == OPTION_UPGRADE_GROUP) {
