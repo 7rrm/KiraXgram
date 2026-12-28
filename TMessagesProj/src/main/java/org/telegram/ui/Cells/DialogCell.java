@@ -6090,7 +6090,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         if (message == null || customDialog != null || useFromUserAsAvatar || !CherrygramAppearanceConfig.INSTANCE.getSenderMiniAvatars()) {
             return false;
         }
-        Object peer = message.getFromPeerObject();
+        TLObject peer = message.getFromPeerObject();
         if (!(peer instanceof TLRPC.User) && !(peer instanceof TLRPC.Chat)) {
             return false;
         }
