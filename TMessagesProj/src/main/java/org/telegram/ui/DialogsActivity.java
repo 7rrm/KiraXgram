@@ -118,6 +118,8 @@ import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.AutoProxyController;
+import com.tele.auravpn.AuraVpn;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessageObject;
@@ -530,6 +532,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private ActionBarMenuItem doneItem;
     private ProxyDrawable proxyDrawable;
     private ActionBarMenuSubItem proxyMenuSubItem;
+    private static final int X5_VPN_CONSENT_REQUEST = 7118;
+    private ActionBarMenuSubItem x5AutoProxyMenuSubItem, x5VpnMenuSubItem;
+    private ProxyDrawable x5AutoProxyDrawable, x5VpnDrawable;
+    private boolean x5VpnOn;
+    private String x5VpnText;
+    private Runnable x5VpnUnwatch;
     private HintView2 storyHint;
     private HintView2 storyPremiumHint;
     private boolean canShowStoryHint;
@@ -3289,6 +3297,19 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             proxyMenuSubItem.setItemHeight(56);
             proxyMenuSubItem.setTextAndIcon(getString(R.string.MenuProxyTitle), 0, proxyDrawable);
             proxyMenuSubItem.setContentDescription(getString(R.string.ProxySettings));
+
+            x5AutoProxyDrawable = new ProxyDrawable(context);
+            x5AutoProxyMenuSubItem = new ActionBarMenuSubItem(context, false, true, resourceProvider);
+            x5AutoProxyMenuSubItem.setItemHeight(56);
+            x5AutoProxyMenuSubItem.setTextAndIcon(getString(R.string.cg_X5ProxyRow), 0, x5AutoProxyDrawable);
+            x5AutoProxyMenuSubItem.setContentDescription(getString(R.string.cg_X5ProxyRow));
+
+            x5VpnDrawable = new ProxyDrawable(context);
+            x5VpnMenuSubItem = new ActionBarMenuSubItem(context, false, true, resourceProvider);
+            x5VpnMenuSubItem.setItemHeight(56);
+            x5VpnMenuSubItem.setTextAndIcon(getString(R.string.cg_x5vpn_row_title), 0, x5VpnDrawable);
+            x5VpnMenuSubItem.setContentDescription(getString(R.string.cg_x5vpn_row_title));
+            x5VpnOn = AuraVpn.isOn(context);
 
             passcodeItem = menu.addItem(1, R.drawable.outline_header_lock_24);
             passcodeItem.setContentDescription(getString(R.string.AccDescrPasscodeLock));
@@ -7218,6 +7239,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onResume() {
         super.onResume();
+        x5VpnUnwatch =
+            AuraVpn.watch(
+                getContext(),
+                (on, text) -> {
+                    x5VpnOn = on;
+                    x5VpnText = text;
+                    updateX5ProxyMenuItems(true);
+                });
         listViewTick();
         if (dialogStoriesCell != null) {
             dialogStoriesCell.onResume();
@@ -7451,6 +7480,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public void onPause() {
+        if (x5VpnUnwatch != null) {
+            x5VpnUnwatch.run();
+            x5VpnUnwatch = null;
+        }
         if (x5HeaderEditing) x5SetHeaderEditing(false);
     
         super.onPause();
@@ -10710,6 +10743,43 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         final boolean connected = currentConnectionState == ConnectionsManager.ConnectionStateConnected || currentConnectionState == ConnectionsManager.ConnectionStateUpdating;
         proxyMenuSubItem.setSubtext(getString(proxyEnabled ? (connected ? R.string.MenuProxyConnected : R.string.MenuProxyConnecting) : R.string.MenuProxyDisabled));
         proxyDrawable.setConnected(proxyEnabled, connected, animated);
+        updateX5ProxyMenuItems(animated);
+    }
+
+    private void updateX5ProxyMenuItems(boolean animated) {
+        if (x5AutoProxyMenuSubItem == null || x5VpnMenuSubItem == null) {
+            return;
+        }
+        boolean connected =
+            currentConnectionState == ConnectionsManager.ConnectionStateConnected
+                || currentConnectionState == ConnectionsManager.ConnectionStateUpdating;
+        boolean auto = AutoProxyController.isEnabled();
+        x5AutoProxyMenuSubItem.setSubtext(
+            getString(auto ? R.string.MenuProxyConnected : R.string.MenuProxyDisabled));
+        x5AutoProxyDrawable.setConnected(auto, auto && connected, animated);
+        x5VpnMenuSubItem.setSubtext(
+            x5VpnText != null
+                ? x5VpnText
+                : getString(
+                    x5VpnOn ? R.string.cg_x5vpn_status_ready : R.string.cg_x5vpn_status_off));
+        x5VpnDrawable.setConnected(x5VpnOn, x5VpnOn, animated);
+    }
+
+    @Override
+    public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
+        super.onActivityResultFragment(requestCode, resultCode, data);
+        if (requestCode == X5_VPN_CONSENT_REQUEST) {
+            if (resultCode == Activity.RESULT_OK) {
+                x5VpnOn = true;
+                x5VpnText = getString(R.string.cg_x5vpn_status_checking);
+                AuraVpn.start(
+                    getContext(), LocaleController.getInstance().getCurrentLocale().getLanguage());
+            } else {
+                x5VpnOn = false;
+                x5VpnText = null;
+            }
+            updateX5ProxyMenuItems(true);
+        }
     }
 
     private AnimatorSet doneItemAnimator;
@@ -14059,6 +14129,46 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             // always listed: a disabled proxy only changes its subtitle (see updateProxyButton)
             io.addGap();
             io.add(proxyMenuSubItem);
+
+            if (x5AutoProxyMenuSubItem != null) {
+                ThemeBind.textColor(x5AutoProxyMenuSubItem.subtextView, Theme.key_groupcreate_sectionText, getResourceProvider());
+                x5AutoProxyMenuSubItem.setOnClickListener(
+                    v -> {
+                        AutoProxyController.setEnabled(!AutoProxyController.isEnabled());
+                        updateX5ProxyMenuItems(true);
+                    });
+                io.add(x5AutoProxyMenuSubItem);
+            }
+
+            if (x5VpnMenuSubItem != null) {
+                ThemeBind.textColor(x5VpnMenuSubItem.subtextView, Theme.key_groupcreate_sectionText, getResourceProvider());
+                x5VpnMenuSubItem.setOnClickListener(
+                    v -> {
+                        if (!AuraVpn.isSupported()) {
+                            return;
+                        }
+                        if (x5VpnOn) {
+                            AuraVpn.stop(getContext());
+                            x5VpnOn = false;
+                            x5VpnText = getString(R.string.cg_x5vpn_status_stopping);
+                            updateX5ProxyMenuItems(true);
+                        } else {
+                            Intent consent = AuraVpn.consent(getContext());
+                            if (consent != null) {
+                                io.dismiss();
+                                startActivityForResult(consent, X5_VPN_CONSENT_REQUEST);
+                            } else {
+                                x5VpnOn = true;
+                                x5VpnText = getString(R.string.cg_x5vpn_status_checking);
+                                AuraVpn.start(
+                                    getContext(),
+                                    LocaleController.getInstance().getCurrentLocale().getLanguage());
+                                updateX5ProxyMenuItems(true);
+                            }
+                        }
+                    });
+                io.add(x5VpnMenuSubItem);
+            }
         }
 
         io.show();

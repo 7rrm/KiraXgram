@@ -70,7 +70,7 @@ object CherrygramAppearanceConfig {
     const val GLASS_MODE_MEDIUM = 1
     const val GLASS_MODE_STRONG = 2
     const val GLASS_MODE_AUTO = 3
-    var glassMode by sharedPreferences.int("AP_GlassMode", GLASS_MODE_AUTO)
+    var glassMode by sharedPreferences.int("AP_GlassMode", GLASS_MODE_STRONG)
     var glassBlurEnabled by sharedPreferences.boolean("AP_GlassBlurEnabled", false)
     /** Appearance finish */
 
