@@ -182,6 +182,8 @@
     <string name="AP_CenterTitle">توسيط العنوان</string>
     <string name="AP_CenterTitle_AdaptiveWidth">عرض متكيّف للفقاعة</string>
     <string name="AP_HideSearchBar">إخفاء شريط البحث في المحادثات</string>
+    <string name="AP_DisableAds">تعطيل الإعلانات</string>
+    <string name="AP_DisableAds_Desc">الرسائل الممولة لن تُطلب ولن تظهر</string>
     <string name="AP_DisableDividers">تعطيل الفواصل</string>
     <string name="AP_SystemFonts">خطوط النظام</string>
     <string name="CP_Snowflakes_Header">ندف الثلج</string>

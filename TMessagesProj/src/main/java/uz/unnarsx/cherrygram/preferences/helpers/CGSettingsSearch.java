@@ -148,6 +148,7 @@ public class CGSettingsSearch {
         row("doubleTapToSeek", R.string.CP_VideoSeekDuration, null);
         row("notificationSound", R.string.NotificationsSound, R.string.SettingsNotifications);
         row("inChatVibration", R.string.CP_VibrateInChats, R.string.SettingsNotifications);
+        row("disableAds", R.string.AP_DisableAds, R.string.FilterChats);
 
         screen(DeepLinksRepo.CG_Messages, R.string.MessagesSettings, R.drawable.settings_chats_filled_solar);
         row("directShare", R.string.DirectShare, R.string.AP_Header_Appearance);

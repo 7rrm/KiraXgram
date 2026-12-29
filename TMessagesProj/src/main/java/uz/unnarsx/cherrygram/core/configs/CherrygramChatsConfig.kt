@@ -90,6 +90,7 @@ object CherrygramChatsConfig: CoroutineScope by CoroutineScope(
 
     var customChatForSavedMessages by sharedPreferences.boolean("CP_CustomChatForSavedMessages", false)
     var hideKeyboardOnScrollIntensity by sharedPreferences.int("CP_HideKeyboardOnScrollIntensity", 5)
+    var disableAds by sharedPreferences.boolean("CP_DisableAds", true)
 
     /** Actions start */
     var autoQuoteReplies by sharedPreferences.boolean("CP_AutoQuoteReplies", false)

@@ -33,9 +33,9 @@ object CherrygramAppearanceConfig {
     private val sharedPreferences: SharedPreferences = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE)
 
     /** Header start */
-    var alternateChatsHeader by sharedPreferences.boolean("X5_AlternateChatsHeader", false)
+    var alternateChatsHeader by sharedPreferences.boolean("X5_AlternateChatsHeader", true)
     var centerTitle by sharedPreferences.boolean("AP_CenterTitle", true)
-    var hideSearchFiled by sharedPreferences.boolean("AP_HideSearchField", true)
+    var hideSearchFiled by sharedPreferences.boolean("AP_HideSearchField", false)
     var drawSnowInActionBar by sharedPreferences.boolean("AP_DrawSnowInActionBar2026", true)
     /** Header finish */
 
@@ -59,7 +59,7 @@ object CherrygramAppearanceConfig {
     var oneUI_SwitchStyle by sharedPreferences.boolean("AP_OneUI_SwitchStyle", true)
     var disableDividers by sharedPreferences.boolean("AP_DisableDividers", true)
     var iosSections by sharedPreferences.boolean("AP_IOSSections", false)
-    var senderMiniAvatars by sharedPreferences.boolean("AP_SenderMiniAvatars", false)
+    var senderMiniAvatars by sharedPreferences.boolean("AP_SenderMiniAvatars", true)
 
     const val GLARE_EFFECTS_DISABLE = 0
     const val GLARE_EFFECTS_DEFAULT = 1

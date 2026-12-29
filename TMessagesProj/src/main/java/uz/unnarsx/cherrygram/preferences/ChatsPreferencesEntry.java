@@ -81,6 +81,7 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
     private final int ghostRow = 34;
     private final int savedMessagesRow = 35;
     private final int selfDestructMediaRow = 36;
+    private final int disableAdsRow = 37;
     private boolean expandedHeaderSettingsSection = false;
     private boolean expandedBottomBarSettingsSection = false;
 
@@ -247,6 +248,12 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
                 R.drawable.burn_solar,
                 SettingsHelper.applyProSpan(getString(R.string.X5BurnTitle), getResourceProvider()),
                 getString(R.string.X5BurnDescription), true).slug("self_destruct_media"));
+        items.add(UItem.asShadow(null));
+
+        items.add(SettingsHelper.asSwitchCG(disableAdsRow, getString(R.string.AP_DisableAds), getString(R.string.AP_DisableAds_Desc))
+                .setChecked(CherrygramChatsConfig.INSTANCE.getDisableAds())
+                .slug("disableAds")
+        );
         items.add(UItem.asShadow(null));
 
         items.add(SettingsHelper.asSwitchCG(customChatRow, getString(R.string.EP_CustomChat), getString(R.string.EP_CustomChat_Desc))
@@ -434,6 +441,9 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
             presentFragment(new SavedMessagesPreferencesEntry());
         } else if (item.id == selfDestructMediaRow) {
             presentFragment(new SelfDestructMediaPreferencesEntry());
+        } else if (item.id == disableAdsRow) {
+            CherrygramChatsConfig.INSTANCE.setDisableAds(!CherrygramChatsConfig.INSTANCE.getDisableAds());
+            SettingsHelper.updateCheckState(view, CherrygramChatsConfig.INSTANCE.getDisableAds());
         } else if (item.id == customChatRow) {
             CherrygramChatsConfig.INSTANCE.setCustomChatForSavedMessages(!CherrygramChatsConfig.INSTANCE.getCustomChatForSavedMessages());
             SettingsHelper.updateCheckState(view, CherrygramChatsConfig.INSTANCE.getCustomChatForSavedMessages());

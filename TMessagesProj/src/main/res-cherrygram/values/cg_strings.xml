@@ -247,6 +247,8 @@
     <string name="AP_CenterTitle">Center title</string>
     <string name="AP_CenterTitle_AdaptiveWidth">Adaptive bubble width</string>
     <string name="AP_HideSearchBar">Hide search bar in chats</string>
+    <string name="AP_DisableAds">Disable ads</string>
+    <string name="AP_DisableAds_Desc">Sponsored messages will not be requested or shown</string>
     <string name="AP_DisableDividers">Disable dividers</string>
     <string name="AP_SystemFonts">System fonts</string>
 
