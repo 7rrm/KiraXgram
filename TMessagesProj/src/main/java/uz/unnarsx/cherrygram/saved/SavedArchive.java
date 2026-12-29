@@ -900,11 +900,13 @@ public final class SavedArchive {
     int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
     Set<Integer> ids = new HashSet<>();
     int earliest = Integer.MAX_VALUE;
+    int latest = Integer.MIN_VALUE;
     for (TLRPC.Message m : res.messages) {
       ids.add(m.id);
       low = Math.min(low, m.id);
       high = Math.max(high, m.id);
       earliest = Math.min(earliest, m.date);
+      latest = Math.max(latest, m.date);
     }
     String where = "did=?";
     ArrayList<String> args = new ArrayList<>();
@@ -923,6 +925,17 @@ public final class SavedArchive {
         if (!serverEnd) {
           where += " AND date>=?";
           args.add("" + earliest);
+          if (type == 4) {
+            // Jump to a date: stay inside the loaded page's date range, or
+            // the newest deletions fake a timeline gap at its end.
+            where += " AND date<=?";
+            args.add("" + latest);
+          }
+        } else {
+          // Beginning of history: never inject deletions newer than this
+          // page, or they become a fake newest tail with a gap below them.
+          where += " AND date<=?";
+          args.add("" + latest);
         }
       } else {
         where += " AND mid>=? AND mid<=?";
