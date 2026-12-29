@@ -899,14 +899,10 @@ public final class SavedArchive {
       boolean serverEnd) {
     int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
     Set<Integer> ids = new HashSet<>();
-    int earliest = Integer.MAX_VALUE;
-    int latest = Integer.MIN_VALUE;
     for (TLRPC.Message m : res.messages) {
       ids.add(m.id);
       low = Math.min(low, m.id);
       high = Math.max(high, m.id);
-      earliest = Math.min(earliest, m.date);
-      latest = Math.max(latest, m.date);
     }
     String where = "did=?";
     ArrayList<String> args = new ArrayList<>();
@@ -916,38 +912,21 @@ public final class SavedArchive {
       args.add("" + topic);
       if (!isTopic) args.add("" + topic);
     }
-    boolean encrypted = DialogObject.isEncryptedDialog(did);
-    if (serverEnd && type == 0 && max != 0) {
-      where += encrypted ? " AND mid>?" : " AND mid<?";
-      args.add("" + max);
-    } else if (!ids.isEmpty()) {
-      if (max == 0) {
-        if (!serverEnd) {
-          where += " AND date>=?";
-          args.add("" + earliest);
-          if (type == 4) {
-            // Jump to a date: stay inside the loaded page's date range, or
-            // the newest deletions fake a timeline gap at its end.
-            where += " AND date<=?";
-            args.add("" + latest);
-          }
-        } else {
-          // Beginning of history: never inject deletions newer than this
-          // page, or they become a fake newest tail with a gap below them.
-          where += " AND date<=?";
-          args.add("" + latest);
-        }
-      } else {
-        where += " AND mid>=? AND mid<=?";
-        args.add("" + Math.min(low, max));
-        args.add("" + Math.max(high, max));
+    if (!ids.isEmpty()) {
+      // Inject only deletions inside this page's own id range, extended to
+      // the load anchor (max) when one was given. One-sided bounds let the
+      // newest deletions of the whole dialog pile into unrelated pages,
+      // surfacing as a grouped block at the beginning / unread position.
+      int from = low, to = high;
+      if (max != 0) {
+        from = Math.min(from, max);
+        to = Math.max(to, max);
       }
-    } else if (max != 0) {
-      boolean newer = type == 1;
-      where += newer != encrypted ? " AND mid>?" : " AND mid<?";
-      args.add("" + max);
+      where += " AND mid>=? AND mid<=?";
+      args.add("" + from);
+      args.add("" + to);
     }
-    int limit = Math.max(50, Math.min(500, count * 2));
+    int limit = ids.isEmpty() ? 0 : Math.max(50, Math.min(500, count * 2));
     try (Cursor c =
         helper
             .getReadableDatabase()
