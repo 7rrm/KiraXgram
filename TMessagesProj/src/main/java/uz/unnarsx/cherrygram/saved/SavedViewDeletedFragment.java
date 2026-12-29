@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ChatMessageSharedResources;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.LocaleController;
@@ -56,6 +57,8 @@ public class SavedViewDeletedFragment extends BaseFragment {
     private static final int OPTION_DELETE = 3;
 
     private final long dialogId;
+    private final ChatMessageSharedResources sharedResources;
+    private final Theme.ResourcesProvider resourcesProvider;
     private SizeNotifierFrameLayout fragmentView;
     private RecyclerListView listView;
     private LinearLayoutManager layoutManager;
@@ -287,8 +290,13 @@ public class SavedViewDeletedFragment extends BaseFragment {
                 }
             };
 
-    public SavedViewDeletedFragment(long dialogId) {
+    public SavedViewDeletedFragment(
+            long dialogId,
+            ChatMessageSharedResources sharedResources,
+            Theme.ResourcesProvider resourcesProvider) {
         this.dialogId = dialogId;
+        this.sharedResources = sharedResources;
+        this.resourcesProvider = resourcesProvider;
     }
 
     @Override
@@ -332,7 +340,20 @@ public class SavedViewDeletedFragment extends BaseFragment {
                                 });
         searchItem.setSearchFieldHint(getString(R.string.Search));
 
-        fragmentView = new SizeNotifierFrameLayout(context);
+        // This fragment is laid out below the action bar instead of behind it,
+        // so the wallpaper must not reserve action/status bar height again.
+        fragmentView =
+                new SizeNotifierFrameLayout(context) {
+                    @Override
+                    protected boolean isActionBarVisible() {
+                        return false;
+                    }
+
+                    @Override
+                    protected boolean isStatusBarVisible() {
+                        return false;
+                    }
+                };
         fragmentView.setBackgroundImage(
                 Theme.getCachedWallpaper(), Theme.isWallpaperMotion());
 
@@ -586,7 +607,10 @@ public class SavedViewDeletedFragment extends BaseFragment {
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(
                 @NonNull ViewGroup parent, int viewType) {
-            ChatMessageCell cell = new ChatMessageCell(parent.getContext(), currentAccount);
+            ChatMessageCell cell =
+                    new ChatMessageCell(
+                            parent.getContext(), currentAccount, true, sharedResources, resourcesProvider);
+            cell.shouldCheckVisibleOnScreen = false;
             cell.isChat = true;
             cell.setDelegate(delegate);
             return new RecyclerListView.Holder(cell);

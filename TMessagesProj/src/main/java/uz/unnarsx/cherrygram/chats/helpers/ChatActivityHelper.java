@@ -185,7 +185,9 @@ public class ChatActivityHelper extends BaseController {
         } else if (id == OPTION_VIEW_DELETED) {
             long did = chatActivity.getDialogId();
             if (did != 0) {
-                chatActivity.presentFragment(new SavedViewDeletedFragment(did));
+                chatActivity.presentFragment(
+                        new SavedViewDeletedFragment(
+                                did, chatActivity.sharedResources, chatActivity.themeDelegate));
             }
         } else if (id == OPTION_CLEAR_DELETED) {
             long did = chatActivity.getDialogId();
