@@ -379,7 +379,7 @@ public class ProfileMusicCard extends FrameLayout implements NotificationCenter.
     }
 
     @Override
-    public void didReceiveNotification(int id, int account, Object... args) {
+    public void didReceivedNotification(int id, int account, Object... args) {
         updatePlayingState();
     }
 
@@ -390,7 +390,7 @@ public class ProfileMusicCard extends FrameLayout implements NotificationCenter.
                 MessageObject playingObject = MediaController.getInstance().getPlayingMessageObject();
                 if (playingObject != null && playingObject.messageOwner != null &&
                         playingObject.messageOwner.media instanceof TLRPC.TL_messageMediaDocument) {
-                    TLRPC.TL_document document = ((TLRPC.TL_messageMediaDocument) playingObject.messageOwner.media).document;
+                    TLRPC.Document document = ((TLRPC.TL_messageMediaDocument) playingObject.messageOwner.media).document;
                     playing = document != null && document.id == currentDocumentId &&
                             MediaController.getInstance().isPlayingMessage(playingObject) &&
                             !MediaController.getInstance().isMessagePaused();
