@@ -998,6 +998,85 @@ public final class SavedArchive {
     }
   }
 
+  /**
+   * Post-install injection query (exteraless AyuHistoryHook style): archived deletions
+   * whose mid lies inside [from, to]. The page itself is installed by the stock
+   * pipeline untouched, so no snapshot can go stale against newer updates.
+   */
+  public static ArrayList<TLRPC.Message> deletedInRange(
+      int a,
+      long did,
+      long topic,
+      boolean isTopic,
+      int from,
+      int to,
+      java.util.Set<Integer> exclude,
+      ArrayList<TLRPC.User> users,
+      ArrayList<TLRPC.Chat> chats) {
+    ArrayList<TLRPC.Message> out = new ArrayList<>();
+    if (!SavedConfig.active(a) || from > to || (from == 0 && to == 0)) return out;
+    SavedArchive archive = get(a);
+    long owner = archive.owner;
+    String where = "did=?";
+    ArrayList<String> args = new ArrayList<>();
+    args.add("" + did);
+    if (topic != 0) {
+      where += isTopic ? " AND topic=?" : " AND (topic=? OR mid=?)";
+      args.add("" + topic);
+      if (!isTopic) args.add("" + topic);
+    }
+    where += " AND mid>=? AND mid<=?";
+    args.add("" + from);
+    args.add("" + to);
+    try (Cursor c =
+        archive
+            .helper
+            .getReadableDatabase()
+            .query(
+                "deleted",
+                new String[] {"data", "path", "sender", "mid"},
+                where,
+                args.toArray(new String[0]),
+                null,
+                null,
+                "date DESC,mid DESC",
+                "200")) {
+      while (c.moveToNext()) {
+        int mid = c.getInt(3);
+        if ((exclude != null && exclude.contains(mid))
+            || archive.discarded.contains(key(did, mid))) continue;
+        TLRPC.Message m = decode(c.getBlob(0), owner);
+        if (m == null) continue;
+        m.dialog_id = did;
+        m.unread = false;
+        m.media_unread = false;
+        if (!c.isNull(1)) m.attachPath = c.getString(1);
+        archive.known.add(key(did, mid));
+        out.add(m);
+        if (!c.isNull(2) && m.from_id != null) {
+          SerializedData in = new SerializedData(c.getBlob(2));
+          try {
+            int magic = in.readInt32(false);
+            if (m.from_id.user_id != 0) {
+              TLRPC.User u = TLRPC.User.TLdeserialize(in, magic, false);
+              if (u != null && users.stream().noneMatch(v -> v.id == u.id)) users.add(u);
+            } else {
+              TLRPC.Chat chat = TLRPC.Chat.TLdeserialize(in, magic, false);
+              if (chat != null && chats.stream().noneMatch(v -> v.id == chat.id)) chats.add(chat);
+            }
+          } finally {
+            in.cleanup();
+          }
+        }
+      }
+    } catch (Exception e) {
+      FileLog.e(e);
+    }
+    out.sort(
+        (x, y) -> x.date == y.date ? Integer.compare(y.id, x.id) : Integer.compare(y.date, x.date));
+    return out;
+  }
+
   public static boolean historyEnd(TLRPC.messages_Messages res, boolean serverEnd) {
     Boolean more = moreHistory.remove(res);
     return serverEnd && !Boolean.TRUE.equals(more);

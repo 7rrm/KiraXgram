@@ -22510,6 +22510,142 @@ public class ChatActivity extends BaseFragment implements
         }
     }
 
+    // Donor-style (exteraless AyuHistoryHook) post-install injection: the stock page
+    // is already installed; archived deletions inside its id range are appended
+    // through didReceiveNewMessages from the storage queue, never by deferring the page.
+    private void x5SavedHookDeletedHistory(ArrayList<MessageObject> messArr, int loadType, boolean isCachePage, int loadedMaxId) {
+        if (chatMode != 0 || !uz.unnarsx.cherrygram.saved.SavedConfig.active(currentAccount)) {
+            return;
+        }
+        int from = 0, to = 0;
+        int minId = Integer.MAX_VALUE, maxId = Integer.MIN_VALUE;
+        boolean hasRange = false;
+        for (int a = 0; a < messArr.size(); a++) {
+            MessageObject obj = messArr.get(a);
+            if (obj.isSending() || obj.getId() == 0) {
+                continue;
+            }
+            minId = Math.min(minId, obj.getId());
+            maxId = Math.max(maxId, obj.getId());
+            hasRange = true;
+        }
+        if (hasRange) {
+            from = minId;
+            to = maxId;
+            if (loadedMaxId != 0) {
+                from = Math.min(from, loadedMaxId);
+                to = Math.max(to, loadedMaxId);
+            }
+            if (currentEncryptedChat == null) {
+                TLRPC.Dialog dialog = getMessagesController().getDialog(dialog_id);
+                if (dialog != null && dialog.top_message == to) {
+                    to = Integer.MAX_VALUE;
+                }
+            }
+        } else {
+            if (isCachePage || loadType == 1 || currentEncryptedChat != null) {
+                return;
+            }
+            int minLoaded = Integer.MAX_VALUE;
+            for (int a = 0; a < messages.size(); a++) {
+                MessageObject obj = messages.get(a);
+                if (!obj.isSending() && obj.getId() > 0) {
+                    minLoaded = Math.min(minLoaded, obj.getId());
+                }
+            }
+            if (minLoaded == Integer.MAX_VALUE) {
+                return;
+            }
+            from = 0;
+            to = minLoaded;
+        }
+        if (from == 0 && to == 0) {
+            return;
+        }
+        final long hookDialogId = dialog_id;
+        final long hookTopic = threadMessageId;
+        final boolean hookIsTopic = isTopic;
+        final int hookFrom = from;
+        final int hookTo = to;
+        final int hookLoadType = loadType;
+        final java.util.HashSet<Integer> excludeIds = new java.util.HashSet<>();
+        for (int a = 0; a < messArr.size(); a++) {
+            excludeIds.add(messArr.get(a).getId());
+        }
+        getMessagesStorage().getStorageQueue().postRunnable(() -> {
+            ArrayList<TLRPC.User> fetchedUsers = new ArrayList<>();
+            ArrayList<TLRPC.Chat> fetchedChats = new ArrayList<>();
+            ArrayList<TLRPC.Message> deletedMessages = uz.unnarsx.cherrygram.saved.SavedArchive.deletedInRange(
+                currentAccount, hookDialogId, hookTopic, hookIsTopic, hookFrom, hookTo, excludeIds, fetchedUsers, fetchedChats);
+            if (deletedMessages.isEmpty()) {
+                return;
+            }
+            ArrayList<Long> missingUsers = new ArrayList<>();
+            for (TLRPC.User user : fetchedUsers) {
+                if (getMessagesController().getUser(user.id) == null) {
+                    missingUsers.add(user.id);
+                }
+            }
+            if (!missingUsers.isEmpty()) {
+                try {
+                    getMessagesStorage().getUsersInternal(missingUsers, fetchedUsers);
+                } catch (Exception e) {
+                    FileLog.e(e);
+                }
+            }
+            ArrayList<Long> missingChats = new ArrayList<>();
+            for (TLRPC.Chat chat : fetchedChats) {
+                if (getMessagesController().getChat(chat.id) == null) {
+                    missingChats.add(chat.id);
+                }
+            }
+            if (!missingChats.isEmpty()) {
+                try {
+                    getMessagesStorage().getChatsInternal(TextUtils.join(",", missingChats), fetchedChats);
+                } catch (Exception e) {
+                    FileLog.e(e);
+                }
+            }
+            LongSparseArray<TLRPC.User> usersDict = new LongSparseArray<>();
+            for (TLRPC.User user : fetchedUsers) {
+                usersDict.put(user.id, user);
+            }
+            LongSparseArray<TLRPC.Chat> chatsDict = new LongSparseArray<>();
+            for (TLRPC.Chat chat : fetchedChats) {
+                chatsDict.put(chat.id, chat);
+            }
+            ArrayList<MessageObject> objects = new ArrayList<>();
+            for (TLRPC.Message message : deletedMessages) {
+                objects.add(new MessageObject(currentAccount, message, usersDict, chatsDict, true, false));
+            }
+            android.util.SparseArray<MessageObject> byId = new android.util.SparseArray<>();
+            for (MessageObject obj : objects) {
+                byId.put(obj.getId(), obj);
+            }
+            for (MessageObject obj : objects) {
+                if (obj.messageOwner.reply_to != null) {
+                    MessageObject candidate = byId.get(obj.messageOwner.reply_to.reply_to_msg_id);
+                    if (candidate != null) {
+                        obj.messageOwner.replyMessage = candidate.messageOwner;
+                        obj.replyMessageObject = candidate;
+                    }
+                }
+            }
+            if (hookLoadType == 1) {
+                objects.sort((x, y) -> x.messageOwner.date == y.messageOwner.date ? Integer.compare(x.getId(), y.getId()) : Integer.compare(x.messageOwner.date, y.messageOwner.date));
+            } else {
+                objects.sort((x, y) -> x.messageOwner.date == y.messageOwner.date ? Integer.compare(y.getId(), x.getId()) : Integer.compare(y.messageOwner.date, x.messageOwner.date));
+            }
+            AndroidUtilities.runOnUIThread(() -> {
+                if (isFinished || fragmentView == null) {
+                    return;
+                }
+                getNotificationCenter().postNotificationName(NotificationCenter.didReceiveNewMessages, hookDialogId, objects, false, 0);
+                getNotificationCenter().postNotificationName(NotificationCenter.replyMessagesDidLoad, hookDialogId, objects, null);
+            });
+        });
+    }
+
     private void didReceivedNotification_messagesDidLoad(int id, int account, final Object... args) {
         int guid = (Integer) args[10];
         if (guid != classGuid) {
@@ -23712,6 +23848,7 @@ public class ChatActivity extends BaseFragment implements
             getMessagesController().loadMessages(dialog_id, mergeDialogId, false, 50, 0, 0, load_type == 2 && !cacheEndReached[0], minDate[0], classGuid, 0, 0, chatMode, threadMessageId, replyMaxReadId, lastLoadIndex++, isTopic);
         }
         checkScrollForLoad(false);
+        x5SavedHookDeletedHistory(messArr, load_type, isCache, loaded_max_id);
 
         if (postponedScroll && !fakePostponedScroll) {
             if (!universalNotify && chatAdapter != null) {
@@ -24041,6 +24178,10 @@ public class ChatActivity extends BaseFragment implements
                         }
                     }
                     FileLog.d("ChatActivity didReceiveNewMessages return: opened scheduled messages");
+                    return;
+                }
+                if (!arr.isEmpty() && uz.unnarsx.cherrygram.saved.SavedArchive.isDeleted(arr.get(0))) {
+                    processNewMessages(arr, false);
                     return;
                 }
                 if (!scheduled) {
@@ -27676,7 +27817,14 @@ public class ChatActivity extends BaseFragment implements
         if (justCreatedTopic) {
             forwardEndReached[0] = true;
         }
-        if (!forwardEndReached[0]) {
+        boolean hasX5SavedDeleted = false;
+        for (int a = 0; a < arr.size(); a++) {
+            if (uz.unnarsx.cherrygram.saved.SavedArchive.isDeleted(arr.get(a))) {
+                hasX5SavedDeleted = true;
+                break;
+            }
+        }
+        if (!forwardEndReached[0] && !hasX5SavedDeleted) {
             int currentMaxDate = Integer.MIN_VALUE;
 
             for (int a = 0; a < arr.size(); a++) {
@@ -28135,7 +28283,7 @@ public class ChatActivity extends BaseFragment implements
                         newMentionsCount++;
                     }
                 }
-                if (!isAd) {
+                if (!isAd && !uz.unnarsx.cherrygram.saved.SavedArchive.isDeleted(obj)) {
                     newUnreadMessageCount++;
                 }
                 if (obj.type == 10 || obj.type == MessageObject.TYPE_ACTION_PHOTO) {
@@ -28188,7 +28336,7 @@ public class ChatActivity extends BaseFragment implements
                 } else {
                     diff = 0;
                 }
-                if (!isAd) {
+                if (!isAd && !hasX5SavedDeleted) {
                     if (lastVisible == 0 && diff <= AndroidUtilities.dp(5) && !hasDraftsReplaces || hasFromMe) {
                         newUnreadMessageCount = 0;
                         if (!firstLoading && chatMode != MODE_SCHEDULED) {
