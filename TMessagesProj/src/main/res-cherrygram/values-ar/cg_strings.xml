@@ -203,6 +203,8 @@
     <string name="CG_NewProfileDesign_Desc">يملأ لون الملف الشاشة بالكامل، وتتكيف البطاقات والنصوص والأيقونات معه.</string>
     <string name="CP_RoundProfileActions">أزرار دائرية للملف الشخصي</string>
     <string name="CP_RoundProfileActions_Desc">عرض الأزرار تحت الاسم بشكل دوائر مع تسميات أسفلها، مثل iOS.</string>
+    <string name="CP_ProfileMusicCard">بطاقة موسيقى الملف الشخصي</string>
+    <string name="CP_ProfileMusicCard_Desc">عرض الموسيقى المحفوظة كبطاقة فوق معاينة القناة بدلاً من شريط الموسيقى.</string>
     <string name="CP_SharedMediaTabs_Header">تخطيط الوسائط المشتركة</string>
     <string name="CP_HideStories">إخفاء القصص محلياً</string>
     <string name="CP_HideStories_Desc">تختفي القصص من قائمة المحادثات والملفات الشخصية.</string>

@@ -124,6 +124,7 @@ object CherrygramAppearanceConfig {
     const val PROFILE_DESIGN_TELEGRAM = 2
     var profileDesign by sharedPreferences.int("AP_ProfileDesign", PROFILE_DESIGN_CHERRYGRAM)
     var roundProfileActions by sharedPreferences.boolean("AP_RoundProfileActions", profileDesign == PROFILE_DESIGN_CHERRYGRAM)
+    var profileMusicCard by sharedPreferences.boolean("AP_ProfileMusicCard", true)
     /** Messages and profiles finish */
 
     /** Drawer items start */

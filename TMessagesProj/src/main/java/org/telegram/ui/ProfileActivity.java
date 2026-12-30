@@ -274,6 +274,7 @@ import org.telegram.ui.Components.Premium.ProfilePremiumCell;
 import org.telegram.ui.Gifts.GiftRecipientSheet;
 import org.telegram.ui.Components.ProfileGalleryView;
 import org.telegram.ui.Components.ProfileGooeyView;
+import org.telegram.ui.Components.ProfileMusicCard;
 import org.telegram.ui.Components.ProfileMusicView;
 import org.telegram.ui.Components.ProfileBalanceView;
 import org.telegram.ui.Wallet.ProfileWalletCardDialog;
@@ -651,6 +652,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int setAvatarSectionRow;
     private int channelRow;
     private int channelDividerRow;
+    private int musicCardRow;
     private int numberSectionRow;
     private int numberRow;
     public int birthdayRow;
@@ -4359,48 +4361,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (userInfo != null && userInfo.saved_music != null) {
                 musicView.setMusicDocument(userInfo.saved_music);
             }
-            musicView.setOnClickListener(v -> {
-                if (savedMusicList == null) {
-                    if (
-                        MediaController.getInstance().currentSavedMusicList != null &&
-                        MediaController.getInstance().currentSavedMusicList.currentAccount == currentAccount &&
-                        MediaController.getInstance().currentSavedMusicList.dialogId == getDialogId()) {
-                        savedMusicList = MediaController.getInstance().currentSavedMusicList;
-                    } else {
-                        savedMusicList = new MessagesController.SavedMusicList(currentAccount, getDialogId());
-                        if (userInfo != null && userInfo.saved_music != null) {
-                            savedMusicList.setup(userInfo.saved_music);
-                        }
-                    }
-                }
-                if (!savedMusicList.list.isEmpty()) {
-                    boolean sameList = false;
-                    if (
-                        MediaController.getInstance().currentSavedMusicList != savedMusicList ||
-                        !MediaController.getInstance().isPlayingMessage(savedMusicList.list.get(0))
-                    ) {
-                        MediaController.getInstance().cleanup();
-                    } else {
-                        sameList = true;
-                    }
-                    MediaController.getInstance().currentSavedMusicList = savedMusicList;
-                    MediaController.getInstance().getPlaylist().clear();
-                    MediaController.getInstance().getPlaylist().addAll(savedMusicList.list);
-                    if (!sameList) MediaController.getInstance().playMessage(savedMusicList.list.get(0));
-                    if (CherrygramAppearanceConfig.INSTANCE.getProfileDesign() == CherrygramAppearanceConfig.PROFILE_DESIGN_CHERRYGRAM) {
-                        if (sameList) {
-                            final MessageObject playing = MediaController.getInstance().getPlayingMessageObject();
-                            if (MediaController.getInstance().isMessagePaused()) {
-                                MediaController.getInstance().playMessage(playing);
-                            } else {
-                                MediaController.getInstance().pauseMessage(playing);
-                            }
-                        }
-                        return;
-                    }
-                    showDialog(uz.unnarsx.cherrygram.material.Md3Player.create(getContext(), getResourceProvider()));
-                }
-            });
+            musicView.setOnClickListener(v -> onSavedMusicClick());
 
             actionsView = new ProfileActionsView(context, cgActionsHeight());
             setActionsMode();
@@ -11755,6 +11716,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         bioRow = -1;
         channelRow = -1;
         channelDividerRow = -1;
+        musicCardRow = -1;
         phoneSuggestionSectionRow = -1;
         phoneSuggestionRow = -1;
         passwordSuggestionSectionRow = -1;
@@ -12002,6 +11964,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     unofficialSecurityRiskDividerRow = rowCount++;
                 }
 
+                if (CherrygramAppearanceConfig.INSTANCE.getProfileMusicCard() && hasMusic) {
+                    musicCardRow = rowCount++;
+                }
+
                 if (CherrygramAppearanceConfig.INSTANCE.getProfileChannelPreview() && (userInfo != null && (userInfo.flags2 & 64) != 0 && (profileChannelMessageFetcher == null || !profileChannelMessageFetcher.loaded || !profileChannelMessageFetcher.messageObjects.isEmpty()))) {
                     final TLRPC.Chat channel = getMessagesController().getChat(userInfo.personal_channel_id);
                     if (channel != null && (ChatObject.isPublic(channel) || !ChatObject.isNotInChat(channel))) {
@@ -12172,6 +12138,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     } else {
                         emptyRow = rowCount++;
                     }
+                }
+
+                if (CherrygramAppearanceConfig.INSTANCE.getProfileMusicCard() && hasMusic) {
+                    musicCardRow = rowCount++;
                 }
 
                 if (CherrygramAppearanceConfig.INSTANCE.getProfileChannelPreview() && chatInfo != null) {
@@ -12388,7 +12358,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (userInfo != null) {
                 musicView.setMusicDocument(userInfo.saved_music);
             }
-            musicView.setVisibility(hasMusic ? View.VISIBLE : View.GONE);
+            musicView.setVisibility(hasMusic && !CherrygramAppearanceConfig.INSTANCE.getProfileMusicCard() ? View.VISIBLE : View.GONE);
             if (hasBalance) {
                 balanceView.setBalance(userInfo.wallet_card.balance);
             }
@@ -12567,6 +12537,49 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (callToActionItem.getTag() instanceof ActionBarMenuItem) {
                 ((ActionBarMenuItem) callToActionItem.getTag()).setAlpha(1f);
             }
+        }
+    }
+
+    private void onSavedMusicClick() {
+        if (savedMusicList == null) {
+            if (
+                    MediaController.getInstance().currentSavedMusicList != null &&
+                    MediaController.getInstance().currentSavedMusicList.currentAccount == currentAccount &&
+                    MediaController.getInstance().currentSavedMusicList.dialogId == getDialogId()) {
+                savedMusicList = MediaController.getInstance().currentSavedMusicList;
+            } else {
+                savedMusicList = new MessagesController.SavedMusicList(currentAccount, getDialogId());
+                if (userInfo != null && userInfo.saved_music != null) {
+                    savedMusicList.setup(userInfo.saved_music);
+                }
+            }
+        }
+        if (!savedMusicList.list.isEmpty()) {
+            boolean sameList = false;
+            if (
+                    MediaController.getInstance().currentSavedMusicList != savedMusicList ||
+                    !MediaController.getInstance().isPlayingMessage(savedMusicList.list.get(0))
+            ) {
+                MediaController.getInstance().cleanup();
+            } else {
+                sameList = true;
+            }
+            MediaController.getInstance().currentSavedMusicList = savedMusicList;
+            MediaController.getInstance().getPlaylist().clear();
+            MediaController.getInstance().getPlaylist().addAll(savedMusicList.list);
+            if (!sameList) MediaController.getInstance().playMessage(savedMusicList.list.get(0));
+            if (CherrygramAppearanceConfig.INSTANCE.getProfileDesign() == CherrygramAppearanceConfig.PROFILE_DESIGN_CHERRYGRAM) {
+                if (sameList) {
+                    final MessageObject playing = MediaController.getInstance().getPlayingMessageObject();
+                    if (MediaController.getInstance().isMessagePaused()) {
+                        MediaController.getInstance().playMessage(playing);
+                    } else {
+                        MediaController.getInstance().pauseMessage(playing);
+                    }
+                }
+                return;
+            }
+            showDialog(uz.unnarsx.cherrygram.material.Md3Player.create(getContext(), getResourceProvider()));
         }
     }
 
@@ -14580,6 +14593,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     view = frameLayout;
                     if (!newDesign) ThemeBind.backgroundColor(view, Theme.key_windowBackgroundWhite, resourcesProvider);
                     break;
+                case VIEW_TYPE_MUSIC:
+                    view = new ProfileMusicCard(mContext, resourcesProvider);
+                    break;
             }
             if (viewType != VIEW_TYPE_SHARED_MEDIA) {
                 view.setLayoutParams(new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT));
@@ -15512,8 +15528,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     break;
                 case VIEW_TYPE_BOT_APP:
                     break;
-                case VIEW_TYPE_MUSIC:
+                case VIEW_TYPE_MUSIC: {
+                    final ProfileMusicCard card = (ProfileMusicCard) holder.itemView;
+                    card.setCurrentAccount(currentAccount);
+                    card.setBubbleColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
+                    if (userInfo != null && userInfo.saved_music != null) {
+                        final TLRPC.User musicUser = getMessagesController().getUser(userId);
+                        final long emojiId = musicUser != null && musicUser.profile_color != null ? musicUser.profile_color.background_emoji_id : 0;
+                        card.set(userInfo.saved_music, emojiId);
+                    }
+                    card.setOnCardClickListener(() -> onSavedMusicClick());
                     break;
+                }
             }
         }
 
@@ -15716,6 +15742,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 return VIEW_TYPE_LOCATION;
             } else if (position == bizHoursRow) {
                 return VIEW_TYPE_HOURS;
+            } else if (position == musicCardRow) {
+                return VIEW_TYPE_MUSIC;
             } else if (position == channelRow) {
                 return VIEW_TYPE_CHANNEL;
             } else if (position == botAppRow) {

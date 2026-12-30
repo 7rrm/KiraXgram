@@ -104,6 +104,7 @@ public class CGSettingsSearch {
 
         screen(DeepLinksRepo.CG_Profiles, R.string.UserColorTabProfile, R.drawable.settings_palette_filled_solar);
         row("roundProfileActions", R.string.CP_RoundProfileActions, R.string.CP_CustomizeProfile);
+        row("profileMusicCard", R.string.CP_ProfileMusicCard, R.string.CP_CustomizeProfile);
         row("profilePreviews", R.string.Info, null);
         row("hidePhoneNumber", R.string.CP_ProfileHidePhoneNumbers, R.string.Info);
         row("channelPreview", R.string.CP_ProfileChannelPreview, R.string.Info);

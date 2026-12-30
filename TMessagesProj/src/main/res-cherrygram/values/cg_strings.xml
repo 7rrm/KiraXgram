@@ -270,6 +270,8 @@
     <string name="CG_NewProfileDesign_Desc">The profile color fills the whole screen, and cards, text and icons adapt to it.</string>
     <string name="CP_RoundProfileActions">Round profile buttons</string>
     <string name="CP_RoundProfileActions_Desc">Show the buttons under the name as circles with a label below, like on iOS.</string>
+    <string name="CP_ProfileMusicCard">Profile music card</string>
+    <string name="CP_ProfileMusicCard_Desc">Show the saved music as a card above the channel preview instead of the music bar.</string>
     <string name="CP_SharedMediaTabs_Header">Shared media layout</string>
     <string name="CP_HideStories">Hide Stories (locally)</string>
     <string name="CP_HideStories_Desc">Stories will disappear from your chats list and from profiles.</string>
