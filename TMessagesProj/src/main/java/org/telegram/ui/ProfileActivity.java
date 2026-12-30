@@ -653,6 +653,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int channelRow;
     private int channelDividerRow;
     private int musicCardRow;
+    private int musicCardSectionRow;
     private int numberSectionRow;
     private int numberRow;
     public int birthdayRow;
@@ -11717,6 +11718,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         channelRow = -1;
         channelDividerRow = -1;
         musicCardRow = -1;
+        musicCardSectionRow = -1;
         phoneSuggestionSectionRow = -1;
         phoneSuggestionRow = -1;
         passwordSuggestionSectionRow = -1;
@@ -11966,6 +11968,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
                 if (CherrygramAppearanceConfig.INSTANCE.getProfileMusicCard() && hasMusic) {
                     musicCardRow = rowCount++;
+                    musicCardSectionRow = rowCount++;
                 }
 
                 if (CherrygramAppearanceConfig.INSTANCE.getProfileChannelPreview() && (userInfo != null && (userInfo.flags2 & 64) != 0 && (profileChannelMessageFetcher == null || !profileChannelMessageFetcher.loaded || !profileChannelMessageFetcher.messageObjects.isEmpty()))) {
@@ -12142,6 +12145,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
                 if (CherrygramAppearanceConfig.INSTANCE.getProfileMusicCard() && hasMusic) {
                     musicCardRow = rowCount++;
+                    musicCardSectionRow = rowCount++;
                 }
 
                 if (CherrygramAppearanceConfig.INSTANCE.getProfileChannelPreview() && chatInfo != null) {
@@ -14595,6 +14599,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     break;
                 case VIEW_TYPE_MUSIC:
                     view = new ProfileMusicCard(mContext, resourcesProvider);
+                    view.setTag(RecyclerListView.TAG_NOT_SECTION);
                     break;
             }
             if (viewType != VIEW_TYPE_SHARED_MEDIA) {
@@ -15531,7 +15536,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 case VIEW_TYPE_MUSIC: {
                     final ProfileMusicCard card = (ProfileMusicCard) holder.itemView;
                     card.setCurrentAccount(currentAccount);
-                    card.setPadding(dp(12), 0, dp(12), dp(12));
                     card.setBubbleColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
                     if (userInfo != null && userInfo.saved_music != null) {
                         final TLRPC.User musicUser = getMessagesController().getUser(userId);
@@ -15715,7 +15719,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     position == secretSettingsSectionRow || position == settingsSectionRow || position == devicesSectionRow ||
                     position == helpSectionCell || position == setAvatarSectionRow || position == passwordSuggestionSectionRow ||
                     position == phoneSuggestionSectionRow || position == premiumSectionsRow || position == reportDividerRow || position == inviteToBotDividerRow ||
-                    position == channelDividerRow || position == graceSuggestionSectionRow || position == balanceDividerRow ||
+                    position == musicCardSectionRow || position == channelDividerRow || position == graceSuggestionSectionRow || position == balanceDividerRow ||
                     position == botPermissionsDivider || position == channelBalanceSectionRow || position == unofficialSecurityRiskDividerRow
             ) {
                 return VIEW_TYPE_SHADOW;

@@ -129,6 +129,7 @@ public class ProfilesPreferencesEntry extends BaseCGPreferencesEntry {
 
     private final int sharedMediaTabsResetRow = 14;
     private final int profileMusicCardSwitchRow = 15;
+    private final int musicCardPreviewRow = 16;
 
     private static final Set<String> PREMIUM_SECTION_SLUG = Set.of(
             "disablePremiumStatuses",
@@ -149,9 +150,7 @@ public class ProfilesPreferencesEntry extends BaseCGPreferencesEntry {
 
     private float actionsRowHeight = ProfileActionsView.getRowHeight();
     private ValueAnimator actionsRowAnimator;
-    private ValueAnimator musicStripAnimator;
-    private float musicStripHeight = CherrygramAppearanceConfig.INSTANCE.getProfileMusicCard() ? dp(112) : 0f;
-
+ 
     public Page profilePage;
 
     private final ProfileBackdrop backdrop = new ProfileBackdrop();
@@ -274,7 +273,6 @@ public class ProfilesPreferencesEntry extends BaseCGPreferencesEntry {
             CherrygramAppearanceConfig.INSTANCE.setProfileMusicCard(!CherrygramAppearanceConfig.INSTANCE.getProfileMusicCard());
             SettingsHelper.updateCheckState(view, CherrygramAppearanceConfig.INSTANCE.getProfileMusicCard());
 
-            profilePage.updateMusicStripPreview();
             updateRows(true);
         } else if (item.id == profilePreviewsSectionRow) {
             expandedProfilePreviewsSection = !expandedProfilePreviewsSection;
@@ -397,6 +395,7 @@ public class ProfilesPreferencesEntry extends BaseCGPreferencesEntry {
         private TLRPC.TL_peerColorCollectible selectedPeerCollectible;
 
         private ProfileChannelCell channelCell;
+        private ProfileMusicCard musicCardView;
         private TextDetailCell phoneCell, idDcCell, birthdayCell, businessHoursCell, businessLocationCell;
 
         private int actionBarHeight;
@@ -543,8 +542,22 @@ public class ProfilesPreferencesEntry extends BaseCGPreferencesEntry {
             return CherrygramAppearanceConfig.INSTANCE.getProfileDesign() == CherrygramAppearanceConfig.PROFILE_DESIGN_TELEGRAM && getSelectedProfilePeerColor() != null;
         }
 
+        private TLRPC.TL_document fakePreviewDocument() {
+            final TLRPC.TL_document document = new TLRPC.TL_document();
+            final TLRPC.TL_documentAttributeAudio audio = new TLRPC.TL_documentAttributeAudio();
+            audio.duration = 214;
+            audio.title = "Midnight Drive";
+            audio.performer = "Neon Waves";
+            document.attributes = new ArrayList<>();
+            document.attributes.add(audio);
+            return document;
+        }
+
         private void createProfileCells(Context context) {
             channelCell = new ProfileChannelCell(context, ProfilesPreferencesEntry.this, false, true, pageResourcesProvider);
+            musicCardView = new ProfileMusicCard(context, pageResourcesProvider);
+            musicCardView.setCurrentAccount(currentAccount);
+            musicCardView.set(fakePreviewDocument(), 0);
             phoneCell = createDetailCell(context);
             idDcCell = createDetailCell(context);
             birthdayCell = createDetailCell(context);
@@ -626,26 +639,7 @@ public class ProfilesPreferencesEntry extends BaseCGPreferencesEntry {
             actionsRowAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
             actionsRowAnimator.start();
         }
-
-        public void updateMusicStripPreview() {
-            if (profilePreview == null) {
-                return;
-            }
-            final float target = CherrygramAppearanceConfig.INSTANCE.getProfileMusicCard() ? dp(112) : 0f;
-            if (musicStripAnimator != null) {
-                musicStripAnimator.cancel();
-            }
-            musicStripAnimator = ValueAnimator.ofFloat(musicStripHeight, target);
-            musicStripAnimator.addUpdateListener(a -> {
-                musicStripHeight = (float) a.getAnimatedValue();
-                requestLayout();
-                profilePreview.requestLayout();
-                profilePreview.invalidate();
-            });
-            musicStripAnimator.setDuration(320);
-            musicStripAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
-            musicStripAnimator.start();
-        }
+ 
 
         private Bitmap takeSnapshot() {
             if (getWidth() <= 0 || getHeight() <= 0) {
@@ -731,6 +725,10 @@ public class ProfilesPreferencesEntry extends BaseCGPreferencesEntry {
             final TLRPC.User me = getUserConfig().getCurrentUser();
 
             items.add(UItem.asShadow(null));
+            if (CherrygramAppearanceConfig.INSTANCE.getProfileMusicCard()) {
+                items.add(UItem.asCustom(musicCardPreviewRow, musicCardView));
+                items.add(UItem.asShadow(null));
+            }
             if (CherrygramAppearanceConfig.INSTANCE.getProfileChannelPreview()) {
                 channelCell.setCherry();
                 items.add(UItem.asCustom(channelPreviewRow, channelCell));
@@ -968,7 +966,9 @@ public class ProfilesPreferencesEntry extends BaseCGPreferencesEntry {
                 return;
             }
             profilePreview.setColor(getSelectedProfilePeerColor(), animated);
-            profilePreview.setMusicCardBubbleColor(Theme.getColor(Theme.key_windowBackgroundWhite, pageResourcesProvider));
+            if (musicCardView != null) {
+                musicCardView.setBubbleColor(Theme.getColor(Theme.key_windowBackgroundWhite, pageResourcesProvider));
+            }
         }
 
         private void updateProfilePreviewEmoji(boolean animated) {
@@ -1144,7 +1144,6 @@ public class ProfilesPreferencesEntry extends BaseCGPreferencesEntry {
         private final AnimatedFloat emojiCollectible = new AnimatedFloat(this, 320, CubicBezierInterpolator.EASE_OUT_QUINT);
 
         private ProfileActionsView actionsView;
-        private ProfileMusicCard musicCardView;
 
         private ProfileGiftsView giftsView;
         private View giftsFrontLayer;
@@ -1213,35 +1212,10 @@ public class ProfilesPreferencesEntry extends BaseCGPreferencesEntry {
             actionsView = createActionsView(context);
             addView(actionsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL));
 
-            musicCardView = new ProfileMusicCard(context, resourcesProvider);
-            musicCardView.setCurrentAccount(currentAccount);
-            musicCardView.set(fakePreviewDocument(), 0);
-            musicCardView.setOnCardClickListener(() -> {
-            });
-            addView(musicCardView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL));
-
             setWillNotDraw(false);
-            setClipChildren(true);
         }
 
-        public void setMusicCardBubbleColor(int color) {
-            if (musicCardView != null) {
-                musicCardView.setBubbleColor(color);
-            }
-        }
-
-        private TLRPC.TL_document fakePreviewDocument() {
-            final TLRPC.TL_document document = new TLRPC.TL_document();
-            final TLRPC.TL_documentAttributeAudio audio = new TLRPC.TL_documentAttributeAudio();
-            audio.duration = 214;
-            audio.title = "Midnight Drive";
-            audio.performer = "Neon Waves";
-            document.attributes = new ArrayList<>();
-            document.attributes.add(audio);
-            return document;
-        }
-
-        private ProfileActionsView createActionsView(Context context) {
+         private ProfileActionsView createActionsView(Context context) {
             final ProfileActionsView view = new ProfileActionsView(context, ProfileActionsView.getRowHeight());
             view.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
             view.mode = ProfileActionsView.MODE_MY_PROFILE;
@@ -1305,14 +1279,9 @@ public class ProfilesPreferencesEntry extends BaseCGPreferencesEntry {
 
         @Override
         protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-            ((LayoutParams) titleView.getLayoutParams()).bottomMargin = dp(40.33f) + getActionsOffset() + (int) musicStripHeight;
-            ((LayoutParams) subtitleView.getLayoutParams()).bottomMargin = dp(20.66f) + getActionsOffset() + (int) musicStripHeight;
-            ((LayoutParams) avatarAnchor.getLayoutParams()).topMargin = MeasureSpec.getSize(heightMeasureSpec) - getActionsOffset() - dp(82 + 86) - (int) musicStripHeight;
-            ((LayoutParams) actionsView.getLayoutParams()).bottomMargin = (int) musicStripHeight;
-            if (musicCardView != null) {
-                ((LayoutParams) musicCardView.getLayoutParams()).bottomMargin = dp(12);
-                musicCardView.setTranslationY(dp(112) - musicStripHeight);
-            }
+            ((LayoutParams) titleView.getLayoutParams()).bottomMargin = dp(40.33f) + getActionsOffset();
+            ((LayoutParams) subtitleView.getLayoutParams()).bottomMargin = dp(20.66f) + getActionsOffset();
+            ((LayoutParams) avatarAnchor.getLayoutParams()).topMargin = MeasureSpec.getSize(heightMeasureSpec) - getActionsOffset() - dp(82 + 86);
             super.onMeasure(widthMeasureSpec, heightMeasureSpec);
         }
 
@@ -1602,7 +1571,7 @@ public class ProfilesPreferencesEntry extends BaseCGPreferencesEntry {
     }
 
     private int getProfileHeaderHeight() {
-        return dp(220) + (int) actionsRowHeight + (int) musicStripHeight;
+        return dp(220) + (int) actionsRowHeight;
     }
 
     public int adaptProfileEmojiColor(int color) {

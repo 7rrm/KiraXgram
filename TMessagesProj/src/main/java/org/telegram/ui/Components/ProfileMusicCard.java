@@ -4,7 +4,6 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.dpf2;
 
 import android.content.Context;
-import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Rect;
@@ -19,22 +18,19 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.graphics.ColorUtils;
-import androidx.palette.graphics.Palette;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.ImageLocation;
-import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
-import org.telegram.messenger.Utilities;
-import org.telegram.messenger.utils.ViewOutlineProviderImpl;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.messenger.utils.ViewOutlineProviderImpl;
 
 public class ProfileMusicCard extends FrameLayout implements NotificationCenter.NotificationCenterDelegate {
 
@@ -64,15 +60,11 @@ public class ProfileMusicCard extends FrameLayout implements NotificationCenter.
     private final GradientDrawable background;
 
     private boolean hasCover;
-    private int backgroundColor;
     private int accentColor;
     private int bubbleColor;
     private long currentEmojiId = -1;
     private long currentDocumentId = -1;
-    private long imageToken;
-    private long paletteToken = -1;
     private Runnable onCardClick;
-    private Runnable onCardLongClick;
 
     private int currentAccount;
     private boolean playingDim;
@@ -111,13 +103,6 @@ public class ProfileMusicCard extends FrameLayout implements NotificationCenter.
                 onCardClick.run();
             }
         });
-        cardLayout.setOnLongClickListener(v -> {
-            if (onCardLongClick == null) {
-                return false;
-            }
-            onCardLongClick.run();
-            return true;
-        });
         ScaleStateListAnimator.apply(cardLayout, 0.035f, 1.5f);
         addView(cardLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
@@ -130,14 +115,6 @@ public class ProfileMusicCard extends FrameLayout implements NotificationCenter.
         imageView = new BackupImageView(context);
         imageView.setClipToOutline(true);
         imageView.setOutlineProvider(ViewOutlineProviderImpl.boundsWithPaddingRoundRect(0, coverCornerRadius()));
-        imageView.getImageReceiver().setDelegate(new ImageReceiver.ImageReceiverDelegate() {
-            @Override
-            public void didSetImage(ImageReceiver imageReceiver, boolean set, boolean thumb, boolean memCache) {
-                if (set && !thumb) {
-                    extractColors(imageReceiver.getBitmap());
-                }
-            }
-        });
         row.addView(imageView, LayoutHelper.createLinear(68, 68, 0, 0, 12, 0));
 
         LinearLayout texts = new LinearLayout(context);
@@ -160,15 +137,11 @@ public class ProfileMusicCard extends FrameLayout implements NotificationCenter.
         NotificationCenter.listenEmojiLoading(artistView);
         texts.addView(artistView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 2, 0, 0));
 
-        applyThemeColors();
+        applyColors();
     }
 
     public void setOnCardClickListener(Runnable listener) {
         onCardClick = listener;
-    }
-
-    public void setOnCardLongClickListener(Runnable listener) {
-        onCardLongClick = listener;
     }
 
     public void setCurrentAccount(int account) {
@@ -223,13 +196,10 @@ public class ProfileMusicCard extends FrameLayout implements NotificationCenter.
     }
 
     private void applyCover(TLRPC.Document document) {
-        imageToken++;
-        hasCover = false;
-        backgroundColor = 0;
-        accentColor = 0;
         TLRPC.PhotoSize thumb = FileLoader.getClosestPhotoSizeWithSize(document.thumbs, 1000);
         ImageLocation location = thumb != null ? ImageLocation.getForDocument(thumb, document) : null;
         String artworkUrl = location == null ? MessageObject.getArtworkUrl(document, false) : null;
+        hasCover = location != null || !TextUtils.isEmpty(artworkUrl);
         if (location != null) {
             imageView.setImage(location, null, (Drawable) null, 0, document);
         } else if (!TextUtils.isEmpty(artworkUrl)) {
@@ -237,99 +207,17 @@ public class ProfileMusicCard extends FrameLayout implements NotificationCenter.
         } else {
             imageView.setImageResource(R.drawable.nocover_big, getThemedColor(Theme.key_player_button));
         }
-        applyThemeColors();
-    }
-
-    private void extractColors(Bitmap bitmap) {
-        if (bitmap == null || bitmap.isRecycled() || paletteToken == imageToken) {
-            return;
-        }
-        final long token = imageToken;
-        paletteToken = token;
-        final Bitmap copy;
-        try {
-            copy = bitmap.copy(Bitmap.Config.ARGB_8888, false);
-        } catch (Throwable ignore) {
-            return;
-        }
-        if (copy == null) {
-            return;
-        }
-        Utilities.globalQueue.postRunnable(() -> {
-            int base;
-            try {
-                Palette palette = Palette.from(copy).generate();
-                Palette.Swatch swatch = palette.getDarkVibrantSwatch();
-                if (swatch == null) swatch = palette.getMutedSwatch();
-                if (swatch == null) swatch = palette.getDarkMutedSwatch();
-                if (swatch == null) swatch = palette.getDominantSwatch();
-                base = swatch != null ? swatch.getRgb() : AndroidUtilities.getDominantColor(copy);
-            } catch (Throwable ignore) {
-                return;
-            } finally {
-                if (!copy.isRecycled()) {
-                    copy.recycle();
-                }
-            }
-            double contrast = ColorUtils.calculateContrast(Color.WHITE, base);
-            if (contrast > 15) {
-                base = adjustHsl(base, 2f);
-            } else if (contrast < 10) {
-                base = adjustHsl(base, 0.5f);
-            }
-            if (ColorUtils.calculateContrast(Color.WHITE, base) < 3) {
-                base = ColorUtils.blendARGB(base, Color.BLACK, 0.3f);
-            }
-            float[] hsl = new float[3];
-            ColorUtils.colorToHSL(base, hsl);
-            final float luminance;
-            if (hsl[2] <= 0.25f) {
-                luminance = 2f;
-            } else if (hsl[2] <= 0.5f) {
-                luminance = 1.5f;
-            } else if (hsl[2] <= 0.75f) {
-                luminance = 1f;
-            } else {
-                luminance = 0.5f;
-            }
-            final int resolved = base;
-            final int accent = adjustHsl(base, luminance);
-            AndroidUtilities.runOnUIThread(() -> {
-                if (token != imageToken) {
-                    return;
-                }
-                hasCover = true;
-                backgroundColor = resolved;
-                accentColor = accent;
-                applyColors();
-            });
-        });
-    }
-
-    private void applyThemeColors() {
-        backgroundColor = hasCover ? backgroundColor : getThemedColor(Theme.key_windowBackgroundWhite);
-        accentColor = hasCover ? accentColor : getThemedColor(Theme.key_windowBackgroundWhiteBlackText);
         applyColors();
     }
 
     private void applyColors() {
-        final int base;
-        final int second;
-        final int textColor;
-        if (bubbleColor != 0) {
-            base = bubbleColor;
-            second = adjustHsl(bubbleColor, 1.3f);
-            accentColor = adjustHsl(bubbleColor, 1.6f);
-            textColor = AndroidUtilities.computePerceivedBrightness(bubbleColor) < 0.45f
-                    ? Color.WHITE
-                    : getThemedColor(Theme.key_windowBackgroundWhiteBlackText);
-        } else {
-            base = backgroundColor;
-            second = hasCover ? adjustHsl(backgroundColor, 1.5f) : backgroundColor;
-            textColor = hasCover ? Color.WHITE : getThemedColor(Theme.key_windowBackgroundWhiteBlackText);
-        }
+        final int base = bubbleColor != 0 ? bubbleColor : getThemedColor(Theme.key_windowBackgroundWhite);
+        accentColor = adjustHsl(base, 1.6f);
+        final int textColor = AndroidUtilities.computePerceivedBrightness(base) < 0.45f
+                ? Color.WHITE
+                : getThemedColor(Theme.key_windowBackgroundWhiteBlackText);
         background.mutate();
-        background.setColors(new int[]{base, second});
+        background.setColors(new int[]{base, adjustHsl(base, 1.3f)});
         nameView.setTextColor(textColor);
         artistView.setTextColor(textColor);
         cardLayout.invalidate();
