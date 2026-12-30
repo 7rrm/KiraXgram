@@ -401,7 +401,7 @@ public class ProfileMusicCard extends FrameLayout implements NotificationCenter.
         if (playing != playingDim) {
             playingDim = playing;
             cardLayout.animate().cancel();
-            cardLayout.animate().alpha(playingDim ? 0.45f : 1f).setDuration(250).start();
+            cardLayout.setAlpha(playingDim ? 0.45f : 1f);
         }
     }
 

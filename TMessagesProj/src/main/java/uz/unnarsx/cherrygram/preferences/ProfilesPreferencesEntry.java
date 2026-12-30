@@ -150,7 +150,7 @@ public class ProfilesPreferencesEntry extends BaseCGPreferencesEntry {
     private float actionsRowHeight = ProfileActionsView.getRowHeight();
     private ValueAnimator actionsRowAnimator;
     private ValueAnimator musicStripAnimator;
-    private float musicStripHeight = CherrygramAppearanceConfig.INSTANCE.getProfileMusicCard() ? dp(102) : 0f;
+    private float musicStripHeight = CherrygramAppearanceConfig.INSTANCE.getProfileMusicCard() ? dp(112) : 0f;
 
     public Page profilePage;
 
@@ -631,7 +631,7 @@ public class ProfilesPreferencesEntry extends BaseCGPreferencesEntry {
             if (profilePreview == null) {
                 return;
             }
-            final float target = CherrygramAppearanceConfig.INSTANCE.getProfileMusicCard() ? dp(102) : 0f;
+            final float target = CherrygramAppearanceConfig.INSTANCE.getProfileMusicCard() ? dp(112) : 0f;
             if (musicStripAnimator != null) {
                 musicStripAnimator.cancel();
             }
@@ -968,6 +968,7 @@ public class ProfilesPreferencesEntry extends BaseCGPreferencesEntry {
                 return;
             }
             profilePreview.setColor(getSelectedProfilePeerColor(), animated);
+            profilePreview.setMusicCardBubbleColor(Theme.getColor(Theme.key_windowBackgroundWhite, pageResourcesProvider));
         }
 
         private void updateProfilePreviewEmoji(boolean animated) {
@@ -1214,13 +1215,19 @@ public class ProfilesPreferencesEntry extends BaseCGPreferencesEntry {
 
             musicCardView = new ProfileMusicCard(context, resourcesProvider);
             musicCardView.setCurrentAccount(currentAccount);
-            musicCardView.setBubbleColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
             musicCardView.set(fakePreviewDocument(), 0);
             musicCardView.setOnCardClickListener(() -> {
             });
             addView(musicCardView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL));
 
             setWillNotDraw(false);
+            setClipChildren(true);
+        }
+
+        public void setMusicCardBubbleColor(int color) {
+            if (musicCardView != null) {
+                musicCardView.setBubbleColor(color);
+            }
         }
 
         private TLRPC.TL_document fakePreviewDocument() {
@@ -1298,12 +1305,13 @@ public class ProfilesPreferencesEntry extends BaseCGPreferencesEntry {
 
         @Override
         protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-            ((LayoutParams) titleView.getLayoutParams()).bottomMargin = dp(40.33f) + getActionsOffset();
-            ((LayoutParams) subtitleView.getLayoutParams()).bottomMargin = dp(20.66f) + getActionsOffset();
-            ((LayoutParams) avatarAnchor.getLayoutParams()).topMargin = MeasureSpec.getSize(heightMeasureSpec) - getActionsOffset() - dp(82 + 86);
+            ((LayoutParams) titleView.getLayoutParams()).bottomMargin = dp(40.33f) + getActionsOffset() + (int) musicStripHeight;
+            ((LayoutParams) subtitleView.getLayoutParams()).bottomMargin = dp(20.66f) + getActionsOffset() + (int) musicStripHeight;
+            ((LayoutParams) avatarAnchor.getLayoutParams()).topMargin = MeasureSpec.getSize(heightMeasureSpec) - getActionsOffset() - dp(82 + 86) - (int) musicStripHeight;
             ((LayoutParams) actionsView.getLayoutParams()).bottomMargin = (int) musicStripHeight;
             if (musicCardView != null) {
-                musicCardView.setTranslationY(dp(102) - musicStripHeight);
+                ((LayoutParams) musicCardView.getLayoutParams()).bottomMargin = dp(12);
+                musicCardView.setTranslationY(dp(112) - musicStripHeight);
             }
             super.onMeasure(widthMeasureSpec, heightMeasureSpec);
         }
@@ -1330,9 +1338,6 @@ public class ProfilesPreferencesEntry extends BaseCGPreferencesEntry {
         }
 
         private void updateActionsColor() {
-            if (musicCardView != null) {
-                musicCardView.setBubbleColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
-            }
             final boolean isDark = isPeerColorDark(resourcesProvider);
             int btnColor;
             if (peerColor != null) {

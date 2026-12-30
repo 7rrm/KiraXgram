@@ -15531,6 +15531,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 case VIEW_TYPE_MUSIC: {
                     final ProfileMusicCard card = (ProfileMusicCard) holder.itemView;
                     card.setCurrentAccount(currentAccount);
+                    card.setPadding(dp(12), 0, dp(12), dp(12));
                     card.setBubbleColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
                     if (userInfo != null && userInfo.saved_music != null) {
                         final TLRPC.User musicUser = getMessagesController().getUser(userId);
