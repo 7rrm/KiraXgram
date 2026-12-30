@@ -3030,7 +3030,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 } else if (id == ProfileActivityHelper.OPTION_USER_INFO) {
                     final TLRPC.User user = getMessagesController().getUser(getDialogId());
                     if (user != null) {
-                        getProfileActivityHelper().showCherryUserInfo(getParentLayout().getSafeLastFragment(), getDialogId());
+                        getProfileActivityHelper().showX5UserInfo(getParentLayout().getSafeLastFragment(), getDialogId());
                     } else {
                         final TLRPC.Chat chat = getMessagesController().getChat(-getDialogId());
                         if (chat != null) getProfileActivityHelper().showRestrictionReason(getParentLayout().getSafeLastFragment(), chat);

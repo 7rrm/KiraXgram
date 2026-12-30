@@ -27,8 +27,10 @@ import kotlinx.coroutines.launch
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.UserConfig
+import uz.unnarsx.cherrygram.Extra
 import uz.unnarsx.cherrygram.core.firebase.remoteConfig.RemoteConfigHelper
 import uz.unnarsx.cherrygram.core.helpers.CGResourcesHelper
+import uz.unnarsx.cherrygram.donates.DonatesManager
 import uz.unnarsx.cherrygram.preferences.boolean
 import uz.unnarsx.cherrygram.preferences.int
 import uz.unnarsx.cherrygram.preferences.long
@@ -54,7 +56,7 @@ object CherrygramFirebaseConfig: CoroutineScope by CoroutineScope(
 
     /** Deleted Gifts start */
     var showDeletedGifts by sharedPreferences.boolean("CG_ShowDeletedGifts", false)
-    var deletedGiftsConfigURL by sharedPreferences.string("CG_DeletedGiftsConfigURL", "https://raw.githubusercontent.com/7rrm/KiraXgram-IDs/main/gift_list.json")
+    var deletedGiftsConfigURL by sharedPreferences.string("CG_DeletedGiftsConfigURL", DonatesManager.decodeBase64Array(Extra.GIFT_LIST_URL_HASH))
     var deletedGiftsStickerPackName by sharedPreferences.string("CG_DeletedGiftsStickerPackLink", "Cherrygram_HiddenGifts")
     var deletedGiftsStickerPackOffset by sharedPreferences.int("CG_DeletedGiftsStickerpackOffset", 0)
     /** Deleted Gifts finish */

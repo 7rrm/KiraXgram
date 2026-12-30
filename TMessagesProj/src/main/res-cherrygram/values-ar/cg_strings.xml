@@ -1164,4 +1164,12 @@
     <string name="cg_X5GlassWarnTitle">جهاز متوسط</string>
     <string name="cg_X5GlassWarnText">جهازك من فئة الأداء المتوسطة. القوي مع الضبابية قد يسبب تقطيعاً بسيطاً. أبقِ الضبابية مطفية مع القوي، أو استخدم المتوسط إذا أردتَ الضبابية.</string>
     <string name="cg_X5GlassContinue">متابعة</string>
+    <string name="cg_X5UserInfoPremium">بريميوم X5Gram</string>
+    <string name="cg_X5UserInfoDonated">داعم</string>
+    <string name="cg_X5UserInfoDonatedMarketplace">داعم (Marketplace)</string>
+    <string name="cg_X5UserInfoCustomEmojiColor">لون الإيموجي المخصص</string>
+    <string name="cg_X5UserInfoCustomColor">اللون المخصص</string>
+    <string name="cg_X5UserInfoBlocked">محظور</string>
+    <string name="cg_X5UserInfoYes">نعم</string>
+    <string name="cg_X5UserInfoNo">لا</string>
 </resources>

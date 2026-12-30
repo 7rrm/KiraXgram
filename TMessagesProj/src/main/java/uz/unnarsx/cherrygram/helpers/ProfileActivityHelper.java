@@ -248,8 +248,8 @@ public class ProfileActivityHelper extends BaseController {
         });
     }
 
-    public void showCherryUserInfo(BaseFragment baseFragment, long userID) {
-        boolean isCGPremium = false; // cgPremium
+    public void showX5UserInfo(BaseFragment baseFragment, long userID) {
+        boolean isX5Premium = false; // X5Gram premium
         boolean isDonated = DonatesManager.INSTANCE.didUserDonate2(userID);
         boolean isDonatedForMarketplace = DonatesManager.INSTANCE.didUserDonateForMarketplace(userID);
         boolean hasCustomEmojiColor = BadgeHelper.Companion.hasCustomUserColor(userID);
@@ -258,16 +258,16 @@ public class ProfileActivityHelper extends BaseController {
         boolean isBlocked = DonatesManager.INSTANCE.isUserBlocked(userID);
 
         StringBuilder sb = new StringBuilder();
-        sb.append("isCherryPremium: ").append(isCGPremium)
-                .append("\nisDonated: ").append(isDonated)
-                .append("\nisDonatedForMarketplace: ").append(isDonatedForMarketplace)
-                .append("\n\nhasCustomEmojiColor: ").append(hasCustomEmojiColor);
+        sb.append(getString(R.string.cg_X5UserInfoPremium)).append(": ").append(getString(isX5Premium ? R.string.cg_X5UserInfoYes : R.string.cg_X5UserInfoNo))
+                .append("\n").append(getString(R.string.cg_X5UserInfoDonated)).append(": ").append(getString(isDonated ? R.string.cg_X5UserInfoYes : R.string.cg_X5UserInfoNo))
+                .append("\n").append(getString(R.string.cg_X5UserInfoDonatedMarketplace)).append(": ").append(getString(isDonatedForMarketplace ? R.string.cg_X5UserInfoYes : R.string.cg_X5UserInfoNo))
+                .append("\n\n").append(getString(R.string.cg_X5UserInfoCustomEmojiColor)).append(": ").append(getString(hasCustomEmojiColor ? R.string.cg_X5UserInfoYes : R.string.cg_X5UserInfoNo));
 
         if (customColor != null && hasCustomEmojiColor) {
-            sb.append("\ncustomColor: ").append(customColor);
+            sb.append("\n").append(getString(R.string.cg_X5UserInfoCustomColor)).append(": ").append(customColor);
         }
 
-        sb.append("\n\nisBlocked: ").append(isBlocked);
+        sb.append("\n\n").append(getString(R.string.cg_X5UserInfoBlocked)).append(": ").append(getString(isBlocked ? R.string.cg_X5UserInfoYes : R.string.cg_X5UserInfoNo));
 
         AlertDialog.Builder builder = new AlertDialog.Builder(baseFragment.getParentActivity(), baseFragment.getResourceProvider());
         builder.setTitle(getString(R.string.Info));

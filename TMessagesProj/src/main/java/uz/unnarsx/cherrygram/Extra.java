@@ -6,7 +6,6 @@
 package uz.unnarsx.cherrygram;
 
 import android.app.Activity;
-import android.util.Base64;
 import org.json.JSONObject;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
@@ -59,16 +58,19 @@ public final class Extra {
     public static final String[] XName_ArrTwo = policy("XName_ArrTwo");
 
     // Independent operator-owned supporter sources; no account IDs are embedded.
-    public static final String[] FILE_NAME_HASH = encoded("donated_users_list.txt");
-    public static final String[] GITLAB_RAW_URL_HASH = operatorSource("donates.txt");
-    public static final String[] FILE_NAME_MARKETPLACE_HASH = encoded("donated_users_list_marketlpace.txt");
-    public static final String[] GITLAB_RAW_URL_MARKETPLACE_HASH = operatorSource("donates_marketplace.txt");
-    public static final String[] FILE_NAME_BLOCKED_HASH = encoded("blocked_users_list.txt");
-    public static final String[] GITLAB_RAW_URL_BLOCKED_HASH = operatorSource("blocked_users.txt");
-    public static final String[] FILE_NAME_BADGE_COLORS_HASH = encoded("badge_colors.txt");
-    public static final String[] GITLAB_RAW_URL_BADGE_COLORS_HASH = operatorSource("badge_colors.txt");
-    public static final String[] TG_BLOCKED_URL = encoded("https://t.me/XFiveblock/3");
-    public static final String[] VERIF_LOG = encoded("DonateCalledSuccess");
+    public static final String[] FILE_NAME_HASH = {"ZG9uYXRlZF91c2Vy", "c19saXN0LnR4dA=="};
+    public static final String[] GITLAB_RAW_URL_HASH = {"aHR0cHM6Ly9yYXcu", "Z2l0aHVidXNlcmNv", "bnRlbnQuY29tLzdy", "cm0vS2lyYVhncmFt", "LUlEcy9tYWluL2Rv", "bmF0ZXMudHh0"};
+    public static final String[] FILE_NAME_MARKETPLACE_HASH = {"ZG9uYXRlZF91c2Vy", "c19saXN0X21hcmtl", "dGxwYWNlLnR4dA=="};
+    public static final String[] GITLAB_RAW_URL_MARKETPLACE_HASH = {"aHR0cHM6Ly9yYXcu", "Z2l0aHVidXNlcmNv", "bnRlbnQuY29tLzdy", "cm0vS2lyYVhncmFt", "LUlEcy9tYWluL2Rv", "bmF0ZXNfbWFya2V0", "cGxhY2UudHh0"};
+    public static final String[] FILE_NAME_BLOCKED_HASH = {"YmxvY2tlZF91c2Vy", "c19saXN0LnR4dA=="};
+    public static final String[] GITLAB_RAW_URL_BLOCKED_HASH = {"aHR0cHM6Ly9yYXcu", "Z2l0aHVidXNlcmNv", "bnRlbnQuY29tLzdy", "cm0vS2lyYVhncmFt", "LUlEcy9tYWluL2Js", "b2NrZWRfdXNlcnMu", "dHh0"};
+    public static final String[] FILE_NAME_BADGE_COLORS_HASH = {"YmFkZ2VfY29sb3Jz", "LnR4dA=="};
+    public static final String[] GITLAB_RAW_URL_BADGE_COLORS_HASH = {"aHR0cHM6Ly9yYXcu", "Z2l0aHVidXNlcmNv", "bnRlbnQuY29tLzdy", "cm0vS2lyYVhncmFt", "LUlEcy9tYWluL2Jh", "ZGdlX2NvbG9ycy50", "eHQ="};
+    public static final String[] TG_BLOCKED_URL = {"aHR0cHM6Ly90Lm1l", "L1hGaXZlYmxvY2sv", "Mw=="};
+    public static final String[] VERIF_LOG = {"RG9uYXRlQ2FsbGVk", "U3VjY2Vzcw=="};
+    public static final String[] GIFT_LIST_URL_HASH = {"aHR0cHM6Ly9yYXcu", "Z2l0aHVidXNlcmNv", "bnRlbnQuY29tLzdy", "cm0vS2lyYVhncmFt", "LUlEcy9tYWluL2dp", "ZnRfbGlzdC5qc29u"};
+    public static final String[] REMOTE_CONFIG_URL_HASH = {"aHR0cHM6Ly9yYXcu", "Z2l0aHVidXNlcmNv", "bnRlbnQuY29tLzdy", "cm0vS2lyYVhncmFt", "LUlEcy9tYWluL3Jl", "bW90ZV9jb25maWcu", "anNvbg=="};
+    public static final String[] REMOTE_CONFIG_CDN_URL_HASH = {"aHR0cHM6Ly9jZG4u", "anNkZWxpdnIubmV0", "L2doLzdycm0vS2ly", "YVhncmFtLUlEc0Bt", "YWluL3JlbW90ZV9j", "b25maWcuanNvbg=="};
 
     private static JSONObject readPolicy() {
         try { return new JSONObject(BuildConfig.KIRAX_INTEGRITY_POLICY); }
@@ -78,12 +80,6 @@ public final class Extra {
         String value = POLICY.optString(key, "");
         if (value.trim().isEmpty()) throw new IllegalStateException("Missing KiraXgram integrity policy field: " + key);
         return new String[]{value};
-    }
-    private static String[] encoded(String value) {
-        return new String[]{Base64.encodeToString(value.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP)};
-    }
-    private static String[] operatorSource(String file) {
-        return encoded("https://raw.githubusercontent.com/7rrm/KiraXgram-IDs/main/" + file + "");
     }
     public int getAppID() {
         if (BuildConfig.KIRAX_TELEGRAM_API_ID <= 0) throw new IllegalStateException("Configure your own KIRAX_TELEGRAM_API_ID");

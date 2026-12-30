@@ -24,7 +24,9 @@ import uz.unnarsx.cherrygram.core.CherrygramLogger
 import uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig
 import uz.unnarsx.cherrygram.core.configs.CherrygramDebugConfig
 import uz.unnarsx.cherrygram.core.configs.CherrygramExperimentalConfig
+import uz.unnarsx.cherrygram.Extra
 import uz.unnarsx.cherrygram.core.configs.CherrygramFirebaseConfig
+import uz.unnarsx.cherrygram.donates.DonatesManager
 import uz.unnarsx.cherrygram.donates.SSLUtils.openSecureConnection
 import java.io.File
 import java.io.IOException
@@ -44,8 +46,8 @@ object RemoteConfigHelper {
 
     private const val FILE_NAME = "remote_config.json"
     private val REMOTE_URLS = listOf(
-        "https://raw.githubusercontent.com/7rrm/KiraXgram-IDs/main/remote_config.json",
-        "https://cdn.jsdelivr.net/gh/7rrm/KiraXgram-IDs@main/remote_config.json"
+        DonatesManager.decodeBase64Array(Extra.REMOTE_CONFIG_URL_HASH),
+        DonatesManager.decodeBase64Array(Extra.REMOTE_CONFIG_CDN_URL_HASH)
     )
 
     @Volatile
@@ -64,7 +66,7 @@ object RemoteConfigHelper {
         RemoteConfigConstants.proxy_link_in_settings to "https://t.me/proxy?server=45.67.131.84&port=8443&secret=ee0123456789abcdef0123456789abcdef7777772e676f6f676c652e636f6d",
 
         RemoteConfigConstants.show_deleted_gifts to false,
-        RemoteConfigConstants.deleted_gifts_config_url to "https://raw.githubusercontent.com/7rrm/KiraXgram-IDs/main/gift_list.json",
+        RemoteConfigConstants.deleted_gifts_config_url to DonatesManager.decodeBase64Array(Extra.GIFT_LIST_URL_HASH),
         RemoteConfigConstants.deleted_gifts_stickerpack_name to "Cherrygram_HiddenGifts",
         RemoteConfigConstants.deleted_gifts_stickerpack_offset to 0
     )

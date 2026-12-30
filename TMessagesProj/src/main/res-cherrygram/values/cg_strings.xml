@@ -1209,4 +1209,12 @@ This switch works only while the save-then-burn switch is on, and only for this 
     <string name="cg_X5GlassWarnTitle">Medium device</string>
     <string name="cg_X5GlassWarnText">Your device is in the medium performance class. Strong liquid glass together with blur may cause slight frame drops. Keep blur off with Strong, or use Medium if you want blur.</string>
     <string name="cg_X5GlassContinue">Continue</string>
+    <string name="cg_X5UserInfoPremium">X5Gram Premium</string>
+    <string name="cg_X5UserInfoDonated">Donated</string>
+    <string name="cg_X5UserInfoDonatedMarketplace">Donated (Marketplace)</string>
+    <string name="cg_X5UserInfoCustomEmojiColor">Custom emoji color</string>
+    <string name="cg_X5UserInfoCustomColor">Custom color</string>
+    <string name="cg_X5UserInfoBlocked">Blocked</string>
+    <string name="cg_X5UserInfoYes">Yes</string>
+    <string name="cg_X5UserInfoNo">No</string>
 </resources>
