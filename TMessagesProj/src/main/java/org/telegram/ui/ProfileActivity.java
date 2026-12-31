@@ -15536,7 +15536,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 case VIEW_TYPE_MUSIC: {
                     final ProfileMusicCard card = (ProfileMusicCard) holder.itemView;
                     card.setCurrentAccount(currentAccount);
-                    card.setBubbleColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
+                    card.setBubbleColor(Theme.getColor(Theme.key_windowBackgroundWhite, peerResourcesProvider));
                     if (userInfo != null && userInfo.saved_music != null) {
                         final TLRPC.User musicUser = getMessagesController().getUser(userId);
                         final long emojiId = musicUser != null && musicUser.profile_color != null ? musicUser.profile_color.background_emoji_id : 0;
@@ -18971,6 +18971,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     ((ProfileLocationCell) view).updateThemedColors();
                 } else if (view instanceof ProfileHoursCell) {
                     ((ProfileHoursCell) view).updateThemedColors();
+                } else if (view instanceof ProfileMusicCard) {
+                    ((ProfileMusicCard) view).setBubbleColor(Theme.getColor(Theme.key_windowBackgroundWhite, peerResourcesProvider));
                 } else if (view instanceof Theme.Colorable) {
                     ((Theme.Colorable) view).updateColors();
                 }
@@ -19037,13 +19039,25 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
     private static final float CG_MUSIC_DIM = .42f;
     private float cgMusicDim;
+    private ValueAnimator cgMusicDimAnimator;
 
     private void cgOnMusicPlaying(boolean playing) {
         final float target = playing ? CG_MUSIC_DIM : 0f;
+        if (cgMusicDimAnimator != null) {
+            cgMusicDimAnimator.cancel();
+        }
         if (cgMusicDim == target) {
             return;
         }
-        cgApplyMusicDim(target, true);
+        if (openAnimationInProgress || fragmentView == null || !fragmentView.isLaidOut()) {
+            cgApplyMusicDim(target, true);
+            return;
+        }
+        cgMusicDimAnimator = ValueAnimator.ofFloat(cgMusicDim, target);
+        cgMusicDimAnimator.addUpdateListener(animation -> cgApplyMusicDim((float) animation.getAnimatedValue(), animation.getAnimatedFraction() >= 1f));
+        cgMusicDimAnimator.setDuration(400);
+        cgMusicDimAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT);
+        cgMusicDimAnimator.start();
     }
 
     private void cgApplyMusicDim(float dim, boolean rebind) {
