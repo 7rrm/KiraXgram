@@ -652,6 +652,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     private ArrayList<TLRPC.Dialog> frozenDialogsList;
     private boolean dialogsListFrozen;
+    private boolean dialogsReloadPending;
+    private boolean dialogsReloadPendingNewMessage;
 
     private AlertDialog permissionDialog;
     private boolean askAboutContacts = true;
@@ -7263,6 +7265,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 viewPages[a].dialogsAdapter.notifyDataSetChanged();
             }
         }
+        applyPendingDialogsReload();
+        if (filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE) {
+            filterTabsView.checkTabsCounter();
+        }
         if (resortAfterTopicsPending) {
             resortAfterTopicsPending = false;
             getMessagesController().sortDialogs(null);
@@ -11051,8 +11057,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     public void didReceivedNotification(int id, int account, Object... args) {
         if (id == NotificationCenter.dialogsNeedReload) {
             if (viewPages == null || dialogsListFrozen) {
+                dialogsReloadPending = true;
+                dialogsReloadPendingNewMessage = args.length > 0;
                 return;
             }
+            dialogsReloadPending = false;
             for (int a = 0; a < viewPages.length; a++) {
                 final ViewPage viewPage = viewPages[a];
                 final boolean isUnread = pageHidesRead(viewPage);
@@ -11099,7 +11108,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
         } else if (id == NotificationCenter.dialogsUnreadCounterChanged) {
             if (filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE) {
-                filterTabsView.notifyTabCounterChanged(filterTabsView.getDefaultTabId());
+                filterTabsView.checkTabsCounter();
             }
         } else if (id == NotificationCenter.dialogsUnreadPollVotesCounterChanged) {
             updateVisibleRows(0);
@@ -11520,10 +11529,25 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 viewPages[0].dialogsAdapter.notifyDataSetChanged();
             }
         }
+        if (!frozen) {
+            applyPendingDialogsReload();
+        }
     }
 
     private void setDialogsListFrozen(boolean frozen) {
         setDialogsListFrozen(frozen, true);
+    }
+
+    private void applyPendingDialogsReload() {
+        if (!dialogsReloadPending || viewPages == null || dialogsListFrozen) {
+            return;
+        }
+        dialogsReloadPending = false;
+        if (dialogsReloadPendingNewMessage) {
+            getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload, true);
+        } else {
+            getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
+        }
     }
 
     public static class DialogsHeader extends TLRPC.Dialog {
