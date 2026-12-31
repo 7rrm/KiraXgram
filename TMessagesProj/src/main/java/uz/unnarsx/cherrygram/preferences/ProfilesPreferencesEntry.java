@@ -556,6 +556,7 @@ public class ProfilesPreferencesEntry extends BaseCGPreferencesEntry {
         private void createProfileCells(Context context) {
             channelCell = new ProfileChannelCell(context, ProfilesPreferencesEntry.this, false, true, pageResourcesProvider);
             musicCardView = new ProfileMusicCard(context, pageResourcesProvider);
+            musicCardView.setPadding(0, 0, 0, 0);
             musicCardView.setCurrentAccount(currentAccount);
             musicCardView.set(fakePreviewDocument(), 0);
             phoneCell = createDetailCell(context);

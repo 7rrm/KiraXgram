@@ -19037,25 +19037,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
     private static final float CG_MUSIC_DIM = .42f;
     private float cgMusicDim;
-    private ValueAnimator cgMusicDimAnimator;
 
     private void cgOnMusicPlaying(boolean playing) {
         final float target = playing ? CG_MUSIC_DIM : 0f;
-        if (cgMusicDimAnimator != null) {
-            cgMusicDimAnimator.cancel();
-        }
         if (cgMusicDim == target) {
             return;
         }
-        if (openAnimationInProgress || fragmentView == null || !fragmentView.isLaidOut()) {
-            cgApplyMusicDim(target, true);
-            return;
-        }
-        cgMusicDimAnimator = ValueAnimator.ofFloat(cgMusicDim, target);
-        cgMusicDimAnimator.addUpdateListener(animation -> cgApplyMusicDim((float) animation.getAnimatedValue(), animation.getAnimatedFraction() >= 1f));
-        cgMusicDimAnimator.setDuration(400);
-        cgMusicDimAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT);
-        cgMusicDimAnimator.start();
+        cgApplyMusicDim(target, true);
     }
 
     private void cgApplyMusicDim(float dim, boolean rebind) {
