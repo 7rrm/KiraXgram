@@ -7,9 +7,14 @@
  */
 
 package org.telegram.ui;
+import com.radolyn.ayugram.AyuConstants;
+import com.radolyn.ayugram.AyuSaveExclusions;
 import com.radolyn.ayugram.utils.AyuHistoryHook;
+import com.radolyn.ayugram.utils.AyuMessageKey;
+import com.radolyn.ayugram.utils.AyuMessageSnapshots;
 import com.radolyn.ayugram.utils.AyuHistoryPage;
 import com.radolyn.ayugram.utils.AyuMessageUtils;
+import uz.unnarsx.cherrygram.saved.SavedAccess;
 
 import org.telegram.utils.wallpaper.drawable.MotionBackgroundDrawable;
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -3148,6 +3153,7 @@ public class ChatActivity extends BaseFragment implements
             .add(NotificationCenter.didLoadSendAsPeers)
             .add(NotificationCenter.closeChatActivity)
             .add(NotificationCenter.messagesDeleted)
+            .add(AyuConstants.MESSAGES_DELETED_NOTIFICATION)
             .add(NotificationCenter.historyCleared)
             .add(NotificationCenter.messageReceivedByServer)
             .add(NotificationCenter.messageReceivedByAck)
@@ -24389,6 +24395,54 @@ public class ChatActivity extends BaseFragment implements
             if (updated && chatAdapter != null) {
                 chatAdapter.notifyDataSetChanged(false);
             }
+        } else if (id == AyuConstants.MESSAGES_DELETED_NOTIFICATION) {
+            if (SavedAccess.hasAccess(currentAccount)) {
+                long dialogId = (Long) args[0];
+                if (dialogId != 0 && getDialogId() != dialogId && mergeDialogId != dialogId) {
+                    return;
+                }
+                if (chatAdapter == null) {
+                    return;
+                }
+                ArrayList<Integer> messageIds = (ArrayList<Integer>) args[1];
+                for (int a = 0, N = messageIds.size(); a < N; a++) {
+                    int mid = messageIds.get(a);
+                    for (int index = 0; index < 2; index++) {
+                        long messageDialogId = index == 0 ? getDialogId() : mergeDialogId;
+                        if (messageDialogId == 0 || (dialogId != 0 && messageDialogId != dialogId)
+                                || (dialogId == 0 && index == 0 && ChatObject.isChannel(currentChat))
+                                || AyuMessageSnapshots.deletions.isPurge(new AyuMessageKey(currentAccount, messageDialogId, mid))) {
+                            continue;
+                        }
+                        MessageObject currentMessage = messagesDict[index].get(mid);
+                        if (currentMessage != null && AyuSaveExclusions.saveDeletedMessageFor(currentAccount, messageDialogId, currentMessage.getFromChatId())) {
+                            currentMessage.messageOwner.ayuDeleted = true;
+                            chatAdapter.updateRowWithMessageObject(currentMessage, false, false);
+                            MessageObject.GroupedMessages group = getValidGroupedMessage(currentMessage);
+                            if (group != null && !group.isDocuments) {
+                                for (MessageObject object : group.messages) {
+                                    if (object != currentMessage) {
+                                        object.forceUpdate = true;
+                                        chatAdapter.updateRowWithMessageObject(object, false, false);
+                                    }
+                                }
+                            }
+                            if (isCompactMode() && !currentMessage.isOutOwner()) {
+                                final int row = messages.indexOf(currentMessage);
+                                final long groupId = currentMessage.getGroupId();
+                                for (int step = -1; row >= 0 && step <= 1; step += 2) {
+                                    for (int i = row + step; i >= 0 && i < messages.size(); i += step) {
+                                        chatAdapter.updateRowAtPosition(chatAdapter.messagesStartRow + i);
+                                        if (groupId == 0 || messages.get(i).getGroupId() != groupId) {
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         } else if (id == NotificationCenter.messagesDeleted) {
             boolean scheduled = (Boolean) args[2];
             if (scheduled != (chatMode == MODE_SCHEDULED)) {
@@ -28611,6 +28665,13 @@ public class ChatActivity extends BaseFragment implements
         for (int a = 0; a < size; a++) {
             Integer mid = markAsDeletedMessages.get(a);
             MessageObject obj = chatAdapter != null && chatAdapter.isFiltered ? filteredMessagesDict.get(mid) :  messagesDict[loadIndex].get(mid);
+            long deletedDialogId = loadIndex == 1 ? mergeDialogId : getDialogId();
+            if (SavedAccess.hasAccess(currentAccount)
+                    && AyuSaveExclusions.saveDeletedMessageFor(currentAccount, deletedDialogId, obj != null ? obj.getFromChatId() : 0)
+                    && !AyuMessageSnapshots.deletions.isPurge(new AyuMessageKey(currentAccount, deletedDialogId, mid))
+                    && (obj == null || obj.isSent() && !obj.scheduled)) {
+                continue;
+            }
             if (selectedObject != null && obj == selectedObject || obj != null && selectedObjectGroup != null && selectedObjectGroup == groupedMessagesMap.get(obj.getGroupId())) {
                 closeMenu();
             }

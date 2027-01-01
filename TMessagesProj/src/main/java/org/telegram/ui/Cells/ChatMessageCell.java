@@ -6316,6 +6316,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         this.ignoreDeletedAlpha = ignoreDeletedAlpha;
     }
 
+    private Integer forceSemiTransparent;
+    public void setForceSemiTransparent(Integer forceSemiTransparent) {
+        this.forceSemiTransparent = forceSemiTransparent;
+    }
+
     public void startDeletedAlphaAnimation(float to) {
         if (ignoreDeletedAlpha) {
             return;
@@ -6450,7 +6455,17 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
             ayuDeleted = messageObject.messageOwner.ayuDeleted;
             lastSemiTransparentDeletedMessages = semiTransparentDeletedMessages;
-            if (!ignoreDeletedAlpha && (ayuDeletedChanged || messageIdChanged || semiTransparencyChanged)) {
+            if (forceSemiTransparent != null) {
+                if (forceSemiTransparent == 1) {
+                    startDeletedAlphaAnimation(0.7f);
+                } else if (forceSemiTransparent == 2) {
+                    startDeletedAlphaAnimation(1.0f);
+                } else if (forceSemiTransparent == 3) {
+                    setAlpha(0.7f);
+                } else if (forceSemiTransparent == 4) {
+                    setAlpha(1.0f);
+                }
+            } else if (!ignoreDeletedAlpha && (ayuDeletedChanged || messageIdChanged || semiTransparencyChanged)) {
                 boolean semiTransparent = semiTransparentDeletedMessages && ayuDeleted;
                 if (!messageIdChanged && ayuDeletedChanged && semiTransparent) {
                     startDeletedAlphaAnimation(0.7f);

@@ -235,7 +235,7 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
 
     items.add(UItem.asHeader(getString(R.string.X5SavedCustomize)));
     if (preview == null && getContext() != null) {
-      preview = new SavedPreviewView(getContext(), getResourceProvider());
+      preview = new SavedPreviewView(getContext(), this);
     }
     if (preview != null) {
       items.add(UItem.asCustom(PREVIEW, preview).setEnabled(false));
