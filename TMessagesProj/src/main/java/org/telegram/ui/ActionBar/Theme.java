@@ -2191,6 +2191,15 @@ public class Theme {
     public static TextPaint chat_msgCodeBgPaint;
 
     public static Drawable chat_msgNoSoundDrawable;
+    public static Drawable chat_trashBinDrawable;
+    public static Drawable chat_crossDrawable;
+    public static Drawable chat_eyeCrossedDrawable;
+    public static Drawable chat_trashBinPreviewDrawable;
+    public static Drawable chat_crossPreviewDrawable;
+    public static Drawable chat_eyeCrossedPreviewDrawable;
+    public static Drawable chat_oneViewDrawable;
+    public static Drawable chat_expiringDrawable;
+    public static Drawable chat_burntDrawable;
     public static Drawable chat_composeShadowDrawable;
     public static Drawable chat_composeShadowRoundDrawable;
     public static Drawable chat_roundVideoShadow;
@@ -8022,6 +8031,15 @@ public class Theme {
             Resources resources = context.getResources();
 
             chat_msgNoSoundDrawable = resources.getDrawable(R.drawable.video_muted);
+            chat_trashBinDrawable = resources.getDrawable(R.drawable.ayu_trash_bin).mutate();
+            chat_crossDrawable = resources.getDrawable(R.drawable.ayu_cross).mutate();
+            chat_eyeCrossedDrawable = resources.getDrawable(R.drawable.ayu_eye_crossed).mutate();
+            chat_trashBinPreviewDrawable = resources.getDrawable(R.drawable.ayu_trash_bin_preview).mutate();
+            chat_crossPreviewDrawable = resources.getDrawable(R.drawable.ayu_cross_preview).mutate();
+            chat_eyeCrossedPreviewDrawable = resources.getDrawable(R.drawable.ayu_eye_crossed_preview).mutate();
+            chat_oneViewDrawable = resources.getDrawable(R.drawable.ttl_oneview).mutate();
+            chat_expiringDrawable = resources.getDrawable(R.drawable.ttl_expiring).mutate();
+            chat_burntDrawable = resources.getDrawable(R.drawable.ttl_burnt).mutate();
             chat_livePhoto = resources.getDrawable(R.drawable.media_live_on).mutate();
 
             chat_msgInDrawable = new MessageDrawable(MessageDrawable.TYPE_TEXT, false, false);

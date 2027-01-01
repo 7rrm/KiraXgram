@@ -688,7 +688,7 @@ public class AyuMessageUtils {
             return false;
         }
 
-        if (message.messageOwner.ayuDeleted || message.messageOwner.ayuNoforwards) {
+        if (message.messageOwner.ayuDeleted || message.messageOwner.ayuNoforwards || message.messageOwner.noforwards) {
             return true;
         }
 
@@ -716,7 +716,7 @@ public class AyuMessageUtils {
             return true;
         }
 
-        if (message.messageOwner.ayuDeleted || message.messageOwner.ayuNoforwards) {
+        if (message.messageOwner.ayuDeleted || message.messageOwner.ayuNoforwards || message.messageOwner.noforwards) {
             return true;
         }
 
@@ -736,7 +736,7 @@ public class AyuMessageUtils {
             return false;
         }
 
-        if (message.messageOwner.ayuDeleted || message.messageOwner.ayuNoforwards) {
+        if (message.messageOwner.ayuDeleted || message.messageOwner.ayuNoforwards || message.messageOwner.noforwards) {
             return true;
         }
 
@@ -760,7 +760,7 @@ public class AyuMessageUtils {
                 return false;
             }
 
-            return userFull.ayuNoforwards_peer_enabled || userFull.ayuNoforwards_my_enabled;
+            return userFull.ayuNoforwards_peer_enabled || userFull.ayuNoforwards_my_enabled || userFull.noforwards_peer_enabled || userFull.noforwards_my_enabled;
         }
         if (chat instanceof TLRPC.TL_channelForbidden || chat instanceof TLRPC.TL_chatForbidden
                 || chat.banned_rights != null && chat.banned_rights.view_messages
@@ -774,10 +774,10 @@ public class AyuMessageUtils {
                         || migratedTo.banned_rights != null && migratedTo.banned_rights.view_messages) {
                     return true;
                 }
-                return migratedTo.ayuNoforwards;
+                return migratedTo.ayuNoforwards || migratedTo.noforwards;
             }
         }
-        return chat.ayuNoforwards;
+        return chat.ayuNoforwards || chat.noforwards;
     }
 
     public static boolean isExpiredMessage(MessageObject message) {

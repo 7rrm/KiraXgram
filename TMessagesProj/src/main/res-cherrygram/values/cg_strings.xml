@@ -1142,4 +1142,5 @@ This switch works only while the save-then-burn switch is on, and only for this 
     <string name="CP_SaveEditedMessages_Desc">Keep previous versions of edited messages</string>
     <string name="CP_ShowDeletedMessages">Show deleted messages in chat</string>
     <string name="CP_ShowDeletedMessages_Desc">Display saved deleted messages in place inside the conversation</string>
+    <string name="OneViewTTL">One-time view</string>
 </resources>

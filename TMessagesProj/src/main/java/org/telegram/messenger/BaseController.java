@@ -1,5 +1,9 @@
 package org.telegram.messenger;
 
+import com.radolyn.ayugram.controllers.AyuAttachments;
+import com.radolyn.ayugram.controllers.AyuMapper;
+import com.radolyn.ayugram.controllers.AyuMessagesController;
+
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.ui.Components.Paint.PersistColorPalette;
 
@@ -87,5 +91,17 @@ public class BaseController {
 
     protected final MemberRequestsController getMemberRequestsController() {
         return parentAccountInstance.getMemberRequestsController();
+    }
+
+    protected final AyuAttachments getAyuAttachments() {
+        return AyuAttachments.getInstance(currentAccount);
+    }
+
+    protected final AyuMapper getAyuMapper() {
+        return AyuMapper.getInstance(currentAccount);
+    }
+
+    protected final AyuMessagesController getAyuMessagesController() {
+        return AyuMessagesController.getInstance(currentAccount);
     }
 }

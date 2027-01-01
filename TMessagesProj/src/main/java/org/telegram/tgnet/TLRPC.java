@@ -40055,6 +40055,7 @@ public class TLRPC {
         public boolean fake;
         public boolean gigagroup;
         public boolean noforwards;
+        public boolean ayuNoforwards; //custom (AyuGram port)
         public boolean forum;
         public boolean collapsed_in_dialogs;
         public ArrayList<RestrictionReason> restriction_reason = new ArrayList<>();
@@ -45673,6 +45674,8 @@ public class TLRPC {
         public boolean display_gifts_button;
         public boolean noforwards_my_enabled;
         public boolean noforwards_peer_enabled;
+        public boolean ayuNoforwards_my_enabled; //custom (AyuGram port)
+        public boolean ayuNoforwards_peer_enabled; //custom (AyuGram port)
         public boolean unofficial_security_risk;
         public User user;
         public String about;
@@ -59911,6 +59914,8 @@ public class TLRPC {
         public int quick_reply_shortcut_id;
         public long effect;
         public boolean noforwards;
+        public boolean ayuNoforwards; //custom (AyuGram port)
+        public boolean ayuDeleted; //custom (AyuGram port)
         public boolean invert_media;
         public boolean offline;
         public boolean video_processing_pending;

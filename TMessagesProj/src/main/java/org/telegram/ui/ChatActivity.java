@@ -1529,6 +1529,18 @@ public class ChatActivity extends BaseFragment implements
         return isTopic || chatMode == MODE_SAVED || chatMode == MODE_QUICK_REPLIES || chatMode == MODE_SUGGESTIONS ? threadMessageId : 0L;
     }
 
+    public long getAyuDeletedMessagesTopicId() {
+        if (ChatObject.isMonoForum(currentChat) && forumTopic != null && forumTopic.from_id != null) {
+            return DialogObject.getPeerDialogId(forumTopic.from_id);
+        }
+        return getTopicId();
+    }
+
+    public boolean willClearMessagesOnLoad(int loadIndex) {
+        return clearOnLoad || waitingForReplyMessageLoad
+                || postponedScrollToLastMessageQueryIndex > 0 && postponedScrollToLastMessageQueryIndex == Math.abs(loadIndex) && !postponedScrollIsCanceled;
+    }
+
     public SendMessageChatArguments getMessageChatSendParams() {
         final SendMessageChatArguments.Builder builder = new SendMessageChatArguments.Builder();
         if (chatMode == MODE_WELCOME_MESSAGES) {

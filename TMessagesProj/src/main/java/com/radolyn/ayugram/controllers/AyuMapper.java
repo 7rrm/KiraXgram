@@ -33,6 +33,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.NativeByteBuffer;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tgnet.tl.TL_iv;
 
 import java.io.File;
 import java.nio.ByteBuffer;
@@ -344,7 +345,7 @@ public class AyuMapper extends BaseController {
         message.message = entity.text;
         message.entities = deserializeMultiple(entity.textEntities, buffer -> TLRPC.MessageEntity.TLdeserialize(buffer, buffer.readInt32(false), false));
 
-        message.rich_message = deserializeSingle(entity.richMessageSerialized, buffer -> TLRPC.TL_iv.RichMessage.TLdeserialize(buffer, buffer.readInt32(false), false));
+        message.rich_message = deserializeSingle(entity.richMessageSerialized, buffer -> TL_iv.RichMessage.TLdeserialize(buffer, buffer.readInt32(false), false));
     }
 
     public void mapMedia(AyuMessageBase entity, TLRPC.Message message) {

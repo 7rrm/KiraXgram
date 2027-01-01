@@ -1097,4 +1097,5 @@
     <string name="CP_SaveEditedMessages_Desc">الاحتفاظ بالإصدارات السابقة للرسائل المعدّلة</string>
     <string name="CP_ShowDeletedMessages">إظهار الرسائل المحذوفة في المحادثة</string>
     <string name="CP_ShowDeletedMessages_Desc">عرض الرسائل المحذوفة المحفوظة في مكانها داخل المحادثة</string>
+    <string name="OneViewTTL">عرض لمرة واحدة</string>
 </resources>
