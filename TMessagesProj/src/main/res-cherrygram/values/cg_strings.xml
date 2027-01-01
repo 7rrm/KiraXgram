@@ -1156,7 +1156,7 @@ This switch works only while the save-then-burn switch is on, and only for this 
     <string name="X5SavedIconTrash">Trash bin</string>
     <string name="X5SavedIconCross">Cross</string>
     <string name="X5SavedIconEye">Eye crossed</string>
-    <string name="X5SavedPreviewText">This message was deleted</string>
+    <string name="X5SavedPreviewText">do they really have to keep changing the UI every update..?</string>
     <string name="X5SavedClear">Clear saved data</string>
     <string name="X5SavedClearConfirm">Delete all saved deleted messages, edit history and downloaded attachments stored on this device?</string>
     <string name="X5SavedExclModeHeader">Saving mode</string>

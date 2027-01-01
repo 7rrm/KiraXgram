@@ -1111,7 +1111,7 @@
     <string name="X5SavedIconTrash">سلة المهملات</string>
     <string name="X5SavedIconCross">علامة خطأ</string>
     <string name="X5SavedIconEye">عين مشطوبة</string>
-    <string name="X5SavedPreviewText">هذه الرسالة حُذفت</string>
+    <string name="X5SavedPreviewText">هل يتعين عليهم حقًا الاستمرار في تغيير الواجهة في كل تحديث..؟</string>
     <string name="X5SavedClear">مسح البيانات المحفوظة</string>
     <string name="X5SavedClearConfirm">حذف كل الرسائل المحذوفة وسجل التعديلات والمرفقات المنزّلة المحفوظة على هذا الجهاز؟</string>
     <string name="X5SavedExclModeHeader">وضع الحفظ</string>
