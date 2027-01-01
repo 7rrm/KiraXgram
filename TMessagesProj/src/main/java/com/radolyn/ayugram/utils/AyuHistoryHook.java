@@ -34,7 +34,6 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ChatActivity;
 
 import java.io.File;

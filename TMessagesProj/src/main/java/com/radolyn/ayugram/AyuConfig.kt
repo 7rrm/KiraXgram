@@ -25,7 +25,6 @@ import com.radolyn.ayugram.config.StringPref
 import com.radolyn.ayugram.config.StringSetPref
 import org.telegram.messenger.ApplicationLoader
 import com.radolyn.ayugram.config.allDelegates
-import com.radolyn.ayugram.config.registeredKeys
 import java.io.File
 
 const val CONFIG_NAME = "ayuconfig"

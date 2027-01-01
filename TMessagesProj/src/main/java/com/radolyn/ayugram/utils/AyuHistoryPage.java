@@ -25,7 +25,6 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ChatActivity;
 
 import java.util.ArrayList;

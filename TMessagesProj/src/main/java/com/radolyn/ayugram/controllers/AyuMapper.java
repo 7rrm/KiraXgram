@@ -33,7 +33,6 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.NativeByteBuffer;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.TLRPC;
 
 import java.io.File;
 import java.nio.ByteBuffer;

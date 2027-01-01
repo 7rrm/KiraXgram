@@ -22,7 +22,6 @@ import org.telegram.messenger.DialogObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.TLRPC;
 
 const val SAVE_EXCLUSION_BOT_DIALOGS = 1
 const val SAVE_EXCLUSION_BOT_MESSAGES = 2
