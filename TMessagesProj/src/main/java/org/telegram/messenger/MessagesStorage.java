@@ -7,6 +7,10 @@
  */
 
 package org.telegram.messenger;
+import com.radolyn.ayugram.AyuConfig;
+import com.radolyn.ayugram.controllers.messages.SaveMessageRequest;
+import com.radolyn.ayugram.utils.AyuLog;
+import com.radolyn.ayugram.utils.AyuMessageSnapshots;
 
 import static org.telegram.messenger.MessagesController.LOAD_AROUND_DATE;
 import static org.telegram.messenger.MessagesController.LOAD_AROUND_MESSAGE;
@@ -5144,6 +5148,10 @@ public class MessagesStorage extends BaseController {
                                 message.readAttachPath(data, getUserConfig().clientUserId);
                                 if (UserObject.isReplyUser(dialogId) && MessageObject.getPeerId(message.fwd_from.from_id) == fromId || MessageObject.getFromChatId(message) == fromId && message.id != 1) {
                                     mids.add(message.id);
+                                    if (AyuConfig.getSaveDeletedMessages()) {
+                                        AyuMessageSnapshots.registerDeletion(currentAccount, message, dialogId, message.id, true);
+                                        AyuMessageSnapshots.deleteLocalInternal(currentAccount, dialogId, message.id);
+                                    }
                                     addFilesToDelete(message, filesToDelete, idsToDelete, namesToDelete, false);
                                 }
                             }
@@ -8836,6 +8844,93 @@ public class MessagesStorage extends BaseController {
             checkSQLException(e);
         }
         return result[0];
+    }
+
+    public void loadAyuSnapshot(long dialogId, int messageId, long topicId, java.util.function.Consumer<SaveMessageRequest> callback) {
+        if (Thread.currentThread() == storageQueue) {
+            callback.accept(loadAyuSnapshotInternal(dialogId, messageId, topicId));
+        } else {
+            storageQueue.postRunnable(() -> callback.accept(loadAyuSnapshotInternal(dialogId, messageId, topicId)));
+        }
+    }
+
+    public SaveMessageRequest loadAyuSnapshotInternal(long dialogId, int messageId, long topicId) {
+        if (Thread.currentThread() != storageQueue) {
+            throw new IllegalStateException("Ayu snapshots must be read on storageQueue");
+        }
+        for (int table = 0; table < 2; table++) {
+            SQLiteCursor cursor = null;
+            SaveMessageRequest result = null;
+            try {
+                String projection = table == 0 ? "0 AS topic_id" : "topic_id";
+                String where = dialogId == 0 ? "mid = ? AND is_channel = 0" : "mid = ? AND uid = " + dialogId;
+                if (table == 1 && topicId != 0) {
+                    where += " AND topic_id = " + topicId;
+                }
+                cursor = database.queryFinalized("SELECT uid, " + projection + ", read_state, send_state, date, data, ttl, media, mention FROM "
+                        + (table == 0 ? "messages_v2" : "messages_topics") + " WHERE " + where, messageId);
+                while (cursor.next()) {
+                    if (result != null) {
+                        AyuLog.w("Ambiguous Ayu snapshot: " + dialogId + "/" + messageId);
+                        return null;
+                    }
+                    NativeByteBuffer data = cursor.byteBufferValue(5);
+                    if (data == null) {
+                        continue;
+                    }
+                    try {
+                        TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
+                        if (message == null) {
+                            continue;
+                        }
+                        message.id = messageId;
+                        message.dialog_id = cursor.longValue(0);
+                        MessageObject.setUnreadFlags(message, cursor.intValue(2));
+                        message.send_state = cursor.intValue(3);
+                        message.date = cursor.intValue(4);
+                        if (message.ttl == 0) {
+                            message.ttl = cursor.intValue(6);
+                        }
+                        if ((message.flags & TLRPC.MESSAGE_FLAG_HAS_VIEWS) != 0) {
+                            message.views = cursor.intValue(7);
+                        }
+                        message.mentioned = cursor.intValue(8) != 0;
+                        message.readAttachPath(data, getUserConfig().clientUserId);
+                        if (DialogObject.isEncryptedDialog(message.dialog_id)) {
+                            SQLiteCursor random = database.queryFinalized("SELECT random_id FROM randoms_v2 WHERE uid = ? AND mid = ?", message.dialog_id, messageId);
+                            try {
+                                if (random.next()) {
+                                    message.random_id = random.longValue(0);
+                                    if (random.next()) {
+                                        message.random_id = 0;
+                                    }
+                                }
+                            } finally {
+                                random.dispose();
+                            }
+                        }
+                        result = new SaveMessageRequest(currentAccount, message);
+                        if (table == 1) {
+                            result.setTopicId(cursor.longValue(1));
+                        }
+                        result.setSource(SaveMessageRequest.Source.STORAGE_ROW);
+                    } finally {
+                        data.reuse();
+                    }
+                }
+            } catch (Exception e) {
+                checkSQLException(e);
+                return null;
+            } finally {
+                if (cursor != null) {
+                    cursor.dispose();
+                }
+            }
+            if (result != null) {
+                return result;
+            }
+        }
+        return null;
     }
 
     public TLRPC.Message getMessage(long dialogId, long msgId) {

@@ -7,6 +7,9 @@
  */
 
 package org.telegram.ui;
+import com.radolyn.ayugram.utils.AyuHistoryHook;
+import com.radolyn.ayugram.utils.AyuHistoryPage;
+import com.radolyn.ayugram.utils.AyuMessageUtils;
 
 import org.telegram.utils.wallpaper.drawable.MotionBackgroundDrawable;
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -960,6 +963,7 @@ public class ChatActivity extends BaseFragment implements
     private ArrayList<ChatMessageCell> animateSendingViews = new ArrayList<>();
 
     public SparseArray<MessageObject>[] messagesDict = new SparseArray[]{new SparseArray<>(), new SparseArray<>()};
+    public final AyuHistoryPage.Pending[][] ayuHistoryPending = new AyuHistoryPage.Pending[2][2];
     private SparseArray<MessageObject> repliesMessagesDict = new SparseArray<>();
     private SparseArray<ArrayList<Integer>> replyMessageOwners = new SparseArray<>();
     private HashMap<String, ArrayList<MessageObject>> messagesByDays = new HashMap<>();
@@ -2072,7 +2076,7 @@ public class ChatActivity extends BaseFragment implements
                 } else {
                     return false;
                 }
-                return messageObject != null && !messageObject.isDateObject && !messageObject.isSending() && messageObject.canSetReaction() && !messageObject.isEditing() && !actionBar.isActionModeShowed() && !isSecretChat() && !isInScheduleMode() && !messageObject.isSponsored();
+                return !AyuMessageUtils.isAyuDeleted(messageObject) && messageObject != null && !messageObject.isDateObject && !messageObject.isSending() && messageObject.canSetReaction() && !messageObject.isEditing() && !actionBar.isActionModeShowed() && !isSecretChat() && !isInScheduleMode() && !messageObject.isSponsored();
             }
 
             var message = cell.getMessageObject();
@@ -2145,7 +2149,7 @@ public class ChatActivity extends BaseFragment implements
                 if (isSecretChat() || isInScheduleMode()) {
                     return;
                 }
-                if (messageObject.isSecret() || !messageObject.canSetReaction() || messageObject.isExpiredStory() || messageObject.type == MessageObject.TYPE_JOINED_CHANNEL) {
+                if (AyuMessageUtils.isAyuDeleted(messageObject) || messageObject.isSecret() || !messageObject.canSetReaction() || messageObject.isExpiredStory() || messageObject.type == MessageObject.TYPE_JOINED_CHANNEL) {
                     return;
                 }
                 if (!(currentChat == null || ChatObject.isChannelAndNotMegaGroup(currentChat) || ChatObject.canUserDoAction(currentChat, ChatObject.ACTION_SEND_REACTIONS))) {
@@ -2866,6 +2870,7 @@ public class ChatActivity extends BaseFragment implements
 
     @Override
     public boolean onFragmentCreate() {
+        AyuHistoryHook.setInstance(this);
         CherrygramChatsConfig.INSTANCE.setMessagesSearchFilter(CherrygramChatsConfig.FILTER_NONE);
 
         if (arguments.getBoolean("from_news", false)) {
@@ -3428,7 +3433,9 @@ public class ChatActivity extends BaseFragment implements
     public void resetForReload() {
         getConnectionsManager().cancelRequestsForGuid(classGuid);
         getMessagesStorage().cancelTasksForGuid(classGuid);
+        AyuHistoryHook.removeInstance(this);
         classGuid = ConnectionsManager.generateClassGuid();
+        AyuHistoryHook.setInstance(this);
 
         startLoadFromMessageId = 0;
         firstMessagesLoaded = false;
@@ -3576,6 +3583,7 @@ public class ChatActivity extends BaseFragment implements
 
     @Override
     public void onFragmentDestroy() {
+        AyuHistoryHook.removeInstance(this);
         AndroidUtilities.cancelRunOnUIThread(addToChatsOfferEnd); // [NEWS-ADD-CHATS]
         if (channelMembershipMenu != null) channelMembershipMenu.dismissImmediately();
         TranscribeButton.stopLocal(dialog_id); // [DICTATION] on-device transcriptions of this chat's voice messages
@@ -10925,7 +10933,9 @@ public class ChatActivity extends BaseFragment implements
 
         getConnectionsManager().cancelRequestsForGuid(classGuid);
         getMessagesStorage().cancelTasksForGuid(classGuid);
+        AyuHistoryHook.removeInstance(this);
         classGuid = ConnectionsManager.generateClassGuid();
+        AyuHistoryHook.setInstance(this);
 
         saveDraft();
         messagePreviewParams = null;
@@ -11208,7 +11218,9 @@ public class ChatActivity extends BaseFragment implements
             }
             getConnectionsManager().cancelRequestsForGuid(classGuid);
             getMessagesStorage().cancelTasksForGuid(classGuid);
+            AyuHistoryHook.removeInstance(this);
             classGuid = ConnectionsManager.generateClassGuid();
+            AyuHistoryHook.setInstance(this);
 
             saveDraft();
             messagePreviewParams = null;
@@ -11308,7 +11320,9 @@ public class ChatActivity extends BaseFragment implements
             }
             getConnectionsManager().cancelRequestsForGuid(classGuid);
             getMessagesStorage().cancelTasksForGuid(classGuid);
+            AyuHistoryHook.removeInstance(this);
             classGuid = ConnectionsManager.generateClassGuid();
+            AyuHistoryHook.setInstance(this);
 
             saveDraft();
             messagePreviewParams = null;
@@ -22700,6 +22714,17 @@ public class ChatActivity extends BaseFragment implements
         boolean isEnd = (Boolean) args[9];
         int loaded_max_id = (Integer) args[12];
         int loaded_mentions_count = chatWasReset ? 0 : (Integer) args[13];
+        int nonAyuLoadedMessagesCount = 0;
+        for (int a = 0, size = messArr.size(); a < size; a++) {
+            if (!AyuMessageUtils.isAyuDeleted(messArr.get(a))) {
+                nonAyuLoadedMessagesCount++;
+            }
+        }
+        AyuHistoryPage ayuHistoryPage = args.length > 15 && args[15] instanceof AyuHistoryPage ? (AyuHistoryPage) args[15] : null;
+        if (ayuHistoryPage != null) {
+            nonAyuLoadedMessagesCount = ayuHistoryPage.originalLiveCount;
+        }
+        int nonAyuLoadedMessagesCountBeforeLocalAdditions = nonAyuLoadedMessagesCount;
 
         if (loaded_mentions_count < 0) {
             loaded_mentions_count *= -1;
@@ -22720,7 +22745,7 @@ public class ChatActivity extends BaseFragment implements
         }
 
         if (postponedScroll) {
-            if (load_type == 0 && isCache && messArr.size() < count) {
+            if (load_type == 0 && isCache && nonAyuLoadedMessagesCount < count) {
                 postponedScrollToLastMessageQueryIndex = lastLoadIndex;
                 waitingForLoad.add(lastLoadIndex);
                 getMessagesController().loadMessages(dialog_id, mergeDialogId, false, count, 0, 0, false, 0, classGuid, 0, 0, chatMode, threadMessageId, replyMaxReadId, lastLoadIndex++, isTopic);
@@ -22912,6 +22937,9 @@ public class ChatActivity extends BaseFragment implements
             boolean hasMaxId = false;
             for (int a = 0, N = messArr.size(); a < N; a++) {
                 MessageObject message = messArr.get(a);
+                if (AyuMessageUtils.isAyuDeleted(message)) {
+                    continue;
+                }
                 int mid = message.getId();
                 if (mid == loaded_max_id) {
                     hasMaxId = true;
@@ -22968,6 +22996,11 @@ public class ChatActivity extends BaseFragment implements
                     }
                 }
                 messArr = new ArrayList<>(messArr);
+                for (int a = 0, size = pendingSendMessages.size(); a < size; a++) {
+                    if (!AyuMessageUtils.isAyuDeleted(pendingSendMessages.get(a))) {
+                        nonAyuLoadedMessagesCount++;
+                    }
+                }
                 messArr.addAll(pasteIndex, pendingSendMessages);
                 pendingSendMessages.clear();
                 pendingSendMessagesDict.clear();
@@ -22993,9 +23026,17 @@ public class ChatActivity extends BaseFragment implements
             replyMessageHeaderObject.isDateObject = true;
             replyMessageHeaderObject.stableId = lastStableId++;
             messArr.add(replyMessageHeaderObject);
+            if (!AyuMessageUtils.isAyuDeleted(replyMessageHeaderObject)) {
+                nonAyuLoadedMessagesCount++;
+            }
             updateReplyMessageHeader(false);
 
             messArr.addAll(threadMessageObjects);
+            for (int a = 0, size = threadMessageObjects.size(); a < size; a++) {
+                if (!AyuMessageUtils.isAyuDeleted(threadMessageObjects.get(a))) {
+                    nonAyuLoadedMessagesCount++;
+                }
+            }
 
             count += 2;
             threadMessageAdded = true;
@@ -23007,7 +23048,7 @@ public class ChatActivity extends BaseFragment implements
             getMediaDataController().loadReplyMessagesForMessages(messArr, dialog_id, chatMode, 0, null, classGuid, null);
         }
         int approximateHeightSum = 0;
-        if (!chatWasReset && (load_type == 2 || load_type == 1) && messArr.isEmpty() && !isCache) {
+        if (!chatWasReset && (load_type == 2 || load_type == 1) && nonAyuLoadedMessagesCountBeforeLocalAdditions == 0 && !isCache) {
             forwardEndReached[0] = true;
         }
         LongSparseArray<MessageObject.GroupedMessages> newGroups = null;
@@ -23420,19 +23461,23 @@ public class ChatActivity extends BaseFragment implements
             createUnreadMessageAfterId = 0;
         }
 
+        boolean messagesWereEmptyBeforeLoad = messages.isEmpty();
         final boolean waitForMoreMessages = isCache && load_type != 1 && messages.isEmpty() && !endReached[0] && mergeDialogId == 0 && currentEncryptedChat == null && !chatAdapter.isFiltered;
         if (load_type == 1) {
-            if (!chatWasReset && messArr.size() != count && (!isCache || currentEncryptedChat != null || forwardEndReached[loadIndex])) {
+            if (!chatWasReset && nonAyuLoadedMessagesCount != count && (!isCache || currentEncryptedChat != null || forwardEndReached[loadIndex])) {
                 forwardEndReached[loadIndex] = true;
                 if (loadIndex != 1) {
                     first_unread_id = 0;
                     last_message_id = 0;
                     createUnreadMessageAfterId = 0;
-                    if (!universalNotify && !chatAdapter.isFiltered) {
+                    if (!universalNotify && !chatAdapter.isFiltered && (ayuHistoryPage == null || ayuHistoryPage.newer == null)) {
                         chatAdapter.notifyItemRemoved(chatAdapter.loadingDownRow);
                     }
                 }
                 startLoadFromMessageId = 0;
+            }
+            if (ayuHistoryPage != null) {
+                ayuHistoryPage.apply(this, args, loadIndex, endReached, cacheEndReached, forwardEndReached);
             }
             if (newRowsCount > 0 && !chatAdapter.isFiltered) {
                 int top = 0;
@@ -23463,7 +23508,7 @@ public class ChatActivity extends BaseFragment implements
             }
             loadingForward = false;
         } else {
-            if (messArr.size() < count && load_type != 3 && load_type != 4) {
+            if (nonAyuLoadedMessagesCount < count && load_type != 3 && load_type != 4) {
                 if (isCache) {
                     if (currentEncryptedChat != null || loadIndex == 1 && mergeDialogId != 0 && isEnd) {
                         endReached[loadIndex] = true;
@@ -23471,9 +23516,12 @@ public class ChatActivity extends BaseFragment implements
                     if (load_type != 2) {
                         cacheEndReached[loadIndex] = true;
                     }
-                } else if (load_type != 2 || messArr.size() == 0 && messages.isEmpty()) {
+                } else if (load_type != 2 || nonAyuLoadedMessagesCountBeforeLocalAdditions == 0 && messagesWereEmptyBeforeLoad) {
                     endReached[loadIndex] = true;
                 }
+            }
+            if (ayuHistoryPage != null) {
+                ayuHistoryPage.apply(this, args, loadIndex, endReached, cacheEndReached, forwardEndReached);
             }
             loading = false;
             if (onChatMessagesLoaded != null) {
@@ -33479,14 +33527,14 @@ public class ChatActivity extends BaseFragment implements
                     )
                     && (currentChat == null || ChatObject.isChannelAndNotMegaGroup(currentChat) || ChatObject.canUserDoAction(currentChat, ChatObject.ACTION_SEND_REACTIONS));
             }
-            final boolean showMessageSeen = !suggestEdit && !isEphemeral && !isReactionsViewAvailable && !isInScheduleMode() && currentChat != null && message.isOutOwner() && message.isSent() && !message.isEditing() && !message.isSending() && !message.isSendError() && !message.isContentUnread() && !message.isUnread() && (ConnectionsManager.getInstance(currentAccount).getCurrentTime() - message.messageOwner.date < getMessagesController().config.chatReadMarkExpirePeriod.get()) && (ChatObject.isMegagroup(currentChat) || !ChatObject.isChannel(currentChat)) && chatInfo != null && chatInfo.participants_count <= getMessagesController().config.chatReadMarkSizeThreshold.get() && !(message.messageOwner.action instanceof TLRPC.TL_messageActionChatJoinedByRequest) && chatMode != MODE_SAVED && message.canSetReaction() && !ChatObject.isMonoForum(currentChat);
+            final boolean showMessageSeen = !AyuMessageUtils.isAyuDeleted(message) && !suggestEdit && !isEphemeral && !isReactionsViewAvailable && !isInScheduleMode() && currentChat != null && message.isOutOwner() && message.isSent() && !message.isEditing() && !message.isSending() && !message.isSendError() && !message.isContentUnread() && !message.isUnread() && (ConnectionsManager.getInstance(currentAccount).getCurrentTime() - message.messageOwner.date < getMessagesController().config.chatReadMarkExpirePeriod.get()) && (ChatObject.isMegagroup(currentChat) || !ChatObject.isChannel(currentChat)) && chatInfo != null && chatInfo.participants_count <= getMessagesController().config.chatReadMarkSizeThreshold.get() && !(message.messageOwner.action instanceof TLRPC.TL_messageActionChatJoinedByRequest) && chatMode != MODE_SAVED && message.canSetReaction() && !ChatObject.isMonoForum(currentChat);
             final boolean showMessageAuthor = !suggestEdit && !isEphemeral && currentChat != null && !message.isOut() && ChatObject.isMonoForum(currentChat) && ChatObject.canManageMonoForum(currentAccount, currentChat) && -currentChat.linked_monoforum_id == message.getFromChatId();
-            final boolean showPrivateMessageSeen = !suggestEdit && !isEphemeral && !isReactionsViewAvailable && currentChat == null && currentEncryptedChat == null && (currentUser != null && !UserObject.isUserSelf(currentUser) && !UserObject.isReplyUser(currentUser) && !UserObject.isAnonymous(currentUser) && !currentUser.bot && !UserObject.isService(currentUser.id)) && (userInfo == null || !userInfo.read_dates_private) && !isInScheduleMode() && message.isOutOwner() && message.isSent() && !message.isEditing() && !message.isSending() && !message.isSendError() && !message.isContentUnread() && !message.isUnread() && (ConnectionsManager.getInstance(currentAccount).getCurrentTime() - message.messageOwner.date < getMessagesController().config.pmReadDateExpirePeriod.get()) && !(message.messageOwner.action instanceof TLRPC.TL_messageActionChatJoinedByRequest);
+            final boolean showPrivateMessageSeen = !AyuMessageUtils.isAyuDeleted(message) && !suggestEdit && !isEphemeral && !isReactionsViewAvailable && currentChat == null && currentEncryptedChat == null && (currentUser != null && !UserObject.isUserSelf(currentUser) && !UserObject.isReplyUser(currentUser) && !UserObject.isAnonymous(currentUser) && !currentUser.bot && !UserObject.isService(currentUser.id)) && (userInfo == null || !userInfo.read_dates_private) && !isInScheduleMode() && message.isOutOwner() && message.isSent() && !message.isEditing() && !message.isSending() && !message.isSendError() && !message.isContentUnread() && !message.isUnread() && (ConnectionsManager.getInstance(currentAccount).getCurrentTime() - message.messageOwner.date < getMessagesController().config.pmReadDateExpirePeriod.get()) && !(message.messageOwner.action instanceof TLRPC.TL_messageActionChatJoinedByRequest);
             final boolean showPrivateMessageEdit = !suggestEdit && !isEphemeral && (currentUser == null || !UserObject.isReplyUser(currentUser) && !UserObject.isAnonymous(currentUser)) && !isInScheduleMode() && message.isEdited() && !(message.messageOwner.action instanceof TLRPC.TL_messageActionChatJoinedByRequest);
             final boolean showPrivateMessageFwdOriginal = !suggestEdit && !isEphemeral && false && (currentUser == null || !UserObject.isReplyUser(currentUser) && !UserObject.isAnonymous(currentUser)) && !isInScheduleMode() && message.isForwarded() && !(message.messageOwner.action instanceof TLRPC.TL_messageActionChatJoinedByRequest);
             final boolean showSponsorInfo = !suggestEdit && !isEphemeral && selectedObject != null && selectedObject.isSponsored() && (selectedObject.sponsoredInfo != null || selectedObject.sponsoredAdditionalInfo != null || selectedObject.sponsoredUrl != null && !selectedObject.sponsoredUrl.startsWith("https://" + getMessagesController().linkPrefix));
             final boolean showGemini = !suggestEdit && selectedObject != null;
-            final boolean isReactionsAvailableFinal = !suggestEdit && isReactionsAvailable;
+            final boolean isReactionsAvailableFinal = !suggestEdit && isReactionsAvailable && !AyuMessageUtils.isAyuDeleted(message);
 
             int flags = 0;
             if (isReactionsViewAvailable || showMessageSeen || showSponsorInfo || showGemini || x5BurnEntryVisible(selectedObject)) {
@@ -49408,6 +49456,12 @@ public class ChatActivity extends BaseFragment implements
             allowChatActions = false;
         }
 
+        if (AyuMessageUtils.isAyuDeleted(message)) {
+            allowPin = false;
+            allowUnpin = false;
+            allowEdit = false;
+        }
+
         boolean CG_AllowViewHistory = currentChat != null && chatMode == 0 && !currentChat.broadcast && !(threadMessageObjects != null && threadMessageObjects.contains(message));
 
         if (message.isSponsored() && !getUserConfig().isPremium() && !getMessagesController().premiumFeaturesBlocked() && !message.sponsoredCanReport) {
@@ -49601,7 +49655,7 @@ public class ChatActivity extends BaseFragment implements
                     options.add(OPTION_VIEW_REPLIES_OR_THREAD);
                     icons.add(R.drawable.msg_viewreplies);
                 }
-                if (!isEphemeral && !selectedObject.isSponsored() && chatMode != MODE_SCHEDULED && ChatObject.isChannel(currentChat) && (!ChatObject.isMonoForum(currentChat) || ChatObject.canManageMonoForum(currentAccount, currentChat)) && selectedObject.getDialogId() != mergeDialogId) {
+                if (!AyuMessageUtils.isAyuDeleted(selectedObject) && !isEphemeral && !selectedObject.isSponsored() && chatMode != MODE_SCHEDULED && ChatObject.isChannel(currentChat) && (!ChatObject.isMonoForum(currentChat) || ChatObject.canManageMonoForum(currentAccount, currentChat)) && selectedObject.getDialogId() != mergeDialogId) {
                     allowCopyLink = true;
                     items.add(LocaleController.getString(R.string.CopyLink));
                     options.add(OPTION_COPY_LINK);

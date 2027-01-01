@@ -1090,4 +1090,11 @@
     <string name="cg_X5UserInfoBlocked">محظور</string>
     <string name="cg_X5UserInfoYes">نعم</string>
     <string name="cg_X5UserInfoNo">لا</string>
+    <string name="CP_SavedDeletedMessages">الرسائل المحذوفة المحفوظة</string>
+    <string name="CP_SaveDeletedMessages">حفظ الرسائل المحذوفة</string>
+    <string name="CP_SaveDeletedMessages_Desc">الاحتفاظ بنسخة محلية من الرسائل التي يحذفها الآخرون لتبقى ظاهرة في المحادثة</string>
+    <string name="CP_SaveEditedMessages">حفظ سجل التعديلات</string>
+    <string name="CP_SaveEditedMessages_Desc">الاحتفاظ بالإصدارات السابقة للرسائل المعدّلة</string>
+    <string name="CP_ShowDeletedMessages">إظهار الرسائل المحذوفة في المحادثة</string>
+    <string name="CP_ShowDeletedMessages_Desc">عرض الرسائل المحذوفة المحفوظة في مكانها داخل المحادثة</string>
 </resources>

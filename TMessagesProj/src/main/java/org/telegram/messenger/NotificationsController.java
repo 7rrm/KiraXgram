@@ -7,6 +7,7 @@
  */
 
 package org.telegram.messenger;
+import com.radolyn.ayugram.controllers.messages.SaveMessageRequest;
 
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
@@ -596,6 +597,29 @@ public class NotificationsController extends BaseController implements Notificat
                     }
                 });
             }
+        });
+    }
+
+    public void loadAyuSnapshot(long dialogId, int messageId, java.util.function.Consumer<SaveMessageRequest> callback) {
+        notificationsQueue.postRunnable(() -> {
+            var messages = pushMessagesDict.get(0);
+            MessageObject message = messages != null ? messages.get(messageId) : null;
+            if (dialogId != 0 && (message == null || message.getDialogId() != dialogId)) {
+                messages = pushMessagesDict.get(dialogId);
+                message = messages != null ? messages.get(messageId) : null;
+            }
+            if (message == null || message.currentAccount != currentAccount
+                    || message.isStoryReactionPush || message.getId() != messageId
+                    || (dialogId != 0 && message.getDialogId() != dialogId)
+                    || (dialogId == 0 && message.messageOwner.peer_id != null && message.messageOwner.peer_id.channel_id != 0)) {
+                callback.accept(null);
+                return;
+            }
+            var snapshot = new SaveMessageRequest(currentAccount, message.messageOwner).snapshot();
+            if (snapshot != null) {
+                snapshot.setSource(SaveMessageRequest.Source.NOTIFICATION);
+            }
+            callback.accept(snapshot);
         });
     }
 

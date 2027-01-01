@@ -126,6 +126,10 @@ dependencies {
     implementation 'com.google.android.material:material:1.14.0' // Material player and exteraGram MD3 loading drawables
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'
+    // AyuGram deleted-messages archive (Room, ported from AyuGram/AyuGram4A)
+    implementation 'androidx.room:room-runtime:2.8.5'
+    implementation 'androidx.room:room-ktx:2.8.5'
+    ksp 'androidx.room:room-compiler:2.8.5'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.22.4'
     implementation 'com.google.firebase:firebase-analytics'
     implementation 'com.google.firebase:firebase-crashlytics'

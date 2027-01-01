@@ -7,6 +7,14 @@
  */
 
 package org.telegram.messenger;
+import com.radolyn.ayugram.AyuConfig;
+import com.radolyn.ayugram.controllers.AyuMessagesController;
+import com.radolyn.ayugram.controllers.messages.SaveMessageRequest;
+import com.radolyn.ayugram.utils.AyuHistoryHook;
+import com.radolyn.ayugram.utils.AyuHistoryPage;
+import com.radolyn.ayugram.utils.AyuMessageSnapshot;
+import com.radolyn.ayugram.utils.AyuMessageSnapshots;
+import com.radolyn.ayugram.utils.AyuMessageUtils;
 
 import org.telegram.messenger.simbinding.SimBindController;
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -7451,6 +7459,8 @@ public class MessagesController extends BaseController implements NotificationCe
         final boolean scheduled = mode == ChatActivity.MODE_SCHEDULED;
         final boolean quickReplies = mode == ChatActivity.MODE_QUICK_REPLIES;
         final boolean welcomeMessages = mode == ChatActivity.MODE_WELCOME_MESSAGES;
+        AyuMessageSnapshots.deleteLocal(currentAccount, dialogId, messages, randoms,
+                !scheduled && !quickReplies && !welcomeMessages && !movedToScheduled && AyuConfig.getSaveDeletedMessages());
         if ((messages == null || messages.isEmpty()) && taskId == 0) {
             return;
         }
@@ -9660,6 +9670,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     private void loadMessagesInternal(long dialogId, long mergeDialogId, boolean loadInfo, int count, int max_id, int offset_date, boolean fromCache, int minDate, int classGuid, int load_type, int last_message_id, int mode, long threadMessageId, int loadIndex, int first_unread, int unread_count, int last_date, boolean queryFromServer, int mentionsCount, boolean loadDialog, boolean processMessages, boolean isTopic, Timer loaderLogger, long hash) {
+        if (processMessages && AyuHistoryPage.loadNext(currentAccount, dialogId, classGuid, mode, threadMessageId, load_type, loadIndex)) {
+            return;
+        }
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("load messages in chat " + dialogId + " topic_id " + threadMessageId + " count " + count + " max_id " + max_id + " cache " + fromCache + " mindate = " + minDate + " guid " + classGuid + " load_type " + load_type + " last_message_id " + last_message_id + " mode " + mode + " index " + loadIndex + " firstUnread " + first_unread + " unread_count " + unread_count + " last_date " + last_date + " queryFromServer " + queryFromServer + " isTopic " + isTopic);
         }
@@ -10325,6 +10338,7 @@ public class MessagesController extends BaseController implements NotificationCe
             }
         }
 
+        final AyuHistoryPage ayuHistoryPage = AyuHistoryHook.doHook(currentAccount, objects, messagesRes, resCount, dialogId, mergeDialogId, count, max_id, offset_date, isCache, classGuid, first_unread, last_message_id, unread_count, last_date, load_type, isEnd, mode, threadMessageId, loadIndex, queryFromServer, mentionsCount, needProcess, isTopic);
         Timer.done(t1);
         Timer.Task t2 = Timer.start(loaderLogger, "processLoadedMessages: runOnUIThread");
         AndroidUtilities.runOnUIThread(() -> {
@@ -10365,11 +10379,11 @@ public class MessagesController extends BaseController implements NotificationCe
                     if (!needProcess) {
                         getNotificationCenter().postNotificationName(NotificationCenter.messagesDidLoadWithoutProcess, classGuid, resCount, isCache, isEnd, last_message_id);
                     } else {
-                        getNotificationCenter().postNotificationName(NotificationCenter.messagesDidLoad, dialogId, count, objects, isCache, finalFirst_unread_final, last_message_id, unread_count, last_date, load_type, isEnd, classGuid, loadIndex, max_id, mentionsCount, mode);
+                        getNotificationCenter().postNotificationName(NotificationCenter.messagesDidLoad, dialogId, count, objects, isCache, finalFirst_unread_final, last_message_id, unread_count, last_date, load_type, isEnd, classGuid, loadIndex, max_id, mentionsCount, mode, ayuHistoryPage);
                     }
                 }, classGuid, loaderLogger);
             } else {
-                getNotificationCenter().postNotificationName(NotificationCenter.messagesDidLoad, dialogId, count, objects, isCache, first_unread_final, last_message_id, unread_count, last_date, load_type, isEnd, classGuid, loadIndex, max_id, mentionsCount, mode);
+                getNotificationCenter().postNotificationName(NotificationCenter.messagesDidLoad, dialogId, count, objects, isCache, first_unread_final, last_message_id, unread_count, last_date, load_type, isEnd, classGuid, loadIndex, max_id, mentionsCount, mode, ayuHistoryPage);
             }
 
             if (!messagesToReload.isEmpty()) {
@@ -15806,6 +15820,11 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     protected void deleteMessagesByPush(long dialogId, ArrayList<Integer> ids, long channelId) {
+        if (AyuConfig.getSaveDeletedMessages()) {
+            for (int id : ids) {
+                AyuMessageSnapshots.deleteServer(currentAccount, dialogId, id, null, getConnectionsManager().getCurrentTime(), true);
+            }
+        }
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
             AndroidUtilities.runOnUIThread(() -> {
                 getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, ids, channelId, false);
@@ -17999,6 +18018,86 @@ public class MessagesController extends BaseController implements NotificationCe
                 if (updatesOnMainThread == null) {
                     updatesOnMainThread = new ArrayList<>();
                 }
+
+        if (AyuConfig.getSaveMessagesHistory() && editingMessages != null) {
+            for (int a = 0, size = editingMessages.size(); a < size; a++) {
+                var dialogId = editingMessages.keyAt(a);
+                var predecessors = new HashMap<Integer, SaveMessageRequest>();
+                for (var modifiedMessage : editingMessages.valueAt(a)) {
+                    if (AyuConfig.getSaveDeletedMessages() && modifiedMessage.messageOwner.action instanceof TLRPC.TL_messageActionHistoryClear) {
+                        continue;
+                    }
+                    var next = AyuMessageSnapshot.copyMessage(modifiedMessage.messageOwner);
+                    var previous = predecessors.get(modifiedMessage.getId());
+                    if (previous == null) {
+                        var sameBatch = AyuMessageUtils.extractFromUpdates(currentAccount, dialogId, modifiedMessage.getId(), messages, messagesArr, pushMessages);
+                        if (sameBatch != null) {
+                            previous = new SaveMessageRequest(currentAccount, sameBatch.messageOwner).snapshot();
+                        }
+                    }
+                    var fallback = previous;
+                    int catchTime = next != null && next.edit_date != 0 ? next.edit_date : date;
+                    getMessagesStorage().loadAyuSnapshot(dialogId, modifiedMessage.getId(), 0, stored -> {
+                        var old = fallback != null ? fallback : stored;
+                        if (old != null && next != null) {
+                            var prefs = new SaveMessageRequest(old.getMessage(), old.getDialogId(), old.getTopicId(), old.getMessageId(), catchTime);
+                            prefs.setSource(fallback != null ? SaveMessageRequest.Source.SAME_BATCH_UPDATE : SaveMessageRequest.Source.STORAGE_ROW);
+                            AyuMessagesController.getInstance(currentAccount).onMessageEdited(prefs, next);
+                        }
+                    });
+                    if (next != null) {
+                        var predecessor = new SaveMessageRequest(currentAccount, next);
+                        predecessor.setSource(SaveMessageRequest.Source.SAME_BATCH_UPDATE);
+                        predecessors.put(modifiedMessage.getId(), predecessor);
+                    }
+                }
+            }
+        }
+
+        if (AyuConfig.getSaveDeletedMessages() && deletedMessages != null) {
+            for (int a = 0, size = deletedMessages.size(); a < size; a++) {
+                var dialogId = deletedMessages.keyAt(a);
+                for (int messageId : deletedMessages.valueAt(a)) {
+                    var sameBatch = AyuMessageUtils.extractFromUpdates(currentAccount, dialogId, messageId, messages, messagesArr, pushMessages);
+                    if (editingMessages != null) {
+                        for (int e = 0; e < editingMessages.size(); e++) {
+                            if (dialogId != 0 && editingMessages.keyAt(e) != dialogId) {
+                                continue;
+                            }
+                            for (var edited : editingMessages.valueAt(e)) {
+                                if (edited.getId() == messageId && (dialogId != 0
+                                        || edited.messageOwner.peer_id == null || edited.messageOwner.peer_id.channel_id == 0)) {
+                                    sameBatch = edited;
+                                }
+                            }
+                        }
+                    }
+                    var snapshot = sameBatch != null ? new SaveMessageRequest(currentAccount, sameBatch.messageOwner).snapshot() : null;
+                    if (snapshot != null) {
+                        snapshot.setSource(SaveMessageRequest.Source.SAME_BATCH_UPDATE);
+                    }
+                    AyuMessageSnapshots.deleteServer(currentAccount, dialogId, messageId, snapshot, date, false);
+                }
+            }
+        }
+
+        if (AyuConfig.getSaveDeletedMessages() && editingMessages != null) {
+            for (int a = 0, size = editingMessages.size(); a < size; a++) {
+                var dialogId = editingMessages.keyAt(a);
+                for (var edited : editingMessages.valueAt(a)) {
+                    if (!(edited.messageOwner.action instanceof TLRPC.TL_messageActionHistoryClear)) {
+                        continue;
+                    }
+                    var sameBatch = AyuMessageUtils.extractFromUpdates(currentAccount, dialogId, edited.getId(), messages, messagesArr, pushMessages);
+                    var snapshot = sameBatch != null ? new SaveMessageRequest(currentAccount, sameBatch.messageOwner).snapshot() : null;
+                    if (snapshot != null) {
+                        snapshot.setSource(SaveMessageRequest.Source.SAME_BATCH_UPDATE);
+                    }
+                    AyuMessageSnapshots.deleteServer(currentAccount, dialogId, edited.getId(), snapshot, date, false);
+                }
+            }
+        }
+
                 updatesOnMainThread.add(baseUpdate);
             }
         }

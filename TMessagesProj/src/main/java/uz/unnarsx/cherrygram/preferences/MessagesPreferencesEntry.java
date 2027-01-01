@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import com.radolyn.ayugram.AyuConfig;
 import uz.unnarsx.cherrygram.core.configs.CherrygramMessagesConfig;
 import uz.unnarsx.cherrygram.core.firebase.FirebaseAnalyticsHelper;
 import uz.unnarsx.cherrygram.core.helpers.DeeplinkHelper;
@@ -56,6 +57,10 @@ public class MessagesPreferencesEntry extends BaseCGPreferencesEntry {
     private final int reactionAnimationRow = 14;
     private final int tapsOnPremiumStickersRow = 15;
     private final int premiumStickersAutoplayRow = 16;
+
+    private final int saveDeletedMessagesRow = 17;
+    private final int saveEditedMessagesRow = 18;
+    private final int showDeletedMessagesRow = 19;
 
     @Override
     protected CharSequence getTitle() {
@@ -152,6 +157,21 @@ public class MessagesPreferencesEntry extends BaseCGPreferencesEntry {
                 .slug("premStickersAutoPlay")
         );
         items.add(UItem.asShadow(null));
+
+        items.add(UItem.asHeader(getString(R.string.CP_SavedDeletedMessages)));
+        items.add(SettingsHelper.asSwitchCG(saveDeletedMessagesRow, getString(R.string.CP_SaveDeletedMessages), getString(R.string.CP_SaveDeletedMessages_Desc))
+                .setChecked(AyuConfig.getSaveDeletedMessages())
+                .slug("saveDeletedMessages")
+        );
+        items.add(SettingsHelper.asSwitchCG(saveEditedMessagesRow, getString(R.string.CP_SaveEditedMessages), getString(R.string.CP_SaveEditedMessages_Desc))
+                .setChecked(AyuConfig.getSaveMessagesHistory())
+                .slug("saveEditedMessages")
+        );
+        items.add(SettingsHelper.asSwitchCG(showDeletedMessagesRow, getString(R.string.CP_ShowDeletedMessages), getString(R.string.CP_ShowDeletedMessages_Desc))
+                .setChecked(!AyuConfig.getDisableHook())
+                .slug("showDeletedMessages")
+        );
+        items.add(UItem.asShadow(null));
     }
 
     @Override
@@ -203,6 +223,15 @@ public class MessagesPreferencesEntry extends BaseCGPreferencesEntry {
             SettingsHelper.updateCheckState(view, CherrygramMessagesConfig.INSTANCE.getDisablePremStickAutoPlay());
 
             showRestartBulletin();
+        } else if (item.id == saveDeletedMessagesRow) {
+            AyuConfig.setSaveDeletedMessages(!AyuConfig.getSaveDeletedMessages());
+            SettingsHelper.updateCheckState(view, AyuConfig.getSaveDeletedMessages());
+        } else if (item.id == saveEditedMessagesRow) {
+            AyuConfig.setSaveMessagesHistory(!AyuConfig.getSaveMessagesHistory());
+            SettingsHelper.updateCheckState(view, AyuConfig.getSaveMessagesHistory());
+        } else if (item.id == showDeletedMessagesRow) {
+            AyuConfig.setDisableHook(!AyuConfig.getDisableHook());
+            SettingsHelper.updateCheckState(view, !AyuConfig.getDisableHook());
         }
     }
 

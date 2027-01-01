@@ -1135,4 +1135,11 @@ This switch works only while the save-then-burn switch is on, and only for this 
     <string name="cg_X5UserInfoBlocked">Blocked</string>
     <string name="cg_X5UserInfoYes">Yes</string>
     <string name="cg_X5UserInfoNo">No</string>
+    <string name="CP_SavedDeletedMessages">Saved deleted messages</string>
+    <string name="CP_SaveDeletedMessages">Save deleted messages</string>
+    <string name="CP_SaveDeletedMessages_Desc">Keep a local copy of messages deleted by others so they stay visible in the chat</string>
+    <string name="CP_SaveEditedMessages">Save edit history</string>
+    <string name="CP_SaveEditedMessages_Desc">Keep previous versions of edited messages</string>
+    <string name="CP_ShowDeletedMessages">Show deleted messages in chat</string>
+    <string name="CP_ShowDeletedMessages_Desc">Display saved deleted messages in place inside the conversation</string>
 </resources>
