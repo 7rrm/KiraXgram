@@ -81,6 +81,10 @@ public class DeeplinkHelper {
                 fragment = new uz.unnarsx.cherrygram.preferences.X5VpnPreferencesEntry();
                 hostFragment.presentFragment(fragment);
             }
+            case "saved_messages" -> {
+                fragment = new uz.unnarsx.cherrygram.preferences.SavedMessagesPreferencesEntry();
+                hostFragment.presentFragment(fragment);
+            }
             case "self_destruct_media" -> {
                 fragment = new uz.unnarsx.cherrygram.preferences.SelfDestructMediaPreferencesEntry();
                 hostFragment.presentFragment(fragment);

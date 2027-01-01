@@ -122,6 +122,7 @@ public final class AyuHistoryPage {
     }
 
     public static boolean loadNext(int account, long dialogId, int classGuid, int mode, long topicId, int type, int loadIndex) {
+        if (!uz.unnarsx.cherrygram.saved.SavedAccess.hasAccess(account)) return false;
         if (mode != ChatActivity.MODE_DEFAULT || (type != MessagesController.LOAD_BACKWARD && type != MessagesController.LOAD_FORWARD)) return false;
         var chat = AyuHistoryHook.getActivity(classGuid);
         if (chat == null || chat.getCurrentAccount() != account || chat.getChatMode() != mode) return false;

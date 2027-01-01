@@ -104,6 +104,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.messenger.AccountInstance;
+import com.radolyn.ayugram.AyuConfig;
+import com.radolyn.ayugram.utils.AyuMessageUtils;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.AppGlobalConfig;
 import org.telegram.messenger.ApplicationLoader;
@@ -6304,6 +6306,37 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     public MultiLayoutTypingAnimator botDraftTypingAnimator;
 
+    // AyuGram port: deleted-message semi-transparency
+    private boolean ignoreDeletedAlpha;
+    private boolean lastSemiTransparentDeletedMessages;
+    public boolean ayuDeleted;
+    public AnimatorSet ayuDeletedAnimation;
+
+    public void setIgnoreDeletedAlpha(boolean ignoreDeletedAlpha) {
+        this.ignoreDeletedAlpha = ignoreDeletedAlpha;
+    }
+
+    public void startDeletedAlphaAnimation(float to) {
+        if (ignoreDeletedAlpha) {
+            return;
+        }
+        if (ayuDeletedAnimation != null) {
+            ayuDeletedAnimation.end();
+            ayuDeletedAnimation = null;
+        }
+        ayuDeletedAnimation = new AnimatorSet();
+        ayuDeletedAnimation.playTogether(ObjectAnimator.ofFloat(this, View.ALPHA, to));
+        ayuDeletedAnimation.setInterpolator(CubicBezierInterpolator.EASE_OUT);
+        ayuDeletedAnimation.setDuration(250);
+        ayuDeletedAnimation.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                ayuDeletedAnimation = null;
+            }
+        });
+        ayuDeletedAnimation.start();
+    }
+
     private void setMessageContent(MessageObject messageObject, MessageObject.GroupedMessages groupedMessages, boolean bottomNear, boolean topNear, boolean firstInChat, boolean lastInChatList) {
         if (messageObject == null || messageObject.messageOwner == null) return;
         if (messageObject.checkLayout() || currentPosition != null && lastHeight != AndroidUtilities.displaySize.y) {
@@ -6409,8 +6442,25 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (messageObject.updateSideMenuEnabled(isSideMenuEnabled)) {
             messageChanged = true;
         }
-        if (messageChanged || dataChanged || groupChanged || pollChanged || widthChanged && messageObject.isPoll() || isPhotoDataChanged(messageObject) || pinnedBottom != bottomNear || pinnedTop != topNear) {
+        var ayuDeletedChanged = ayuDeleted != messageObject.messageOwner.ayuDeleted;
+        boolean semiTransparentDeletedMessages = AyuConfig.getSemiTransparentDeletedMessages();
+        boolean semiTransparencyChanged = lastSemiTransparentDeletedMessages != semiTransparentDeletedMessages;
+        if (messageChanged || dataChanged || groupChanged || pollChanged || widthChanged && messageObject.isPoll() || isPhotoDataChanged(messageObject) || pinnedBottom != bottomNear || pinnedTop != topNear || ayuDeletedChanged || semiTransparencyChanged) {
             postRunnableHolder.clear();
+
+            ayuDeleted = messageObject.messageOwner.ayuDeleted;
+            lastSemiTransparentDeletedMessages = semiTransparentDeletedMessages;
+            if (!ignoreDeletedAlpha && (ayuDeletedChanged || messageIdChanged || semiTransparencyChanged)) {
+                boolean semiTransparent = semiTransparentDeletedMessages && ayuDeleted;
+                if (!messageIdChanged && ayuDeletedChanged && semiTransparent) {
+                    startDeletedAlphaAnimation(0.7f);
+                } else {
+                    if (ayuDeletedAnimation != null) {
+                        ayuDeletedAnimation.cancel();
+                    }
+                    setAlpha(semiTransparent ? 0.7f : 1.0f);
+                }
+            }
 
             if (stickerSetIcons != null) {
                 stickerSetIcons.readyToDie();
@@ -15841,6 +15891,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
         timeString = timeString(currentMessageObject, messageObject, edited, currentMessagesGroup != null ? currentMessagesGroup.getMaxEditDate() : messageObject.messageOwner.edit_date);
         timeString = cgTimeString(messageObject, edited, timeString);
+        if (messageObject.messageOwner.ayuDeleted) {
+            var deletedIcon = AyuMessageUtils.getDeletedIcon();
+            if (deletedIcon.length() > 0) {
+                timeString = new SpannableStringBuilder().append(deletedIcon).append(" ").append(timeString);
+            }
+        }
         if (currentMessageObject.messageOwner.video_processing_pending) {
             timeString = formatString(R.string.ScheduledTimeApprox, timeString);
         }
@@ -15897,6 +15953,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
             if (edited && CherrygramAppearanceConfig.INSTANCE.getShowPencilIcon() && ChatsHelper.editedDrawable != null) {
                 timeTextWidth = timeWidth += ChatsHelper.editedDrawable.getIntrinsicWidth();
+            }
+            if (messageObject.messageOwner.ayuDeleted) {
+                timeTextWidth = timeWidth += AyuMessageUtils.getDeletedIconWidth();
             }
         }
         if (currentMessageObject.scheduled && currentMessageObject.messageOwner.date == 0x7FFFFFFE || currentMessageObject.notime) {

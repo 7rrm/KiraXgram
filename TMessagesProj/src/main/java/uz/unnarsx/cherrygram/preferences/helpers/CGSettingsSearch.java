@@ -253,6 +253,19 @@ public class CGSettingsSearch {
 
         screen(DeepLinksRepo.CG_About, R.string.CGP_Header_About, R.drawable.settings_info_filled_solar);
 
+        // X5Gram: the saved deleted-messages page is a screen of its own, so its name is searchable
+        screen("saved_messages", R.string.X5SavedTitle, R.drawable.x5_saved_messages);
+        row("saveDeletedMessages", R.string.X5SavedSaveDeleted, R.string.X5SavedTitle);
+        row("saveMessagesHistory", R.string.X5SavedSaveHistory, R.string.X5SavedTitle);
+        row("saveExclusions", R.string.X5SavedExclusions, R.string.X5SavedTitle);
+        row("saveAttachments", R.string.X5SavedSaveMedia, R.string.X5SavedTitle);
+        row("savePath", R.string.X5SavedFolder, R.string.X5SavedTitle);
+        row("saveMediaMaxCacheSize", R.string.X5SavedFolder, R.string.X5SavedTitle);
+        row("translucentDeletedMessages", R.string.X5SavedSemiTransparent, R.string.X5SavedTitle);
+        row("deletedMark", R.string.X5SavedDeletedIcon, R.string.X5SavedTitle);
+        row("deletedMarkColor", R.string.X5SavedDeletedIcon, R.string.X5SavedTitle);
+        row("clearDatabase", R.string.X5SavedClear, R.string.X5SavedTitle);
+
         // X5Gram: the self-destructing media page is a screen of its own, so its name is searchable
         screen("self_destruct_media", R.string.X5BurnTitle, R.drawable.burn_solar);
         row("enabled", R.string.X5BurnSwitchDescription, R.string.X5BurnTitle);

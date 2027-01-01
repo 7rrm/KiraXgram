@@ -18019,6 +18019,10 @@ public class MessagesController extends BaseController implements NotificationCe
                     updatesOnMainThread = new ArrayList<>();
                 }
 
+                updatesOnMainThread.add(baseUpdate);
+            }
+        }
+
         if (AyuConfig.getSaveMessagesHistory() && editingMessages != null) {
             for (int a = 0, size = editingMessages.size(); a < size; a++) {
                 var dialogId = editingMessages.keyAt(a);
@@ -18098,9 +18102,6 @@ public class MessagesController extends BaseController implements NotificationCe
             }
         }
 
-                updatesOnMainThread.add(baseUpdate);
-            }
-        }
         if (messages != null) {
             for (int a = 0, size = messages.size(); a < size; a++) {
                 long key = messages.keyAt(a);

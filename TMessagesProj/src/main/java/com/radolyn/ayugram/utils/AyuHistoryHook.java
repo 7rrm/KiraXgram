@@ -105,6 +105,9 @@ public class AyuHistoryHook {
         if (AyuConfig.getDisableHook()) {
             return null;
         }
+        if (!uz.unnarsx.cherrygram.saved.SavedAccess.hasAccess(currentAccount)) {
+            return null;
+        }
         if (!needProcess) {
             return null;
         }

@@ -23,6 +23,7 @@ object PremiumLicense {
     const val FEATURE_MESSAGE_FILTERS = "message_filters"
     const val FEATURE_FOLDERS_AT_BOTTOM = "folders_at_bottom"
     const val FEATURE_SELF_DESTRUCT_MEDIA = "self_destruct_media"
+    const val FEATURE_SAVED_MESSAGES = "saved_messages"
 
     @JvmStatic
     fun isFeatureUnlocked(feature: String): Boolean {

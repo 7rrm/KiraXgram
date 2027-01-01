@@ -51,7 +51,8 @@ public class EditedMessageService {
         boolean sameMedia;
         boolean saveHistory;
         try {
-            saveHistory = AyuSaveExclusions.saveEditedMessageFor(controller.getCurrentAccount(), prefs.getDialogId(), MessageObject.getFromChatId(prefs.getMessage())) || prefs.isForce();
+            saveHistory = uz.unnarsx.cherrygram.saved.SavedAccess.hasAccess(controller.getCurrentAccount())
+                    && (AyuSaveExclusions.saveEditedMessageFor(controller.getCurrentAccount(), prefs.getDialogId(), MessageObject.getFromChatId(prefs.getMessage())) || prefs.isForce());
             if (!saveHistory && !AyuConfig.getSaveLocalOnline()) {
                 return;
             }

@@ -23,6 +23,7 @@ import com.radolyn.ayugram.database.entities.DeletedMessageReaction;
 import com.radolyn.ayugram.utils.AyuLocalDatabaseUtils;
 import com.radolyn.ayugram.utils.AyuMessageKey;
 import com.radolyn.ayugram.utils.AyuMessageSnapshots;
+import uz.unnarsx.cherrygram.saved.SavedAccess;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesStorage;
@@ -67,6 +68,11 @@ public class DeletedMessageService {
             if (msgOwner.id < 0 && (!DialogObject.isEncryptedDialog(prefs.getDialogId())
                     || msgOwner.send_state != MessageObject.MESSAGE_SEND_STATE_SENT)) {
                 AyuLog.e("onMessageDeleted: message was not sent");
+                return false;
+            }
+
+            if (!SavedAccess.hasAccess(controller.getCurrentAccount())) {
+                AyuLog.e("onMessageDeleted: no subscription");
                 return false;
             }
 
