@@ -18,13 +18,11 @@ import static org.telegram.messenger.LocaleController.getString;
 
 import android.content.Context;
 import android.os.Build;
-import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
@@ -37,8 +35,6 @@ import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.SimpleActionBarMenu;
 import org.telegram.ui.ActionBar.SimpleActionBarMenuItem;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.Cells.TextInfoPrivacyCell;
-import org.telegram.ui.Components.ColoredImageSpan;
 import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.StickerImageView;
@@ -53,7 +49,6 @@ import kotlin.coroutines.Continuation;
 import kotlin.coroutines.CoroutineContext;
 import kotlin.coroutines.EmptyCoroutineContext;
 import uz.unnarsx.cherrygram.chats.ui.WindowBlurHelper;
-import uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig;
 import uz.unnarsx.cherrygram.core.firebase.FirebaseAnalyticsHelper;
 import uz.unnarsx.cherrygram.core.firebase.remoteConfig.RemoteConfigHelper;
 import uz.unnarsx.cherrygram.core.helpers.DeeplinkHelper;
@@ -326,18 +321,6 @@ public class DonatesPreferencesEntry extends BaseCGPreferencesEntry implements N
                 Theme.key_windowBackgroundWhiteLinkText,
                 AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
                 () -> presentFragment(new MaterialPreferencesEntry())));
-
-        sb.append("\n");
-        sb.append(AndroidUtilities.replaceSingleTag(getString(R.string.X5GhostBenefit),
-                Theme.key_windowBackgroundWhiteLinkText,
-                AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
-                () -> presentFragment(new GhostPreferencesEntry())));
-
-        sb.append("\n");
-        sb.append(AndroidUtilities.replaceSingleTag(getString(R.string.X5SavedBenefit),
-                Theme.key_windowBackgroundWhiteLinkText,
-                AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD,
-                () -> presentFragment(new SavedMessagesPreferencesEntry())));
 
         sb.append("\n");
         sb.append(AndroidUtilities.replaceSingleTag(getString(R.string.X5BurnBenefit),

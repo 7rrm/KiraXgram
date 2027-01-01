@@ -8,7 +8,7 @@ import uz.unnarsx.cherrygram.premium.PremiumLicense;
 /**
  * Account-scoped switch for the self-destructing media feature.
  *
- * Same shape as the other X5 features ({@code X5GhostConfig}, {@code SavedConfig}): one prefs file
+ * Same shape as the other X5 features: one prefs file
  * per acting account, keyed by the client user id and never by a slot number, so switching accounts
  * never leaks another account's choice. The switch only controls whether the menu entry is shown;
  * nothing here downloads, saves or burns media by itself, and turning it on starts no work at all.

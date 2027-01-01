@@ -77,14 +77,6 @@ public class DeeplinkHelper {
                 uz.unnarsx.cherrygram.material.PlayerSheet.openStyleEditor(hostFragment);
                 return;
             }
-            case "saved_messages" -> {
-                fragment = new uz.unnarsx.cherrygram.preferences.SavedMessagesPreferencesEntry();
-                hostFragment.presentFragment(fragment);
-            }
-            case "ghost" -> {
-                fragment = new uz.unnarsx.cherrygram.preferences.GhostPreferencesEntry();
-                hostFragment.presentFragment(fragment);
-            }
             case "aura", "x5vpn" -> {
                 fragment = new uz.unnarsx.cherrygram.preferences.X5VpnPreferencesEntry();
                 hostFragment.presentFragment(fragment);

@@ -13,9 +13,9 @@ import uz.unnarsx.cherrygram.burn.X5BurnConfig;
 import uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper;
 
 /**
- * Settings page of the self-destructing media feature, in the same shape as the other X5 pages
- * (Ghost, Save deleted messages): one account-scoped switch, locked unless the acting account has
- * the full subscription, and a short note that says what the switch does not do.
+ * Settings page of the self-destructing media feature, in the same shape as the other X5 pages:
+ * one account-scoped switch, locked unless the acting account has the full subscription, and
+ * a short note that says what the switch does not do.
  */
 public class SelfDestructMediaPreferencesEntry extends BaseCGPreferencesEntry {
 
@@ -51,7 +51,7 @@ public class SelfDestructMediaPreferencesEntry extends BaseCGPreferencesEntry {
             .slug("enabled"));
     items.add(UItem.asShadow(getString(R.string.X5BurnSettingsNote)));
 
-    // The counter freeze lives here, not in Ghost: it is part of what this feature does to a
+    // The counter freeze lives here: it is part of what this feature does to a
     // message, and it must be readable next to the explanation of the burn.
     items.add(
         SettingsHelper.asSwitchCG(
@@ -60,7 +60,7 @@ public class SelfDestructMediaPreferencesEntry extends BaseCGPreferencesEntry {
                 getString(R.string.X5BurnFreezeDescription))
             .setChecked(X5BurnConfig.freezeSelected(currentAccount))
             .setLocked(!access)
-            // same shape as the ghost page: with the feature switch off the freeze keeps the value
+            // with the feature switch off the freeze keeps the value
             // the user chose, shown dimmed and inert, instead of being silently reset
             .setEnabled(X5BurnConfig.active(currentAccount))
             .slug("freeze"));

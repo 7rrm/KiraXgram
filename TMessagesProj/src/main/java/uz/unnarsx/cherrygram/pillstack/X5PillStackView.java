@@ -58,13 +58,9 @@ import java.math.RoundingMode;
 import java.text.DateFormat;
 import java.util.Date;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.HashMap;
 import java.util.function.IntSupplier;
 
-import uz.unnarsx.cherrygram.core.ui.CGBulletinCreator;
-import uz.unnarsx.cherrygram.ghost.X5GhostConfig;
-import uz.unnarsx.cherrygram.preferences.GhostPreferencesEntry;
 import uz.unnarsx.cherrygram.preferences.PillStackPreferencesEntry;
 
 /** One shared stack, attached to the existing search field; it does not replace its glass.
@@ -203,7 +199,7 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
     }
     private int current() { return active.isEmpty()?0:active.get(Math.min(selected,active.size()-1)); }
     private long interval(int id) {
-        switch(id) { case X5PillStore.GHOST:case X5PillStore.SPEED:return 2000;case X5PillStore.RAM:return 3000;case X5PillStore.WEATHER:return 1200000;case X5PillStore.GRAM:case X5PillStore.USD:return 300000;case X5PillStore.STORAGE:return 180000;default:return 0; }
+        switch(id) { case X5PillStore.SPEED:return 2000;case X5PillStore.RAM:return 3000;case X5PillStore.WEATHER:return 1200000;case X5PillStore.GRAM:case X5PillStore.USD:return 300000;case X5PillStore.STORAGE:return 180000;default:return 0; }
     }
     private void reload() {
         cancelSwipeAnimation();resetSwipe();
@@ -274,7 +270,6 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
     }
     /** Use only data already known for this account/selection; never invent a measurement. */
     private String availableText(int id) {
-        if(id==X5PillStore.GHOST) return LocaleController.getString(R.string.X5GhostTitle)+(X5GhostConfig.active(account.getAsInt())?" ✓":"");
         if(id==X5PillStore.STORAGE && lastKnownCacheSize>=0) return AndroidUtilities.formatFileSize(lastKnownCacheSize);
         if(id==X5PillStore.GRAM||id==X5PillStore.USD){
             String target=PillStackCurrencies.resolveTargetCurrency(account.getAsInt(),X5PillStore.currency(id));
@@ -360,13 +355,6 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
     private void click() {
         int id=current();
         if(id==X5PillStore.STORAGE) { openCacheControl(); return; }
-        if(id==X5PillStore.GHOST) {
-            int a=account.getAsInt();
-            if(!X5GhostConfig.hasAccess(a)) {
-                CGBulletinCreator.INSTANCE.createRequireDonateBulletin(fragment);return;
-            }
-            X5GhostConfig.set(a,X5GhostConfig.MASTER,!X5GhostConfig.selected(a,X5GhostConfig.MASTER));refresh(true);return;
-        }
         if(id==X5PillStore.SPEED||id==X5PillStore.RAM){refresh(true);return;}
         if(id==X5PillStore.WEATHER && !X5PillStore.prefs().getBoolean("weather_disclosed",false)) {
             if(fragment.getParentActivity()==null)return;
@@ -392,8 +380,6 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
             .add(R.drawable.msg_retry,LocaleController.getString(R.string.X5PillsRefresh),()->refresh(true));
         if(id==X5PillStore.GRAM||id==X5PillStore.USD)
             options.add(R.drawable.msg_language,LocaleController.getString(R.string.X5PillsCurrency),()->chooseCurrency(id));
-        if(id==X5PillStore.GHOST)
-            options.add(R.drawable.x5_ghost,LocaleController.getString(R.string.X5GhostTitle),()->fragment.presentFragment(new GhostPreferencesEntry()));
         if(id==X5PillStore.STORAGE)
             options.add(R.drawable.msg2_data,LocaleController.getString(R.string.StorageUsage),this::openCacheControl);
         if(id==X5PillStore.WEATHER)
@@ -446,7 +432,6 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
         schedule(id);
         if(waitingId==id||loading)return;
         final int g=++generation;
-        if(id==X5PillStore.GHOST){setText(id,LocaleController.getString(R.string.X5GhostTitle)+(X5GhostConfig.active(a)?" ✓":""));return;}
         if(id==X5PillStore.STORAGE){refreshStorage(force,g);return;}
         if(id==X5PillStore.WEATHER){
             if(!loading && waitingId!=id && android.text.TextUtils.isEmpty(text.getText()))setIcon(R.drawable.x5_extera_weather_cloudy);
@@ -588,7 +573,7 @@ public class X5PillStackView extends FrameLayout implements SharedPreferences.On
             text.setText(value,true);
         }
     }
-    private int iconFor(int id){switch(id){case X5PillStore.GHOST:return R.drawable.x5_ghost;case X5PillStore.SPEED:return R.drawable.x5_pill_netspeed;case X5PillStore.RAM:return R.drawable.x5_pill_ram;case X5PillStore.USD:return R.drawable.x5_extera_pillstack_usd;case X5PillStore.GRAM:return R.drawable.x5_extera_mini_gram_14;default:return R.drawable.x5_extera_weather_cloudy;}}
+    private int iconFor(int id){switch(id){case X5PillStore.SPEED:return R.drawable.x5_pill_netspeed;case X5PillStore.RAM:return R.drawable.x5_pill_ram;case X5PillStore.USD:return R.drawable.x5_extera_pillstack_usd;case X5PillStore.GRAM:return R.drawable.x5_extera_mini_gram_14;default:return R.drawable.x5_extera_weather_cloudy;}}
     private void setIcon(int resource){
         currentIcon=resource;
         Drawable d=getContext().getDrawable(resource);if(d==null)return;d=d.mutate();d.setTint(isRate(current())?0xFFFFFFFF:Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));icon.setImageDrawable(d);

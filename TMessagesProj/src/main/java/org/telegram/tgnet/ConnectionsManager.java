@@ -421,12 +421,6 @@ public class ConnectionsManager extends BaseController {
     }
 
     private void sendRequestInternal(TLObject object, RequestDelegate onComplete, RequestDelegateTimestamp onCompleteTimestamp, QuickAckDelegate onQuickAck, WriteToSocketDelegate onWriteToSocket, int flags, int datacenterId, int connectionType, boolean immediate, int requestToken) {
-        final uz.unnarsx.cherrygram.ghost.X5GhostController.Result ghost = uz.unnarsx.cherrygram.ghost.X5GhostController.intercept(currentAccount,object,onComplete);
-        if(ghost.blocked()) {
-            Utilities.stageQueue.postRunnable(()->{ if(ghost.callback()!=null) ghost.callback().run(ghost.response(),null); else if(onCompleteTimestamp!=null) onCompleteTimestamp.run(ghost.response(),null,0); });
-            return;
-        }
-        final RequestDelegate effectiveComplete=ghost.callback();
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("send request " + object + " with token = " + requestToken);
         }
@@ -495,8 +489,8 @@ public class ConnectionsManager extends BaseController {
                     final TLObject finalResponse = resp;
                     final TLRPC.TL_error finalError = error;
                     Utilities.stageQueue.postRunnable(() -> {
-                        if (effectiveComplete != null) {
-                            effectiveComplete.run(finalResponse, finalError);
+                        if (onComplete != null) {
+                            onComplete.run(finalResponse, finalError);
                         } else if (onCompleteTimestamp != null) {
                             onCompleteTimestamp.run(finalResponse, finalError, timestamp);
                         } else if (finalResponse instanceof TLRPC.Updates) {

@@ -78,8 +78,6 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
 
     private final int headerEdgeGlareRow = 32;
     private final int capsuleRimGlareRow = 33;
-    private final int ghostRow = 34;
-    private final int savedMessagesRow = 35;
     private final int selfDestructMediaRow = 36;
     private final int disableAdsRow = 37;
     private boolean expandedHeaderSettingsSection = false;
@@ -228,19 +226,6 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
                 )
                 .slug(DeeplinkHelper.DeepLinksRepo.CG_Messages)
         );
-        items.add(UItem.asShadow(null));
-
-        items.add(SettingsActivity.SettingCell.Factory.of(ghostRow,
-                IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom,
-                R.drawable.x5_ghost, SettingsHelper.applyProSpan(getString(R.string.X5GhostTitle), getResourceProvider()),
-                getString(R.string.X5GhostDescription), true).slug("ghost"));
-        items.add(UItem.asShadow(null));
-
-        items.add(SettingsActivity.SettingCell.Factory.of(savedMessagesRow,
-                IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom,
-                R.drawable.x5_saved_messages,
-                SettingsHelper.applyProSpan(getString(R.string.X5SavedTitle), getResourceProvider()),
-                getString(R.string.X5SavedDescription), true).slug("saved_messages"));
         items.add(UItem.asShadow(null));
 
         items.add(SettingsActivity.SettingCell.Factory.of(selfDestructMediaRow,
@@ -435,10 +420,6 @@ public class ChatsPreferencesEntry extends BaseCGPreferencesEntry {
             AlertDialogSwitchers.showRecentEmojisAndStickers(this);
         } else if (item.id == messagesPreferencesRow) {
             CherrygramPreferencesNavigator.INSTANCE.createMessages(this);
-        } else if (item.id == ghostRow) {
-            presentFragment(new GhostPreferencesEntry());
-        } else if (item.id == savedMessagesRow) {
-            presentFragment(new SavedMessagesPreferencesEntry());
         } else if (item.id == selfDestructMediaRow) {
             presentFragment(new SelfDestructMediaPreferencesEntry());
         } else if (item.id == disableAdsRow) {

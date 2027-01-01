@@ -7448,9 +7448,6 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void deleteMessages(ArrayList<Integer> messages, ArrayList<Long> randoms, TLRPC.EncryptedChat encryptedChat, long dialogId, boolean forAll, int mode, boolean cacheOnly, long taskId, TLObject taskRequest, int topicId, boolean movedToScheduled, int movedToScheduledMessageId) {
-        if (mode == 0 && taskId == 0 && !cacheOnly && !movedToScheduled && messages != null) {
-            uz.unnarsx.cherrygram.saved.SavedArchive.userDelete(currentAccount, dialogId, new ArrayList<>(messages));
-        }
         final boolean scheduled = mode == ChatActivity.MODE_SCHEDULED;
         final boolean quickReplies = mode == ChatActivity.MODE_QUICK_REPLIES;
         final boolean welcomeMessages = mode == ChatActivity.MODE_WELCOME_MESSAGES;
@@ -10249,10 +10246,8 @@ public class MessagesController extends BaseController implements NotificationCe
             message.dialog_id = dialogId;
             final MessageObject messageObject = new MessageObject(currentAccount, message, usersDict, chatsDict, true, false, mode == ChatActivity.MODE_SAVED);
             messageObject.scheduled = mode == 1;
-            boolean x5Deleted = mode == 0 && uz.unnarsx.cherrygram.saved.SavedArchive.isDeleted(currentAccount, dialogId, message.id);
-            if (x5Deleted) { message.unread = false; message.media_unread = false; }
             objects.add(messageObject);
-            if (isCache && !x5Deleted) {
+            if (isCache) {
                 if (message.legacy && message.layer < TLRPC.LAYER) {
                     messagesToReload.add(message.id);
                 } else if (MessageObject.getMedia(message) instanceof TLRPC.TL_messageMediaUnsupported) {
@@ -12605,7 +12600,6 @@ public class MessagesController extends BaseController implements NotificationCe
                 });
             } else {
                 TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
-            uz.unnarsx.cherrygram.ghost.X5GhostController.bindDialog(currentAccount, req, dialogId);
                 req.id.add(messageObject.getId());
                 getConnectionsManager().sendRequest(req, (response, error) -> {
                     if (error == null) {
@@ -12631,7 +12625,6 @@ public class MessagesController extends BaseController implements NotificationCe
             });
         } else {
             TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
-            uz.unnarsx.cherrygram.ghost.X5GhostController.bindDialog(currentAccount, req, did);
             req.id.add(mid);
             getConnectionsManager().sendRequest(req, (response, error) -> {
                 if (error == null) {
@@ -12667,15 +12660,6 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void markMessageAsRead2(long dialogId, int mid, TLRPC.InputChannel inputChannel, int ttl, long taskId, boolean createDeleteTask) {
-        markMessageAsRead2(dialogId, mid, inputChannel, ttl, taskId, createDeleteTask, false);
-    }
-
-    /**
-     * @param forceGhostBypass send the content receipt even when ghost mode suppresses read reports
-     *                         for this dialog. Only an explicit user action may ask for it, because
-     *                         this receipt is what tells the sender that their media was opened.
-     */
-    public void markMessageAsRead2(long dialogId, int mid, TLRPC.InputChannel inputChannel, int ttl, long taskId, boolean createDeleteTask, boolean forceGhostBypass) {
         if (mid == 0 || ttl < 0) {
             return;
         }
@@ -12712,9 +12696,6 @@ public class MessagesController extends BaseController implements NotificationCe
             TLRPC.TL_channels_readMessageContents req = new TLRPC.TL_channels_readMessageContents();
             req.channel = inputChannel;
             req.id.add(mid);
-            if (forceGhostBypass) {
-                uz.unnarsx.cherrygram.ghost.X5GhostController.allowOnce(currentAccount, req);
-            }
             getConnectionsManager().sendRequest(req, (response, error) -> {
                 if (newTaskId != 0) {
                     getMessagesStorage().removePendingTask(newTaskId);
@@ -12722,11 +12703,7 @@ public class MessagesController extends BaseController implements NotificationCe
             });
         } else {
             TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
-            uz.unnarsx.cherrygram.ghost.X5GhostController.bindDialog(currentAccount, req, dialogId);
             req.id.add(mid);
-            if (forceGhostBypass) {
-                uz.unnarsx.cherrygram.ghost.X5GhostController.allowOnce(currentAccount, req);
-            }
             getConnectionsManager().sendRequest(req, (response, error) -> {
                 if (error == null) {
                     TLRPC.TL_messages_affectedMessages res = (TLRPC.TL_messages_affectedMessages) response;

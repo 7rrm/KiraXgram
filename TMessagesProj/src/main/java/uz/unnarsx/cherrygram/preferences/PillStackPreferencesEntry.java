@@ -67,7 +67,6 @@ public class PillStackPreferencesEntry extends BaseCGPreferencesEntry {
     public static String label(int id) {
         int res;
         switch (id) {
-            case X5PillStore.GHOST: res=R.string.X5GhostTitle; break;
             case X5PillStore.SPEED: res=R.string.X5PillsSpeed; break;
             case X5PillStore.WEATHER: res=R.string.X5PillsWeather; break;
             case X5PillStore.RAM: res=R.string.X5PillsRam; break;
