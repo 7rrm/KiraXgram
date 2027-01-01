@@ -3971,6 +3971,13 @@ public class MessagesStorage extends BaseController {
                         }
                     }
 
+                    if (!CherrygramAppearanceConfig.INSTANCE.getTabsIncludeMutedInCounter()) {
+                        unreadCount -= mutedUnreadCount;
+                        if (unreadCount < 0) {
+                            unreadCount = 0;
+                        }
+                    }
+
                     filter.pendingUnreadCount = unreadCount;
                     /*if (BuildVars.DEBUG_VERSION) {
                         FileLog.d("filter " + filter.name + " flags = " + filter.flags + " unread count = " + filter.pendingUnreadCount);
@@ -7267,17 +7274,19 @@ public class MessagesStorage extends BaseController {
                 }
             }
 
+            final boolean includeMutedHere = (filter == null) || CherrygramAppearanceConfig.INSTANCE.getTabsIncludeMutedInCounter();
+
             if (read) {
                 if ((flags & MessagesController.DIALOG_FILTER_FLAG_CONTACTS) != 0) {
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_ONLY_ARCHIVED) == 0) {
                         unreadCount -= contacts[0][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                             unreadCount -= contacts[0][1];
                         }
                     }
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0) {
                         unreadCount -= contacts[1][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                             unreadCount -= contacts[1][1];
                         }
                     }
@@ -7285,13 +7294,13 @@ public class MessagesStorage extends BaseController {
                 if ((flags & MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS) != 0) {
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_ONLY_ARCHIVED) == 0) {
                         unreadCount -= nonContacts[0][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                             unreadCount -= nonContacts[0][1];
                         }
                     }
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0) {
                         unreadCount -= nonContacts[1][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                             unreadCount -= nonContacts[1][1];
                         }
                     }
@@ -7299,7 +7308,7 @@ public class MessagesStorage extends BaseController {
                 if ((flags & MessagesController.DIALOG_FILTER_FLAG_GROUPS) != 0) {
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_ONLY_ARCHIVED) == 0) {
                         unreadCount -= groups[0][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                             unreadCount -= groups[0][1];
                         } else {
                             unreadCount -= mentionGroups[0];
@@ -7307,7 +7316,7 @@ public class MessagesStorage extends BaseController {
                     }
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0) {
                         unreadCount -= groups[1][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                             unreadCount -= groups[1][1];
                         } else {
                             unreadCount -= mentionGroups[1];
@@ -7317,7 +7326,7 @@ public class MessagesStorage extends BaseController {
                 if ((flags & MessagesController.DIALOG_FILTER_FLAG_CHANNELS) != 0) {
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_ONLY_ARCHIVED) == 0) {
                         unreadCount -= channels[0][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                             unreadCount -= channels[0][1];
                         } else {
                             unreadCount -= mentionChannels[0];
@@ -7325,7 +7334,7 @@ public class MessagesStorage extends BaseController {
                     }
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0) {
                         unreadCount -= channels[1][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                             unreadCount -= channels[1][1];
                         } else {
                             unreadCount -= mentionChannels[1];
@@ -7335,13 +7344,13 @@ public class MessagesStorage extends BaseController {
                 if ((flags & MessagesController.DIALOG_FILTER_FLAG_BOTS) != 0) {
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_ONLY_ARCHIVED) == 0) {
                         unreadCount -= bots[0][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                             unreadCount -= bots[0][1];
                         }
                     }
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0) {
                         unreadCount -= bots[1][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                             unreadCount -= bots[1][1];
                         }
                     }
@@ -7350,7 +7359,7 @@ public class MessagesStorage extends BaseController {
                 if (!isArchive && (flags & MessagesController.DIALOG_FILTER_FLAG_ALL_CHATS) == MessagesController.DIALOG_FILTER_FLAG_ALL_CHATS) {
                     unreadCount -= communities[0][0];
                     unreadCount -= communities[1][0];
-                    if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                    if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                         unreadCount -= communities[0][1];
                         unreadCount -= communities[1][1];
                     }
@@ -7383,7 +7392,7 @@ public class MessagesStorage extends BaseController {
                                     }
                                     if ((flags & flag) == 0) {
                                         unreadCount -= count;
-                                    } else if (((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) != 0) && mutedDialogs.indexOfKey(user.id) >= 0) {
+                                    } else if (((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) != 0 || !includeMutedHere) && mutedDialogs.indexOfKey(user.id) >= 0) {
                                         unreadCount -= count;
                                     } else if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) != 0 && archivedDialogs.indexOfKey(user.id) >= 0) {
                                         unreadCount -= count;
@@ -7401,7 +7410,7 @@ public class MessagesStorage extends BaseController {
                                 }
                                 if ((flags & flag) == 0) {
                                     unreadCount--;
-                                } else if (((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) != 0) && mutedDialogs.indexOfKey(-chat.id) >= 0 && dialogsWithMentions.indexOfKey(-chat.id) < 0) {
+                                } else if (((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) != 0 || !includeMutedHere) && mutedDialogs.indexOfKey(-chat.id) >= 0 && dialogsWithMentions.indexOfKey(-chat.id) < 0) {
                                     unreadCount--;
                                 } else if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) != 0 && archivedDialogs.indexOfKey(-chat.id) >= 0) {
                                     unreadCount--;
@@ -7438,7 +7447,7 @@ public class MessagesStorage extends BaseController {
                                     }
                                     if ((flags & flag) != 0) {
                                         if (((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0 || archivedDialogs.indexOfKey(user.id) < 0) &&
-                                                ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 || mutedDialogs.indexOfKey(user.id) < 0)) {
+                                                ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere || mutedDialogs.indexOfKey(user.id) < 0)) {
                                             unreadCount += count;
                                         }
                                     }
@@ -7455,7 +7464,7 @@ public class MessagesStorage extends BaseController {
                                 }
                                 if ((flags & flag) != 0) {
                                     if (((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0 || archivedDialogs.indexOfKey(-chat.id) < 0) &&
-                                            ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 || mutedDialogs.indexOfKey(-chat.id) < 0 || dialogsWithMentions.indexOfKey(-chat.id) >= 0)) {
+                                            ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere || mutedDialogs.indexOfKey(-chat.id) < 0 || dialogsWithMentions.indexOfKey(-chat.id) >= 0)) {
                                         unreadCount++;
                                     }
                                 }
@@ -7470,13 +7479,13 @@ public class MessagesStorage extends BaseController {
                 if ((flags & MessagesController.DIALOG_FILTER_FLAG_CONTACTS) != 0) {
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_ONLY_ARCHIVED) == 0) {
                         unreadCount += contacts[0][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                             unreadCount += contacts[0][1];
                         }
                     }
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0) {
                         unreadCount += contacts[1][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                             unreadCount += contacts[1][1];
                         }
                     }
@@ -7484,13 +7493,13 @@ public class MessagesStorage extends BaseController {
                 if ((flags & MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS) != 0) {
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_ONLY_ARCHIVED) == 0) {
                         unreadCount += nonContacts[0][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                             unreadCount += nonContacts[0][1];
                         }
                     }
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0) {
                         unreadCount += nonContacts[1][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                             unreadCount += nonContacts[1][1];
                         }
                     }
@@ -7498,7 +7507,7 @@ public class MessagesStorage extends BaseController {
                 if ((flags & MessagesController.DIALOG_FILTER_FLAG_GROUPS) != 0) {
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_ONLY_ARCHIVED) == 0) {
                         unreadCount += groups[0][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                             unreadCount += groups[0][1];
                         } else {
                             unreadCount += mentionGroups[0];
@@ -7506,7 +7515,7 @@ public class MessagesStorage extends BaseController {
                     }
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0) {
                         unreadCount += groups[1][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                             unreadCount += groups[1][1];
                         } else {
                             unreadCount += mentionGroups[1];
@@ -7516,7 +7525,7 @@ public class MessagesStorage extends BaseController {
                 if ((flags & MessagesController.DIALOG_FILTER_FLAG_CHANNELS) != 0) {
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_ONLY_ARCHIVED) == 0) {
                         unreadCount += channels[0][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                             unreadCount += channels[0][1];
                         } else {
                             unreadCount += mentionChannels[0];
@@ -7524,7 +7533,7 @@ public class MessagesStorage extends BaseController {
                     }
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0) {
                         unreadCount += channels[1][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                             unreadCount += channels[1][1];
                         } else {
                             unreadCount += mentionChannels[1];
@@ -7534,13 +7543,13 @@ public class MessagesStorage extends BaseController {
                 if ((flags & MessagesController.DIALOG_FILTER_FLAG_BOTS) != 0) {
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_ONLY_ARCHIVED) == 0) {
                         unreadCount += bots[0][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                             unreadCount += bots[0][1];
                         }
                     }
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0) {
                         unreadCount += bots[1][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                             unreadCount += bots[1][1];
                         }
                     }
@@ -7549,7 +7558,7 @@ public class MessagesStorage extends BaseController {
                 if (!isArchive && (flags & MessagesController.DIALOG_FILTER_FLAG_ALL_CHATS) == MessagesController.DIALOG_FILTER_FLAG_ALL_CHATS) {
                     unreadCount += communities[0][0];
                     unreadCount += communities[1][0];
-                    if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
+                    if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0 && includeMutedHere) {
                         unreadCount += communities[0][1];
                         unreadCount += communities[1][1];
                     }
@@ -7557,7 +7566,7 @@ public class MessagesStorage extends BaseController {
 
                 if (filter != null) {
                     if (!filter.alwaysShow.isEmpty()) {
-                        if (((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) != 0) && dialogsToUpdateMentions != null) {
+                        if (((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) != 0 || !includeMutedHere) && dialogsToUpdateMentions != null) {
                             for (int b = 0, N2 = dialogsToUpdateMentions.size(); b < N2; b++) {
                                 long did = dialogsToUpdateMentions.keyAt(b);
                                 TLRPC.Chat chat = chatsDict.get(-did);
@@ -7586,7 +7595,7 @@ public class MessagesStorage extends BaseController {
                             if (DialogObject.isUserDialog(did)) {
                                 TLRPC.User user = usersDict.get(did);
                                 if (user != null) {
-                                    if (((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) != 0) && mutedDialogs.indexOfKey(user.id) >= 0) {
+                                    if (((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) != 0 || !includeMutedHere) && mutedDialogs.indexOfKey(user.id) >= 0) {
                                         unreadCount++;
                                     } else {
                                         if (user.bot) {
@@ -7607,7 +7616,7 @@ public class MessagesStorage extends BaseController {
                                 user = encUsersDict.get(did);
                                 if (user != null) {
                                     int count = encryptedChatsByUsersCount.get(did, 0);
-                                    if (((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) != 0) && mutedDialogs.indexOfKey(user.id) >= 0) {
+                                    if (((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) != 0 || !includeMutedHere) && mutedDialogs.indexOfKey(user.id) >= 0) {
                                         unreadCount += count;
                                     } else {
                                         if (user.bot) {
@@ -7628,7 +7637,7 @@ public class MessagesStorage extends BaseController {
                             } else {
                                 TLRPC.Chat chat = chatsDict.get(-did);
                                 if (chat != null) {
-                                    if (((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) != 0) && mutedDialogs.indexOfKey(-chat.id) >= 0) {
+                                    if (((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) != 0 || !includeMutedHere) && mutedDialogs.indexOfKey(-chat.id) >= 0) {
                                         unreadCount++;
                                     } else {
                                         if (ChatObject.isChannel(chat) && !chat.megagroup) {
