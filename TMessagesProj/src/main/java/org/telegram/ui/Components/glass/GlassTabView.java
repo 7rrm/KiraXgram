@@ -143,10 +143,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         invalidate();
     }
 
-    private boolean liquidSelector;
-    public void setLiquidSelector(boolean enabled) { liquidSelector=enabled; setSkipDrawSelector(false); }
     public void setSkipDrawSelector(boolean skipDrawSelector) {
-        skipDrawSelector |= liquidSelector;
         if (this.skipDrawSelector != skipDrawSelector) {
             this.skipDrawSelector = skipDrawSelector;
             invalidate();
