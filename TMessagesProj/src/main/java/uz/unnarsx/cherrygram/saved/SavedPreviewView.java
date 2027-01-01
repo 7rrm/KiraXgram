@@ -5,7 +5,9 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Drawable;
 import android.view.MotionEvent;
 import android.view.View;
@@ -47,7 +49,6 @@ public class SavedPreviewView extends FrameLayout {
     private ChatMessageCell cell;
     private MessageObject messageObject;
     private Drawable wallpaperDrawable;
-    private BackgroundGradientDrawable backgroundGradientDrawable;
     private ValueAnimator semiTransparencyAnimator;
 
     private boolean semiTransparent;
@@ -60,7 +61,7 @@ public class SavedPreviewView extends FrameLayout {
 
         setWillNotDraw(false);
 
-        semiTransparent = AyuConfig.semiTransparentDeletedMessages;
+        semiTransparent = AyuConfig.getSemiTransparentDeletedMessages();
 
         TLRPC.Message message = new TLRPC.TL_message();
         message.message = LocaleController.getString(R.string.X5SavedPreviewText);
@@ -114,7 +115,7 @@ public class SavedPreviewView extends FrameLayout {
     }
 
     public void refresh() {
-        semiTransparent = AyuConfig.semiTransparentDeletedMessages;
+        semiTransparent = AyuConfig.getSemiTransparentDeletedMessages();
         if (cell != null) {
             cell.setForceSemiTransparent(semiTransparent ? 3 : 4);
         }
@@ -137,21 +138,16 @@ public class SavedPreviewView extends FrameLayout {
         if (semiTransparencyAnimator != null) {
             semiTransparencyAnimator.cancel();
         }
-        final int from = semiTransparent ? 1 : 2;
-        final int to = semiTransparent ? 2 : 1;
+        cell.setForceSemiTransparent(semiTransparent ? 1 : 2);
         semiTransparencyAnimator = ValueAnimator.ofFloat(0f, 1f);
         semiTransparencyAnimator.setDuration(220);
         semiTransparencyAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
+        final boolean[] flipped = {false};
         semiTransparencyAnimator.addUpdateListener(animation -> {
             float t = (Float) animation.getAnimatedValue();
-            float alpha = semiTransparent ? AndroidUtilities.lerp(0.7f, 1.0f, t) : AndroidUtilities.lerp(1.0f, 0.7f, t);
-            cell.setGlobalAlpha(alpha);
-            cell.setIgnoreDeletedAlpha(true);
-            cell.setForceSemiTransparent(semiTransparent && t > 0.5f ? 1 : 2);
-            if (t >= 1f) {
-                cell.setIgnoreDeletedAlpha(false);
-                cell.setForceSemiTransparent(null);
-                cell.setGlobalAlpha(1f);
+            if (t > 0.5f && !flipped[0]) {
+                flipped[0] = true;
+                cell.setForceSemiTransparent(semiTransparent ? 2 : 1);
             }
         });
         semiTransparencyAnimator.addListener(new AnimatorListenerAdapter() {
@@ -160,6 +156,9 @@ public class SavedPreviewView extends FrameLayout {
                 if (semiTransparencyAnimator == animation) {
                     semiTransparencyAnimator = null;
                 }
+                cell.setForceSemiTransparent(semiTransparent ? 3 : 4);
+                cell.setMessageObject(messageObject, null, false, false, false);
+                cell.invalidate();
             }
         });
         semiTransparencyAnimator.start();
@@ -183,35 +182,30 @@ public class SavedPreviewView extends FrameLayout {
             wallpaperDrawable = Theme.getCachedWallpaperNonBlocking();
         }
         Drawable drawable = wallpaperDrawable;
-        if (drawable instanceof ColorDrawable || drawable instanceof BackgroundGradientDrawable) {
-            drawable.setBounds(0, 0, getWidth(), getHeight());
-            drawable.draw(canvas);
-        } else if (drawable != null) {
-            if (backgroundGradientDrawable == null) {
-                backgroundGradientDrawable = new BackgroundGradientDrawable();
-            }
-            backgroundGradientDrawable.setColors(
-                    Theme.getColor(Theme.key_windowBackgroundWhite),
-                    Theme.getColor(Theme.key_windowBackgroundWhite),
-                    Theme.getColor(Theme.key_windowBackgroundWhite),
-                    true);
-            backgroundGradientDrawable.drawExactBoundsSize(canvas, this);
-        } else {
+        if (drawable == null) {
             canvas.drawColor(Theme.getColor(Theme.key_windowBackgroundGray));
+            return;
         }
-
-        if (drawable instanceof MotionBackgroundDrawable) {
-            ((MotionBackgroundDrawable) drawable).setBounds(0, 0, getWidth(), getHeight());
-            ((MotionBackgroundDrawable) drawable).setAlpha(255);
-            drawable.draw(canvas);
-        }
-
-        float themeAnimationValue = parentLayout != null ? parentLayout.getThemeAnimationValue() : 1f;
-        if (wallpaperDrawable != null && themeAnimationValue < 1f) {
-            canvas.saveLayerAlpha(0, 0, getWidth(), getHeight(), (int) (255 * (1f - themeAnimationValue)), Canvas.ALL_SAVE_FLAG);
+        if (drawable instanceof BackgroundGradientDrawable) {
+            ((BackgroundGradientDrawable) drawable).drawExactBoundsSize(canvas, this);
+        } else if (drawable instanceof ColorDrawable || drawable instanceof GradientDrawable || drawable instanceof MotionBackgroundDrawable) {
             drawable.setBounds(0, 0, getWidth(), getHeight());
             drawable.draw(canvas);
-            canvas.restore();
+        } else if (drawable instanceof BitmapDrawable && drawable.getIntrinsicWidth() > 0 && drawable.getIntrinsicHeight() > 0) {
+            int viewWidth = getWidth();
+            int viewHeight = getHeight();
+            float scaleX = (float) viewWidth / drawable.getIntrinsicWidth();
+            float scaleY = (float) viewHeight / drawable.getIntrinsicHeight();
+            float scale = Math.max(scaleX, scaleY);
+            int width = (int) Math.ceil(drawable.getIntrinsicWidth() * scale);
+            int height = (int) Math.ceil(drawable.getIntrinsicHeight() * scale);
+            int x = (viewWidth - width) / 2;
+            int y = (viewHeight - height) / 2;
+            drawable.setBounds(x, y, x + width, y + height);
+            drawable.draw(canvas);
+        } else {
+            drawable.setBounds(0, 0, getWidth(), getHeight());
+            drawable.draw(canvas);
         }
     }
 
