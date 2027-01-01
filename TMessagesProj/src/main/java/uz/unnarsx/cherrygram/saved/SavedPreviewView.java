@@ -40,7 +40,7 @@ public class SavedPreviewView extends FrameLayout {
   }
 
   public void refresh() {
-    bubble.setTextColor(Theme.getColor(Theme.key_chat_inText, resourcesProvider));
+    bubble.setTextColor(Theme.getColor(Theme.key_chat_messageTextIn, resourcesProvider));
     var text = new SpannableStringBuilder(getString(R.string.X5SavedPreviewText));
     text.append("  ");
     var icon = AyuMessageUtils.getDeletedIcon();

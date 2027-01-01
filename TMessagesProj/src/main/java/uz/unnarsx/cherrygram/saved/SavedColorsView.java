@@ -30,7 +30,7 @@ public class SavedColorsView extends LinearLayout {
 
     colors[0] = Theme.getColor(Theme.key_chat_inTimeText, resourcesProvider);
     System.arraycopy(AyuMessageUtils.deletedColors, 0, colors, 1, 7);
-    strokeColor = Theme.getColor(Theme.key_chat_inText, resourcesProvider);
+    strokeColor = Theme.getColor(Theme.key_chat_messageTextIn, resourcesProvider);
 
     for (int i = 0; i < circles.length; i++) {
       final int index = i;

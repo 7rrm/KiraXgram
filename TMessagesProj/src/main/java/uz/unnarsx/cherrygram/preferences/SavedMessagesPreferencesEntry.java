@@ -704,7 +704,7 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
     builder.setCustomView(layout);
 
     HeaderCell header = new HeaderCell(activity, Theme.key_dialogTextBlue2, 21, 15, false);
-    header.setText(getString(R.string.X5SavedSaveMedia).toUpperCase(LocaleController.getCurrentLocale()));
+    header.setText(getString(R.string.X5SavedSaveMedia).toUpperCase(LocaleController.getInstance().getCurrentLocale()));
     layout.addView(
         header,
         LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
@@ -792,7 +792,7 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
     textView.setTextColor(Theme.getColor(Theme.key_dialogTextBlue2, getResourceProvider()));
     textView.setGravity(Gravity.CENTER);
     textView.setTypeface(AndroidUtilities.getTypeface("fonts/rmedium.ttf"));
-    textView.setText(title.toUpperCase(LocaleController.getCurrentLocale()));
+    textView.setText(title.toUpperCase(LocaleController.getInstance().getCurrentLocale()));
     textView.setPadding(dp(10), 0, dp(10), 0);
     return textView;
   }
