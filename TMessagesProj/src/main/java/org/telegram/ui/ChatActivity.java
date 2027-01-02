@@ -3155,6 +3155,7 @@ public class ChatActivity extends BaseFragment implements
             .add(NotificationCenter.closeChatActivity)
             .add(NotificationCenter.messagesDeleted)
             .add(AyuConstants.MESSAGES_DELETED_NOTIFICATION)
+            .add(AyuConstants.FORCE_MESSAGES_UPDATE)
             .add(NotificationCenter.historyCleared)
             .add(NotificationCenter.messageReceivedByServer)
             .add(NotificationCenter.messageReceivedByAck)
@@ -24490,6 +24491,37 @@ public class ChatActivity extends BaseFragment implements
                                 }
                             }
                         }
+                    }
+                }
+            }
+        } else if (id == AyuConstants.FORCE_MESSAGES_UPDATE) {
+            if (chatListView == null) {
+                return;
+            }
+            long did = (Long) args[0];
+            if (did != getDialogId() && (ChatObject.isChannel(currentChat) || did != 0)) {
+                return;
+            }
+            ArrayList<Integer> arrayList = (ArrayList<Integer>) args[1];
+            for (int a = 0, N = arrayList.size(); a < N; a++) {
+                int mid = arrayList.get(a);
+                MessageObject currentMessage = messagesDict[0].get(mid);
+                if (currentMessage != null) {
+                    ChatMessageCell messageCell = null;
+                    int count = chatListView.getChildCount();
+                    for (int x = 0; x < count; x++) {
+                        View child = chatListView.getChildAt(x);
+                        if (child instanceof ChatMessageCell) {
+                            ChatMessageCell cell = (ChatMessageCell) child;
+                            if (cell.getMessageObject() == currentMessage) {
+                                messageCell = cell;
+                                break;
+                            }
+                        }
+                    }
+                    if (messageCell != null) {
+                        messageCell.forceResetMessageObject();
+                        messageCell.invalidate();
                     }
                 }
             }

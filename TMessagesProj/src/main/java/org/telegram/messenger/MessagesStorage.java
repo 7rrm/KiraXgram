@@ -8,6 +8,8 @@
 
 package org.telegram.messenger;
 import com.radolyn.ayugram.AyuConfig;
+import com.radolyn.ayugram.AyuConstants;
+import com.radolyn.ayugram.AyuState;
 import com.radolyn.ayugram.controllers.messages.SaveMessageRequest;
 import com.radolyn.ayugram.utils.AyuLog;
 import com.radolyn.ayugram.utils.AyuMessageSnapshots;
@@ -15548,6 +15550,9 @@ public class MessagesStorage extends BaseController {
                 try {
                     LongSparseArray<ArrayList<Integer>> toDelete = new LongSparseArray<>();
                     LongSparseArray<SparseArray<ArrayList<Integer>>> toTask = new LongSparseArray<>();
+
+                    LongSparseArray<ArrayList<Integer>> toUpdate = new LongSparseArray<>();
+
                     cursor = database.queryFinalized(String.format(Locale.US, "SELECT uid, mid, ttl FROM messages_v2 WHERE mid IN (%s) AND is_channel = 0", TextUtils.join(",", mids)));
                     while (cursor.next()) {
                         long did = cursor.longValue(0);
@@ -15571,6 +15576,22 @@ public class MessagesStorage extends BaseController {
                             }
                             msgs.add(mid);
                         }
+
+                        if (ttl > 0) {
+                            if (!AyuState.isMessageBurned(currentAccount, did, mid)) {
+                                var prefs = loadAyuSnapshotInternal(did, mid, 0);
+                                if (prefs != null) {
+                                    prefs.forceSaveEdited();
+                                    getAyuMessagesController().onMessageEdited(prefs, null);
+                                }
+                            }
+                            AyuState.setMessageBurned(currentAccount, did, mid);
+                            var toUpdateMsgs = toUpdate.get(did);
+                            if (toUpdateMsgs == null) {
+                                toUpdate.put(did, toUpdateMsgs = new ArrayList<>());
+                            }
+                            toUpdateMsgs.add(mid);
+                        }
                     }
                     cursor.dispose();
                     cursor = null;
@@ -15579,6 +15600,10 @@ public class MessagesStorage extends BaseController {
                     }
                     for (int a = 0, N = toTask.size(); a < N; a++) {
                         createTaskForSecretMedia(toTask.keyAt(a), toTask.valueAt(a));
+                    }
+
+                    for (int a = 0, N = toUpdate.size(); a < N; a++) {
+                        getNotificationCenter().postNotificationNameOnUIThread(AyuConstants.FORCE_MESSAGES_UPDATE, toUpdate.keyAt(a), toUpdate.valueAt(a));
                     }
                 } catch (Exception e) {
                     checkSQLException(e);

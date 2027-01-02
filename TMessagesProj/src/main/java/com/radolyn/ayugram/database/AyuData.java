@@ -21,7 +21,6 @@ import androidx.room.RoomDatabase;
 import androidx.sqlite.db.SimpleSQLiteQuery;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-import org.telegram.messenger.Utilities;
 import com.radolyn.ayugram.AyuConfig;
 import com.radolyn.ayugram.AyuConstants;
 import com.radolyn.ayugram.controllers.AyuMessagesController;
@@ -36,6 +35,11 @@ import org.telegram.ui.LaunchActivity;
 
 import java.io.File;
 import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.Lock;
 import java.util.function.Supplier;
 
@@ -43,12 +47,42 @@ public class AyuData {
     private static volatile AyuDatabase database;
     private static volatile SupportSQLiteDatabase openedDatabase;
     private static int generation;
+    private static final ScheduledExecutorService backgroundExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
+        var thread = new Thread(r, "ayu-bg");
+        thread.setPriority(Thread.MIN_PRIORITY);
+        return thread;
+    });
+    private static final AtomicBoolean warmedUp = new AtomicBoolean(false);
     static {
         create();
-        Utilities.stageQueue.postRunnable(() -> {
+        backgroundExecutor.execute(() -> {
             tidyUpDB();
             tidyUpAttachments();
         });
+    }
+
+    public static void warmUp() {
+        backgroundExecutor.execute(AyuData::warmUpInternal);
+    }
+
+    private static void warmUpInternal() {
+        if (!warmedUp.compareAndSet(false, true)) {
+            return;
+        }
+        try {
+            var db = getDatabase();
+            if (db == null) {
+                return;
+            }
+            db.getOpenHelper().getWritableDatabase();
+            try (var cursor = db.query(new SimpleSQLiteQuery("SELECT count(*) FROM deletedmessage"))) {
+                if (cursor != null) {
+                    cursor.moveToFirst();
+                }
+            }
+        } catch (Throwable e) {
+            AyuLog.e(e);
+        }
     }
 
     private static void create() {
@@ -203,14 +237,13 @@ public class AyuData {
         tidyUpDB(false);
     }
 
-    private static Runnable nextTidyUpDBRunnable;
+    private static ScheduledFuture<?> nextTidyUpDBFuture;
 
     public static void tidyUpDB(boolean force) {
-        if (nextTidyUpDBRunnable != null) {
-            Utilities.stageQueue.cancelRunnable(nextTidyUpDBRunnable);
+        if (nextTidyUpDBFuture != null) {
+            nextTidyUpDBFuture.cancel(false);
         }
-        nextTidyUpDBRunnable = () -> tidyUpDB(false);
-        Utilities.stageQueue.postRunnable(nextTidyUpDBRunnable, 60 * 60 * 1000);
+        nextTidyUpDBFuture = backgroundExecutor.schedule(() -> tidyUpDB(false), 60, TimeUnit.MINUTES);
 
         if (!LaunchActivity.isActive) {
             return;
@@ -233,14 +266,13 @@ public class AyuData {
         }
     }
 
-    private static Runnable nextTidyUpAttachmentsRunnable;
+    private static ScheduledFuture<?> nextTidyUpAttachmentsFuture;
 
     public static void tidyUpAttachments() {
-        if (nextTidyUpAttachmentsRunnable != null) {
-            Utilities.stageQueue.cancelRunnable(nextTidyUpAttachmentsRunnable);
+        if (nextTidyUpAttachmentsFuture != null) {
+            nextTidyUpAttachmentsFuture.cancel(false);
         }
-        nextTidyUpAttachmentsRunnable = () -> tidyUpAttachments();
-        Utilities.stageQueue.postRunnable(nextTidyUpAttachmentsRunnable, 60 * 60 * 1000);
+        nextTidyUpAttachmentsFuture = backgroundExecutor.schedule(AyuData::tidyUpAttachments, 60, TimeUnit.MINUTES);
 
         if (!LaunchActivity.isActive) {
             return;

@@ -21,6 +21,7 @@ import android.util.Pair;
 import androidx.collection.LongSparseArray;
 
 import com.radolyn.ayugram.AyuConfig;
+import com.radolyn.ayugram.AyuState;
 import com.radolyn.ayugram.utils.filters.AyuRichMessageTextExtractor;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -329,7 +330,7 @@ public class AyuMessageUtils {
 
         initializeIcons();
         var builder = new SpannableStringBuilder();
-        var burned = false;
+        var burned = AyuState.isMessageBurned(message.currentAccount, message.getDialogId(), message.getId());
 
         if (ttl == 0x7fffffff) {
             if (message.isVoice() || message.isRoundVideo()) {

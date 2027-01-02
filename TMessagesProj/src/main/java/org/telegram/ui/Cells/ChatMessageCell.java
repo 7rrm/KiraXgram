@@ -15913,6 +15913,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
         timeString = timeString(currentMessageObject, messageObject, edited, currentMessagesGroup != null ? currentMessagesGroup.getMaxEditDate() : messageObject.messageOwner.edit_date);
         timeString = cgTimeString(messageObject, edited, timeString);
+        int ttlDrawableWidth = 0;
         boolean showDeletedTimeIcon = messageObject.messageOwner.ayuDeleted;
         if (showDeletedTimeIcon && currentMessagesGroup != null && !currentMessagesGroup.messages.isEmpty() && !currentMessagesGroup.isDocuments) {
             for (MessageObject object : currentMessagesGroup.messages) {
@@ -15926,6 +15927,15 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             var deletedIcon = AyuMessageUtils.getDeletedIcon();
             if (deletedIcon.length() > 0) {
                 timeString = new SpannableStringBuilder().append(deletedIcon).append(" ").append(timeString);
+            }
+        }
+        if (!currentMessageObject.isSponsored() && !TextUtils.isEmpty(timeString)) {
+            var ttlFormatted = AyuMessageUtils.formatTTL(currentMessageObject, true);
+            if (ttlFormatted != null) {
+                timeString = new SpannableStringBuilder(ttlFormatted.getFirst())
+                        .append(ttlFormatted.getThird() ? " | " : " ")
+                        .append(timeString);
+                ttlDrawableWidth += ttlFormatted.getSecond();
             }
         }
         if (currentMessageObject.messageOwner.video_processing_pending) {
@@ -15987,6 +15997,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
             if (showDeletedTimeIcon) {
                 timeTextWidth = timeWidth += AyuMessageUtils.getDeletedIconWidth();
+            }
+            if (ttlDrawableWidth != 0) {
+                timeTextWidth = timeWidth += ttlDrawableWidth;
             }
         }
         if (currentMessageObject.scheduled && currentMessageObject.messageOwner.date == 0x7FFFFFFE || currentMessageObject.notime) {

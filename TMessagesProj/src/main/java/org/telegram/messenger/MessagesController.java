@@ -9,6 +9,7 @@
 package org.telegram.messenger;
 import com.radolyn.ayugram.AyuConfig;
 import com.radolyn.ayugram.AyuSaveExclusions;
+import com.radolyn.ayugram.database.AyuData;
 import com.radolyn.ayugram.controllers.AyuMessagesController;
 import com.radolyn.ayugram.controllers.messages.SaveMessageRequest;
 import com.radolyn.ayugram.utils.AyuHistoryHook;
@@ -1625,6 +1626,7 @@ public class MessagesController extends BaseController implements NotificationCe
         ImageLoader.getInstance();
         getMessagesStorage();
         getLocationController();
+        AyuData.warmUp();
         AndroidUtilities.runOnUIThread(() -> {
             MessagesController messagesController = getMessagesController();
             getNotificationCenter().addObserver(messagesController, NotificationCenter.fileUploaded);
