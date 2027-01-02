@@ -134,6 +134,9 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
   @Override
   public void onResume() {
     super.onResume();
+    if (StorageUtils.arePermissionsGranted()) {
+      AyuInfra.initializeAttachmentsFolder();
+    }
     calculateAttachmentsSize();
     if (preview != null) {
       preview.refresh();
@@ -582,14 +585,6 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
       case DELETED_ICON:
         showDeletedIconDialog(view);
         break;
-    }
-  }
-
-  @Override
-  public void onResume() {
-    super.onResume();
-    if (StorageUtils.arePermissionsGranted()) {
-      AyuInfra.initializeAttachmentsFolder();
     }
   }
 
