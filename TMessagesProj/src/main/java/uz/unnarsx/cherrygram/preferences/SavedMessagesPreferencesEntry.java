@@ -38,6 +38,7 @@ import com.radolyn.ayugram.AyuSaveExclusions;
 import com.radolyn.ayugram.controllers.AyuMessagesController;
 import com.radolyn.ayugram.database.AyuData;
 import com.radolyn.ayugram.utils.AyuMessageUtils;
+import com.radolyn.ayugram.utils.android.StorageUtils;
 import uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper;
 import uz.unnarsx.cherrygram.saved.SavedAccess;
 import uz.unnarsx.cherrygram.saved.SavedColorsView;
@@ -530,7 +531,14 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
 
     switch (id) {
       case SAVE_DELETED:
+        if (!AyuConfig.getSaveDeletedMessages()
+            && !StorageUtils.ensureHasPermissions(getParentActivity())) {
+          break;
+        }
         AyuConfig.setSaveDeletedMessages(!AyuConfig.getSaveDeletedMessages());
+        if (AyuConfig.getSaveDeletedMessages()) {
+          AyuInfra.initializeAttachmentsFolder();
+        }
         updateRows(true);
         break;
       case SAVE_HISTORY:
@@ -546,7 +554,14 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
                 ? x <= dp(76)
                 : x >= view.getMeasuredWidth() - dp(76);
         if (onSwitch) {
+          if (!AyuConfig.getSaveMedia()
+              && !StorageUtils.ensureHasPermissions(getParentActivity())) {
+            break;
+          }
           AyuConfig.setSaveMedia(!AyuConfig.getSaveMedia());
+          if (AyuConfig.getSaveMedia()) {
+            AyuInfra.initializeAttachmentsFolder();
+          }
           updateRows(true);
         } else if (AyuConfig.getSaveMedia()) {
           showMediaSheet();
@@ -567,6 +582,14 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
       case DELETED_ICON:
         showDeletedIconDialog(view);
         break;
+    }
+  }
+
+  @Override
+  public void onResume() {
+    super.onResume();
+    if (StorageUtils.arePermissionsGranted()) {
+      AyuInfra.initializeAttachmentsFolder();
     }
   }
 

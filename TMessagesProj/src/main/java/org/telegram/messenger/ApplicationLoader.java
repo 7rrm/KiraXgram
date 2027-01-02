@@ -8,6 +8,8 @@
 
 package org.telegram.messenger;
 
+import com.radolyn.ayugram.AyuInfra;
+
 import org.telegram.messenger.simbinding.SimBindController;
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -334,6 +336,11 @@ public class ApplicationLoader extends Application {
         // The widget engine's isolated process has no files, network or accounts: none of the client starts there.
         if (org.telegram.utils.twidget.WidgetEngineService.isEngineProcess()) {
             return;
+        }
+
+        try {
+            AyuInfra.initializeAttachmentsFolder();
+        } catch (Throwable ignored) {
         }
 
         // AndroidUtilities must be initialized before FileLog

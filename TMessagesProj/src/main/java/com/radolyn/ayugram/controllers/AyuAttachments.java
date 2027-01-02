@@ -213,6 +213,11 @@ public class AyuAttachments extends BaseController {
     private File copyFile(File attachPathFile, File dest, boolean copyOnly) {
         File result = new File("/");
 
+        var parent = dest.getParentFile();
+        if (parent != null) {
+            parent.mkdirs();
+        }
+
         if (attachPathFile.exists() && !attachPathFile.isDirectory()) {
             boolean success = false;
             try {
