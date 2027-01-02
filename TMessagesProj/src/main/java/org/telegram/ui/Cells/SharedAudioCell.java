@@ -52,6 +52,8 @@ import org.telegram.ui.Components.UniversalRecyclerView;
 import org.telegram.ui.FilteredSearchView;
 
 import java.io.File;
+import com.radolyn.ayugram.utils.AyuMessageUtils;
+import com.radolyn.ayugram.AyuConfig;
 
 public class SharedAudioCell extends FrameLayout implements DownloadController.FileDownloadProgressListener, NotificationCenter.NotificationCenterDelegate, Theme.Colorable {
 
@@ -97,6 +99,7 @@ public class SharedAudioCell extends FrameLayout implements DownloadController.F
     private StaticLayout captionLayout;
 
     private MessageObject currentMessageObject;
+    private boolean ayuDeleted;
 
     private boolean checkForButtonPress;
 
@@ -206,6 +209,9 @@ public class SharedAudioCell extends FrameLayout implements DownloadController.F
             }
             TextPaint titlePaintFinal = titlePaint != null ? titlePaint : Theme.chat_contextResult_titleTextPaint;
             CharSequence titleFinal = TextUtils.ellipsize(title, titlePaintFinal, maxWidth - dateWidth, TextUtils.TruncateAt.END);
+            if (ayuDeleted && AyuConfig.getDeletedIcon() != 0) {
+                titleFinal = TextUtils.concat(AyuMessageUtils.getDeletedIconInline(AyuMessageUtils.INLINE_SLOT_TEXT), titleFinal);
+            }
             titleLayout = new StaticLayout(titleFinal, titlePaintFinal, maxWidth + dp(4) - dateWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
             titleLayoutLeft = titleLayout.getLineCount() > 0 ? titleLayout.getLineLeft(0) : 0;
             titleLayoutWidth = titleLayout.getLineCount() > 0 ? titleLayout.getLineWidth(0) : 0;
@@ -275,6 +281,7 @@ public class SharedAudioCell extends FrameLayout implements DownloadController.F
     public void setMessageObject(MessageObject messageObject, boolean divider) {
         needDivider = divider;
         currentMessageObject = messageObject;
+        ayuDeleted = messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.ayuDeleted && !messageObject.skipAyuFiltering;
         final TLRPC.Document document = messageObject.getDocument();
         final TLRPC.PhotoSize thumb = document != null ? FileLoader.getClosestPhotoSizeWithSize(document.thumbs, 360) : null;
         if (thumb instanceof TLRPC.TL_photoSize || thumb instanceof TLRPC.TL_photoSizeProgressive) {
@@ -675,6 +682,17 @@ public class SharedAudioCell extends FrameLayout implements DownloadController.F
     FlickerLoadingView globalGradientView;
     public void setGlobalGradientView(FlickerLoadingView globalGradientView) {
         this.globalGradientView = globalGradientView;
+    }
+
+    @Override
+    public void draw(Canvas canvas) {
+        if (ayuDeleted && AyuConfig.getSemiTransparentDeletedMessages()) {
+            canvas.saveLayerAlpha(0, 0, getWidth(), getHeight(), (int) (255 * 0.7f), Canvas.ALL_SAVE_FLAG);
+            super.draw(canvas);
+            canvas.restore();
+        } else {
+            super.draw(canvas);
+        }
     }
 
     @Override

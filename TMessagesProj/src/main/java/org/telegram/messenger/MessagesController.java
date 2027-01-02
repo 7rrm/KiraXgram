@@ -8,10 +8,12 @@
 
 package org.telegram.messenger;
 import com.radolyn.ayugram.AyuConfig;
+import com.radolyn.ayugram.AyuSaveExclusions;
 import com.radolyn.ayugram.controllers.AyuMessagesController;
 import com.radolyn.ayugram.controllers.messages.SaveMessageRequest;
 import com.radolyn.ayugram.utils.AyuHistoryHook;
 import com.radolyn.ayugram.utils.AyuHistoryPage;
+import com.radolyn.ayugram.utils.AyuMessageKey;
 import com.radolyn.ayugram.utils.AyuMessageSnapshot;
 import com.radolyn.ayugram.utils.AyuMessageSnapshots;
 import com.radolyn.ayugram.utils.AyuMessageUtils;
@@ -7434,12 +7436,38 @@ public class MessagesController extends BaseController implements NotificationCe
                     for (int a = 0; a < messages.size(); a++) {
                         Integer id = messages.get(a);
                         if (obj.getId() == id) {
-                            obj.deleted = true;
+                            markDialogMessageAsDeleted(obj);
                             break;
                         }
                     }
                 }
             }
+        }
+    }
+
+    private void markDialogMessageAsDeleted(MessageObject obj) {
+        final int id = obj.getId();
+        final long dialogId = obj.getDialogId();
+        if (obj.deleted || !obj.isSent() || obj.scheduled
+                || !AyuSaveExclusions.saveDeletedMessageFor(currentAccount, dialogId, obj.getFromChatId())
+                || AyuMessageSnapshots.deletions.isPurge(new AyuMessageKey(currentAccount, dialogId, id))) {
+            obj.deleted = true;
+            return;
+        }
+        // An open chat shares this object and keeps showing it, so only the dialog list gets a deleted one
+        final MessageObject deletedObj = new MessageObject(currentAccount, obj.messageOwner, false, false);
+        deletedObj.deleted = true;
+        final ArrayList<MessageObject> objs = dialogMessage.get(dialogId);
+        final int index = objs == null ? -1 : objs.indexOf(obj);
+        if (index >= 0) {
+            objs.set(index, deletedObj);
+        }
+        if (dialogMessagesByIds.get(id) == obj) {
+            dialogMessagesByIds.put(id, deletedObj);
+        }
+        final long randomId = obj.messageOwner.random_id;
+        if (randomId != 0 && dialogMessagesByRandomIds.get(randomId) == obj) {
+            dialogMessagesByRandomIds.put(randomId, deletedObj);
         }
     }
 
@@ -7497,7 +7525,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         Integer id = messages.get(a);
                         MessageObject obj = dialogMessagesByIds.get(id);
                         if (obj != null) {
-                            obj.deleted = true;
+                            markDialogMessageAsDeleted(obj);
                         }
                     }
                 } else {
@@ -15833,7 +15861,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         Integer id = ids.get(b);
                         MessageObject obj = dialogMessagesByIds.get(id);
                         if (obj != null) {
-                            obj.deleted = true;
+                            markDialogMessageAsDeleted(obj);
                         }
                     }
                 } else {
@@ -15843,7 +15871,7 @@ public class MessagesController extends BaseController implements NotificationCe
                             MessageObject obj = objs.get(i);
                             for (int b = 0, size2 = ids.size(); b < size2; b++) {
                                 if (obj.getId() == ids.get(b)) {
-                                    obj.deleted = true;
+                                    markDialogMessageAsDeleted(obj);
                                     break;
                                 }
                             }
@@ -19526,7 +19554,7 @@ public class MessagesController extends BaseController implements NotificationCe
                                 if (BuildVars.LOGS_ENABLED) {
                                     FileLog.d("mark messages " + obj.getId() + " deleted");
                                 }
-                                obj.deleted = true;
+                                markDialogMessageAsDeleted(obj);
                             }
                         }
                     } else {
@@ -19537,7 +19565,7 @@ public class MessagesController extends BaseController implements NotificationCe
                                 if (obj != null) {
                                     for (int b = 0, size2 = arrayList.size(); b < size2; b++) {
                                         if (obj.getId() == arrayList.get(b)) {
-                                            obj.deleted = true;
+                                            markDialogMessageAsDeleted(obj);
                                             break;
                                         }
                                     }

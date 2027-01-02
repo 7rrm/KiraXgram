@@ -8,6 +8,8 @@
 
 package org.telegram.messenger;
 
+import com.radolyn.ayugram.utils.AyuMessageUtils;
+
 import android.annotation.SuppressLint;
 import android.content.ClipDescription;
 import android.content.Context;
@@ -4563,6 +4565,30 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
         if (replyQuote != null && replyQuote.message != null && replyToMsg != null) {
             replyToMsg = replyQuote.message;
+        }
+
+        // user can't quote or reply to deleted messages
+        if (replyToMsg != null && replyToMsg.messageOwner != null && AyuMessageUtils.isUnrepliable(replyToMsg) &&
+                !(
+                        // if just a reply to a message in the NOFORWARDS chat, don't prepend
+                        Math.abs(replyToMsg.getDialogId()) == Math.abs(peer) && !replyToMsg.messageOwner.ayuDeleted)
+        ) {
+            if (entities == null) {
+                entities = new ArrayList<>();
+            }
+
+            var pair = AyuMessageUtils.prependPseudoReply(message, caption, photo, document, isGroup ? params.get("groupId") : null, peer, replyQuote, replyToMsg, entities);
+            message = pair.first;
+            caption = pair.second;
+
+            // fix npe when replying to a deleted message from channel
+            if (AyuMessageUtils.isAyuDeleted(replyToMsg) ||
+                    Math.abs(replyToMsg.getDialogId()) != Math.abs(peer) &&
+                            (AyuMessageUtils.isUnforwardable(replyToMsg) || AyuMessageUtils.isChatNoForwards(currentAccount, replyToMsg.getDialogId()))
+            ) {
+                replyToMsg = replyToTopMsg;
+            }
+            replyQuote = null;
         }
 
         String originalPath = null;

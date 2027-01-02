@@ -2279,6 +2279,10 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
             return this;
         }
 
+        public View getView() {
+            return alertDialog.customView;
+        }
+
         public Builder setView(View view) {
             return setView(view, LayoutHelper.WRAP_CONTENT);
         }

@@ -60,6 +60,8 @@ import org.telegram.ui.FilteredSearchView;
 import java.io.File;
 import java.util.Date;
 import java.util.Locale;
+import com.radolyn.ayugram.utils.AyuMessageUtils;
+import com.radolyn.ayugram.AyuConfig;
 
 public class SharedDocumentCell extends FrameLayout implements Theme.Colorable, DownloadController.FileDownloadProgressListener {
 
@@ -82,6 +84,7 @@ public class SharedDocumentCell extends FrameLayout implements Theme.Colorable, 
     private int TAG;
 
     private MessageObject message;
+    private boolean ayuDeleted;
     private boolean loading;
     private boolean loaded;
 
@@ -389,6 +392,7 @@ public class SharedDocumentCell extends FrameLayout implements Theme.Colorable, 
         boolean animated = message != null && messageObject != null && message.getId() != messageObject.getId();
         needDivider = divider;
         message = messageObject;
+        ayuDeleted = messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.ayuDeleted && !messageObject.skipAyuFiltering;
         loaded = false;
         loading = false;
         if (!animated) {
@@ -436,11 +440,11 @@ public class SharedDocumentCell extends FrameLayout implements Theme.Colorable, 
                 name = fileName;
             }
             CharSequence nameH = AndroidUtilities.highlightText(name, messageObject.highlightedWords, resourcesProvider);
-            if (nameH != null) {
-                nameTextView.setText(nameH);
-            } else {
-                nameTextView.setText(name);
+            CharSequence nameFinal = nameH != null ? nameH : name;
+            if (ayuDeleted && AyuConfig.getDeletedIcon() != 0) {
+                nameFinal = TextUtils.concat(AyuMessageUtils.getDeletedIconInline(AyuMessageUtils.INLINE_SLOT_TEXT), nameFinal);
             }
+            nameTextView.setText(nameFinal);
 
             placeholderImageView.setVisibility(VISIBLE);
             extTextView.setVisibility(VISIBLE);
@@ -709,6 +713,17 @@ public class SharedDocumentCell extends FrameLayout implements Theme.Colorable, 
 
     public void setGlobalGradientView(FlickerLoadingView globalGradientView) {
         this.globalGradientView = globalGradientView;
+    }
+
+    @Override
+    public void draw(Canvas canvas) {
+        if (ayuDeleted && AyuConfig.getSemiTransparentDeletedMessages()) {
+            canvas.saveLayerAlpha(0, 0, getWidth(), getHeight(), (int) (255 * 0.7f), Canvas.ALL_SAVE_FLAG);
+            super.draw(canvas);
+            canvas.restore();
+        } else {
+            super.draw(canvas);
+        }
     }
 
     @Override

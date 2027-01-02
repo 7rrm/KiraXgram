@@ -1135,4 +1135,7 @@
     <string name="X5SavedCatSecret">المحادثات السرية</string>
     <string name="X5SavedMediaLimitCellular">الحد الأقصى لحجم الوسائط عبر البيانات</string>
     <string name="X5SavedMediaLimitWiFi">الحد الأقصى لحجم الوسائط عبر الواي فاي</string>
+    <string name="DeleteKeepLocally">الاحتفاظ بها محلياً (تظهر كمحذوفة)</string>
+    <string name="X5SavedPreviewMessage">رسالة محذوفة للمعاينة</string>
+    <string name="X5SavedPreviewReply">هذا رد للمعاينة</string>
 </resources>

@@ -8,6 +8,8 @@
 
 package org.telegram.messenger;
 
+import com.radolyn.ayugram.AyuConfig;
+
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.find;
 import static org.telegram.messenger.AndroidUtilities.replaceTags;
@@ -239,6 +241,8 @@ public class MessageObject {
     public int dateKeyInt;
     public String monthKey;
     public boolean deleted;
+    /** Local-only synthetic preview; never serialized or sent. */
+    public boolean x5SavedPreview;
     public boolean deletedByThanos;
     public float audioProgress;
     public float forceSeekTo = -1;
@@ -415,6 +419,7 @@ public class MessageObject {
     public boolean isRepostVideoPreview;
     public boolean business;
     public boolean forceAvatar;
+    public boolean skipAyuFiltering = false;
     public Drawable customAvatarDrawable;
     public boolean isSaved;
     public boolean isSavedFiltered;
@@ -10280,6 +10285,10 @@ public class MessageObject {
         messageOwner.unread = false;
     }
 
+    public boolean cantBeRead() {
+        return messageOwner != null && messageOwner.ayuDeleted;
+    }
+
     public static int getUnreadFlags(TLRPC.Message message) {
         int flags = 0;
         if (!message.unread) {
@@ -10413,11 +10422,18 @@ public class MessageObject {
     }
 
     public boolean needDrawBluredPreview() {
+        return needDrawBluredPreview(!AyuConfig.getSaveDeletedMessages());
+    }
+
+    public boolean needDrawBluredPreview(boolean really) {
         if (isRepostPreview) {
             return false;
         }
         if (hasExtendedMediaPreview()) {
             return true;
+        }
+        if (!really) {
+            return messageOwner instanceof TLRPC.TL_message && getMedia(messageOwner) != null && getMedia(messageOwner).ttl_seconds != 0 && isRoundVideo();
         } else if (messageOwner instanceof TLRPC.TL_message_secret) {
             int ttl = Math.max(messageOwner.ttl, getMedia(messageOwner).ttl_seconds);
             return ttl > 0 && ((getMedia(messageOwner) instanceof TLRPC.TL_messageMediaPhoto || isVideo() || isGif()) && ttl <= 60 || isRoundVideo());
@@ -12186,6 +12202,9 @@ public class MessageObject {
     public static boolean canDeleteMessage(int currentAccount, boolean inScheduleMode, TLRPC.Message message, TLRPC.Chat chat) {
         if (message == null) {
             return false;
+        }
+        if (message.ayuDeleted) {
+            return true;
         }
         if (ChatObject.isChannelAndNotMegaGroup(chat) && message.action instanceof TLRPC.TL_messageActionChatJoinedByRequest) {
             return false;

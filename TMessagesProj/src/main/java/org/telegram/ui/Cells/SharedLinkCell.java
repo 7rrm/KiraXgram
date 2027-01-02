@@ -64,6 +64,8 @@ import java.util.Stack;
 import java.util.concurrent.atomic.AtomicReference;
 
 import uz.unnarsx.cherrygram.core.configs.CherrygramChatsConfig;
+import com.radolyn.ayugram.utils.AyuMessageUtils;
+import com.radolyn.ayugram.AyuConfig;
 
 public class SharedLinkCell extends FrameLayout implements Theme.Colorable {
 
@@ -185,6 +187,7 @@ public class SharedLinkCell extends FrameLayout implements Theme.Colorable {
     private StaticLayout captionLayout;
 
     private MessageObject message;
+    private boolean ayuDeleted;
 
     private TextPaint titleTextPaint;
     private TextPaint descriptionTextPaint;
@@ -468,12 +471,17 @@ public class SharedLinkCell extends FrameLayout implements Theme.Colorable {
             dateWidth = width + dp(12);
         }
 
+        boolean wantDeletedMark = ayuDeleted && AyuConfig.getDeletedIcon() != 0;
         if (title != null) {
             try {
                 CharSequence titleFinal = title;
                 CharSequence titleH = AndroidUtilities.highlightText(titleFinal, message.highlightedWords, null);
                 if (titleH != null) {
                     titleFinal = titleH;
+                }
+                if (wantDeletedMark) {
+                    titleFinal = TextUtils.concat(AyuMessageUtils.getDeletedIconInline(AyuMessageUtils.INLINE_SLOT_TEXT), titleFinal);
+                    wantDeletedMark = false;
                 }
 
                 titleLayout = ChatMessageCell.generateStaticLayout(titleFinal, titleTextPaint, maxWidth - dateWidth - dp(4), maxWidth - dateWidth - dp(4), 0, 3);
@@ -631,6 +639,7 @@ public class SharedLinkCell extends FrameLayout implements Theme.Colorable {
         needDivider = divider;
         resetPressedLink();
         message = messageObject;
+        ayuDeleted = messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.ayuDeleted && !messageObject.skipAyuFiltering;
 
         requestLayout();
     }
@@ -877,6 +886,17 @@ public class SharedLinkCell extends FrameLayout implements Theme.Colorable {
             checkBox.setVisibility(VISIBLE);
         }
         checkBox.setChecked(checked, animated);
+    }
+
+    @Override
+    public void draw(Canvas canvas) {
+        if (ayuDeleted && AyuConfig.getSemiTransparentDeletedMessages()) {
+            canvas.saveLayerAlpha(0, 0, getWidth(), getHeight(), (int) (255 * 0.7f), Canvas.ALL_SAVE_FLAG);
+            super.draw(canvas);
+            canvas.restore();
+        } else {
+            super.draw(canvas);
+        }
     }
 
     @Override

@@ -8,6 +8,9 @@
 
 package org.telegram.messenger;
 
+import com.radolyn.ayugram.controllers.search.AyuDeletedSearch;
+import com.radolyn.ayugram.utils.AyuHistoryHook;
+
 import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.Context;
@@ -3721,6 +3724,7 @@ public class MediaDataController extends BaseController {
                 i--;
             }
         }
+        ayuDeletedSearch.remove(id);
     }
 
     public boolean processDeletedMessage(int id, long[] topic_id) {
@@ -3784,11 +3788,13 @@ public class MediaDataController extends BaseController {
                 messageIds.add(m.getId());
             }
         }
+
+        ayuDeletedSearch.merge(searchResultMessages);
     }
 
     public int getMask() {
         int mask = 0;
-        if (lastReturnedNum < searchResultMessages.size() - 1 || !messagesSearchEndReached[0] || !messagesSearchEndReached[1]) {
+        if (lastReturnedNum < searchResultMessages.size() - 1 || !messagesSearchEndReached[0] || !messagesSearchEndReached[1] || ayuDeletedSearch.hasMore()) {
             mask |= 1;
         }
         if (lastReturnedNum > 0) {
@@ -3806,6 +3812,8 @@ public class MediaDataController extends BaseController {
         searchResultMessages.clear();
         searchServerResultMessages.clear();
         searchLocalResultMessages.clear();
+
+        ayuDeletedSearch.reset();
     }
 
     public boolean isMessageFound(int messageId, boolean mergeDialog) {
@@ -3831,9 +3839,9 @@ public class MediaDataController extends BaseController {
 
     public int getSearchCount() {
         if (searchServerResultMessages.isEmpty()) {
-            return Math.max(Math.max(messagesSearchCount[0] + messagesSearchCount[1], messagesLocalSearchCount), searchServerResultMessages.size());
+            return Math.max(Math.max(messagesSearchCount[0] + messagesSearchCount[1], messagesLocalSearchCount), searchServerResultMessages.size()) + ayuDeletedSearch.getCount();
         }
-        return Math.max(messagesSearchCount[0] + messagesSearchCount[1], searchServerResultMessages.size());
+        return Math.max(messagesSearchCount[0] + messagesSearchCount[1], searchServerResultMessages.size()) + ayuDeletedSearch.getCount();
     }
 
     public void setSearchedPosition(int index) {
@@ -3844,11 +3852,11 @@ public class MediaDataController extends BaseController {
     }
 
     public boolean searchEndReached() {
-        return messagesSearchEndReached[0] && lastMergeDialogId == 0 && messagesSearchEndReached[1] || (loadingSearchLocal || loadedPredirectedSearchLocal);
+        return messagesSearchEndReached[0] && lastMergeDialogId == 0 && messagesSearchEndReached[1] && !ayuDeletedSearch.hasMore() || (loadingSearchLocal || loadedPredirectedSearchLocal);
     }
 
     public void loadMoreSearchMessages(boolean fromList) {
-        if (loadingMoreSearchMessages || reqId != 0 || messagesSearchEndReached[0] && lastMergeDialogId == 0 && messagesSearchEndReached[1]) {
+        if (loadingMoreSearchMessages || reqId != 0 || messagesSearchEndReached[0] && lastMergeDialogId == 0 && messagesSearchEndReached[1] && !ayuDeletedSearch.hasMore()) {
             return;
         }
         int temp = lastReturnedNum;
@@ -3858,6 +3866,7 @@ public class MediaDataController extends BaseController {
         lastReturnedNum = temp;
     }
 
+    private final AyuDeletedSearch ayuDeletedSearch = new AyuDeletedSearch(currentAccount);
     private final ChatSearchLocalFilter searchLocalFilter = new ChatSearchLocalFilter(currentAccount);
 
     public boolean isSearchLoading() {
@@ -3895,6 +3904,13 @@ public class MediaDataController extends BaseController {
                     loadingMoreSearchMessages = false;
                     return;
                 } else {
+                    if (messagesSearchEndReached[0] && messagesSearchEndReached[1] && ayuDeletedSearch.hasMore()) {
+                        loadingMoreSearchMessages = false;
+                        if (!loadDeletedSearchTail(guid, jumpToMessage)) {
+                            lastReturnedNum--;
+                        }
+                        return;
+                    }
                     if (messagesSearchEndReached[0] && mergeDialogId == 0 && messagesSearchEndReached[1]) {
                         lastReturnedNum--;
                         loadingMoreSearchMessages = false;
@@ -3905,7 +3921,15 @@ public class MediaDataController extends BaseController {
                     if (searchLocalFilter.isActive()) {
                         getNotificationCenter().postNotificationName(NotificationCenter.chatSearchResultsLoading, guid);
                     }
-                    MessageObject messageObject = searchResultMessages.get(searchResultMessages.size() - 1);
+                    MessageObject messageObject = null;
+                    for (int a = searchResultMessages.size() - 1; a >= 0 && messageObject == null; a--) {
+                        if (!searchResultMessages.get(a).messageOwner.ayuDeleted) {
+                            messageObject = searchResultMessages.get(a);
+                        }
+                    }
+                    if (messageObject == null) {
+                        messageObject = searchResultMessages.get(searchResultMessages.size() - 1);
+                    }
                     if (messageObject.getDialogId() == dialogId && !messagesSearchEndReached[0]) {
                         max_id = searchLocalFilter.getOffsetId(0, messageObject.getId());
                         queryWithDialog = dialogId;
@@ -3943,6 +3967,11 @@ public class MediaDataController extends BaseController {
             searchServerResultMessagesMap[0].clear();
             searchServerResultMessagesMap[1].clear();
             getNotificationCenter().postNotificationName(NotificationCenter.chatSearchResultsLoading, guid);
+
+            ayuDeletedSearch.reset();
+            if (user == null && chat == null && reaction == null && filter == null && dialogId != getUserConfig().getClientUserId()) {
+                ayuDeletedSearch.start(query, dialogId, mergeDialogId, replyMessageId);
+            }
             final String preparedQuery = query;
             if (searchLocalFilter.prepare(preparedQuery, dialogId, replyMessageId, user, chat, reaction, filter, () -> searchMessagesInChat(preparedQuery, dialogId, mergeDialogId, guid, direction, replyMessageId, internal, user, chat, jumpToMessage, reaction))) {
                 return;
@@ -4074,6 +4103,7 @@ public class MediaDataController extends BaseController {
         lastSearchQuery = query;
         long queryWithDialogFinal = queryWithDialog;
         String finalQuery = query;
+        final AyuDeletedSearch.Session deletedSession = ayuDeletedSearch.getSession();
         reqId = searchLocalFilter.sendRequest(queryWithDialogFinal == dialogId ? 0 : 1, req, (response, error) -> {
             ArrayList<MessageObject> messageObjects = new ArrayList<>();
 
@@ -4090,7 +4120,7 @@ public class MediaDataController extends BaseController {
                     messageObjects.add(messageObject);
                 }
             }
-            AndroidUtilities.runOnUIThread(() -> {
+            AyuDeletedSearch.afterServerPage(deletedSession, messageObjects, () -> {
                 if (currentReqId == lastReqId) {
                     reqId = 0;
                     if (!jumpToMessage) {
@@ -4129,7 +4159,17 @@ public class MediaDataController extends BaseController {
                             messagesSearchEndReached[queryWithDialogFinal == dialogId ? 0 : 1] = searchLocalFilter.isEndReached(queryWithDialogFinal == dialogId ? 0 : 1, res.messages.size() < req.limit);
                             messagesSearchCount[queryWithDialogFinal == dialogId ? 0 : 1] = Math.max(res instanceof TLRPC.TL_messages_messagesSlice || res instanceof TLRPC.TL_messages_channelMessages ? res.count : res.messages.size(), searchServerResultMessagesMap[queryWithDialogFinal == dialogId ? 0 : 1].size());
                             if (searchServerResultMessages.isEmpty()) {
-                                getNotificationCenter().postNotificationName(NotificationCenter.chatSearchResultsAvailable, guid, 0, getMask(), (long) 0, 0, 0, jumpToMessage);
+                                if (!searchResultMessages.isEmpty()) {
+                                    if (lastReturnedNum < 0) {
+                                        lastReturnedNum = 0;
+                                    } else if (lastReturnedNum >= searchResultMessages.size()) {
+                                        lastReturnedNum = searchResultMessages.size() - 1;
+                                    }
+                                    MessageObject messageObject = searchResultMessages.get(lastReturnedNum);
+                                    getNotificationCenter().postNotificationName(NotificationCenter.chatSearchResultsAvailable, guid, messageObject.getId(), getMask(), messageObject.getDialogId(), lastReturnedNum, getSearchCount(), jumpToMessage);
+                                } else {
+                                    getNotificationCenter().postNotificationName(NotificationCenter.chatSearchResultsAvailable, guid, 0, getMask(), (long) 0, 0, 0, jumpToMessage);
+                                }
                             } else {
                                 if (added) {
                                     if (lastReturnedNum >= searchResultMessages.size()) {
@@ -4144,6 +4184,8 @@ public class MediaDataController extends BaseController {
                             }
                             if (queryWithDialogFinal == dialogId && messagesSearchEndReached[0] && mergeDialogId != 0 && !messagesSearchEndReached[1]) {
                                 searchMessagesInChat(lastSearchQuery, dialogId, mergeDialogId, guid, 0, replyMessageId, true, user, chat, jumpToMessage, lastReaction);
+                            } else if (messagesSearchEndReached[0] && messagesSearchEndReached[1]) {
+                                loadDeletedSearchTail(guid, jumpToMessage && lastReturnedNum >= searchResultMessages.size() - (added ? 0 : 1));
                             }
                         };
                         if (isSaved) {
@@ -4151,13 +4193,42 @@ public class MediaDataController extends BaseController {
                         } else {
                             done.run();
                         }
+                    } else {
+                        if (req.offset_id == 0 && queryWithDialogFinal == dialogId) {
+                            lastReturnedNum = 0;
+                            searchServerResultMessages.clear();
+                            searchServerResultMessagesMap[0].clear();
+                            searchServerResultMessagesMap[1].clear();
+                            messagesSearchCount[0] = 0;
+                            updateSearchResults();
+                        }
+                        messagesSearchEndReached[queryWithDialogFinal == dialogId ? 0 : 1] = true;
+                        getNotificationCenter().postNotificationName(NotificationCenter.chatSearchResultsAvailable, guid, 0, getMask(), dialogId, lastReturnedNum, getSearchCount(), false);
+                        if (messagesSearchEndReached[0] && messagesSearchEndReached[1]) {
+                            loadDeletedSearchTail(guid, jumpToMessage && searchResultMessages.isEmpty());
+                        }
                     }
                 }
             });
         }, ConnectionsManager.RequestFlagFailOnServerErrors);
     }
 
+    private boolean loadDeletedSearchTail(int guid, boolean jumpToMessage) {
+        return ayuDeletedSearch.loadTail(() -> {
+            updateSearchResults();
+            if (lastReturnedNum >= searchResultMessages.size()) {
+                lastReturnedNum = searchResultMessages.size() - 1;
+            }
+            if (lastReturnedNum < 0) {
+                lastReturnedNum = 0;
+            }
+            MessageObject messageObject = lastReturnedNum < searchResultMessages.size() ? searchResultMessages.get(lastReturnedNum) : null;
+            getNotificationCenter().postNotificationName(NotificationCenter.chatSearchResultsAvailable, guid, messageObject != null ? messageObject.getId() : 0, getMask(), messageObject != null ? messageObject.getDialogId() : lastDialogId, lastReturnedNum, getSearchCount(), jumpToMessage && messageObject != null);
+        });
+    }
+
     public void portSavedSearchResults(int guid, ReactionsLayoutInBubble.VisibleReaction reaction, String query, ArrayList<MessageObject> local, ArrayList<MessageObject> loaded, int num, int count, boolean reached) {
+        ayuDeletedSearch.reset();
         lastReaction = reaction;
         lastSearchQuery = query;
         messagesSearchEndReached[0] = reached;
@@ -6658,6 +6729,31 @@ public class MediaDataController extends BaseController {
                                     TLRPC.Message convetedEphemeralMessage = EphemeralMessagesHelper.convertEphemeralToFakeDefault(ephemeralMessage);
                                     MessagesStorage.addUsersAndChatsFromMessage(convetedEphemeralMessage, usersToLoad, chatsToLoad, null);
                                     result.add(convetedEphemeralMessage);
+                                }
+                            }
+                        }
+                    }
+
+                    if (!dialogReplyMessagesIds.isEmpty()) {
+                        ArrayList<Integer> ayuMissingReplyIds = new ArrayList<>();
+                        for (int a = 0, N = dialogReplyMessagesIds.size(); a < N; a++) {
+                            ArrayList<Integer> ids = dialogReplyMessagesIds.valueAt(a);
+                            if (ids != null) {
+                                ayuMissingReplyIds.addAll(ids);
+                            }
+                        }
+                        ArrayList<TLRPC.Message> ayuDeletedReplies = AyuHistoryHook.loadDeletedRepliesForLoad(currentAccount, dialogId, ayuMissingReplyIds);
+                        for (int a = 0, N = ayuDeletedReplies.size(); a < N; a++) {
+                            TLRPC.Message message = ayuDeletedReplies.get(a);
+                            MessagesStorage.addUsersAndChatsFromMessage(message, usersToLoad, chatsToLoad, null);
+                            result.add(message);
+
+                            long channelId = message.peer_id != null ? message.peer_id.channel_id : 0;
+                            ArrayList<Integer> mids = dialogReplyMessagesIds.get(channelId);
+                            if (mids != null) {
+                                mids.remove((Integer) message.id);
+                                if (mids.isEmpty()) {
+                                    dialogReplyMessagesIds.remove(channelId);
                                 }
                             }
                         }

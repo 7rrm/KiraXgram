@@ -1180,4 +1180,7 @@ This switch works only while the save-then-burn switch is on, and only for this 
     <string name="X5SavedCatSecret">Secret chats</string>
     <string name="X5SavedMediaLimitCellular">Max media size on cellular</string>
     <string name="X5SavedMediaLimitWiFi">Max media size on Wi-Fi</string>
+    <string name="DeleteKeepLocally">Keep locally (show as deleted)</string>
+    <string name="X5SavedPreviewMessage">Deleted message preview</string>
+    <string name="X5SavedPreviewReply">This is a sample reply</string>
 </resources>

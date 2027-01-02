@@ -7,6 +7,8 @@
  */
 
 package org.telegram.ui.Cells;
+import com.radolyn.ayugram.controllers.AyuMessagesController;
+import com.radolyn.ayugram.utils.AyuHistoryHook;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.dpf2;
@@ -184,6 +186,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     public int addHeightForTags = 3;
     public int addForumHeightForTags = 11;
     public TLRPC.TL_forumTopic forumTopic;
+    public boolean skipDeletedMessagePreview;
     public boolean useFromUserAsAvatar;
     private boolean isTopic;
     private boolean twoLinesForName;
@@ -281,6 +284,22 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         return moving;
     }
 
+    private void applyDeletedMessagePreview(MessageObject ayuMessage, long topicId) {
+        if (ayuMessage == null || ayuMessage == message || !AyuHistoryHook.canShowDeletedPreview(ayuMessage, topicId)) {
+            return;
+        }
+        if (message != null && ayuMessage.messageOwner.date <= lastMessageDate) {
+            return;
+        }
+        groupMessages = null;
+        message = ayuMessage;
+        lastMessageDate = ayuMessage.messageOwner.date;
+        currentEditDate = ayuMessage.messageOwner.edit_date;
+        messageId = ayuMessage.getId();
+        lastUnreadState = ayuMessage.isUnread();
+        lastSendState = ayuMessage.messageOwner.send_state;
+    }
+
     public void setForumTopic(TLRPC.TL_forumTopic topic, long dialog_id, MessageObject messageObject, boolean showTopicIconInName, boolean animated) {
         forumTopic = topic;
         isTopic = forumTopic != null;
@@ -315,6 +334,12 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             if (archivedChatsDrawable != null) {
                 archivedChatsDrawable.setCell(this);
             }
+        }
+        if (forumTopic != null && !skipDeletedMessagePreview) {
+            applyDeletedMessagePreview(
+                    AyuMessagesController.getInstance(currentAccount).getLastTopicMessageCached(dialog_id, forumTopic.id),
+                    forumTopic.id
+            );
         }
         update(0, animated);
     }
@@ -3467,6 +3492,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         if (message != null) {
                             lastSendState = message.messageOwner.send_state;
                         }
+
+                        applyDeletedMessagePreview(
+                                AyuMessagesController.getInstance(currentAccount).getLastMessageCached(dialog.id),
+                                0
+                        );
                     }
                 } else {
                     unreadCount = 0;

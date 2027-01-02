@@ -5163,9 +5163,13 @@ public class MessagesStorage extends BaseController {
                 }
                 cursor.dispose();
                 cursor = null;
-                deleteFromDownloadQueue(idsToDelete, true);
+                if (!AyuConfig.getSaveDeletedMessages()) {
+                    deleteFromDownloadQueue(idsToDelete, true);
+                }
                 AndroidUtilities.runOnUIThread(() -> {
-                    getFileLoader().cancelLoadFiles(namesToDelete);
+                    if (!AyuConfig.getSaveDeletedMessages()) {
+                        getFileLoader().cancelLoadFiles(namesToDelete);
+                    }
                     getMessagesController().markDialogMessageAsDeleted(dialogId, mids);
                 });
                 markMessagesAsDeletedInternal(dialogId, mids, false, 0, 0);

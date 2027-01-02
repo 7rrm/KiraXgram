@@ -41,7 +41,7 @@ import com.radolyn.ayugram.utils.AyuMessageUtils;
 import uz.unnarsx.cherrygram.preferences.helpers.SettingsHelper;
 import uz.unnarsx.cherrygram.saved.SavedAccess;
 import uz.unnarsx.cherrygram.saved.SavedColorsView;
-import uz.unnarsx.cherrygram.saved.SavedPreviewView;
+import uz.unnarsx.cherrygram.saved.SavedPreview;
 
 /**
  * Settings page of the saved deleted-messages feature (AyuGram port), laid out like the AyuGram
@@ -102,7 +102,7 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
 
   private final int page;
   private final boolean selectAlways;
-  private SavedPreviewView preview;
+  private SavedPreview preview;
   private SavedColorsView colors;
   private long attachmentsSize = -1;
 
@@ -235,7 +235,7 @@ public class SavedMessagesPreferencesEntry extends BaseCGPreferencesEntry {
 
     items.add(UItem.asHeader(getString(R.string.X5SavedCustomize)));
     if (preview == null && getContext() != null) {
-      preview = new SavedPreviewView(getContext(), this);
+      preview = new SavedPreview(getContext(), currentAccount, getResourceProvider());
     }
     if (preview != null) {
       items.add(UItem.asCustom(PREVIEW, preview).setEnabled(false));
